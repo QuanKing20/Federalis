@@ -117,7 +117,7 @@ test("One word for one thing: judges, look-alike files, decided files", async ()
     assert.ok(d.length && d.every(x => x === "DECIDED"), "a company that has left is not still developing: " + d);
     const q = await open(b, game, "office", 6);
     const c = await q.evaluate(() => { tab = "Courts"; render(); const g = [...document.querySelectorAll(".jus")].map(e => [e.dataset.philosophy, e.querySelector(".judicial-profile-meta").textContent]); return { g, strip: document.querySelector(".court-strip").textContent }; });
-    assert.ok(c.g.length); for (const [k, t] of c.g) assert.match(t, k === "mid" ? /no clear lean/ : /leans (mildly|firmly)/); assert.match(c.strip, /seats filled/); assert.doesNotMatch(c.strip, /confirmed/);
+    assert.ok(c.g.length); for (const [k, t] of c.g) assert.match(t, k === "mid" ? /no clear lean/ : /(mildly|firmly) (liberal|conservative)/); assert.match(c.strip, /seats filled/); assert.doesNotMatch(c.strip, /confirmed/);
     assert.deepEqual(p.errs.concat(q.errs), []);
   });
 });
@@ -229,7 +229,7 @@ test("first day: the platform is one slim strip, no issue moves when it is chose
     for (const x of [a, c, d]) { assert.equal(x.open.length, 2); assert.ok(x.strip[2] < 110, "strip height " + x.strip[2]); x.open.forEach(o => assert.ok(o[2] > x.strip[2], "an open step has more room")); assert.ok(x.chips.length >= 3); }
     for (const x of [c, d]) x.chips.forEach((k, i) => assert.ok(Math.abs(k[1] - a.chips[i][1]) <= 1, "issue moved " + k[1] + " from " + a.chips[i][1])); assert.match(c.go, /Continue with 2/); assert.match(d.go, /Continue to your desk/);
     await p.setViewportSize({ width: 778, height: 745 }); const n0 = await look(0), n3 = await look(3); assert.equal(n0.strip[2], n3.strip[2], "narrow window: the strip keeps its height"); assert.deepEqual(n0.open.map(x => x[1]), n3.open.map(x => x[1])); await p.setViewportSize({ width: 1280, height: 720 });
-    const cal = await p.evaluate(() => { G.intro = 0; render(); const l = document.querySelector(".dk-list"), h = [...l.querySelectorAll("h3")].find(e => e.offsetHeight), s = getComputedStyle(h); return { t: h.textContent, gap: h.getBoundingClientRect().top - l.getBoundingClientRect().top, line: parseFloat(s.borderTopWidth), pad: parseFloat(s.paddingTop), listW: l.getBoundingClientRect().width, listH: l.getBoundingClientRect().height, mainW: document.querySelector(".dk-main").getBoundingClientRect().width }; });
-    assert.match(cal.t, /Next on the calendar/); assert.ok(cal.gap < 20, "gap " + cal.gap); assert.equal(cal.line + cal.pad, 0); assert.ok(Math.abs(cal.listW - cal.mainW) <= 2 && cal.listH < 60, "a clear desk has no empty column beside it"); assert.deepEqual(p.errs, []);
+    const cal = await p.evaluate(() => { G.intro = 0; render(); const l = document.querySelector(".dk-list"), h = [...l.querySelectorAll("h3")].find(e => e.offsetHeight), s = getComputedStyle(h); return { t: h.textContent, gap: h.getBoundingClientRect().top - l.getBoundingClientRect().top, line: parseFloat(s.borderTopWidth), pad: parseFloat(s.paddingTop), listW: l.getBoundingClientRect().width, brief: Math.abs(document.querySelector(".dk-brief").getBoundingClientRect().left - l.getBoundingClientRect().left) <= 2, mainW: document.querySelector(".dk-main").getBoundingClientRect().width }; });
+    assert.match(cal.t, /Next on the calendar/); assert.ok(cal.gap < 20, "gap " + cal.gap); assert.equal(cal.line + cal.pad, 0); assert.ok(cal.mainW > cal.listW * 1.4 && cal.brief, "a clear desk leads with the work; the narrow column holds the calendar and the briefing"); assert.deepEqual(p.errs, []);
   });
 });

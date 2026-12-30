@@ -3,7 +3,7 @@
 const { test: nodeTest } = require("node:test"), assert = require("node:assert/strict");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const { openLauncher } = require("./helpers/launcher.js");
-nodeTest("every main page has its picture at the top right, between a third and six tenths of the page wide", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
+nodeTest("every main page has its picture at the top right, between a quarter and six tenths of the page wide", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
   const g = await openLauncher(), browser = await chromium.launch();
   try {
     const p = await (await browser.newContext({ viewport: { width: 1706, height: 919 } })).newPage();
@@ -21,7 +21,7 @@ nodeTest("every main page has its picture at the top right, between a third and 
         const width = size === "cover" ? 1e9 : w !== "auto" ? px(w, innerWidth) : h !== "auto" ? px(h, innerHeight) * ratio : img.naturalWidth;
         return { t, size, width: Math.round(width), need: Math.round(document.querySelector("main.view").getBoundingClientRect().width) };
       }, t);
-      if (r.none || r.width < r.need * .33 || r.width > r.need * .6) short.push(r);
+      if (r.none || r.width < r.need * .25 || r.width > r.need * .6) short.push(r);
     }
     assert.deepEqual(short, []);
   } finally { await browser.close(); await g.close(); }

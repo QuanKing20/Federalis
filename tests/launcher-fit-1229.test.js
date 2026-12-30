@@ -44,7 +44,7 @@ test("launcher: every page fits the window at laptop sizes and Windows scaling o
     // the six leaders on People are all inside the window; from 900 px up they open the list instead of standing in a row above it
     for (const [w, h] of [[890, 800], [860, 640], [800, 615]]) {
       await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(300);
-      const L = await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps")].map(e => { const r = e.getBoundingClientRect(); return { r: Math.round(r.right), n: (e.querySelector("b") || {}).textContent }; }));
+      const L = await p.evaluate(() => [...document.querySelectorAll(".r80-row")].slice(0, 6).map(e => { const r = e.getBoundingClientRect(); return { r: Math.round(r.right), n: (e.querySelector("b") || {}).textContent }; }) /* the list itself opens with the leaders; the strip above it repeated them */);
       assert.ok(L.length >= 6, "six leaders at " + w); assert.ok(L.every(x => x.r > 0 && x.r <= w && x.n), "every leader and name inside the window at " + w + ": " + JSON.stringify(L));
     }
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
