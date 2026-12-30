@@ -414,6 +414,9 @@ test("Elections: with five plans every Choose button is in the first view of a w
   try {
     const p = await open(b, game, "office", 4, 1706, 919); await go(p, "Elections");
     const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top, B = [...document.querySelectorAll(".camp-plan>button")].slice(0, 5).map(e => e.getBoundingClientRect()); return { n: document.querySelector(".career-tasks").dataset.n, bar, low: Math.max(...B.map(q => q.bottom)), high: Math.min(...B.map(q => q.bottom)), wide: [...document.querySelectorAll(".camp-plan")].slice(0, 5).every(e => e.scrollWidth <= e.clientWidth + 1) }; });
-    assert.equal(r.n, "5"); assert.ok(r.low <= r.bar, `${r.low} below the bar at ${r.bar}`); assert.ok(r.low - r.high < 2, "the buttons stand on one line"); assert.ok(r.wide); assert.deepEqual(p.errs, []);
+    assert.equal(r.n, "5"); assert.ok(r.low <= r.bar, `${r.low} below the bar at ${r.bar}`); assert.ok(r.low - r.high < 2, "the buttons stand on one line"); assert.ok(r.wide);
+    // where one row would run under the bottom bar, the first three plans stay in full view
+    for (const [w, h] of [[1600, 900], [1600, 918], [1920, 1080]]) { await p.setViewportSize({ width: w, height: h }); await go(p, "Elections"); const s = await p.evaluate(() => [Math.max(...[...document.querySelectorAll(".camp-plan>button")].slice(0, 3).map(e => e.getBoundingClientRect().bottom)), document.querySelector("#bar").getBoundingClientRect().top]); assert.ok(s[0] <= s[1], `${w}x${h}: ${s}`); }
+    const say = await p.evaluate(() => { for (let i = 0; i < 8 && filingOpen(); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; G.camp = null; G.run = "none"; return rkNext(); }); assert.match(say, /Filing for 2028 has closed\.<\/h2>/); assert.doesNotMatch(say, /Until then/); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
