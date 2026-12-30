@@ -8,7 +8,10 @@ How far a President's approval moves in general is set by the campaigns work (`P
 - Gallup calls the early good months a "honeymoon": https://www.upi.com/Top_News/US/2018/01/22/Poll-Trumps-first-year-job-approval-10-points-lower-than-predecessors/2101516662164/ (read in a search summary only).
 - Crises abroad raised approval by 5 to 7 points in earlier research, and not for long; newer work finds a weaker effect: https://en.wikipedia.org/wiki/Rally_%27round_the_flag_effect (read in a search summary only).
 
+- A new law hardly moves it. Gallup, before and after the signing, opened 2026-12-30: Affordable Care Act (March 23, 2010) 48 to 49 (https://www.presidency.ucsb.edu/statistics/data/barack-obama-public-approval ); infrastructure law (November 15, 2021) 42 to 43, Inflation Reduction Act (August 16, 2022) 44 to 42 a month later, after 38 in July (https://www.presidency.ucsb.edu/statistics/data/joseph-r-biden-public-approval ); Reagan's 1981 budget 59 to 58 and tax cut 56 to 60; Clinton's 1993 budget 44 to 47; Bush's 2001 tax cut 55 to 52 (https://brendan-nyhan.com/blog/2009/11/false-hopes-on-obama-approval/ , which finds no lift after any of the last three Presidents' bills).
+
 ## Rules in the game
+- A President's own law, and the platform promise it keeps, count a quarter of what they do for a governor or a member (`PRESLAW`, congress.js), before the multiplier: about 1.5 points for an ordinary popular law and .6 for the promise. Until 2026-12-30 one modest health law gave 9 points at once. Test: `tests/president-laws-approval-1230.test.js`.
 - A new President gets 3 points of goodwill that halve every three quarters. With the multiplier that is 6, so a President with no other record starts at 56, the real average.
 - A crisis abroad adds 1.05 for each unit of severity, 2.1 at most, halving every two quarters. With the multiplier that is at most about 4.
 
@@ -21,3 +24,5 @@ The first figures here (53 of 72, 31 of 72, 84 of 144 and 103 of 144) came from 
 - The size of each loss is fitted to that win rate. It does not come from a source.
 - The sizes are game figures chosen to land near these averages.
 - Every new President gets the same goodwill. A second term gets none.
+- A law is still worth a little more than the average of the real cases (about 1 point), so signing something people want is noticed.
+- A law that raises taxes on most households keeps its full cost for a President; none of the cases above is one.
