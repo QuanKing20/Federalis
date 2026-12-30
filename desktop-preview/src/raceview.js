@@ -269,7 +269,7 @@ function rkPlansFirst(d){const b=campaignBriefH(d.C,d.pwhy,d.gp,1),ops=rkOps(d);
 function rkA(d){
  const {C}=d;if(!d.inR)return rkOut(d);
  const ph=d.ph,F=rkForcesH(d);
- return`<div class="rk-phase"><header class="rk-bar-head"><div><small>${esc(rkRaceName(C))}${d.pr?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary&&nomSure(C)?"Nobody is running against you for the nomination":d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
+ return`<div class="rk-phase"><header class="rk-bar-head"><div><small>${esc(rkRaceName(C))}${d.pr&&!nomSure(C)/* the headline says so then */?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary&&nomSure(C)?"Nobody is running against you for the nomination":d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
  ${rkTrack(d)}</div>
  ${rkVsShown()?"":precinctMatch(d)}
  ${rkPlansFirst(d)}

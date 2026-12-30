@@ -18,3 +18,11 @@ test("a chamber held by the other party is said to be against you over party, no
   for (const [st, sd] of [["OH", 80], ["FL", 80]]) { const g = newGame(st, "D", sd); g.run('render=function(){};G.off=1;syncSeat();setExec("gov",G.me);while(G.n.q%4)G.n.q++;G.ex.bd={};G.ex.bud={};bOpen()');
     const L = J(g, 'Object.entries(bTally().ch).filter(([c,x])=>!x.ok&&G.ld[c].maj!=="D").map(([c])=>bWhy(c))'); assert.ok(L.length, st); assert.ok(L.every(w => w && w.key === "Party"), st + " " + JSON.stringify(L)); }
 });
+
+test("a budget that an older career left open gets its result before the new one is opened", () => {
+  const { newGame } = require("./desktop-hourly-harness.js"), g = newGame("OH", "D", 12);
+  g.run('render=function(){};startFresh();newGame({st:"OH",pt:"D",sd:12,nm:"Dana W",age:44,start:"office"});G.intro=0;setExec("gov",G.me,"defeated");G.me.tm=1;G.off=1;syncSeat();G.n.q=8;G.ex.bd={};G.ex.bud={l:"S",fy:2029,req:Object.fromEntries(BAREA.map(k=>[k,2])),st:"draft",rd:0,tally:null,dem:[]};G.inbox=[];post("exec",{key:"bud2029",sub:"bud",tab:"Executive",t:"Budget season: FY2029",body:"x",opts:[{id:"go",l:"Open"}]});bOpen()');
+  assert.equal(g.run("G.ex.bud.fy+G.ex.bud.st"), "2030draft");
+  assert.match(g.run('G.inbox.find(i=>i.key=="bud2029").res'), /budget|passed/i, "the old card says how it ended"); assert.equal(g.run('G.inbox.find(i=>i.key=="bud2029").st'), "done"); assert.equal(g.run('G.inbox.find(i=>i.key=="bud2030").st'), "open");
+  g.run("bOpen()"); assert.equal(g.run("G.ex.bud.fy"), 2030);
+});

@@ -601,7 +601,7 @@ function sessLate(lvl){const[len,off]=sessCfg({lvl}),q=G.n.q,E=(Math.floor((q-of
 function sessEnded(b){if(b.qn==null)return false;const[len,off]=sessCfg(b);if(Math.floor((b.qn-off)/len)>=Math.floor((G.n.q-off)/len))return false;if(len==8)return true;if(sessHd(b))return false;return G.n.q-(b.lm==null?b.qn:b.lm)>=2}
 // The last year of a two-year legislature: say when the clock stops, and what is still ahead of the bill.
 function sessNote(b){if(b.qn==null||sessCfg(b)[0]!=8||!["committee","calendar","conference"].includes(b.st))return"";const n=sessLeft(b);if(n>4)return"";const o=oth(b.org),f=b.lvl=="F";
- const todo=b.st!="conference"&&b.ch==b.org&&o&&members(o).length?n>1?` The ${CHN[o]} still has to act, and a bill people press for moves sooner.`:` The ${CHN[o]} still has to act.`:"";
+ const todo=n>1&&b.st!="conference"&&b.ch==b.org&&o&&members(o).length?` The ${CHN[o]} still has to act, and a bill people press for moves sooner.`:"";
  return`${n==1?"This is the last quarter":`${n} quarters are left`}: ${f?"this Congress":"the legislature"} ends when ${qlab(G.n.q+n)} begins, and a bill that is not law by then starts again.${todo}`}
 function sessMark(b){const k=b.ch+"|"+b.st+"|"+Object.keys(b.pass||{}).length+"|"+(b.sched?1:0);if(b.ps==null){b.ps=k;return}if(b.ps!==k){b.ps=k;b.lm=G.n.q}}
 const sessName=b=>b.lvl=="F"?"Congress":"legislative session";
@@ -611,6 +611,17 @@ const sessName=b=>b.lvl=="F"?"Congress":"legislative session";
 function dyingCheck(b){if(b.sp.id!=0||b.req||b.st!="committee"||b.dn||!(b.age>=2)||dieIn(b)>3||typeof dyingNote!="function")return;
  if(b.hn?b.hnq===G.n.q:b.hd)return;const C=cmte(b.ch,b.cm);dyingNote(b,who(C.chair),C)}
 const dieIn=b=>b.hn&&(b.qn==null||sessCfg(b)[0]!=8)?Math.max(1,9-(b.age||0)):Math.min(sessLeft(b),Math.max(1,9-(b.age||0)));
+// how long a bill waiting for the floor has: nine quarters on the calendar, or the end of a two-year legislature if that is sooner
+const floorLeft=b=>Math.min(b.qn!=null&&sessCfg(b)[0]==8?sessLeft(b):9,Math.max(1,9-(b.cal||0)));
+// the same answer in every letter: "in about 5 quarters", "in 2 quarters, when the legislature ends" or "when this quarter ends"
+const dieSay=(b,n)=>{const two=sessCfg(b)[0]==8,end=b.qn!=null&&sessLeft(b)<=n&&(two||b.st=="committee"&&!b.hn),X=b.lvl=="F"?"this Congress":two?"the legislature":"the legislative session";return n<=1?`when this quarter ends${end?`, because ${X} ends too`:""}`:end?`in ${n} quarters, when ${X} ends`:`in about ${n} quarters`};
+// One letter for each of the player's own bills that is still open in the last two quarters of a two-year legislature, wherever it stands. A card that already gives the date is not said twice.
+function sessWarn(b){if(b.sp.id!==0||b.req||b.sw||b.qn==null||sessCfg(b)[0]!=8||!["committee","calendar","conference"].includes(b.st))return null;const n=sessLeft(b);if(n>2||n==2&&(G.inbox||[]).some(i=>i.bill===b.id&&i.st=="open"&&/^(ch|ci|cx|cc|fs)\d/.test(i.key||"")))return null;b.sw=1;
+ const c=CHN[b.ch],C=cmte(b.ch,b.cm),L=b.st=="committee"?who(C&&C.chair):b.st=="calendar"?who((G.ld[b.ch]||{}).lead):null,m=L&&!L.P?L:null,X=b.lvl=="F"?"This Congress":"The legislature",o=oth(b.org),
+  at=b.st=="conference"?"The two chambers have not settled their versions.":b.st=="calendar"?`It is waiting for a floor vote in the ${c}.`:`It is in the ${(C||{nm:"committee"}).nm} Committee of the ${c}${b.hn?"":b.hd?`, and its hearing is set for ${qlab(b.hd)}`:" and has had no hearing"}.`,two=b.st!="conference"&&b.ch==b.org&&o&&members(o).length?` The ${CHN[o]} has not acted on it either.`:"";
+ return post("chair",{key:"sw"+b.id,sub:"sesswarn",tag:"Your bill",...(m?{mid:m.id}:{}),bill:b.id,ch:b.ch,pri:2,dl:1,t:n==1?`“${b.t}” dies when this quarter ends`:`“${b.t}” has two quarters left`,
+  body:`${at}${two} ${X} ends when ${qlab(G.n.q+n)} begins, and every bill that is not yet law dies then. ${n==1?`Nothing more can happen to it before that. You can file it again in ${qlab(G.n.q+1)}, with two full years ahead of it.`:"What still has to happen must happen when this quarter ends."}`,
+  why:n==1?"A bill that dies this way is not a defeat: most bills in a legislature end like this, and the strong ones come back.":"In the last weeks leaders take up the bills people press for, first of all those that one chamber has already passed.",opts:[...(m&&n>1?[{id:"talk",l:`Meet ${m.nm}`}]:[]),{id:"ok",l:"Noted"}]})}
 // A hearing and the committee vote can fall in one quarter. The card that says "markup is next" is then about something already settled.
 function objPast(b){if(b.st=="committee"||b.sp.id!==0)return;for(const i of G.inbox||[])if(i.st==="open"&&i.key==="obj"+b.id){i.st="expired";i.end=G.n.q;i.res=b.st=="calendar"?"The committee has already reported the bill.":"The committee has already voted."}}
 // ---- how fast a bill moves (docs/research/bill-pace.md). A quarter is thirteen weeks: a bill the committee has just reported reaches the floor the same quarter when the leader wants it and there is floor time left (a bill of the player's only if they have pressed it; a bill a player President or governor asked for keeps its quarter on the calendar, because that is when they can count votes and lobby), and an executive
@@ -633,7 +644,7 @@ function procTick(){G.slots={};G.fused={};G.cv=null; /* a meeting belongs to the
  for(const b of [...G.bills]){sessMark(b);if(sessOver(b)){kill(b,b.ch,`The ${sessName(b)} ended before the bill became law: ${sessWhere(b)}. It must be filed again.`);continue}
   if(b.st=="committee"){b.age++;stepCommittee(b);dyingCheck(b);objPast(b)}else if(b.st=="calendar"){if(b.sched)floor(b);else if(b.fv&&b.fv>G.n.q){}else{b.cal++;if(b.cal==1||b.cal==5)log(b,b.ch,"calendar",`${b.fv?"Taken off the floor schedule":"Not scheduled"}: ${leaderWhy(b)}`);if(b.cal==1&&b.idle&&typeof calendarNote=="function")calendarNote(b);if(b.cal>8)kill(b,b.ch,`Never reached the floor: ${leaderWhy(b)}`)}}
   else if(b.st=="conference")conference(b);else if(b.st=="exec")execStep(b)}
- procSame();delete G.fused;
+ procSame();for(const b of G.bills)sessWarn(b);delete G.fused;
  mergeTwins()
  pruneOtherStateLaws()
  const keep=[];for(const b of G.bills){if(b.st=="dead"||b.st=="law"){delete b.ver;G.done.unshift(b)}else keep.push(b)}G.bills=keep;for(const b of G.done.slice(60))G.arch.unshift(slimB(b));G.done=G.done.slice(0,60);if(G.arch.length>800)G.arch.length=800;

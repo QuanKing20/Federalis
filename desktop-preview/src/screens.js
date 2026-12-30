@@ -61,7 +61,7 @@ function pathOf(b){const ch=b.ch,C=b.cm&&G.cm[ch]?cmte(ch,b.cm):null,P=b.ver[ch]
    else nx.push(me&&ld&&ld.lead!=0&&who(ld.lead)?`You have the votes. ${pressOK(b)||(b.att||0)>=.3?`${who(ld.lead).nm} knows you want a vote and decides next quarter, so you can leave it there.`:`Talk to ${who(ld.lead).nm} and ask for a vote.`} If the leadership stalls, a discharge petition can force one.`:"You have the votes. The leader should schedule it soon.")}}
  else if(b.st=="exec")nx.push(`It has passed both chambers and awaits the ${b.lvl=="F"?"President":"Governor"}’s signature.`);
  else if(b.st=="conference")nx.push("The chambers passed different versions. A conference committee will reconcile them; there is little left for you to do but keep your promises.");
- const end=sessNote(b);if(end)L.push(end);
+ const end=sessNote(b);if(end)L.push(end);if(end&&sessLeft(b)===1){nx.length=0;nx.push(`None before the ${b.lvl=="F"?"Congress":"legislature"} ends. You can file it again in ${qlab(G.n.q+1)}.`)}
  return{L,nx}}
 function pathH(b){if(!(b.st=="committee"||b.st=="calendar"||b.st=="exec"||b.st=="conference"))return"";let r;try{r=pathOf(b)}catch(e){return""}
  return`<div class="path">${r.L.length?`<small class="pk">Where it stands</small>${r.L.map(t=>`<div>${esc(t)}</div>`).join("")}`:""}${r.nx.length?`<small class="pk">Next step</small>${r.nx.map(t=>`<div class="nx">${esc(t)}</div>`).join("")}`:""}</div>`}

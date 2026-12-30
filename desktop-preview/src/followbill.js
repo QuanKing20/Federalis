@@ -213,9 +213,9 @@ function fbAct(it,oid){if(it.sub=="fbprice")return fbPriceAct(it,oid);if(it.sub=
 // A bill with the votes that the other chamber's leader has not scheduled, because nobody is pressing for it: the player can press now or let the session clock run.
 function fbStallCheck(b){if(b.st!="calendar"||b.ch==b.org||fbSet(b)||!fbNews(b)||b.fbq6||!(b.idle||b.cal>=1)||G.off<0)return;const o=b.ch,L=G.ld[o]&&who(G.ld[o].lead);if(!L||L.P)return;
  const w=fbCount(b,o);if(w.y<w.need-4)return; // a bill that cannot pass is the loss warning, not this
- b.fbq6=1;const left=Math.max(1,9-(b.cal||0));
+ b.fbq6=1;
  post("chair",{key:"fs"+b.id,sub:"fbstall",tag:"Your bill",mid:L.id,bill:b.id,ch:o,pri:11,dl:2,t:`${fbNm(L,o)} has not scheduled “${b.t}”`,
-  body:`“${b.t}” ${w.y>=w.need?`has the votes (${w.y} Yea, ${w.need} needed)`:`has ${w.y} of the ${w.need} ${CHN[o]} votes it needs`}, but ${fbNm(L,o)} (${L.p}) sets the calendar and has not put it on. Nobody has pressed for it lately. It dies after about ${left} more quarter${left==1?"":"s"} on the calendar.`,
+  body:`“${b.t}” ${w.y>=w.need?`has the votes (${w.y} Yea, ${w.need} needed)`:`has ${w.y} of the ${w.need} ${CHN[o]} votes it needs`}, but ${fbNm(L,o)} (${L.p}) sets the calendar and has not put it on. Nobody has pressed for it lately. It dies ${dieSay(b,floorLeft(b))}.`,
   why:"A leader schedules the bills that members are asking about. Pressing costs a schedule slot and gets you an answer: a date, what it would take, a price, or a no.",
   opts:[{id:"fbpress",l:`Press ${fbNm(L,o)} for a vote (1 slot)`},{id:"talk",l:`Meet ${fbNm(L,o)} first (1 slot)`},{id:"fbwait",l:"Let it wait"}]})}
 // What the other chamber's leader answers when pressed. It reads the same facts schedule() (congress.js) decides on, so the answer is what will happen:
@@ -235,7 +235,7 @@ function fbPressAct(it){const b=G.bills.find(x=>x.id==it.bill);if(!b||b.st!="cal
  b.idle=0;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;b.lda=A.k+(A.n||"");log(b,b.ch,"press",`The sponsor pressed ${nm} to schedule the bill.`);remember(L,"note",0,"you pressed them to schedule your bill",b.id);
  const count=`${A.w.yf} Yea, ${A.w.nf} Nay, ${A.w.u} undecided; ${A.w.need} needed`;
  if(A.k=="date"){const d=fbSetVote(b,L);return`${nm} gave you a date: the ${CHN[b.ch]} takes up ${q} in ${d}, when this quarter ends. ${A.w.yf>=A.w.need?`It has the votes today: ${count}.`:`It does not have the votes in hand yet: ${count}. Use the quarter to win them.`}`}
- if(A.k=="no"){const left=Math.max(1,9-(b.cal||0));return`${nm} said no: “I am against it, and I set the calendar.” ${fbOver(A)||`Unless ${L.nm} or the text changes, or ${b.ch=="USH"?"a majority signs a discharge petition":"three fifths of the members come around"}, it dies in about ${nn(left,"quarter")}.`}`}
+ if(A.k=="no"){return`${nm} said no: “I am against it, and I set the calendar.” ${fbOver(A)||`Unless ${L.nm} or the text changes, or ${b.ch=="USH"?"a majority signs a discharge petition":"three fifths of the members come around"}, it dies ${dieSay(b,floorLeft(b))}.`}`}
  b.ldw=L.id;const need=`Only ${A.yes} of the ${A.tot} members of ${L.nm}’s own party there back it. ${A.n==1?"One more":`${A.n} more`} and ${nm} calls it up, without being asked again.${A.near.length?` The closest: ${A.near.map(m=>fbNm(m,b.ch)).join(" and ")}.`:""}${fbOver(A)?" "+fbOver(A):""}`;
  if(A.k=="price"){post("chair",{key:"fp"+b.id,sub:"fbprice",tag:"Your bill",mid:L.id,bill:b.id,ch:b.ch,pri:12,dl:1,t:`${nm} will call up ${q} for a favor`,
    body:`${q} looks likely to pass (${count}), but most of ${L.nm}’s party is not for it. ${nm} will spend that credit if you owe a vote on a bill ${L.nm} brings you later. ${need}`,
