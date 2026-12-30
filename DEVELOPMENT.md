@@ -104,6 +104,15 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Each is drawn by hand in flat shapes after a real place (`tools/scenes/draw.js`, `draw-rooms.js`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
 - **Economy** no longer says "the highest in 1 quarters" in the first year of figures.
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
+## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
+
+- People: `showFile` in ch80.js is the one place that brings an opened file into view. Rows, cards, leaders, the ledger and "Read ...'s file" all end there; `goBack` puts what was pressed back at the height on the screen where it was pressed. Rows far down get their true height only when seen, so compare places on the screen, not scroll numbers.
+- The page heading (`.scene > .cap`) lay over the buttons at the right end of its strip at 960 and narrower and took every press. It no longer catches presses.
+- President's primary: the race calendar lay over "How sure is this?"; the "Raise money" card's second column ran off the card. The cost is now one line under the gain.
+- Answers with the keyboard: `chxFill` keeps the focused answer where it is while the cards above fill in (a slow computer pushed it under the top bar; the online run found it).
+- Office in small windows: Sign and Veto follow the votes, and under 900 px the open matter comes before the list of what waits (no sideways list: `launcher-fit-1229` forbids cut cards).
+- Tests: `launcher-buttons-free-1230` asks, for four kinds of player at five sizes, what lies at the middle of every button in the first view of every page. Pictures and Playwright's own click both miss a covered button (its click scrolls first), so use `mouse.click` at the place.
+
 **SECOND FULL CHECK OF THE STAGE PAGES (12-30).**
 - People: the headline is a whole true sentence for every memory in the game (`stgMem`, stage.js). A new memory text needs a pattern there or it falls back to a plain one; tests/people-headline-1230.test.js reads every `remember()` text in the source.
 - Laws: `felt(L)` (chamber-ch67.js) says what a law comes to for one household, by plain multiplication, and never for money that was not added. A law a court struck down is headed so, even while its case goes on.

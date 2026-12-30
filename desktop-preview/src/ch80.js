@@ -349,6 +349,9 @@
         dr.hidden = false;
         if (hint) hint.hidden = true;
         slot.dataset.mode = "drawer"; slot.dataset.r80Sel = String(sm.id); release();
+        // A press that redrew the page (a card, a leader) lands here: once the page has settled, bring the file into view.
+        if (S.seen !== sm.id) { const id3 = sm.id, /* the page is short while it is redrawn, so the place is the one at the press */ from = pressedAt && Date.now() - pressedAt.t < 1500 ? pressedAt.y : S.scrollY != null ? S.scrollY : placeNow(); requestAnimationFrame(() => { const w = document.querySelector("main.view[data-screen='People'] .r80-ws"), sl = w && w.querySelector('[data-r80-dyn="doss"]'); if (sl && sl.dataset.r80Sel === String(id3) && sl.querySelector(".drawer")) showFile(w, sl, from); }); }
+        S.seen = sm.id;
       } else {
         if (hint) hint.hidden = false;
         slot.dataset.mode = "empty"; delete slot.dataset.r80Sel;
@@ -358,7 +361,7 @@
       if(gl)gl.remove();
       if (dr) { dr.classList.remove("drawer"); dr.classList.add("r80-drawer-parked"); dr.hidden = true; }
       if (hint) hint.hidden = false;
-      slot.dataset.mode = "empty"; delete slot.dataset.r80Sel;
+      slot.dataset.mode = "empty"; delete slot.dataset.r80Sel; S.seen = null; S.back = null;
     }
     // Put the roster back where the player opened the dossier once the rows exist; restoring the
     // scroll before the fresh mount clamps it to the short empty view.
@@ -381,6 +384,42 @@
     PPF = "all"; PRF = "all"; PSORT = "role"; PQ = ""; S.hist = "all"; S.grp = { k: "all", id: null };
     for (const [sel, v] of [["#people-search", ""], ["#people-party", "all"], ["#people-trust", "all"], ["#people-sort", "role"]]) { const c = ws.querySelector(sel); if (c && c.value !== v) c.value = v; }
   }
+  const pageBox = () => typeof appMain === "function" ? appMain() : document.querySelector(".shell > .main");
+  const placeNow = () => { const am = pageBox(); return am ? am.scrollTop : 0; };
+  // What the player pressed last, so that closing a file can give the keyboard back to a card or a leader as well as to a row.
+  let pressed = "", pressedAt = null;
+  document.addEventListener("click", e => { const b = e.target && e.target.closest && e.target.closest("main.view[data-screen='People'] button"); if (b && !b.closest(".drawer")) { pressed = b.getAttribute("onclick") || ""; pressedAt = { y: placeNow(), t: Date.now(), row: b.dataset.r80Row || "", top: b.getBoundingClientRect().top }; } }, true);
+  /* Every way of opening a file (a row, a card, the coalition circle, a leader, "Read ...'s file") ends here: the file must start in view.
+     Beside the list it sticks under the top bar (ui4.css), so the page moves only when the file starts too low to be read, or above the bar.
+     The place the player came from is kept until the file is closed. */
+  function showFile(ws, slot, from) {
+    const am = pageBox(), side = slot.closest(".r80-doss") || slot, bar = document.querySelector(".top.dossier-ribbon");
+    if (S.back == null) { S.back = from; S.op = pressed; S.from = pressedAt && Date.now() - pressedAt.t < 1500 ? pressedAt : null; }
+    side.scrollTop = 0;
+    const box = side.getBoundingClientRect(), top = (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + 10;
+    if (am && box.height && (box.top < top - 2 || box.top > top + (am.clientHeight < 780 ? 60 : am.clientHeight * .3))) am.scrollTop += box.top - top;
+    S.at = am ? am.scrollTop : 0;
+  }
+  // Closing goes back to where the file was opened, unless the player has moved along the list beside it since then. Answers whether it moved.
+  function goBack(ws) {
+    const am = pageBox(), back = S.back, at = S.at, op = S.op; S.back = null; S.op = "";
+    if (!am || back == null) return false;
+    const list = ws.querySelector(".r80-main"), side = ws.querySelector(".r80-doss"), one = list && side && list.getBoundingClientRect().left < side.getBoundingClientRect().left + 20 && list.getBoundingClientRect().right > side.getBoundingClientRect().left + 20;
+    if (!one && Math.abs(am.scrollTop - at) > 4) return false;
+    // The page may have become shorter or longer meanwhile (far rows get their true height only when they are seen), so what was pressed
+    // goes back to the height on the screen where it was pressed.
+    const f = S.from, all = () => [...document.querySelectorAll("main.view[data-screen='People'] button")].filter(e => e.offsetWidth && !e.closest(".drawer"));
+    const it = () => f && (f.row ? ws.querySelector(`[data-r80-row="${f.row}"]`) : op && all().filter(e => e.getAttribute("onclick") === op).sort((x, y) => Math.abs(x.getBoundingClientRect().top - f.top) - Math.abs(y.getBoundingClientRect().top - f.top))[0]);
+    const put = e => { if (e && e.isConnected) am.scrollTop += e.getBoundingClientRect().top - f.top; };
+    am.scrollTop = back; const e0 = it(); put(e0);
+    if (e0) {
+      e0.focus({ preventScroll: true });
+      // Rows above settle over the next moments; hold the place until then, or until the player moves.
+      let own = 0; const mine = () => { own = 1; }, EV = ["wheel", "keydown", "pointerdown", "touchstart"]; EV.forEach(t => window.addEventListener(t, mine, { passive: true, once: true }));
+      const again = () => { if (!own && PRO == null) put(e0); }; requestAnimationFrame(again); [40, 100, 200, 300].forEach(t => setTimeout(again, t)); setTimeout(() => EV.forEach(t => window.removeEventListener(t, mine)), 320);
+    }
+    return true;
+  }
   /* Close the pinned dossier in place: clear PRO and remove the drawer without render(), so the
      roster keeps its scroll position, rows and focus. Sync the desk signature so the next tick
      is a no-op instead of rebuilding the list. */
@@ -402,13 +441,13 @@
     const gl = slot.querySelector(":scope > .r80-glance");
     if (gl) gl.hidden = true;
     hint.hidden = false;
-    delete slot.dataset.r80Sel; slot.dataset.mode = "empty";
+    delete slot.dataset.r80Sel; slot.dataset.mode = "empty"; S.seen = null;
     const d = results();
     ws.querySelectorAll(".r80-row.on").forEach(r => { r.classList.remove("on"); r.setAttribute("aria-pressed", "false"); });
     release();
     ws.dataset.r80Sig = sigOf(d, null);
-    // Closing gives the player their place in the list back.
-    if (b) { const r = b.getBoundingClientRect(), am = typeof appMain === "function" ? appMain() : null; if (am && (r.bottom < 60 || r.top > am.clientHeight - 60)) b.scrollIntoView({ block: "center" }); }
+    // Closing gives the player their place back.
+    if (!goBack(ws) && b) { const r = b.getBoundingClientRect(), am = typeof appMain === "function" ? appMain() : null; if (am && (r.bottom < 60 || r.top > am.clientHeight - 60)) b.scrollIntoView({ block: "center" }); }
   }
   /* Open or change the pinned dossier in place: build the same drawer and glance, mark the row
      and focus it without rebuilding the screen or the roster. */
@@ -416,7 +455,8 @@
     const id2 = Number(id), m = who(id2);
     const slot = ws && ws.querySelector('[data-r80-dyn="doss"]'), hint = slot && slot.querySelector(".r80-nodoss");
     if (!m || !slot || !hint) { openPro(id); return; }
-    if (slot.dataset.r80Sel === String(id2) && slot.querySelector(".drawer")) return;
+    const from = placeNow();
+    if (slot.dataset.r80Sel === String(id2) && slot.querySelector(".drawer")) { showFile(ws, slot, from); return; }
     const d = results(), rb = ws.querySelector(`[data-r80-row="${id2}"]`);
     // Focus the row while layout is clean, before the drawer changes the DOM.
     if (rb) {
@@ -429,16 +469,11 @@
     tpl.innerHTML = `<div class="drawer" role="region" aria-label="Pinned dossier: ${safe(m.nm)}"><button type="button" class="x" aria-label="Close">×</button>${proH(m)}</div>`;
     const dr = tpl.content.firstElementChild;
     const old = slot.querySelector(".drawer, .r80-drawer-parked"); if (old) old.remove();
-    PRO = id2; HLP = 0; MNU = 0;
+    PRO = id2; HLP = 0; MNU = 0; S.seen = id2;
     hint.hidden = true; slot.append(dr);
     attachGlance(slot, dr, m, d.ch);
     slot.dataset.mode = "drawer"; slot.dataset.r80Sel = String(id2);
-    // Beside the list the file sticks under the top bar (ui4.css), so the player keeps their place. It scrolls the page only when the file
-    // starts too low to be read in a low window, or, in one column, when it is anywhere out of view.
-    const am = typeof appMain === "function" ? appMain() : null, side = slot.closest(".r80-doss") || slot, bar = document.querySelector(".top.dossier-ribbon"), list = ws.querySelector(".r80-main");
-    side.scrollTop = 0;
-    const box = side.getBoundingClientRect(), top = (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + 10, one = list && list.getBoundingClientRect().left < box.left + 20 && list.getBoundingClientRect().right > box.left + 20;
-    if (am && box.height && (one ? box.top < top - 2 || box.top > am.clientHeight * .5 : am.clientHeight < 780 && box.top > top + 60)) am.scrollTop += box.top - top;
+    showFile(ws, slot, from);
     release();
     ws.dataset.r80Sig = sigOf(d, id2);
   }

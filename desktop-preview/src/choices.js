@@ -195,7 +195,10 @@ const CXBOX=".chx,.pp-c";/* an answer, or a person to choose */const CXCALM=500;
 const CXSAFE=400,chxBoxes=()=>[...document.querySelectorAll("[data-chx]")].map(e=>e.closest(CXBOX)).filter(e=>e&&e.offsetParent).map(e=>[e,e.getBoundingClientRect()]);
 function chxMoved(B){if(B.some(([e,r])=>Math.abs(e.getBoundingClientRect().top-r.top)>3))CXWAS={t:performance.now(),B}}
 function chxStray(x,y,el){if(!CXWAS||performance.now()-CXWAS.t>CXSAFE)return false;const now=el.closest&&el.closest(CXBOX);if(!now)return false;const w=CXWAS.B.find(([e,r])=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);return!!w&&w[0]!==now}
-function chxFill(L){const by=new Map(),done=[];for(const e of L){const c=chxCard(e);by.has(c)?by.get(c).push(e):by.set(c,[e])}
+// Someone who chooses with the keyboard has no pointer to protect the place: the answer they stand on stays where it is on the screen while the cards above fill in
+// (on a slow computer it slid under the top bar).
+function chxFill(L){const a=document.activeElement,f=a&&a.closest&&a.closest(CXBOX)?a:null,y=f?f.getBoundingClientRect().top:0;chxFill0(L);if(!f||!f.isConnected)return;const d=f.getBoundingClientRect().top-y,m=typeof appMain=="function"?appMain():null;if(m&&Math.abs(d)>1&&y>0&&y<innerHeight)m.scrollTop+=d}
+function chxFill0(L){const by=new Map(),done=[];for(const e of L){const c=chxCard(e);by.has(c)?by.get(c).push(e):by.set(c,[e])}
  for(const E of by.values())if(E.every(e=>chxOut(e.dataset.chx))){const hold=chxKeep(),B=chxBoxes(),H=E.map(e=>e.getBoundingClientRect().height);E.forEach((e,i)=>{e.dataset.done="1";e.classList.remove("chx-r");e.style.minHeight="";if(!hold)done.push(e);e.innerHTML=chxFillH(e.dataset.chx,chxOut(e.dataset.chx),e.dataset.lab)});if(hold)chxHold(E,H);if(hold)chxTight(E,H,B);chxMoved(B);if(hold)chxRelax()}
  chxNote(done)}
 // The held room is a guess, and about a third of rows need more. A row that would push another answer down shows the lines that fit, and the rest when the pointer leaves the answers.

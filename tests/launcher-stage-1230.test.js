@@ -183,7 +183,7 @@ test("two bills to sign stand side by side with both answers in view, and no emp
     const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return { n: document.querySelectorAll(".xg-sheets>.xg-q").length, plates: [...document.querySelectorAll(".xg-sheets .bst-print")].filter(e => e.offsetWidth).length, ans: [...document.querySelectorAll(".xg-sheets button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar) }; });
     assert.ok(r.n >= 2, "this career has two bills to sign"); assert.equal(r.plates, 0); assert.ok(r.ans.length >= 4 && r.ans.slice(0, 4).every(Boolean), JSON.stringify(r));
     await p.setViewportSize({ width: 1138, height: 613 }); await go(p, "Executive");
-    assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true], "in a short window the first bill's answers are in view"); for (const t of await p.evaluate(() => [...document.querySelectorAll(".sgn-d li")].map(e => e.textContent))) assert.match(t, /^(The post of .+ is empty, so |.+[’]s? department can carry it out\.$|.+\. (Expect|Staffing))/, t); assert.deepEqual(p.errs, []);
+    assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true], "in a short window the first bill's answers are in view"); for (const t of await p.evaluate(() => [...document.querySelectorAll(".sgn-d li")].map(e => e.textContent))) assert.match(t, /^(The post of .+ is empty, so |.+[’]s? department (can carry it out\.$|will be slow and uneven; |is short of staff; ))/, t); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
 
@@ -218,5 +218,35 @@ test("Executive at 778x745: the cabinet choice uses the whole panel with three c
       assert.ok(cab && kinds.size >= 3, role + " met " + [...kinds].join("; ")); if (role === "governor") { assert.ok(most >= 6, "many matters at once: " + most); assert.ok([...kinds].some(k => /Supreme Court|justice|court/i.test(k)), [...kinds].join("; ")); assert.ok(sawEm, "the emergency line was on the page"); }
       if (role === "governor") { await p.evaluate(() => { G.inbox = G.inbox.filter(i => i.id < 90000); }); await Q.adv(p, 3); await p.evaluate(() => { G.mm = []; tab = "Executive"; render(); }); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true]); }
       assert.deepEqual(p.errs, []); await p.context().close(); }
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("Office with bills to sign: Sign and Veto begin in view at 1138x613 and 778x745, in a narrow window the open matter comes before the list, no card is cut, and picking the last one shows it", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30966, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1138, 613); await Q.career(p, "governor"); await Q.adv(p, 8); await p.evaluate(() => { G.mm = []; });
+    for (const [w, h] of [[1138, 613], [778, 745]]) {
+      await p.setViewportSize({ width: w, height: h }); await go(p, "Office");
+      const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top, m = document.querySelector("#main-content"); return { over: m.scrollWidth - m.clientWidth, y: [...document.querySelectorAll(".dk-read .sgn-c button")].map(e => Math.round(bar - e.getBoundingClientRect().top)) }; });
+      assert.equal(r.y.length, 2); assert.ok(r.over <= 1 && r.y.every(y => y >= 60), w + ": " + JSON.stringify(r)); }
+    const q = await p.evaluate(() => { const m = document.querySelector("#main-content").getBoundingClientRect(), L = [...document.querySelectorAll(".dk-q")].map(e => e.getBoundingClientRect()); return { n: L.length, cut: L.filter(r => r.left < m.left || r.right > m.right).length, first: document.querySelector(".dk-read").getBoundingClientRect().top < Math.min(...L.map(r => r.top)) }; }); assert.ok(q.n > 3 && !q.cut && q.first, JSON.stringify(q));
+    await p.evaluate(() => { const L = document.querySelectorAll(".dk-q"); L[L.length - 1].click(); }); await p.waitForTimeout(400);
+    const v = await p.evaluate(() => { const r = document.querySelector(".dk-read").getBoundingClientRect(); return [Math.round(r.top), document.querySelector(".top").getBoundingClientRect().bottom, document.querySelector(".dk-q.on") === [...document.querySelectorAll(".dk-q")].pop()]; }); assert.ok(v[0] >= v[1] - 2 && v[0] < 400 && v[2], "the picked matter is in view: " + v); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("Elections: no plan card lets its words run off the card, and the race's steps never touch the line above them", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30967, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const Q = require("../tools/qa/screens/lib.js"); let cards = 0, steps = 0;
+    for (const role of ["president", "legislator"]) { const p = await open(b, game, "office", 0, 1706, 919); await Q.career(p, role); await Q.adv(p, role === "president" ? 3 : 7); await p.evaluate(() => { G.mm = []; QREP = null; });
+      for (const [w, h] of [[1706, 919], [1440, 900], [1280, 720], [1138, 613], [778, 745]]) { await p.setViewportSize({ width: w, height: h }); await go(p, "Elections");
+        const r = await p.evaluate(() => { const bad = []; let c = 0; for (const e of document.querySelectorAll(".camp-plan")) { if (!e.offsetWidth) continue; c++; const box = e.getBoundingClientRect(), k = document.createRange(); for (const x of e.querySelectorAll("*")) for (const n of x.childNodes) { if (n.nodeType !== 3 || !n.nodeValue.trim() || !x.offsetWidth || x.offsetWidth < 3) continue; k.selectNodeContents(n); const t = k.getBoundingClientRect(); if (t.width && t.right > box.right + 1) bad.push(n.nodeValue.trim()); } }
+          const s = document.querySelector(".vs-sure>summary"), f = document.querySelector(".rk-phase"), P = [...document.querySelectorAll(".el-vs .vs-row>*")].filter(x => x.offsetWidth && x.offsetWidth < 260).map(x => x.getBoundingClientRect());
+          if (f && f.offsetWidth) for (const x of f.querySelectorAll("h2,b,small")) { const r = document.createRange(); r.selectNodeContents(x); const t = r.getBoundingClientRect(); if (t.width && P.some(q => t.left < q.right && t.right > q.left && t.top < q.bottom && t.bottom > q.top)) bad.push("on a poster: " + x.textContent); }
+          return { bad, c, gap: s && f && s.offsetWidth && f.offsetWidth ? Math.round(f.getBoundingClientRect().top - s.getBoundingClientRect().bottom) : null }; });
+        cards += r.c; if (r.gap != null) { steps++; assert.ok(r.gap >= 4, `${role} at ${w}: the steps start ${r.gap} px under "How sure is this?"`); } assert.deepEqual(r.bad, [], `${role} at ${w}`); }
+      assert.deepEqual(p.errs, []); await p.close(); }
+    assert.ok(cards >= 10 && steps >= 3, cards + " cards and " + steps + " step lines were looked at");
   } finally { await b.close(); game.server.close(); }
 });
