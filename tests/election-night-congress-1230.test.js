@@ -47,3 +47,9 @@ test("a corruption card says what is alleged, and closes once the official is ou
   assert.ok(!a.opts.some(o => o.id === "call"), "a President does not call on their own secretary from outside"); assert.ok(a.opts.some(o => o.l === `Stand by ${hn} until the facts are in`));
   g.run('STY.cor.act(S0,"fire")'); assert.equal(g.run("STY.cor.ask(S0)"), null);
 });
+
+test("a chamber split evenly is called tied, and the party that leads it is named", () => {
+  const g = newGame("OH", "D", 12), src = require("node:fs").readFileSync("desktop-preview/src/sim.js", "utf8").match(/const one=ch=>\{.*?no change"\}\)\.`\};/)[0];
+  const say = (d, r, maj) => g.run(`(()=>{const R={SS:{t:{D:0,R:2}}},maj0={SS:"${maj}"},o0=G.ld.SS;G.ld.SS={...o0,maj:"${maj}",seats:{D:${d},R:${r}}};try{const PNs=p=>p=="D"?"Democrats":"Republicans";${src};return one("SS")}finally{G.ld.SS=o0}})()`);
+  assert.match(say(25, 25, "R"), /^The .*Senate is tied, 25 to 25, and Republicans lead it \(2 more than before\)\.$/); assert.match(say(20, 30, "R"), /^Republicans keep the .*Senate, 30 to 20/);
+});

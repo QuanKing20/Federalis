@@ -44,7 +44,8 @@ test("in its last year, the player's bill says when time runs out and what is st
   const g = start("PA", "R", 501); g.run('var tid=G.bid++;fileBill(mkB("Bridge Act",parse("Spend $10 million on infrastructure.",h0(),false).P,{id:0,p:G.me.p},h0(),tid),pch(),false);var b=G.bills.find(b=>b.id==tid)');
   const at = q => { g.run(`G.n.q=${q}`); return g.run("pathOf(b).L.join(' ')"); };
   assert.doesNotMatch(at(3), /quarters are left/); assert.match(at(5), /3 quarters are left: the legislature ends when Q1 2029 begins, and a bill that is not law by then starts again\. The State Senate still has to act, and a bill people press for moves sooner/);
-  assert.match(at(7), /This is the last quarter: .+ still has to act\./); g.run('b.st="exec"'); assert.equal(g.run("sessNote(b)"), "");
+  assert.match(at(7), /This is the last quarter: the legislature ends when Q1 2029 begins, and a bill that is not law by then starts again\.$/);
+  assert.deepEqual(J(g, "pathOf(b).nx"), ["None before the legislature ends. You can file it again in Q1 2029."]); g.run('b.st="exec"'); assert.equal(g.run("sessNote(b)"), "");
 });
 test("no card about a bill stays open once the bill is law or dead", () => {
   let laws = 0, seen = 0;
@@ -58,4 +59,22 @@ test("no card about a bill stays open once the bill is law or dead", () => {
     }
   }
   assert.ok(laws > 0 && seen > 10, `${laws} laws, ${seen} cards`);
+});
+
+test("every letter about a stuck bill gives the date the bill really dies", () => {
+  const g = start("OH", "D", 504); g.run('var mk=()=>{const id=G.bid++;fileBill(mkB("Bridge Act",parse("Spend $10 million on infrastructure.",h0(),false).P,{id:0,p:G.me.p},h0(),id),pch(),false);return G.bills.find(b=>b.id==id)}');
+  const body = (q, code) => { g.run(`G.n.q=${q};G.inbox=[]`); return g.run(`(()=>{const b=mk(),C=cmte(b.ch,b.cm),chair=members(b.ch).find(m=>!m.P);${code};return G.inbox.map(i=>i.body).join(" | ")})()`); };
+  for (const [q, want] of [[0, /it dies in 8 quarters, when the legislature ends\./], [4, /it dies in 4 quarters, when the legislature ends\./], [7, /it dies when this quarter ends, because the legislature ends too\./]]) assert.match(body(q, "chairNote(b,chair,C)"), want);
+  for (const [q, want] of [[4, /It dies in 4 quarters, when the legislature ends\./], [7, /It dies when this quarter ends, because the legislature ends too\./]]) assert.match(body(q, 'const s=fbOwn;fbOwn=()=>false;b.st="calendar";b.cal=1;try{calendarNote(b)}finally{fbOwn=s}'), want);
+  assert.match(body(0, 'b.st="calendar";b.cal=3;G.inbox.push({id:1,k:"x",body:dieSay(b,floorLeft(b))})'), /^in about 6 quarters$/, "nine quarters on the calendar can still come first");
+  g.run("G.n.q=7"); assert.equal(g.run('dieSay(...(x=>[x,dieIn(x)])({lvl:"S",st:"committee",age:0,qn:G.n.q}))'), "when this quarter ends, because the legislature ends too");
+  const f = require("node:fs"); for (const x of ["office.js", "followbill.js", "drafting.js"]) assert.doesNotMatch(f.readFileSync("desktop-preview/src/" + x, "utf8"), /left=Math\.max\(1,9-|nine quarters\. Change/, x + " counts nine quarters by itself");
+});
+test("no bill of the player's dies with the legislature unannounced: one letter each, wherever it stands", () => {
+  let died = 0, told = 0; for (const [st, pt, sd] of [["OH", "D", 504], ["PA", "R", 501], ["CA", "D", 505], ["GA", "R", 502], ["MI", "D", 506], ["WI", "R", 507]]) { const g = start(st, pt, sd);
+    for (let q = 0; q < 9; q++) { g.run("if(G.en)enClose();G.mm=[]"); if (q !== 1 && q !== 7 && q < 8) g.run(`if(pch()){const id=G.bid++;fileBill(mkB("Act "+id,parse("Spend $${10 + q * 7} million on ${["infrastructure", "", "housing", "education", "welfare", "housing", "healthcare"][q]}.",h0(),false).P,{id:0,p:G.me.p},h0(),id),pch(),false)}`);
+      if (q === 7) g.run('globalThis.last=G.bills.filter(b=>b.sp.id==0&&["committee","calendar","conference"].includes(b.st)).map(b=>b.id)'); g.run("tick(1)"); }
+    const r = J(g, 'last.filter(id=>G.done.some(b=>b.id==id&&/ended before the bill became law/.test(b.why||""))).map(id=>G.inbox.filter(i=>i.bill==id&&(i.sub=="sesswarn"||/^cx/.test(i.key||""))).map(i=>i.t))');
+    for (const x of r) { died++; assert.ok(x.length >= 1 && x.length <= 2, st + ": " + JSON.stringify(x)); if (x.some(t => /has two quarters left|dies when this quarter ends/.test(t))) told++; } }
+  assert.ok(died >= 6 && told >= 3, `${died} bills died with the legislature, ${told} letters of the new kind`);
 });

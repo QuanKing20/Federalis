@@ -21,7 +21,7 @@ test("a chair who refuses a hearing on the player's bill produces one inbox item
   assert.ok(!r.skip, "the test scenario makes the chair refuse");
   assert.equal(r.n, 1);
   assert.equal(r.mid, true);
-  assert.ok(r.body.includes(r.nm) && /declined to hold a hearing/.test(r.body) && /Their objection/.test(r.body) && /more quarters/.test(r.body));
+  assert.ok(r.body.includes(r.nm) && /declined to hold a hearing/.test(r.body) && /Their objection/.test(r.body) && /it dies in (about )?\d quarters/.test(r.body));
   assert.deepEqual(r.opts, ["talk", "ok"]);
   assert.equal(r.again, 1, "a second refusal does not post a second item");
 });
