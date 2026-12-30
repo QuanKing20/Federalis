@@ -1,0 +1,58 @@
+// The stage: one big subject at the top of a page, one question, and a few large answers, built like the private meeting.
+// Everything here only reads the career: it creates nobody, draws no random number and saves nothing.
+const stgPc = m => m.aff === "I" || m.p === "I" ? "I" : m.p, stgPn = p => p === "D" ? "Democrat" : p === "R" ? "Republican" : "Independent";
+const stgUp = t => { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); };
+// o: {k: page, scene, poster, kick, h, say, facts: [[label, value]], ask, acts: [{t, n, on, main}], foot}; h, say, values, t and n are finished HTML, already escaped by the caller.
+function stgH(o) {
+  const facts = (o.facts || []).filter(f => f && f[1]), acts = (o.acts || []).filter(Boolean);
+  return `<section class="bst bst-${o.k}" aria-label="${esc(o.lab || o.kick || "")}">${o.scene ? scenePaintH(o.scene, "bst-art") : ""}${o.poster || ""}
+  <div class="bst-t">${o.kick ? `<small class="bst-k">${o.kick}</small>` : ""}<h2>${o.h}</h2>${o.say || ""}
+   ${facts.length ? `<dl class="bst-f">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : ""}
+   ${acts.length ? `<div class="bst-a">${o.ask ? `<h3>${o.ask}</h3>` : ""}<div class="bst-c">${acts.map(a => `<button type="button" class="${a.main ? "" : "s"}" onclick="${a.on}"><b>${a.t}</b>${a.n ? `<small>${a.n}</small>` : ""}</button>`).join("")}</div></div>` : ""}${o.foot || ""}</div></section>`;
+}
+// A person as a campaign poster: the picture, and a plate in the party's color with the name.
+const stgPosterH = (m, lines) => `<aside class="bst-p p-${stgPc(m)}"><div class="bst-pic">${portrait(m, 190, "priority")}</div><div class="bst-n"><b>${esc(m.nm)}</b>${lines.filter(Boolean).map(l => `<em>${esc(l)}</em>`).join("")}</div></aside>`;
+
+// The first n sentences of a briefing, and the rest: the stage says the first part large and folds the other away.
+function stgLead(t, n) { const S = String(t || "").match(/[^]*?[.!?](?=\s+[A-Z“]|$)\s*/g) || [String(t || "")]; return [S.slice(0, n).join("").trim(), S.slice(n).join("").trim()]; }
+
+// A picture for a bill or a law, by what it is about (the drawings of the setup pages, printart.js).
+const STG_ART = [[/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr/i, "factory"], [/tax|budget|spend|debt/i, "cpa"], [/wage|business|regulat|job/i, "owner"]];
+function stgPrintH(text, name, line, kind) {
+  const k = kind || (STG_ART.find(x => x[0].test(text)) || [0, "office"])[1];
+  return `<aside class="bst-p bst-print" style="${esc(paVars(G.me && G.me.p))}"><div class="bst-pic">${paArt(k)}</div><div class="bst-n"><b>${esc(name)}</b>${line ? `<em>${esc(line)}</em>` : ""}</div></aside>`;
+}
+
+// The matter being read on the Office desk: who brings it, or a picture of what it is about. Shown where the window has room (stage.css).
+function stgDeskH(x) {
+  if (x.face && x.face !== G.me) return stgPosterH(x.face, [x.k[0] === "s" ? "" : jobSay(x.face)]); // in a story the person's part is told in the text
+  const t = x.tag, k = /campaign/i.test(t) && !/endorse/i.test(x.t) ? "stump" : /interest group|endorse/i.test(t + x.t) ? "organizer" : /constituent|letter/i.test(t) ? "porch" : /budget/i.test(x.t) ? "cpa" : /executive|cabinet|only you|governor/i.test(t) ? "office" : "";
+  return stgPrintH(x.t, x.tag, "", k);
+}
+
+// ---- People: one colleague at a time. The cards under the stage (peopleCoalitionH) choose who stands on it.
+let STGP = null;
+function stgWho(id) {
+  STGP = id; render();
+  const b = document.querySelector(`#main-content .pc-face[data-who="${Number(id)}"]`); if (b) b.focus({ preventScroll: true });
+}
+const stgCoalitionH = (h, id) => h.replace(/class="pc-face" onclick="openPro\((\d+)\)"/g, (x, i) => `class="pc-face" data-who="${i}" aria-pressed="${+i === id}" onclick="stgWho(${i})"`).replace(/<small class="pc-go">Open their file<\/small>/g, "");
+function stgPeopleH(T) {
+  const x = T.find(y => y.id === STGP) || T[0], m = x && who(x.id); if (!m || m.P) return "";
+  const ch = chOf(m), ld = G.ld[ch] || {}, cm = (G.cm[ch] || []).find(c => c.chair === m.id), my = G.me.cit && !G.me.held, exec = G.off === 1 || G.off === 2, first = esc(m.nm.split(" ")[0]);
+  const role = m.id === ld.lead ? LEADN[ch] || "Leader" : m.id === ld.min ? "Minority leader" : cm ? "Chairs " + cm.nm : ((G.cm[ch] || []).filter(c => (c.mem || []).includes(m.id)).map(c => c.nm)[0] || "");
+  const goal = m.obj && m.obj.t ? heT(m, m.obj.t.replace(/^(wants to|hopes to|is determined to)\s+/, "")) : "", rel = relLbl(m).replace(/\s*\(.*\)$/, "");
+  // a title inside a memory reads as a title: Voted for your “Safe Streets Act”.
+  const quoted = t => { const b = [...G.bills, ...(G.done || [])].find(y => y.t && t.includes(" " + y.t)); return b ? t.replace(" " + b.t, " “" + b.t + "”").replace("”.", ".”") : t; };
+  const say = x.q ? /^We should/.test(x.q) ? `<blockquote>“${esc(x.q)}”</blockquote>` : `<p class="bst-say">${esc(quoted(x.q))}</p>` : "";
+  const where = Math.max(2, Math.min(98, 50 + (m.rel || 0) / 2)), n = (m.mem || []).filter(e => e && e.t).length;
+  const claim = /^They are /.test(x.t) ? x.t.replace("They are", m.nm.split(" ")[0] + " is") : x.t === stgUp(rel) ? `${m.nm.split(" ")[0]} is ${rel} toward you` : x.t;
+  const mine = my || exec ? [] : G.bills.filter(b => b.sp && b.sp.id == 0 && !b.req && b.ch === ch), b = mine.find(y => y.id == G.foc) || mine[0], free = (m.rel || 0) >= 30;
+  return stgH({ k: "people", scene: "people-hall", lab: "One person to know", poster: stgPosterH(m, [stgPn(stgPc(m)) + (jobSay(m) ? " · " + jobSay(m) : ""), FNAME(m.fac)]),
+    kick: esc(x.k), h: esc(claim), say,
+    facts: [["In the chamber", esc(role)], ["Where you stand", `<span class="bst-bar" role="img" aria-label="${esc(trustLabel(m.rel || 0))}"><i style="left:${where}%"></i></span><em class="bst-barl"><i>Wary</i><i>Friendly</i></em>${n ? n + (n === 1 ? " dealing" : " dealings") + " so far" : "You have not dealt with each other"}`], ["Wants", esc(stgUp(goal))]],
+    ask: "What do you do?",
+    acts: [b ? { main: 1, t: `Talk about “${proTitle(b.t)}”`, n: free ? `${first} takes your call. No schedule slot.` : "Uses a schedule slot. Their view of the bill can change.", on: `talk(${m.id},${b.id});proMeet(${m.id})` }
+      : !my && !exec && chOf(G.me) === ch ? { main: 1, t: `Write a bill ${first} could back`, n: "You have no bill before this chamber to talk about yet.", on: "tab='Draft';render()" } : null,
+    { main: my || exec || chOf(G.me) !== ch, t: `Read ${first}’s file`, n: "Votes, committees, allies and what they remember of you.", on: `S80open(${m.id})` }] });
+}
