@@ -1,7 +1,7 @@
 // Republic — Milestone 12: main menu, character creation, load screen, settings, keyboard shortcuts, scroll/focus-safe rendering.
 // Classic script; shares the global scope. Everything here is offline and procedural.
 // ---- settings (kept in localStorage "rpsSet"; applied to <body> and CSS variables)
-const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0,pst:"poster"};
+const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,amb:0,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0,pst:"poster"};
 let ST=(()=>{try{return Object.assign({},STD,JSON.parse(localStorage.getItem("rpsSet")||"{}"))}catch(e){return{...STD}}})();
 function stApply(){const d=typeof document!="undefined"?document:null;if(!d||!d.documentElement||!d.documentElement.style||!d.body)return;
  const r=d.documentElement;r.style.setProperty("--ts",ST.ts/100);const w=typeof window!="undefined"&&window.innerWidth||1920,auto=ST.au?Math.max(1,Math.min(1.4,w/1920)):1;const z=+(ST.sc/100*auto).toFixed(3);d.body.style.zoom=z;r.style.setProperty("--z",z);d.body.classList.toggle("rm",!!ST.rm||!ST.fx)}
@@ -342,7 +342,9 @@ function setH(){/* the page address can pick a layout; read it before the lists 
 
  ${setRow("Reduce motion","Turns off all animation and transitions, whatever the setting above.",swc(ST.rm,"stSet('rm',"+(ST.rm?0:1)+")"))}
  ${setRow("Fullscreen","Fill the whole screen (the F key does the same).",`<button class="s" onclick="fsToggle()">Toggle fullscreen</button>`)}</section>
- <section><h3 class="settings-group">Gameplay and notifications</h3>${setRow("Pop-up notices","Show short notices in the corner after actions.",swc(ST.toast,"stSet('toast',"+(ST.toast?0:1)+")"))}
+ <section><h3 class="settings-group">Sound</h3>
+ ${setRow("Chamber ambience","Play quiet crowd sounds while you’re in the Chamber.",swc(ST.amb,"toggleAmbience(this)"))}
+ <h3 class="settings-group">Gameplay and notifications</h3>${setRow("Pop-up notices","Show short notices in the corner after actions.",swc(ST.toast,"stSet('toast',"+(ST.toast?0:1)+")"))}
  ${setRow("Report after advancing","A full report with what changed and what mattered, or just a short notice in the corner.",`<select aria-label="Report after advancing" onchange="stSet('qr',this.value)"><option value="full"${ST.qr!="brief"?" selected":""}>Full report</option><option value="brief"${ST.qr=="brief"?" selected":""}>Short notice</option></select>`)}
  ${setRow("Stop advancing time for","Multi-quarter advances always stop for votes, hearings and elections. Choose how much else interrupts you.",`<select aria-label="Interruptions" onchange="stSet('nt',this.value)"><option value="urgent"${ST.nt=="urgent"?" selected":""}>Only urgent matters</option><option value="all"${ST.nt=="all"?" selected":""}>Any new inbox item</option></select>`)}
  <h3 class="settings-group">Keyboard shortcuts</h3>${SHORT.map(s=>`<div class="setr" style="padding:8px 0"><div><small style="color:var(--tx)">${s[1]}</small></div><div class="ctl" style="min-width:0">${s[0].split(" ").map(k=>/^(or|–)$/.test(k)?k:`<span class="kbd">${k}</span>`).join(" ")}</div></div>`).join("")}</section></div>

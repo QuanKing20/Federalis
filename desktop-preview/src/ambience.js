@@ -30,6 +30,13 @@ function createChamberAmbience(makeMedia) {
     }
   };
 }
+// Update in place to retain keyboard focus in Settings.
+function toggleAmbience(button) {
+  stSet("amb", ST.amb ? 0 : 1, true);
+  button.setAttribute("aria-checked", String(!!ST.amb));
+  button.classList.toggle("on", !!ST.amb);
+  syncChamberAmbience();
+}
 let chamberAmbience = null;
 function syncChamberAmbience() {
   if (typeof Audio !== "function" || typeof document === "undefined") return;
@@ -40,3 +47,9 @@ function syncChamberAmbience() {
   if (chamberAmbience) chamberAmbience.sync(wanted);
 }
 if (typeof module !== "undefined" && module.exports) module.exports = { createChamberAmbience };
+
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("visibilitychange", syncChamberAmbience);
+  window.addEventListener("pagehide", () => chamberAmbience?.sync(false));
+  window.addEventListener("pageshow", syncChamberAmbience);
+}

@@ -284,7 +284,8 @@ function render(){
    }
   }
  }
- restore(s);hdrPad()
+ restore(s);hdrPad();
+ if(typeof syncChamberAmbience==="function")syncChamberAmbience()
 }
 // TECH-FIVE: keep only unchanged shell regions; always regenerate view and dialogs.
 // Fallback on unexpected shell structure, menu/transition or disabled flag.
