@@ -27,5 +27,5 @@ test("an active first-term member of an even district usually wins again, but no
   }
   assert.equal(n, 40);
   // 48 of 80 (60%) measured 2026-12-30; 20 careers alone swing by about 2 either way, so 40 are read
-  assert.ok(won >= 18 && won <= 33, `won ${won} of 40`);
+  assert.ok(won >= 20 && won <= 34, `won ${won} of 40`);
 });
