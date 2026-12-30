@@ -792,7 +792,7 @@ let STGT=[];// the people on the cards at the top of People, for the stage (stag
 let PCSAY={};// what the cards at the top of People say about a person, so the list below says the same
 function peopleCoalitionH(M){
  PCSAY={};STGT=[];
- const dealt=M.filter(m=>(m.mem||[]).length).sort((a,b)=>(b.rel||0)-(a.rel||0)),best=dealt[0],worst=dealt[dealt.length-1],
+ const dealt=M.filter(m=>(m.mem||[]).length).sort((a,b)=>(b.rel||0)-(a.rel||0)),drawn=m=>{try{return pfOn()&&!!pfPick(m)}catch(e){return false}},/* the page opens on this person: of near-equals, one who has a painting */best=dealt.find(m=>(m.rel||0)>0&&(m.rel||0)>=(dealt[0].rel||0)-4&&drawn(m))||dealt[0],worst=dealt[dealt.length-1],
   rivals=M.filter(m=>m.rv),allies=M.filter(m=>m.al!=null),mem=[];
  for(const m of M)for(const e of m.mem||[])if(e.t)mem.push({m,e});
  const last=mem.sort((a,b)=>b.e.q-a.e.q).slice(0,4);
