@@ -27,9 +27,11 @@ test("a citizen's Office measures the signatures and does not show two empty met
   await p.evaluate(() => { oo().org = 5; render(); }); assert.equal((await look()).meters, 2);
 });
 test("Courts: each judge's way of reading a law is on the card, an empty docket is said once, and the cards end level", { skip, timeout: 60000 }, async () => {
-  await career(); await go("Courts");
+  for (const [w, h] of [[1138, 613], [1440, 900], [1706, 919]]) {
+  await p.setViewportSize({ width: w, height: h }); await career(); await go("Courts");
   const r = await p.evaluate(() => ({ how: [...document.querySelectorAll(".jus-how")].filter(e => e.getClientRects().length).map(e => e.textContent), want: benchOf(CTV).filter(Boolean).map(m => METHW[m.me]), dock: !!document.querySelector(".court-docket").getClientRects().length, top: [...document.querySelectorAll(".jus-more")].map(e => Math.round(e.getBoundingClientRect().top)) }));
-  assert.ok(r.how.length >= 5); assert.deepEqual(r.how.sort(), r.want.sort()); assert.equal(r.dock, false); assert.ok(Math.max(...r.top) - Math.min(...r.top) <= 1, "Background lines are level: " + r.top);
+  assert.ok(r.how.length >= 5); assert.deepEqual(r.how.sort(), r.want.sort()); assert.equal(r.dock, false); assert.ok(Math.max(...r.top) - Math.min(...r.top) <= 1, "Background lines are level at " + w + ": " + r.top);
+  }
 });
 test("Drafting: the bill's own sheet, its text included, starts in the first window", { skip, timeout: 60000 }, async () => {
   for (const [w, h] of [[1706, 919], [1440, 900]]) { await p.setViewportSize({ width: w, height: h }); await career(); await go("Draft");
@@ -66,4 +68,16 @@ test("a nominee's strong and weak points stand out in the line, in their own col
     return { t: [...document.querySelectorAll(".office-choice small.m")].map(e => e.textContent), m: [...document.querySelectorAll(".oc-good,.oc-bad")].map(e => ({ t: e.textContent, k: e.className, ratio: (lum("rgb(230, 217, 184)") + .05) / (lum(getComputedStyle(e).color) + .05), one: e.getClientRects().length })) }; });
   assert.equal(r.t.length, 3); const all = r.t.join(" · ").split(" · "); assert.equal(r.m.filter(x => x.k === "oc-bad").length, all.filter(x => /^(thin résumé|ethics questions)$/.test(x)).length); assert.ok(r.m.length >= 2);
   for (const x of r.m) assert.ok(x.ratio >= 4.5, JSON.stringify(x));
+});
+test("both of the President's pages name the building in their picture, and a Governor's buttons are not the color of a warning", { skip, timeout: 60000 }, async () => {
+  await L.career(p, "president"); await go("Office"); assert.match(await p.evaluate(() => document.querySelector("#main-content header, #main-content .office-head").textContent), /The White House/);
+  await go("Executive"); assert.equal(await p.evaluate(() => document.querySelector(".xhero h2").textContent), "The White House");
+  await L.career(p, "governor"); await go("Office");
+  const [r, g, b] = await p.evaluate(() => getComputedStyle([...document.querySelectorAll(".cmd button")].find(e => /Advance a quarter/.test(e.textContent))).backgroundColor.match(/\d+/g).map(Number)); assert.ok(r - g < 35, "not salmon: " + [r, g, b]);
+});
+test("a new bill starts on an empty sheet with a readable example; Analyze then asks for a sentence", { skip, timeout: 60000 }, async () => {
+  await career(); await go("Draft"); const t = p.locator("#tx"); assert.equal(await t.inputValue(), ""); assert.match(await t.getAttribute("placeholder"), /^For example: Raise the minimum wage/);
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector("#tx"), "::placeholder").color), "rgb(111, 101, 76)");
+  await p.click(".draft-actions button >> text=Analyze bill"); assert.match(await p.textContent("#dst"), /^The sheet is empty/); assert.equal(await p.evaluate(() => document.activeElement.id + " " + DR), "tx null");
+  await p.keyboard.type("Raise the minimum wage by $2."); assert.match(await p.textContent("#dst"), /^Next: analyze it/); await p.click(".draft-actions button >> text=Analyze bill"); assert.equal(await p.evaluate(() => DR.P.length), 1);
 });
