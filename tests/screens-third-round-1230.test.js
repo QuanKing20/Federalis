@@ -27,9 +27,11 @@ test("a citizen's Office measures the signatures and does not show two empty met
   await p.evaluate(() => { oo().org = 5; render(); }); assert.equal((await look()).meters, 2);
 });
 test("Courts: each judge's way of reading a law is on the card, an empty docket is said once, and the cards end level", { skip, timeout: 60000 }, async () => {
-  await career(); await go("Courts");
+  for (const [w, h] of [[1138, 613], [1440, 900], [1706, 919]]) {
+  await p.setViewportSize({ width: w, height: h }); await career(); await go("Courts");
   const r = await p.evaluate(() => ({ how: [...document.querySelectorAll(".jus-how")].filter(e => e.getClientRects().length).map(e => e.textContent), want: benchOf(CTV).filter(Boolean).map(m => METHW[m.me]), dock: !!document.querySelector(".court-docket").getClientRects().length, top: [...document.querySelectorAll(".jus-more")].map(e => Math.round(e.getBoundingClientRect().top)) }));
-  assert.ok(r.how.length >= 5); assert.deepEqual(r.how.sort(), r.want.sort()); assert.equal(r.dock, false); assert.ok(Math.max(...r.top) - Math.min(...r.top) <= 1, "Background lines are level: " + r.top);
+  assert.ok(r.how.length >= 5); assert.deepEqual(r.how.sort(), r.want.sort()); assert.equal(r.dock, false); assert.ok(Math.max(...r.top) - Math.min(...r.top) <= 1, "Background lines are level at " + w + ": " + r.top);
+  }
 });
 test("Drafting: the bill's own sheet, its text included, starts in the first window", { skip, timeout: 60000 }, async () => {
   for (const [w, h] of [[1706, 919], [1440, 900]]) { await p.setViewportSize({ width: w, height: h }); await career(); await go("Draft");
