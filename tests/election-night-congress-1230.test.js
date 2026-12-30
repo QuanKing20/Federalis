@@ -25,3 +25,24 @@ test("a crisis abroad is not advised by the Secretary of Labor, and a Vice Presi
     if (a) for (const x of a) assert.ok(/National Security Adviser|Vice President|Attorney General|Speaker|[Ll]eader/.test(x), x);
     const y = g.run("Y0()"), n = g.run("G.me.pt=1;vpRace()"), m = g.run("G.me.pt=2;vpRace()"); assert.equal(n % 4, 0); assert.equal(n - m, 4); assert.ok(m >= y); }
 });
+test("the gold nominee for the Supreme Court is the one the staff would send", () => {
+  let n = 0; for (const sd of [12, 33, 41, 7, 52]) { const g = newGame("PA", "D", sd); g.run(`render=function(){};G.off=2;syncSeat();setExec("pres",G.me);{const v={lv:"F",i:0,q:G.n.q,f:0};G.ct.sc.F[0]=null;G.ct.vac.push(v);ctNom("F",v)}`);
+    const [b, s, ok] = JSON.parse(g.run('(()=>{const n=G.ex.nom.filter(n=>n.jud&&n.l=="F").at(-1),s=nomStaffPick(n);return JSON.stringify([nomBest(n),s,!!(n.proj[s]&&n.proj[s].ok&&!n.proj[s].tie)])})()')); if (ok) { n++; assert.equal(b, s); } }
+  assert.ok(n > 2, "several could be confirmed: " + n);
+});
+test("a settled budget says what was in it", () => {
+  const g = newGame("PA", "D", 12), t = (o, r) => g.run(`budSettled({fy:2035,req:${JSON.stringify(r)}${o ? `,out:"${o}"` : ""}})`), z = { edu: 0, hlt: 0, inf: 2, wel: 0, hou: -1 };
+  assert.match(t("passed", z), /infrastructure \+8%, housing −4%\. Everything else stays/); assert.match(t("stalled", z), /last year/); assert.equal(t("", z), "The FY2035 budget is settled.");
+});
+test("the first report after loading does not repeat campaign news already told, and later news is told", () => {
+  const g = newGame("PA", "D", 12); g.run('render=function(){};G.camp=G.camp||{};G.camp.dead=0;G.camp.log=[{q:G.n.q,t:"you open a campaign for President"}]');
+  assert.match(g.run("qrCamp({q:G.n.q})"), /opened a campaign/); g.run("G.camp.log[0]={...G.camp.log[0]};qrToldAll()"); assert.equal(g.run("qrCamp({q:G.n.q})"), "");
+  g.run('G.camp.log.unshift({q:G.n.q,t:"Beth Espinoza (Governor) endorses you"})'); assert.match(g.run("qrCamp({q:G.n.q})"), /Beth Espinoza/);
+  assert.match(require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/sim.js"), "utf8"), /relinkNominees\(\);if\(typeof qrToldAll==="function"\)qrToldAll\(\)/);
+});
+test("a corruption card says what is alleged, and closes once the official is out", () => {
+  const g = newGame("PA", "D", 12); g.run('render=function(){};G.off=2;syncSeat();setExec("pres",G.me);G.cap=4;const A=ags("F")[0];if(!headOf(A))A.head=mkSec("F",A.id,"D",0).id;const H=headOf(A);globalThis.S0=STY.cor.mk("F",A,H);globalThis.HN=H.nm');
+  const a = JSON.parse(g.run("JSON.stringify(STY.cor.ask(S0))")), hn = g.run("HN"); assert.ok(a.body.includes("reports that") && a.body.includes("ties to " + hn), a.body);
+  assert.ok(!a.opts.some(o => o.id === "call"), "a President does not call on their own secretary from outside"); assert.ok(a.opts.some(o => o.l === `Stand by ${hn} until the facts are in`));
+  g.run('STY.cor.act(S0,"fire")'); assert.equal(g.run("STY.cor.ask(S0)"), null);
+});

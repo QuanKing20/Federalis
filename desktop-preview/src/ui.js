@@ -317,6 +317,8 @@ function qrStand(){const C=G.camp,me=G.me;if(!C||C.dead||typeof inRace!=="functi
  if(C.ph==="prim")return null;if(C.k==="pres")return{lab:"Projected electoral votes",v:presPoll(C).ev,f:"n"};// a presidential race is won state by state
  const x=pollAsMe(C),v=me.p==="D"?x.sh:100-x.sh;return Number.isFinite(v)?{lab:"Race standing",v}:null}
 const QRTOLD=new WeakSet(); // campaign entries an earlier report has already told
+// A loaded career starts with its campaign log already told, or the first report after loading repeats the last one.
+function qrToldAll(){for(const e of (G.camp&&G.camp.log)||[])QRTOLD.add(e)}
 // The player's own news since the last report, which always leads: an election won or lost, then each of their bills that moved, in the order it happened. Reads only.
 function qrOwn(s0,s1){const L=[],used=[];
  try{const qs=new Set();for(let q=s0.q+1;q<=s1.q;q++)qs.add(qlab(q));for(const m of G.ms||[]){const k=/^(won|lost|primlose|back)/.exec(m.k||"");if(!k||!qs.has(m.q)||k[1]==="back")continue;

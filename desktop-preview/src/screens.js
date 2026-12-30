@@ -564,7 +564,9 @@ function execNeeds(l){if(!l||!G.ex||!(G.off===1||G.off===2))return[];const out=[
 // What the cabinet decision is called wherever it is listed.
 const cabTitle=l=>{const v=cabOpen(l),p=deskPick(l,"cab");return v.length>1?`Fill your cabinet: ${v.length} posts are empty`:`Name your ${AGT[l][v.length?v[0].id:p?p.ag:"edu"]}`};
 // The likeliest confirmation among candidates with a sound résumé and no ethics questions; -1 when there is none. One rule for Office and Executive.
-const nomBest=n=>((n&&n.proj)||[]).reduce((b,r,i)=>{const m=n.cands[i];return r&&m&&r.ok&&!r.tie&&m.int>=.4&&m.cmp>=.45&&(b<0||r.y-r.n>n.proj[b].y-n.proj[b].n)?i:b},-1);
+// For a judge it is the one your own staff would send, so the card never recommends one person and names another as the staff's choice.
+const nomBest=n=>{const sp=n&&n.jud?nomStaffPick(n):-1;return sp>=0&&n.proj&&n.proj[sp]&&n.proj[sp].ok&&!n.proj[sp].tie?sp:nomLikely(n)};
+const nomLikely=n=>((n&&n.proj)||[]).reduce((b,r,i)=>{const m=n.cands[i];return r&&m&&r.ok&&!r.tie&&m.int>=.4&&m.cmp>=.45&&(b<0||r.y-r.n>n.proj[b].y-n.proj[b].n)?i:b},-1);
 function officeExecDeskH0(kind){
  const l=exLv();if(!l||!G.ex)return"";if(!kind)return execNeeds(l).map(x=>officeExecDeskH0(x.k)).join("");
  const pick=deskPick(l,kind),vac=kind==="cab"?cabOpen(l):[];
