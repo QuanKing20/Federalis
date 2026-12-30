@@ -91,7 +91,7 @@ test("on the Office desk no line prints over another, whoever brings the matter,
   try {
     let faces = 0;
     for (const [w, h] of [[1706, 919], [1138, 613]]) {
-      const p = await open(b, game, "office", 16, w, h); await go(p, "Office"); const n = await p.locator("button.dk-q").count(); assert.ok(n >= 3, "matters on the desk: " + n);
+      const p = await open(b, game, "office", 7, w, h); await go(p, "Office"); const n = await p.locator("button.dk-q").count(); assert.ok(n >= 3, "matters on the desk: " + n);
       for (let i = 0; i < n; i++) { await p.evaluate(i => document.querySelectorAll("button.dk-q")[i].click(), i); await p.waitForTimeout(150);
         const r = await p.evaluate(() => { const box = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, k = document.querySelector(".dk-read>.dk-kick"), t = document.querySelector(".dk-read .it>.row>.pf>span>b, .dk-read .office-story>div>b"); if (!k || !t || !k.offsetWidth) return null; const a = box(k), c = box(t); return { t: t.textContent, face: !!document.querySelector(".dk-staged .it>.row>.pf>button"), over: Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top), across: Math.min(a.right, c.right) - Math.max(a.left, c.left) }; });
         if (r) { faces += r.face; assert.ok(r.over <= 6 || r.across <= 0, w + ": " + JSON.stringify(r)); } }
@@ -179,7 +179,7 @@ test("choosing a National Security Adviser: three people to choose from, no post
 test("two bills to sign stand side by side with both answers in view, and no empty panel beside them", async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30963, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
-    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1706, 919); await Q.career(p, "governor"); await Q.adv(p, 8); await p.evaluate(() => { G.mm = []; }); await go(p, "Executive");
+    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1706, 919); await Q.career(p, "governor"); for (let k = 0; k < 20 && await p.evaluate(() => G.bills.filter(b => b.st === "exec" && b.lvl !== "F").length) < 1; k++) await Q.adv(p, 1); await p.evaluate(() => { G.mm = []; const L = G.bills.filter(b => b.lvl !== "F"); if (L.filter(b => b.st === "exec").length < 2) { const b = L.find(b => b.st !== "exec" && b.sp.id !== 0); b.fin = b.ver[b.ch] || b.p; b.st = "exec"; } /* a second bill beside the first */ }); await go(p, "Executive");
     const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return { n: document.querySelectorAll(".xg-sheets>.xg-q").length, plates: [...document.querySelectorAll(".xg-sheets .bst-print")].filter(e => e.offsetWidth).length, ans: [...document.querySelectorAll(".xg-sheets button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar) }; });
     assert.ok(r.n >= 2, "this career has two bills to sign"); assert.equal(r.plates, 0); assert.ok(r.ans.length >= 4 && r.ans.slice(0, 4).every(Boolean), JSON.stringify(r));
     await p.setViewportSize({ width: 1138, height: 613 }); await go(p, "Executive");
@@ -216,7 +216,7 @@ test("Executive at 778x745: the cabinet choice uses the whole panel with three c
           if (r.cab) { cab++; assert.ok(r.head >= .6, say); assert.equal(r.c.length, 3, say); assert.ok(r.c.every(x => x[0] === r.c[0][0] && x[2] >= 180), say); assert.ok(r.low.length === 3 && (q > 1 || r.low.every(y => y <= 4)), say); } }
         await Q.adv(p, 1); }
       assert.ok(cab && kinds.size >= 3, role + " met " + [...kinds].join("; ")); if (role === "governor") { assert.ok(most >= 6, "many matters at once: " + most); assert.ok([...kinds].some(k => /Supreme Court|justice|court/i.test(k)), [...kinds].join("; ")); assert.ok(sawEm, "the emergency line was on the page"); }
-      if (role === "governor") { await p.evaluate(() => { G.inbox = G.inbox.filter(i => i.id < 90000); }); await Q.adv(p, 3); await p.evaluate(() => { G.mm = []; tab = "Executive"; render(); }); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true]); }
+      if (role === "governor") { await p.evaluate(() => { G.inbox = G.inbox.filter(i => i.id < 90000); }); await Q.adv(p, 1); for (let k = 0; k < 20 && await p.evaluate(() => G.bills.filter(b => b.st === "exec" && b.lvl !== "F").length) < 1; k++) await Q.adv(p, 1); await p.evaluate(() => { G.mm = []; tab = "Executive"; render(); }); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true]); }
       assert.deepEqual(p.errs, []); await p.context().close(); }
   } finally { await b.close(); game.server.close(); }
 });

@@ -613,12 +613,12 @@ function dyingCheck(b){if(b.sp.id!=0||b.req||b.st!="committee"||b.dn||!(b.age>=2
 const dieIn=b=>b.hn&&(b.qn==null||sessCfg(b)[0]!=8)?Math.max(1,9-(b.age||0)):Math.min(sessLeft(b),Math.max(1,9-(b.age||0)));
 // A hearing and the committee vote can fall in one quarter. The card that says "markup is next" is then about something already settled.
 function objPast(b){if(b.st=="committee"||b.sp.id!==0)return;for(const i of G.inbox||[])if(i.st==="open"&&i.key==="obj"+b.id){i.st="expired";i.end=G.n.q;i.res=b.st=="calendar"?"The committee has already reported the bill.":"The committee has already voted."}}
-// ---- how fast a bill moves (docs/research/bill-pace.md). A quarter is thirteen weeks: a bill the committee has just reported reaches the floor the same quarter when the leader wants it and there is floor time left (a bill of the player's only if they have pressed it), and an executive
+// ---- how fast a bill moves (docs/research/bill-pace.md). A quarter is thirteen weeks: a bill the committee has just reported reaches the floor the same quarter when the leader wants it and there is floor time left (a bill of the player's only if they have pressed it; a bill a player President or governor asked for keeps its quarter on the calendar, because that is when they can count votes and lobby), and an executive
 // who is not the player acts on a bill as soon as it arrives. A close vote the player casts still gets its quarter of notice, and so does a veto of the player's own bill.
 function procSame(){for(let k=0;k<2;k++){
   // The last quarter of a two-year legislature is a rush: a bill one chamber has passed can clear its remaining stages at once (Congress passed 44% to 61% of its laws in the last two months of recent terms).
   for(const b of [...G.bills])if(lastQ(b)){if(b.st=="conference")conference(b);else if(b.st=="committee"&&b.pass[b.org]&&b.ch!=b.org)stepCommittee(b)}
-const L=G.bills.filter(b=>b.st=="calendar"&&!b.cal&&!b.fv&&!b.sched&&(b.sp.id!=0||b.req||keenOK(b)||lastQ(b)));if(!L.length)continue;CHALL.forEach(ch=>schedule(ch,L));for(const b of L)if(b.st=="calendar"&&b.sched)floor(b)}
+const L=G.bills.filter(b=>b.st=="calendar"&&!b.cal&&!b.fv&&!b.sched&&(b.req?lastQ(b):b.sp.id!=0||keenOK(b)||lastQ(b)));if(!L.length)continue;CHALL.forEach(ch=>schedule(ch,L));for(const b of L)if(b.st=="calendar"&&b.sched)floor(b)}
  for(const b of [...G.bills])if(b.st=="exec"&&G.off!=(b.lvl=="F"?2:1)&&(b.sp.id!=0||b.req||!vetoes(exOf(b),b,bv(b,b.fin))))execStep(b)}
 // The end of a two-year legislature ends every bill that is not on the executive's desk. A one-year session is only four quarters here, so it ends the bills that were never heard.
 const sessOver=b=>b.st!="exec"&&sessEnded(b)&&(sessCfg(b)[0]==8||b.st=="committee"&&!b.hn);

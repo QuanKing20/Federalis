@@ -7,7 +7,7 @@ const SRC = path.join(__dirname, "../desktop-preview/src"), KINDS = [...new Set(
 test("a career saved with each kind of debt, in each state it can reach, opens again unchanged", () => {
   assert.ok(KINDS.includes("vote") && KINDS.includes("cosponsor"), KINDS.join());
   for (const k of [...KINDS, "somethingnew"]) for (const st of ["open", "called", "kept", "broken", "lapsed"]) {
-    const r = J(game("OH", 21), `(()=>{const b=G.bills.find(x=>x.sp.id>0),m=members(pch()).find(m=>!m.P),o=obMake(m,G.me,b,"${k}");if("${st}"=="called")o.called=G.n.q;else if("${st}"=="kept")obKept(o);else if("${st}"!="open"){o.st="${st}";o.end=G.n.q}const t=saveText(),ok=loadText(t);return{ok,msg,same:saveText()===t,n:G.ob.length}})()`);
+    const r = J(game("OH", 21), `(()=>{G.ob=[];const b=G.bills.find(x=>x.sp.id>0),m=members(pch()).find(m=>!m.P),o=obMake(m,G.me,b,"${k}");if("${st}"=="called")o.called=G.n.q;else if("${st}"=="kept")obKept(o);else if("${st}"!="open"){o.st="${st}";o.end=G.n.q}const t=saveText(),ok=loadText(t);return{ok,msg,same:saveText()===t,n:G.ob.length}})()`);
     assert.deepEqual([r.ok, r.same, r.n], [true, true, 1], `${k} ${st}: ${r.msg}`);
   }
 });

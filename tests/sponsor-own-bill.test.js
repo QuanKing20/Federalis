@@ -18,5 +18,5 @@ test("a changed text can turn the sponsor, and the player and other members are 
   const r = J(g, `(()=>{const m=members(pch()).filter(x=>!x.P&&x.p=="R").sort((a,b)=>b.ideo-a.ideo)[0],P=parse("Raise the income tax by 0.5 points. Raise the minimum wage to $15 an hour.",h0(),false).P,b=mkB("Odd Act",P,{id:m.id,p:"R"},h0(),G.bid++);fileBill(b,pch(),false);
     const o=[],filed=V(m,bv(b,b.p),o),tried=V(m,bv({...b,ver:{[b.ch]:b.p}},P.concat([{t:"tax",k:"sal",d:.5,dl:0,sup:"full"}])));b.am=1;const amended=V(m,bv(b,b.p));b.am=0;
     const other=members(pch()).find(x=>!x.P&&x.id!==m.id),oo=[];V(other,bv(b,b.p),oo);return{filed,tried,amended,why:(o.find(x=>x[0]=="own")||[])[2],other:oo.some(x=>x[0]=="own")}})()`);
-  assert.ok(r.filed >= .5); assert.match(r.why, /still the bill they filed/); assert.ok(r.amended < 0, "amended: " + r.amended); assert.ok(r.tried < 0, "tried out: " + r.tried); assert.equal(r.other, false);
+  assert.ok(r.filed > .499); /* the floor is .5, reached by a sum */ assert.match(r.why, /still the bill they filed/); assert.ok(r.amended < 0, "amended: " + r.amended); assert.ok(r.tried < 0, "tried out: " + r.tried); assert.equal(r.other, false);
 });
