@@ -201,7 +201,7 @@
     const rows=(metric==="job"?d.polls:d.here).slice(-16);
     const valid=rows.filter(x=>Number.isFinite(x[metric])&&(!pw106On()||!ballotSeries||pw106Chartable(x,metric)));
     const title=ballotSeries?"Your ballot share":{nid:"Name recognition",fav:"Favorable opinion",job:"Job approval"}[metric];
-    if(valid.length<2)return `<section class="mp-chart"><h3>${title}</h3><p class="mp-note">${valid.length?quarter(valid[0])+" · "+fmt(valid[0][metric])+". ":""}Two published readings are needed for a trend.${metric!=="job"?" Only polls of this matchup count.":""}</p></section>`;
+    if(valid.length<2)return `<section class="mp-chart"><h3>${title}</h3><p class="mp-note">${valid.length&&!compact?quarter(valid[0])+" · "+fmt(valid[0][metric])+". ":""}Two published readings are needed for a trend.${metric!=="job"?" Only polls of this matchup count.":""}</p></section>`;
     const first=rows[0].q,last=rows.at(-1).q,span=Math.max(1,last-first);
     const px=q=>42+440*(q-first)/span,py=v=>148-clamp(v)*1.32;
     const draw=(k,other)=>{
