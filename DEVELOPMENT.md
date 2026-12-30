@@ -1,5 +1,5 @@
 ## 2026-12-30: no bills on taxes a state does not have
-Members and other states used to cut, or casually create, a tax their state does not levy (a Texas income tax cut, a New Hampshire sales tax inside a road bill). They now change a tax that exists. Sources: docs/research/income-tax-bans.md. The cut rule was compared over 30 careers of 20 years on each side: jobs, poverty, homes and debt unchanged.
+Members and other states used to cut, or casually create, a tax their state does not levy (a Texas income tax cut, a New Hampshire sales tax inside a road bill). They now change a tax that exists. Sources: docs/research/income-tax-bans.md. A change moved to another tax raises about the same money (`swapTax`). Compared over 16 careers of 20 years on each side (30 for the cut rule alone): jobs, poverty, homes and state reserves stay within chance; no errors and no negative rates.
 
 ## 2026-12-29: crime, courts, prisons and homes (`claude/project-thread-8il2eh`, PR 1171)
 Eighteen laws were passed in matched copies of a state. Sources, figures and simplifications: docs/research/law-effects.md.
