@@ -20,3 +20,7 @@ test("a letter about the player's own bill never calls the sponsor's vote open",
   const run = start("OH"), l = JSON.parse(run(`(()=>{TTL="";TXT="Raise the minimum wage by $4.";an();if(!fileBill)throw 1;const n=G.bills.length;intro();const b=G.bills.find(x=>x.sp.id===0);if(!b)return JSON.stringify(["no bill",G.bills.length,n]);for(let i=0;i<60;i++){G.inbox=G.inbox.filter(x=>x.k!=="grp");G.gpq={};genGrp();const x=G.inbox.find(x=>x.k==="grp"&&x.bill===b.id);if(x)return JSON.stringify([x.why,x.body])}return JSON.stringify(["no letter"])})()`));
   assert.match(l[0], /promises no change to your bill/); assert.match(l[1], /It is your bill/); assert.doesNotMatch(l.join(" "), /vote open/);
 });
+test("two legislators with one last name are told apart in the Office head", () => {
+  const run = start("OH"), h = run(`(()=>{const M=members("SH").filter(m=>!m.P);M.forEach((m,i)=>{m.rel=0;m.nm="Pat Name"+i});M[0].rel=60;M[0].nm="Jo Jablonski";M[1].nm="Victor Jablonski";M[2].rel=-60;M[2].nm="Ana Ruiz";return officeFigsH()})()`);
+  assert.match(h, /<dd>J\. Jablonski<\/dd>/); assert.match(h, /<dd>Ruiz<\/dd>/);
+});
