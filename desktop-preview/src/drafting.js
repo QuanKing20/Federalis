@@ -30,7 +30,7 @@ function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],fed=!
   const P=r.P;if(mine.some(b=>provNear(b.p||[],P))||mine.length&&liveTwin(ch,P))continue; // not a bill the player has already filed, nor one a colleague has moving
   const i=bi(P),b={id:G.bid,p:P,sp:{id:0,p:G.me.p},i,def:fed?0:stat(h,P)/rev(h),ver:{}},w=whip(b,ch),co=chairOutlook(P,ch,autoTitle(text));if(!co||!w.tot)continue;
   const against=Math.abs(ideo)>.12&&Math.abs(i)>.25&&Math.sign(i)!==side,near=cat&&pri.includes(cat),promised=!!cat&&(G.plat||[]).includes(cat),sh=w.yy/w.tot;
-  out.push({text,area,cat,yy:w.yy,tot:w.tot,i,p:co.p,c:co.c||null,near:!!near,promised,against,score:1.2*co.p+sh+(near?.25:0)+(promised?.25:0)/* an issue the player promised to act on, when its chances are about as good */-(against?.5:0)})}
+  out.push({text,area,cat,yy:w.yy,tot:w.tot,i,p:co.p,c:co.c||null,near:!!near,promised,against,score:1.2*co.p+sh+(near?.25:0)+(promised?co.p>=.5&&sh>.6?.5:.25:0)/* An issue the player promised to act on goes first when a hearing is at least as likely as not and most members would vote Yea. In 18 Ohio careers such a bill became law as often as the easiest one (4 of 9 each). */-(against?.5:0)})}
  out.sort((a,b)=>b.score-a.score||(a.text<b.text?-1:1));const pick=[],used=new Set();
  for(const x of out){if(pick.length>=3)break;if(used.has(x.area))continue;used.add(x.area);pick.push(x)}
  STC={k:key,v:pick};return pick}
