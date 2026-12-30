@@ -659,7 +659,7 @@ function cpEconSrc(sub) {
     const now = [h.u, h.w, h.pop, h.pov, h.h], R = (h.hist || []).slice(-60), H = R.length ? R : [now], q = H.map((_, i) => n.q - H.length + 1 + i), col = i => H.map(r => r[i]), d = h.u - n.u, same = Math.abs(d) < .1;
     const pay = Math.abs(h.rwg || 0) < .05 ? "buys the same as a year ago" : `buys ${f1(Math.abs(h.rwg))}% ${h.rwg > 0 ? "more" : "less"} than a year ago`;
     return { q, kick: sn(G.home) + "’s economy now", t: same ? "Unemployment matches the nation" : (d < 0 ? "Lower" : "Higher") + " unemployment than the nation", s: `${f1(h.u)}% here, ${f1(n.u)}% in the whole country. Average pay is $${f1(h.w)}k a year, which ${pay}.`,
-      T: [["Unemployment", col(0), ecPct, -1, 1, w.u || "", , "u"], ["Average pay", col(1), v => "$" + f1(v) + "k", 1, 2, `The average worker’s pay ${pay}.`, , "w"], ["Poverty", col(3), ecPct, -1, 1, `${f1(h.hd || 0)}% of households struggle to pay for basics.`, , "pov"], ["Home price", col(4), v => f1(v) + " years", 0, .6, `A typical home costs ${f1(h.h)} years of income.`, , "h"]] };
+      T: [["Unemployment", col(0), ecPct, -1, 1, w.u || "", , "u"], ["Average pay", col(1), v => "$" + f1(v) + "k", 1, 2, `The average worker’s pay ${pay}.`, , "w"], ["Poverty", col(3), ecPct, -1, 1, `${f1(h.hd || 0)}% of households struggle to pay for basics.`, , "pov"], ["Home price", col(4), v => f1(v) + "× income", 0, .6, `A typical home costs ${f1(h.h)} years of income.`, , "h"]] };
   }
   const R = (n.hist || []).slice(-60), H = R.length ? R : [[n.q, 0, n.gg, n.inf, n.u, n.r, n.mr, F.def || 0, F.dpt || 0]], q = H.map(r => r[0]), col = i => H.map(r => r[i]);
   if (sub === "fed") { const gap = F.out.tot - F.rev.tot;

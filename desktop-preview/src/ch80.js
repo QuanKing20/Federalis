@@ -153,7 +153,7 @@
   }
   function emptyDossier(d) {
     const top = d.L.filter(m => roleOf(m, d.ch)).slice(0, 3);
-    return `<div class="r80-nodoss"><b>Nobody selected</b><p>Pick a name to open their dossier here. Roles, committees and the dealings on record appear above the full file.</p>${top.length ? `<small class="r80-kick">Start with</small>` + top.map(m => `<button type="button" class="r80-quick" onclick="S80open(${m.id})">${safe(roleOf(m, d.ch).t)} <b>${safe(m.nm)}</b></button>`).join("") : ""}</div>`;
+    return `<div class="r80-nodoss"><b>Choose a person</b><p>Pick a name to open their dossier here. Roles, committees and the dealings on record appear above the full file.</p>${top.length ? `<small class="r80-kick">Start with</small>` + top.map(m => `<button type="button" class="r80-quick" onclick="S80open(${m.id})">${safe(roleOf(m, d.ch).t)} <b>${safe(m.nm)}</b></button>`).join("") : ""}</div>`;
   }
   const extDrawer = () => [...document.querySelectorAll("#app > .drawer")].find(d => d.querySelector(".profile-identity")) || null;
   function release() { for (const e of document.querySelectorAll("#bar, #app > .shell, #app > .skip-link")) if (e && e.inert && !document.querySelector("#app > .drawer")) e.inert = false; }
