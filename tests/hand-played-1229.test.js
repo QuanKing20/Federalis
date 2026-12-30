@@ -69,7 +69,7 @@ test("a law signed this year counts as acting on a platform promise, whenever th
 });
 test("people cards name the other party's members right, and give the reason somebody is cool", () => {
   const g = game(); g.run(`globalThis.M=members("SH").filter(m=>!m.P);remember(M[0],"help",6,"you helped",0);remember(M[1],"slight",-12,"you endorsed their rival",0);M[1].rel=-9`); const h = text(g.run("peopleCoalitionH(M)"));
-  assert.doesNotMatch(h, /Democratics/); assert.match(h, /Bridge to the Democrats/); assert.match(h, /Coolest toward you .+?You endorsed their rival\./);
+  assert.doesNotMatch(h, /Democratics/); assert.match(h, /Bridge to the Democrats/); assert.match(h, /Coolest toward you .+?You endorsed (?:their|\S+’s) rival\b/);
 });
 test("a leadership fight says whose caucus votes", () => {
   const g = game(); g.run(`G.n.q=8;rnd=()=>.01;members("SH").forEach(m=>{m.amb=.9;m.yrs=5;m.rel=0});G.sto=[];G.inbox=[];leadChallenge()`); const t = g.run(`G.inbox.map(i=>i.body).join()`);

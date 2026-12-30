@@ -23,7 +23,7 @@
   const kc = s => (typeof sxKc === "function" ? sxKc(s) : "#8a96a8");
   const cat = s => s.k === "out" && G.me.cit && !G.me.held ? "Getting started" : (SXC[s.k] || SXC.gen)[2];
   // the room behind a story is the kind of room it happens in; the radio studio stands only behind an interview
-  const STAGE_ROOM = { int: "news-room", crt: "judicial-chamber", frc: "situation-room", fed: "national-atlas", con: "citizen-office", site: "economic-office", clo: "economic-office", hou: "economic-office", agf: "economic-office", chr: "campaign-hq", ele: "campaign-hq", spe: "campaign-hq", out: "campaign-hq", rvl: "legislative-office", ald: "legislative-office", gen: "archives" };
+  const STAGE_ROOM = { int: "news-room", crt: "judicial-chamber", frc: "national-atlas", fed: "national-atlas", con: "citizen-office", site: "economic-office", clo: "economic-office", hou: "economic-office", agf: "economic-office", chr: "campaign-hq", ele: "campaign-hq", spe: "campaign-hq", out: "campaign-hq", rvl: "legislative-office", ald: "legislative-office", gen: "archives" };
   const where = s => s.k === "out" && G.me.cit && !G.me.held ? "Your district" : (s.k === "frc" || (["pgv", "pcl", "pcn", "pag", "pcb", "pvs", "pnf", "pns"].includes(s.k) && G.off === 2)) ? "National" : s.d && s.d.l === "F" ? "National" : s.sc === G.home ? ([2, 4, 5].includes(G.off) ? "Your home state" : "Your state") : sn(s.sc);
   const dueTxt = st => st.k !== "decide" ? "" : st.left <= 0 ? "Decide this quarter" : st.left === 1 ? "Decide by next quarter" : "Decide within " + st.left + " quarters";
   // A file saved before its story kept a headline still gets the one its kind gives it.
@@ -47,7 +47,7 @@
   // what a line adds to the headline or line before it: "X is cleared" over "X was cleared. You took no action." keeps only the second sentence
   const fresh = (h, t) => { t = String(t); const bare = z => z.replace(/\.$/, "").replace(/\b(is|was) cleared$/, "cleared"), i = t.indexOf(". "), first = i > 0 ? t.slice(0, i) : t; return bare(first) !== bare(h) ? t : i > 0 ? t.slice(i + 2) : ""; };
   // the bottom bar counts the desk as well as the stories, so say where the others are
-  const desk = n => { const k = Math.max(0, officeWork().total - n); return k > 0 ? `<span><b>${k}</b> more on your desk</span>` : ""; };
+  const desk = n => { const k = Math.max(0, officeWork().total - n); return k > 0 ? `<span><b>${k}</b> more ${k === 1 ? "decision" : "decisions"} on your Office desk</span>` : ""; };
   function chron(s) {
     const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(histT(e.t))}</span></li>`).join("");
     return `<ol class="ch67-chron">${rows}<li class="origin"><time>${E(Q(s.q))}</time><span>Opened: ${E(s.why)}</span></li></ol>`;
@@ -147,6 +147,8 @@
       list.append(box); };
     sect("Need your answer", g.decide); sect("Open to you", g.read.filter(s => sxStatus(s).a || pet0(s))); sect("Going on now", [...g.wait, ...g.read.filter(s => !sxStatus(s).a && !pet0(s))]); sect("Elsewhere", g.els); sect("Recently closed", g.closed, 1);
     if (all.length < 2) list.hidden = true; // nothing else to choose
+    // the other stories stand below the open one, so the top of the page says so and leads there
+    { const more = all.filter(s => s !== sel && s.open).length; if (more && sel) { const b = el("button", "lnk sty-below", `${more} more ${more === 1 ? "story" : "stories"} below`); b.type = "button"; b.addEventListener("click", () => { list.scrollIntoView({ block: "start" }); const r = list.querySelector(".sty-row:not(.on)"); if (r) r.focus({ preventScroll: true }); }); (ws.querySelector(".ch67-bar>*") || ws.querySelector(".ch67-bar")).append(b); } }
     if (all.length <= 3 && list.children.length === 1) ws.classList.add("sty-few"); // two or three stories stand in a row above the page, so no empty column is left beside a long story
     if (!all.length) list.append(el("p", "m", "No story has opened yet."));
     const agenda = el("section", "sty-pane"); agenda.setAttribute("aria-label", "The story");
@@ -220,7 +222,7 @@
   // What a law comes to for one household: plain multiplication of the rate or the per-resident sum in the law, on round example amounts. It says nothing about who pays in the end.
   const felt = L => { const out = []; for (const it of L.items) { const p = it.p, d = it.rt && it.rt.taxDelta != null ? it.rt.taxDelta : p.d, n = Math.abs(d), up = d > 0; if (!n || it.st && it.st !== "active" || p.lvl != null) continue;
     const m = p.t === "tax" ? ({ prop: ["tax a year on a home taxed at $300,000", 3000], sal: [it.fed ? "tax on $10,000 of goods it covers" : "tax on $10,000 of taxed shopping", 100], inc: ["tax on each $10,000 taxed at the top rate", 100] })[p.k] : p.t === "sp" ? [`a year for every resident on ${CATS[p.k]}`, 1] : null; if (!m) continue;
-    const v = p.t === "sp" && it.rt && it.rt.boundedDelta != null ? Math.abs(it.rt.boundedDelta) : n * m[1]; if (v < 1) { if (p.t === "sp" && n >= 1 && it.rt && it.rt.boundedDelta != null) out.push(`money for ${CATS[p.k]} was already at its ceiling, so that part added nothing`); continue; } out.push(`$${Math.round(v).toLocaleString("en-US")} ${up ? "more" : "less"} ${m[0]}`); }
+    const v = p.t === "sp" && it.rt && it.rt.boundedDelta != null ? Math.abs(it.rt.boundedDelta) : n * m[1]; if (v < 1) { if (p.t === "sp" && n >= 1 && it.rt && it.rt.boundedDelta != null) out.push(`the ${CATS[p.k]} money changed nothing, because it was already at its limit`); continue; } out.push(`$${Math.round(v).toLocaleString("en-US")} ${up ? "more" : "less"} ${m[0]}`); }
     return cap1(out.slice(0, 2).join("; ")); };
   const gist = L => { const h = G.S[G.home], P = L.items.map(it => D(it.p, h, it.fed)); return cap1(E(P.length > 2 ? P.slice(0, 2).join("; ") + "; and " + (P.length - 2) + " more" : P.join("; "))); };
   function lawDetail(l) {

@@ -45,8 +45,8 @@ test("Executive marks the same single best nominee as Office, and a likely rejec
   let gold = 0;
   for (const role of ["president", "governor"]) {
     await L.career(p, role); await go("Office"); const names = () => p.evaluate(() => [...document.querySelectorAll(".office-choice")].filter(e => e.querySelector(".office-best")).map(e => e.querySelector("b").textContent)), a = await names(); await go("Executive");
-    const r = await p.evaluate(() => [...document.querySelectorAll(".pp-c")].map(e => { const b = e.querySelector(".pp-go"), c = getComputedStyle(b); return { nm: e.querySelector(".pp-n").textContent, best: e.classList.contains("pp-best"), bg: c.backgroundColor, no: b.classList.contains("pp-no"), ink: c.color, h: b.getBoundingClientRect().height }; }));
-    assert.deepEqual(r.filter(x => x.best).map(x => x.nm), a); gold += a.length; for (const x of r) { assert.equal(x.bg === "rgb(240, 198, 116)", x.best, JSON.stringify(x)); if (x.no) assert.notEqual(x.ink, "rgb(42, 36, 24)"); assert.ok(x.h < 90, JSON.stringify(x)); }
+    const r = await p.evaluate(() => [...document.querySelectorAll(".bst-cand")].map(e => { const b = e.querySelector(".bst-cb button"), c = getComputedStyle(b); return { nm: e.querySelector(".bst-n b").textContent, best: b.classList.contains("best"), bg: c.backgroundColor, no: !!e.querySelector(".bst-vote.no"), bar: (i => i && getComputedStyle(i).backgroundColor)(e.querySelector(".bst-vote i")), h: b.getBoundingClientRect().height }; }));
+    assert.deepEqual(r.filter(x => x.best).map(x => x.nm), a); gold += a.length; for (const x of r) { assert.equal(x.bg === "rgb(236, 199, 124)", x.best, JSON.stringify(x)); if (x.bar) assert.equal((c => +c[0] > +c[1])(x.bar.match(/\d+/g)), x.no, "a likely rejection is red, a likely win is not: " + JSON.stringify(x)); assert.ok(x.h < 90, JSON.stringify(x)); }
   }
   assert.ok(gold >= 1);
 });

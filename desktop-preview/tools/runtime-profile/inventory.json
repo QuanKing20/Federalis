@@ -3943,7 +3943,7 @@
   "src/campaign.js": "e73d19e333418f45d7da97eeb7ac73897163e8d979239a89246b71dcb3b809b0",
   "src/candidacy.js": "8128958b9502e7dffb035ea6454227bf14faa70de909627cf11fb9d9f0cb34f2",
   "src/capture.js": "ae2ab7c8684f29c14f4a464863b9e8da56e9402393c75e5bbd37d6455404df5c",
-  "src/career.js": "fc6bf7ece80bf2c40afa08b3e12ef3f16c82fd877e896b20cb09c0465f0a4044",
+  "src/career.js": "2043a98f35cfd8555288cfb56236b90160c95b11cb38b1d63802fa824194e633",
   "src/casting.css": "a99b2cfa482ec550da99debdbb6f5be19ca564f3495512dd4b3e0eddf91f40e2",
   "src/casting.js": "4308eb62a6f074ad2680659d70a7beeb6410565d66ff6aec3f79ca8bc840954d",
   "src/castwall.css": "a7be554f3b77159bc4a077d7c91430805fd061e3bd8c9261a04ce47952ea1180",
@@ -4009,7 +4009,7 @@
   "src/chamber-ch63.css": "d0572618ef0551e83f309982ba77aa9c8b20aae515b1401d9db382a091ee4f36",
   "src/chamber-ch63.js": "9eb752796ba36e5decfe7871d44ea4f61bfcba412ff66146920f461273880d50",
   "src/chamber-ch67.css": "63223a8184225951ba5b0ffc37d9e2c6aeadce2078153787b8dd0246835daed2",
-  "src/chamber-ch67.js": "58c0fa18b165fd7257991ce4eb8111f39842437cf70241e82e6a4d88b15e5890",
+  "src/chamber-ch67.js": "3fdbc4a41c758d405663639a97e2ad5dccbc2bd98d53f2c8172ea04ae70918de",
   "src/chamber-ch70.css": "427a665b7b0f0871d7078ba0630896dedfff9560b520c6a7479d812fbe29905a",
   "src/chamber-ch70.js": "861f33af4abe624b4db8377a77ddbe7fb9f401126ded6001a0a97d8f6cc37a8f",
   "src/chamber-ch73.css": "c06b635f3ccee4e5fb40b87f38004eab3247e0278d66a98fade80447bedf4eb6",
@@ -4135,7 +4135,7 @@
   "src/save-store.js": "063159f8f64a5171e6ae28178aeee658cd461626e92fa8416badad6ea34971da",
   "src/save-worker.js": "173838c4a8d05604b6f8f497cac5efbcf7ece040add598df20fa0ffa547dac18",
   "src/scenes.js": "e87f317e56238f87a4c297c8186f4ef67b08cb729b0cda25b346ce9a6adab85a",
-  "src/screens.js": "712d3dd736c05ee17402f8cfe2467cc949d883688eb1326862559ae31d44c75b",
+  "src/screens.js": "d2f84eb662433ce3522e3594ff29d2e20dd4f1467198e6756b05202c2ae874cf",
   "src/session.js": "daf3b83aee022686b379c8922c252f98deb6783969845e971d750a460bc50010",
   "src/sim.js": "04e1b489bf4b2e7f55717eeee8a6752cff2244cd43f0e118e63e2d72efe183f4",
   "src/window-fit.css": "53d152ce0ff11d44082588936dab88a5747c314a1c4a63ffc98b2dc0f98d48a9",
@@ -4143,7 +4143,7 @@
   "src/steps.js": "1a8a0fc11757ab476455c7e6a6f25d8f9bedd268473445aa784a3b1fe828b83b",
   "src/stories-desk.css": "991b0f258d75a79133ff9febaa2fbce6526ae33035ae0782a243a70c267850d5",
   "src/stories-laws.css": "54147d72ecb36767c9f24cbf04decab027bcba98e4ecd27c46920d891ebcbc9b",
-  "src/stories.js": "eed91eb2e10e9c60bdb2f844d66decfcef02c85e065fe307864b699fa6c6ca0b",
+  "src/stories.js": "f8fb8d403eb8c2f1846a9089df2bcc8977d9b14a8f1a8e515e1465b551f54af1",
   "src/story.js": "47aa2e901bb922badb03adb8f99ab1ba0a6072d183bacd5526771eeb5e8b2cd8",
   "src/storylines.js": "ba3a1650328d39541e5936b0772b0079cea43e66a3200a5f7dc6fb678d2414f0",
   "src/storyui.js": "47b98a8a0b1983fc053e8470bff210e7b4d3cae2c0e962b2cad17d28ee4b2e85",
@@ -4157,5 +4157,5 @@
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "2347dc86418efd6bf9f423b2b276a6561f15bfdf9f1715904471b623acb40d18",
   "src/stage.js": "e5b65ed9aec89b4eca958dc527f6c3721b921a6692b3db4608aa2e42e40a80dc",
-  "src/stage.css": "ff5a171bd736a6f869f27be5bdbe7801ecbfc77f3a2004a93c7e3cdd6c7ffad9"
+  "src/stage.css": "0a20f58caa188504b61e93033f7ff7df174899d9dc222e44bf63b726185eb530"
 }
