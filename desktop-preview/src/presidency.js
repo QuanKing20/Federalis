@@ -217,7 +217,7 @@ if(typeof sxInit==="function"){const si0=sxInit;sxInit=function(){const fresh=!G
 // The executive desk (screens.js `deskH`, `xSet`) already holds the decision. This story names who carried the bill and what passage votes mean for an override (`ovProj`), and puts sign and veto, a call to the sponsor and
 // the public on the desk. U.S. Const. art. I, sec. 7: a bill the President returns unsigned becomes law only if two thirds of each chamber repass it (https://www.law.cornell.edu/constitution/articlei, read 2026-12-28); the game's rule is `ovRule`.
 const pvAwait=()=>(G.bills||[]).filter(b=>b.st==="exec"&&b.lvl===EXL()&&!b.req&&G.act&&G.act["x"+b.id]===undefined);
-STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.d.bid);return`${b?`“${b.t}”`:"A bill"} is on your desk`},
+STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.d.bid);return!b||pnBill(b.id)&&b.st==="exec"?`${b?`“${b.t}”`:"A bill"} is on your desk`:b.st==="law"?b.unsg?`“${b.t}” became law unsigned`:/over a veto/.test(b.why||"")?`“${b.t}” passed over your veto`:`You signed “${b.t}”`:b.unsg?`“${b.t}” died unsigned`:`You vetoed “${b.t}”`},
  scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pvAwait().map(b=>({key:"pvs"+b.id,sc:G.home,w:4,cool:99,go:()=>STY.pvs.mk(b)}))},
  mk(b){const sp=b.sp&&b.sp.id?who(b.sp.id):null,ov=ovProj(b),bb=bv(b,b.fin),like=vote(G.me,bb),cast=sp&&!sp.P?{s:{k:"p",id:sp.id}}:{};
   const o={yes:"The passage votes were enough to override a veto in each chamber, so a veto would probably fail.",no:"The passage votes fell short of an override, so a veto would probably hold.",close:"The passage votes were within a few votes of an override in some chamber, so a veto could go either way."}[ov]||"";
@@ -225,7 +225,7 @@ STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.
   sxLog(t,`“${b.t}” reached your desk.`);return t},
  urgent:()=>false,
  step(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l){sxEnd(s,"You left the office.");return}
-  if(!b||b.st!=="exec"){const x=b||(G.done||[]).find(y=>y.id===d.bid),h=x&&x.hist&&x.hist[x.hist.length-1];sxEnd(s,x?`${x.st==="law"?x.unsg?"You left it undecided":/over a veto/.test(x.why||"")?"You vetoed it and were overridden":"You signed it":x.unsg?"It died unsigned":"You vetoed it"}${h?`: ${histT(h.t).replace(/\.$/,"")}`:""}.`:"It left your desk.")}},
+  if(!b||b.st!=="exec"){const x=b||(G.done||[]).find(y=>y.id===d.bid),h=x&&x.hist&&x.hist[x.hist.length-1];sxEnd(s,x?`${x.st==="law"?x.unsg?"You left it undecided":/over a veto/.test(x.why||"")?"You vetoed it and were overridden":"You signed it":x.unsg?"It died unsigned":"You vetoed it"}${h&&!/^(Signed|Vetoed)\b/.test(h.t)?`: ${histT(h.t).replace(/\.$/,"")}`:""}.`:"It left your desk.")}},
  ask(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b||b.st!=="exec")return null;const sp=s.cast.s&&who(s.cast.s.id),cur=G.act["x"+b.id],opts=[];
   opts.push({id:"sign",l:cur===1?"Sign it (your current decision)":"Sign it",rep:1});opts.push({id:"veto",l:cur===0?"Veto it (your current decision)":"Veto it",rep:1});
   if(sp)opts.push({id:"call",l:`Call ${sp.nm}, who carried it (1 slot)`});opts.push({id:"pub",l:"Explain your decision to the public (1 slot)"});opts.push({id:"ign",l:"Decide later this quarter"});

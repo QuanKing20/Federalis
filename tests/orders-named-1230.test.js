@@ -31,3 +31,8 @@ test("the three answers of an annual address read differently and name your own 
  for(const s of[5,6,7,8]){const g=s%2?gov(s):pres(s);g.run("for(let i=0;i<4;i++)tick();G.n.q=Math.ceil(G.n.q/4)*4;G.ex.adrQ=-9;exAddress()");
   const L=JSON.parse(g.run("(()=>{const i=G.inbox.find(i=>i.sub==='adr'&&i.st==='open');return JSON.stringify(i.opts.filter(o=>/^k:/.test(o.id)).map(o=>cxlOf('i:'+i.id+':'+o.id)))})()"));
   assert.equal(L.length,3);assert.equal(new Set(L).size,3,L.join(" | "));for(const t of L){assert.match(t,/Your Department of/);assert.ok(t.length<170,t)}}});
+test("no answer on a cabinet feud warns of what silence does, as the 'stay out of it' answer does",()=>{const g=pres(),k=JSON.parse(g.run("JSON.stringify(Object.keys(CXL).filter(k=>/:ign$/.test(k)&&typeof CXL[k]=='string').map(k=>[k,CXL[k],cxlHush(k.replace(':ign',''))]))"));
+ assert.equal(k.find(x=>x[0]==="pcl/0:ign")[2],"If nobody settles it, it becomes public and both departments suffer.");for(const [,full,t] of k)assert.ok(full.endsWith(t))});
+test("a bill you signed is reported as signed, not as waiting on your desk",()=>{const g=pres();
+ const t=(st,why)=>g.run(`(()=>{G.done.unshift({id:99123,t:"Probe Act",st:"${st}",why:"${why}",hist:[{t:"x"}]});const r=STY.pvs.title({d:{bid:99123}});G.done.shift();return r})()`);
+ assert.equal(t("law",""),"You signed “Probe Act”");assert.equal(t("dead","vetoed"),"You vetoed “Probe Act”");assert.equal(t("law","Enacted over a veto"),"“Probe Act” passed over your veto")});
