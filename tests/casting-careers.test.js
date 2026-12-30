@@ -10,6 +10,7 @@ for (const [st, seed, pt, mode, quarters] of CAREERS) test(`casting promises hol
   assert.equal(o.errors, 0, "every quarter ran");
   // The library is a fixed stock and the people who mattered keep their face for life, so it can run dry late in a career: 11 of 36 careers of 25 years, 7 of 36 before the laws and careers work,
   // which does not create more leaders (measured 2026-12-30, docs/research/portrait-casting.md). These 21 careers are held to 17 full years; a few others fall short from year 14.
+  // TIGHTEN AGAIN when the new portraits are in: leaders and chairs must always have a poster (the owner, 2026-12-29), so drop the "<= 68" here and below and the limit of 8, and check careers beyond these 21.
   assert.deepEqual(o.frontMissing.filter(x => x[0] <= 68).slice(0, 5), [], "every current leader, chair and successor has a painting for 17 years");
   const late = {}; for (const [q] of o.frontMissing) late[q] = (late[q] || 0) + 1; assert.ok(Math.max(0, ...Object.values(late)) <= 8, "and later at most 8 of about 34 wait behind a nameplate: " + JSON.stringify(late));
   // Meeting a stranger every quarter for more than 12 years can use up the library; from then on only new acquaintances may wait behind a nameplate, and after 17 years anybody new.
