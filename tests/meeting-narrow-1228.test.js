@@ -5,7 +5,7 @@ const URL = require("url").pathToFileURL(path.resolve(__dirname, "../desktop-pre
 async function open(browser, w, h) {
   const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
   await p.goto(URL); await p.waitForTimeout(700);
-  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } G.mm = []; tab = "Legislature"; render(); const m = members("SH").find(x => !x.P); talk(m.id, G.bills[0] && G.bills[0].id); render(); });
+  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } G.mm = []; tab = "Legislature"; render(); const m = members("SH").find(x => !x.P); talk(m.id, G.bills.find(b => b.ch === "SH").id); /* a member only meets about a bill in their own chamber */ render(); });
   await p.waitForTimeout(400); return p;
 }
 const probe = () => ({ person: document.querySelector(".meeting-person").getBoundingClientRect().width, grid: document.querySelector(".meeting-grid").getBoundingClientRect().width, room: document.querySelector(".meeting-room").getBoundingClientRect().height, h2: document.querySelector(".meeting-heading h2").getBoundingClientRect().height, view: innerHeight });

@@ -34,7 +34,7 @@ for (const [label, setup] of CAREERS) test("launcher: drawing all 15 screens lea
 });
 // What is behind the buttons: every tab and fold reachable from the 15 screens, for each kind of office, must stay readable.
 const SQ = () => [...document.querySelectorAll("main.view p, main.view li, main.view h3, main.view h4, main.view td, main.view span, main.view div, main.view small")].filter(e => {
-  if (!e.offsetParent) return false; let own = ""; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent; own = own.trim(); if (own.length < 24) return false;
+  if (!e.offsetParent) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const q = x.getBoundingClientRect(); if (q.width <= 1 && q.height <= 1 && getComputedStyle(x).position === "absolute") return false; } /* text kept only for screen readers */ let own = ""; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent; own = own.trim(); if (own.length < 24) return false;
   const b = e.getBoundingClientRect(); if (b.width === 0 || b.height > 1100) return true; const cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35, lines = Math.max(1, Math.round(b.height / lh)); return b.width < 200 && own.length / lines < 9;
 }).map(e => { const b = e.getBoundingClientRect(); return e.tagName + "." + (e.className + "").slice(0, 30) + " w" + Math.round(b.width) + " h" + Math.round(b.height) + " “" + e.textContent.trim().slice(0, 28) + "”"; });
 const KINDS = [["seat", p => 0], ["governor", p => p.evaluate(() => { G.off = 1; })], ["president", p => p.evaluate(() => { G.off = 2; })], ["out of office", p => p.evaluate(() => { G.off = -1; })]];

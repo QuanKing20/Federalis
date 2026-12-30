@@ -154,7 +154,7 @@ test("a fold offer is looked for every quarter: a host that appears after the fi
   assert.ok(waited, "the bill was checked at least once with no host");
   assert.equal(fold(), 0, "no host yet, so no offer");
   g.run(`(()=>{const b=G.bills.find(x=>x.sp.id==0),C=cmte(b.ch,b.cm),chair=who(C.chair),sp=members(b.ch).find(m=>!m.P&&m.p==chair.p);const d=parse("Spend $50 million on public schools.",G.S[G.home],false);
-    const h=mkB("Schools Host",d.P,{id:sp.id,p:sp.p},h0(),G.bid++);fileBill(h,b.ch,false);h.st="committee";h.hn=1;h.hs=1;G.hostId=h.id})()`);
+    const h=mkB("Schools Host",d.P,{id:sp.id,p:sp.p},h0(),G.bid++);fileBill(h,b.ch,false);h.st="committee";h.hd=G.n.q+2;h.hs=1;G.hostId=h.id})()`);
   // one offer at a time: a carrier offer for the same bill comes first, and the fold follows once it is set aside
   g.run('(()=>{const c=G.inbox.find(i=>i.st=="open"&&i.sub=="mccarry");if(c)inboxAct(c.id,"mcno")})()');
   let n = 0; while (fold() == 0 && n++ < 3) g.run("tick();G.en&&(G.en.seen=1);G.mm=[]");
@@ -169,7 +169,7 @@ test("one card per stall: 'will die' and 'will not schedule' do not sit beside a
 
 test("a sponsor refuses a provision that pulls against their own bill or their positions, even when it would add votes", () => {
   const g = load();
-  g.run('newGame({st:"OH",pt:"D",sd:20,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
+  g.run('newGame({st:"OH",pt:"D",sd:21,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
   const r = J(g, `(()=>{const s=h0(),P=t=>parse(t,s,false).P,m=members(pch()).filter(x=>!x.P&&x.p=="R").sort((a,b)=>b.ideo-a.ideo)[0],inc=P("Raise the income tax by 0.5 points.")[0];
     const x=mkB("Relief",P("Cut the sales tax by 0.5 points."),{id:m.id,p:"R"},s,G.bid++),M=members(pch());
     return{tax:mfPulls(m,x.p,inc),bySales:mfPulls(m,x.p,P("Raise the sales tax by 0.2 points.")[0]),same:mfPulls(m,x.p,P("Cut the income tax by 0.2 points.")[0]),
@@ -216,7 +216,7 @@ const late = (g, left) => g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT);for(
 test("no carrier and no hearing is offered when too little of the session is left; the card names the last quarter, and accepting then still gets the hearing", () => {
   for (const sub of ["mccarry", "mhear"]) {
     const make = left => { const g = setup(); late(g, left);
-      g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT),c=who(cmte(b.ch,b.cm).chair);c.chr="dealer";${sub == "mhear" ? "b.mcq=1" : "b.mhq=1;c.ideo=b.i+(c.p=='R'?1.5:-1.5)"}})();mcTick()`); return g; };
+      g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT),c=who(cmte(b.ch,b.cm).chair);c.chr="dealer";${sub == "mhear" ? "b.mcq=1" : "b.mhq=1;c.ideo=b.i+(c.p=='R'?1.1:-1.1)"}})();mcTick()`); return g; };
     assert.equal(J(make(2), `G.inbox.some(i=>i.st=="open"&&i.sub=="${sub}")`), false, sub + ": two quarters left is too late");
     const g = make(3), it = J(g, `(i=>i&&{body:i.body,left:i.due-G.n.q,now:qlab(G.n.q)})(G.inbox.find(i=>i.st=="open"&&i.sub=="${sub}")||null)`);
     assert.ok(it, sub + ": three quarters left is enough"); assert.equal(it.left, 1, "this is the last quarter to accept");

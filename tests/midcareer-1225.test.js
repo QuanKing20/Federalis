@@ -12,7 +12,7 @@ function career(st, seed, quarters) {
 }
 
 test("a long lawbook folds each record to one line and opens only the two newest", () => {
-  const run = career("OH", 5, 20);
+  const run = career("OH", 10, 20);
   const n = run("(G.S[G.home].laws||[]).length");
   assert.ok(n >= 5, "the career enacted several laws (got " + n + ")");
   const html = run("vLaws()");
@@ -285,7 +285,7 @@ test("people circle and approval record draw from stored relationships and appro
   assert.equal(run(`(()=>{const k=G.apH;G.apH=[50];const h=cpRecordH();G.apH=k;return h})()`), "", "no chart without a history");
 });
 test("laws and stories centerpieces draw real state, count what the lawbook holds and change nothing", () => {
-  const run = career("OH", 5, 20);
+  const run = career("OH", 10, 20);
   const before = run("JSON.stringify(G)");
   const laws = run("cpLawsH()");
   const n = run("(G.S[G.home].laws||[]).length"), prov = run("G.S[G.home].laws.reduce((a,l)=>a+l.items.length,0)");

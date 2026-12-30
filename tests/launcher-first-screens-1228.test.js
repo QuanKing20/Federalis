@@ -23,7 +23,7 @@ const fresh = (st, sd, se) => (a) => a;
 const newCareer = p => p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "TX", pt: "D", sd: 2, ix: -40, se: "safe", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } G.mm = []; });
 test("launcher Office: portrait hero first, first decision above the fold, scene painting served", async () => {
   await withGame(1440, 900, async (p, game) => {
-    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(900);
+    await newCareer(p); await p.evaluate(() => { members("SH").find(m => !m.P).rel = 12; /* the head shows figures once there is a tie or a change to show */ tab = "Office"; render(); }); await p.waitForTimeout(900);
     const r = await p.evaluate(() => { const f = document.querySelector(".dk-hero .dk-face"), h = document.querySelector(".dk-hero"), b = document.querySelector(".dk-main button"); return { art: (document.querySelector(".dk-staged .bst-pic,.dk-lead-art") || h).getBoundingClientRect().width, hero: h && h.getBoundingClientRect().height, btn: b && b.getBoundingClientRect().top, figs: !!document.querySelector(".dk-hero .office-head-figs"), flags: location.search }; });
     assert.ok(r.flags.includes("ofx=1"), "running with the launcher's flags " + r.flags);
     assert.ok(r.hero <= 220 && r.art >= 150, "a low head, and the matter on the desk has the large picture " + JSON.stringify(r)); assert.ok(r.figs); assert.ok(r.btn !== null && r.btn < 700, "first decision button at " + r.btn);
@@ -553,7 +553,7 @@ test("launcher: choose-a-person never breaks a name inside a word, with the long
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
-    await calm(p); await p.evaluate(() => { G.inbox = []; if (G.camp) G.camp.sn = 1; nq(4); }); await p.waitForTimeout(800);
+    await calm(p); await p.evaluate(() => { G.inbox = []; G.bills = []; /* a floor vote on the player's desk rightly stops the year */ if (G.camp) G.camp.sn = 1; nq(4); }); await p.waitForTimeout(800);
     const r = await p.evaluate(() => ({ k: QREP && QREP.k, title: QREP && QREP.title, night: !!nightH(), n: document.querySelectorAll(".qr").length }));
     assert.ok(r.k >= 2, "one report object covering several quarters " + JSON.stringify(r)); assert.match(r.title, / to /);
     assert.equal(r.n, r.night ? 0 : 1, "exactly one report on screen unless election night is showing " + JSON.stringify(r));
