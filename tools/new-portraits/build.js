@@ -22,7 +22,7 @@ function batches() {
 // stand: a folder with the earlier drawings, or null for none (tests use null).
 function build(out, { stand } = {}) {
   if (fs.existsSync(out) && fs.readdirSync(out).length) throw Error("The folder is not empty: " + out);
-  fs.cpSync(path.join(ROOT, "desktop-preview"), out, { recursive: true });
+  fs.cpSync(path.join(ROOT, "desktop-preview"), out, { recursive: true, filter: f => path.basename(f) !== "launcher-log.txt" });
   const to = path.join(out, "assets/portraits-new"), people = batches(), done = Object.keys(people), has = new Set(done), standIds = new Set();
   fs.mkdirSync(to);
   if (stand) for (const f of fs.readdirSync(stand)) if (/^[a-z0-9_]+[a-g]\.webp$/.test(f) && !has.has(idOf(f))) { fs.copyFileSync(path.join(stand, f), path.join(to, f)); standIds.add(idOf(f)); }
@@ -55,6 +55,8 @@ function standins() {
 }
 if (require.main === module) {
   const out = process.argv[2]; if (!out) { console.error("usage: node tools/new-portraits/build.js <new empty folder>"); process.exit(2); }
-  console.log(build(path.resolve(out), { stand: standins() }));
+  const made = build(path.resolve(out), { stand: standins() });
+  // The regular zips carry Node, so the game starts on a PC without it. A build without it must fail here, not on the player's PC.
+  require("../qa/fetch-node.js").fetchNode(path.resolve(out)).then(() => console.log(made), e => { console.error("Node was not added, do not send this build: " + e.message); process.exit(1); });
 }
 module.exports = { build, batches, ROOT };

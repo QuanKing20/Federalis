@@ -7,7 +7,7 @@ Asked for by the owner on 2026-12-30 ("can we start implementing as we make"). T
 2. Write `art/new-portraits/batch-NN.json` (copy the last one): each person, what the drawing shows, and the file letters from 22 to 80 as printed in the PDF.
 3. `python3 tools/new-portraits/add.py art/new-portraits/batch-NN.json <folder>` checks everything, then adds the pictures.
 4. `node --test tests/new-portraits.test.js`
-5. `node tools/new-portraits/build.js <new empty folder>` builds the test version. Look at the wall, Politics, People and Executive in it.
+5. `node tools/new-portraits/build.js <new empty folder>` builds the test version. It also adds the pinned Windows copy of Node, which `check-zip.js` does not look for. Look at the wall, Politics, People and Executive in it.
 
 A corrected picture uses the same name and steps. If a person appears in two batch files, the later one counts.
 
