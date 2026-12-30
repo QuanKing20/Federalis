@@ -21,6 +21,18 @@ test("a letter about the player's own bill never calls the sponsor's vote open",
   assert.match(l[0], /promises no change to your bill/); assert.match(l[1], /It is your bill/); assert.doesNotMatch(l.join(" "), /vote open/);
 });
 test("two legislators with one last name are told apart in the Office head", () => {
-  const run = start("OH"), h = run(`(()=>{const M=members("SH").filter(m=>!m.P);M.forEach((m,i)=>{m.rel=0;m.nm="Pat Name"+i});M[0].rel=60;M[0].nm="Jo Jablonski";M[1].nm="Victor Jablonski";M[2].rel=-60;M[2].nm="Ana Ruiz";return officeFigsH()})()`);
+  const run = start("OH"), h = run(`(()=>{const M=members("SH").filter(m=>!m.P);M.forEach((m,i)=>{m.rel=0;m.nm="Pat Name"+i});for(const c of ["SS","USH","USS"])members(c).forEach(m=>{m.rel=0});M[0].rel=60;M[0].nm="Jo Jablonski";M[1].nm="Victor Jablonski";M[2].rel=-60;M[2].nm="Ana Ruiz";return officeFigsH()})()`);
   assert.match(h, /<dd>J\. Jablonski<\/dd>/); assert.match(h, /<dd>Ruiz<\/dd>/);
+});
+test("no card says a judge is quick to strike laws down and leaves choices to lawmakers", () => {
+  const run = start("OH");
+  for (let rs = 0; rs <= 1; rs += .05) for (const pr of [.1, .5, .9]) for (const ed of [.1, .5, .9]) { const s = run(`jusMark({me:"def",rs:${rs},pr:${pr},ed:${ed}})`); assert.doesNotMatch(s, /strike down/, `rs ${rs}: ${s}`); }
+  assert.equal(run(`jusMark({me:"text",rs:.05,pr:.5,ed:.5})`), "Quick to strike down laws", "the other judges keep that line");
+});
+test("Courts in a narrow window: the note is clear of its heading and a lone judge keeps a card's size", { skip: (() => { try { require.resolve("playwright"); return false; } catch (e) { return "playwright is not installed"; } })(), timeout: 60000 }, async () => {
+  const { chromium } = require("playwright"), { openLauncher } = require("./helpers/launcher"), L = require("../tools/qa/screens/lib.js");
+  const g = await openLauncher(), b = await chromium.launch(); try { const p = await (await b.newContext({ viewport: { width: 778, height: 745 } })).newPage(); await p.goto(g.url); await p.waitForTimeout(1200); await L.career(p, "legislator");
+    const r = await p.evaluate(async () => { benchOf("S").forEach((m, i) => { m.ph = i == 0 ? -.5 : i < 5 ? .5 : 0; }); tab = "Courts"; G.mm = []; render(); await new Promise(f => setTimeout(f, 400)); const R = s => document.querySelector(s).getBoundingClientRect(); return { h: R(".judicial-bench>h3").bottom, n: R(".judicial-alignment").top, w: [...document.querySelectorAll(".bench .jus")].map(e => e.getBoundingClientRect().width) }; });
+    assert.ok(r.n >= r.h - 1, JSON.stringify(r)); assert.ok(Math.max(...r.w) < 200 && Math.max(...r.w) - Math.min(...r.w) < 2, JSON.stringify(r.w));
+  } finally { await b.close(); await g.close(); }
 });

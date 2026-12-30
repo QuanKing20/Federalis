@@ -60,7 +60,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Each is drawn by hand in flat shapes after a real place (`tools/scenes/draw.js`, `draw-rooms.js`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
 - **Economy** no longer says "the highest in 1 quarters" in the first year of figures.
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
-- Known simplification: running in the district next door means the player moves there; Congress uses the six generic committees.
+- Known simplification: running in the district next door means the player moves there; Congress uses the six generic committees. In a narrow window the note on Courts stands under its heading and a lone judge keeps a card's size. A judge who "leaves most choices to lawmakers" is never also called quick to strike laws down (another view is named; no numbers changed). Two members of one chamber who share a last name get an initial in the Office head.
 
 ## THIRD ROUND ON THE PAGES UNDER 3.5 (2026-12-29)
 - Tabs of a page follow its title, so nothing stands on the picture at the top right (Economy, Energy, Justice, Press, Courts, Elections). Panels are solid.

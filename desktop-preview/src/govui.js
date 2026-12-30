@@ -84,7 +84,7 @@ const METHW={text:"Goes by the exact words of a law",purp:"Goes by what a law wa
 // What sets one judge apart: the strongest of the three views that move this judge's votes, weighed as score() in courts.js weighs them.
 // The view of states' powers is left out: score() counts it the same way whether a state or a federal law is on trial, so one line could mislead.
 const JUSMK=[["rs",.42,1.7,"Slow to strike down laws","Quick to strike down laws"],["pr",.5,2,"Guards property rights","Lets laws limit property"],["ed",.5,1.8,"Trusts executive power","Checks executive power"]];
-function jusMark(m){const b=JUSMK.map(x=>[(m[x[0]]-x[1])*x[2],x]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0];return Math.abs(b[0])<.15?"No strong lean on power":b[0]>0?b[1][3]:b[1][4]}
+function jusMark(m){/* "Leaves most choices to lawmakers" already speaks of restraint, so the bold line names another view */const b=JUSMK.filter(x=>!(x[0]==="rs"&&m.me==="def")).map(x=>[(m[x[0]]-x[1])*x[2],x]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0];return Math.abs(b[0])<.15?"No strong lean on power":b[0]>0?b[1][3]:b[1][4]}
 // The bench drawn as one row of posters: one column per judge, grouped by philosophy. A philosophy nobody holds gets no column.
 // The heading over a group says which way its judges lean; the card says only how far.
 const phDeg=x=>phBand(x)==="mid"?"no clear lean":(Math.abs(x)<.55?"mildly ":"firmly ")+(phBand(x)==="lib"?"liberal":"conservative");
