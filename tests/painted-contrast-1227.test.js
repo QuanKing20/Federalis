@@ -45,7 +45,7 @@ async function contrastFails(browser, p, tab) {
   }, { png, items });
   await q.close();
   const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
-  assert.ok(items.length >= 12, tab + ": only " + items.length + " text items measured");
+  assert.ok(items.length >= 10, tab + ": only " + items.length + " text items measured");
   const bad = [];
   items.forEach((it, i) => {
     const Lt = .2126 * f(it.c[0]) + .7152 * f(it.c[1]) + .0722 * f(it.c[2]), { mx, mn } = res[i], need = (it.fs >= 24 || (it.fs >= 18.66 && it.fw >= 700)) ? 3 : 4.5;

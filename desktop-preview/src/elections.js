@@ -824,13 +824,13 @@ function cpRecordH() {
   const X = i => i / (n - 1) * 100, Y = v => (1 - (v - LO) / (HI - LO)) * 100;
   const pts = S.map((v, i) => `${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(" ");
   const ticks = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4);
-  const grid = ticks.map(v => `<i class="cpr-g" style="--f:${(Y(v) / 100).toFixed(3)}"><b>${Math.round(v)}</b></i>`).join("");
+  const grid = ticks.map(v => `<i class="cpr-g" style="--f:${(Y(v) / 100).toFixed(3)}"><b>${Math.round(v)}%</b></i>`).join("");
   const marks = [];
   for (const m of msTrue(G.ms || []).slice().sort((x, y) => qOf(x.q) - qOf(y.q))) { const q = qOf(m.q), i = q - q0; if (!(i >= 0 && i < n)) continue; const p = marks[marks.length - 1];
     if (p && p.i === i) { p.t += "; " + m.t.replace(/^(Won|Lost|Out|Left)\b/, c => c.toLowerCase()); if (/^Won|^Lost/.test(m.t) && !/^Won|^Lost/.test(p.t)) p.w = m.t; } else marks.push({ i, q, t: m.t, ql: m.q }); } // one marker per quarter
   if (marks.length > 10) marks.splice(0, marks.length - 10);
   if (!marks.some(m => m.i === 0)) marks.unshift({ i: 0, q: q0, t: (G.apH || []).length > n || (G.ms || []).some(m => qOf(m.q) < q0) ? "The chart starts here" : held && (G.apH || []).length <= n && Math.abs(q0 - Math.max(0, G.n.q - Math.round((G.yrs || 0) * 4))) <= 1 ? "After your first quarter" : "First approval reading", ql: qlab(q0) });
-  const need = Math.max(3, Math.ceil((n - 1) * .2)), ends_ = [-99, -99, -99]; let row = 0, rows = 1; // a label is about a fifth of the narrowest plot wide
+  const need = Math.max(2, (n - 1) * .2), ends_ = [-99, -99, -99]; let row = 0, rows = 1; // a label is about a fifth of the narrowest plot wide
   const mk = marks.map(m => {
     const gap = m === marks[marks.length - 1] ? need * 1.4 : m === marks[0] ? 0 : need, free = ends_.findIndex(e => m.i - e >= gap); row = free >= 0 ? free : ends_.indexOf(Math.min(...ends_)); ends_[row] = m === marks[0] ? m.i + need * .4 : m.i; rows = Math.max(rows, row + 1);
     const age = G.me && G.me.age0 != null ? G.me.age0 + Math.floor(m.q / 4) : null, said = m.w || m.t, tone = /^Won/i.test(said) ? "w" : /^Lost|Defeat/i.test(said) ? "l" : "n";
@@ -897,8 +897,8 @@ function cpJusticeH() {
 }
 // The sentence above the tiles: the measure where the state stands best among the fifty, and the one where it stands worst.
 function cpNationSay(sid, M) {
-  const L = M.slice(0, 4).map(([l, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), me = G.S[sid][k]; return [l, v.filter(x => (x - me) * good > 1e-9).length + 1]; }).sort((a, b) => a[1] - b[1]), a = L[0], z = L[L.length - 1], w = x => x[0].toLowerCase();
-  if (a[1] === z[1]) return esc(sn(sid)) + " against the other states";
+  const L = M.map(([l, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), me = G.S[sid][k]; return Math.max(...v) - Math.min(...v) < 1e-9 ? null /* no tile is shown for a measure on which all states are equal */ : [l, v.filter(x => (x - me) * good > 1e-9).length + 1]; }).filter(Boolean).sort((a, b) => a[1] - b[1]), a = L[0], z = L[L.length - 1], w = x => x[0].toLowerCase();
+  if (!a || a[1] === z[1]) return esc(sn(sid)) + " against the other states";
   return `${esc(sn(sid))} does best on ${w(a)} and worst on ${w(z)}`;
 }
 // ---- Nation: the home state against the other forty-nine on six measures (rank and spread), pure reading of G.S.
