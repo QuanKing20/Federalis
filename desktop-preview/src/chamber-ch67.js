@@ -344,7 +344,7 @@
     if (!data.length) return firstLaws(ws, orig);
     // The law to know first: your own newest, otherwise one a court could still strike down, otherwise the newest.
     const words = t => new Set(String(t).toLowerCase().replace(/<[^>]*>/g, "").match(/[a-z]{3,}|\d+/g) || []), same = (a, b) => { const A = words(a), B = [...words(b)]; return B.length > 0 && B.filter(w => A.has(w) || A.has(w.replace(/s$/, ""))).length / B.length >= .6; }; // a title that already says what the law does is not said twice
-    { const sinceOf = L => { try { const s = (G.snap || []).concat(G.nlaws || []).find(x => (!x.state || x.state === G.home) && policyLaw(x, G.S[G.home]) === L), v = s && typeof lgStory === "function" ? lgStory(s).v : null; return v ? E(v.l) : ""; } catch (e) { return ""; } };
+    { const sinceOf = L => { try { const s = (G.snap || []).concat(G.nlaws || []).find(x => (!x.state || x.state === G.home) && policyLaw(x, G.S[G.home]) === L), v = s && typeof lgStory === "function" ? lgStory(s).v : null; return v && !/^(Inconclusive|Too early)/i.test(v.l) ? E(v.l) : ""; } catch (e) { return ""; } };
       const voteOf = L => { const b = (G.done || []).find(x => x && x.t === L.title.replace(/^\[Federal\]\s*/, "") && x.st === "law" && x.rcl && x.rcl.y && x.rcl.n); return b ? `${b.rcl.y.length} to ${b.rcl.n.length} in the ${E(CHN[b.rcl.ch] || "chamber")}` : ""; };
       const reach = L => [...new Set(L.items.flatMap(it => Object.keys(it.out || {}).map(k => (l => / \$$/.test(l) ? `$${big(it.out[k])} ${E(l.slice(0, -2))}` : `${big(it.out[k])} ${E(l)}`)(OUTL[k] || k))))].slice(0, 1).join("");
       const own = l => l.L.by === 0 || l.L.sp === 0 || (G.me.acc || []).some(a => a.t === l.L.title), f = data.find(own) || data[0], L = f.L, sue = suing(L), c = sue && suits(L).find(x => x.st !== "closed"), nm = L.title.replace(/^\[Federal\]\s*/, ""), t = el("template");
@@ -355,7 +355,7 @@
     const body = el("div", "ch67-la-body"), reg = el("div", "ch67-reg"); reg.setAttribute("role", "group"); reg.setAttribute("aria-label", "Laws");
     reg.append(el("div", "ch67-reg-head", "<span>Law</span><span>Enacted</span><span>Level</span><span>Status</span>"));
     data.forEach(l => { const b = el("button", "ch67-row"); b.type = "button"; b.dataset.law = l.L.id;
-      b.innerHTML = `<span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}<small class="ch67-gist">${gist(l.L)}</small></span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${suing(l.L) ? " " + chip("susp", "In court") : ""}</span>`; reg.append(b); });
+      b.innerHTML = `<i class="ch67-art" aria-hidden="true" style="${E(paVars(G.me && G.me.p))}">${paArt(stgArtOf(l.L.title, gist(l.L)))}</i><span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}<small class="ch67-gist">${gist(l.L)}</small></span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${suing(l.L) ? " " + chip("susp", "In court") : ""}</span>`; reg.append(b); });
     reg.append(el("p", "m ch67-none", "No law matches. Clear the search or choose All laws.")); reg.querySelector(".ch67-none").hidden = true;
     const det = el("div", "ch67-detail-wrap");
     // The eager path is retained only as a paired browser benchmark control.

@@ -208,11 +208,23 @@ const LGX = (() => {
   // The whole chamber, not the committee, because every seat on the plan is colored.
   function countLine(b, ch) {
     const p = projected(Object.assign({}, b, { st: "calendar" }), ch), gate = ch === "USS" && !b.clo, short = p.need - p.y;
-    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed to pass</span><p>${short > 0 ? `${short} short of passing today.` : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
+    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed to pass</span><p>${short > 0 ? "" : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
+  }
+  // The question of the day in one line, from the same count as the seats.
+  function headlineOf(b, ch) {
+    const p = projected(b, ch), short = p.need - p.y;
+    return `<small class="lgx-next">The next vote</small>${E(b.t)} ${short > 0 ? `is ${short} vote${short === 1 ? "" : "s"} short` : "has the votes today"}`;
+  }
+  // Up to three members who have not made up their minds on this bill, the closest first: the people worth a talk before the vote.
+  function swingRow(b, st) {
+    if (b.st !== "calendar") return "";
+    const x = bv(b, b.ver[st.ch] || b.p), seen = m => { try { return pfOn() && !!pfPick(m); } catch (e) { return false; } };
+    const L = members(st.ch).filter(m => !m.P).map(m => [m, Math.abs(V(m, x))]).filter(z => z[1] <= .12).sort((p, q) => seen(q[0]) - seen(p[0]) || p[1] - q[1] || p[0].id - q[0].id).slice(0, 3);
+    return L.length ? `<div class="lgx-swing"><b>Undecided</b>${L.map(([m]) => `<button type="button" onclick="openPro(${m.id})" aria-label="Meet ${E(m.nm)}, undecided on ${E(b.t)}">${portrait(m, 48)}<span>${E(m.nm)}<small>${m.aff === "I" ? "Independent" : m.p === "D" ? "Democrat" : "Republican"} · Meet</small></span></button>`).join("")}</div>` : "";
   }
   function seatingPanel(st, mode, b) {
     return `<section class="lgx-panel lgx-seating" aria-labelledby="lgx-seating-title">
-      <header class="lgx-panel-head"><h2 id="lgx-seating-title">${b ? (b.st === "calendar" ? "The next vote: " : "How they would vote: ") + E(b.t) : mode === "trust" ? "Who trusts you" : "Who sits here"}</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>${b ? countLine(b, st.ch) : ""}
+      <header class="lgx-panel-head"><h2 id="lgx-seating-title">${b ? (b.st === "calendar" ? headlineOf(b, st.ch) : "How they would vote: " + E(b.t)) : mode === "trust" ? "Who trusts you" : "Who sits here"}</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>${b ? countLine(b, st.ch) + swingRow(b, st) : ""}
       ${seatingMarkup(st, mode, b)}
       <div class="lgx-plan-bar">${filterSelect(st, mode)}<p class="lgx-note">Click a seat to read about that member.</p></div>
       ${memberFinder(st)}

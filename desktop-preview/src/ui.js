@@ -146,7 +146,7 @@ function lawRecordBoundedNote(it){
  if(p.t==="tax"&&!absolute&&amount===0)return `This changed nothing: the rate was already as ${p.d<0?"low":"high"} as it can go.`;
  const val=Math.abs(amount).toLocaleString("en-US",{maximumFractionDigits:2}),dir=amount>0?"up":amount<0?"down":"unchanged";
  const usd2=Math.abs(amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),money=unit==="dollars per resident"?"$"+usd2+" per resident":unit==="dollars per hour"?"$"+usd2+" an hour":unit==="%"?val+"%":val+" "+unit;
- return "Latest change: "+(amount===0?"none":dir+" "+money)+(absolute?", measured against the rate in force at the time.":", held to the most one provision can move this at once.");
+ return "Latest change: "+(amount===0?"none":dir+" "+money)+(absolute?", measured against the rate in force at the time.":", because one law can move this only so far at a time.");
 }
 function lawRecordCounts(L){const counts={};for(const it of L.items){const k=lawRecordInfo(L,it)[0];counts[k]=(counts[k]||0)+1}return counts}
 let LR_SEARCH="",LR_STATUS="all",LR_HOME=null;

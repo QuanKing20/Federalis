@@ -18,8 +18,9 @@ function stgLead(t, n) { const S = String(t || "").match(/[^]*?[.!?](?=\s+[A-Z�
 
 // A picture for a bill or a law, by what it is about (the drawings of the setup pages, printart.js).
 const STG_ART = [[/tax|budget|spend|debt/i, "cpa"], [/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr/i, "factory"], [/wage|business|regulat|job/i, "owner"]];
+const stgArtOf = (text, more) => (STG_ART.find(x => x[0].test(text)) || more && STG_ART.find(x => x[0].test(more)) || [0, "office"])[1]; // the title decides, then what the law does
 function stgPrintH(text, name, line, kind) {
-  const k = kind || (STG_ART.find(x => x[0].test(text)) || [0, "office"])[1];
+  const k = kind || stgArtOf(text);
   return `<aside class="bst-p bst-print" style="${esc(paVars(G.me && G.me.p))}"><div class="bst-pic">${paArt(k)}</div><div class="bst-n"><b>${esc(name)}</b>${line ? `<em>${esc(line)}</em>` : ""}</div></aside>`;
 }
 
@@ -36,7 +37,7 @@ function stgDeskH(x) {
 let STGP = null;
 function stgWho(id) {
   STGP = id; render();
-  const b = document.querySelector(`#main-content .pc-face[data-who="${Number(id)}"]`); if (b) b.focus({ preventScroll: true });
+  const b = document.querySelector(`#main-content .pc-face[data-who="${Number(id)}"]`); if (b && b.offsetParent) b.focus({ preventScroll: true }); else { const a = document.querySelector("#main-content .bst-people .bst-c button"); if (a) a.focus({ preventScroll: true }); }
 }
 const stgCoalitionH = (h, id) => h.replace(/class="pc-face" onclick="openPro\((\d+)\)"/g, (x, i) => `class="pc-face" data-who="${i}" aria-pressed="${+i === id}" onclick="stgWho(${i})"`).replace(/<small class="pc-go">Open their file<\/small>/g, "");
 function stgPeopleH(T) {
@@ -53,8 +54,8 @@ function stgPeopleH(T) {
   // the newest thing this colleague did or saw is the headline; without one, what you share or dispute
   const did = x.q && !/^We should/.test(x.q) && x.q.length < 96 ? `${m.nm.split(" ")[0]} ${x.q[0].toLowerCase()}${quoted(x.q).slice(1).replace(/\.$/, "").replace(/\.”$/, "”")}` : "";
   return stgH({ k: "people", scene: "people-hall", lab: "One person to know", poster: stgPosterH(m, [stgPn(stgPc(m)) + (jobSay(m) ? " · " + jobSay(m) : ""), FNAME(m.fac)]),
-    kick: esc(x.k), h: esc(did || claim), say: did ? `<p class="bst-lead">${esc(/ is /.test(claim) ? claim : m.nm.split(" ")[0] + ": " + claim.toLowerCase())}.</p>` : say,
-    facts: [["In the chamber", esc(role)], ["Where you stand", `<span class="bst-bar" role="img" aria-label="${esc(trustLabel(m.rel || 0))}"><i style="left:${where}%"></i></span><em class="bst-barl"><i>Wary</i><i>Friendly</i></em>${n ? n + (n === 1 ? " dealing" : " dealings") + " so far" : "You have not dealt with each other"}`], ["Wants", esc(stgUp(goal))]],
+    kick: esc(x.k), h: esc(did || claim), say: did ? "" : say,
+    facts: [["In the chamber", esc(role)], ["Where you stand", `<span class="bst-bar" role="img" aria-label="${esc(trustLabel(m.rel || 0))}"><i style="left:${where}%"></i></span><em class="bst-barl"><i>Wary</i><i>Friendly</i></em>${n ? esc(stgUp(rel)) + ", after " + (n === 1 ? "one dealing" : n + " dealings") : "You have not dealt with each other"}`], ["Wants", esc(stgUp(goal))]],
     ask: "What do you do?",
     acts: [b ? { main: 1, t: `Talk about “${proTitle(b.t)}”`, n: free ? `${first} takes your call. No schedule slot.` : "Uses a schedule slot. Their view of the bill can change.", on: `talk(${m.id},${b.id});proMeet(${m.id})` }
       : !my && !exec && chOf(G.me) === ch ? { main: 1, t: `Write a bill ${first} could back`, n: away ? `“${proTitle(away.t)}” has moved on to the ${CHN[away.ch] || "other chamber"}. Here you need a new one.` : "You have no bill before this chamber to talk about yet.", on: "tab='Draft';render()" } : null,
