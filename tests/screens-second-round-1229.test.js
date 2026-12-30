@@ -93,3 +93,10 @@ test("the Nation page says where the state does best and worst", { skip, timeout
   await career(); await go("State"); const r = await p.evaluate(() => { const R = (k, g) => Object.values(G.S).filter(x => (x[k] - G.S.OH[k]) * g > 1e-9).length, L = [["unemployment", R("u", -1)], ["average pay", R("w", 1)], ["poverty", R("pov", -1)], ["home price", R("h", -1)]].sort((a, b) => a[1] - b[1]); return [document.querySelector(".cp-nation h3").textContent, `Ohio does best on ${L[0][0]} and worst on ${L[3][0]}`]; });
   assert.equal(r[0], r[1]);
 });
+test("every scene stands whole: the band holds the picture's subject", { skip, timeout: 60000 }, async () => {
+  // Top and bottom of the subject in the drawing's own units (400 by 225), read from the drawings.
+  const S = { "citizen-office": [28, 120], "campaign-hq": [25, 130], "president-office": [22, 120], "press-desk": [18, 120], "national-atlas": [20, 110], "judicial-chamber": [5, 105] };
+  await career(); await p.setViewportSize({ width: 1706, height: 919 });
+  for (const [k, [a, b]] of Object.entries(S)) { const r = await p.evaluate(k => { const m = document.querySelector("#main-content"), was = m.style.getPropertyValue("--office-bg"); m.style.setProperty("--office-bg", `url("assets/scenes/${k}.webp")`); const c = getComputedStyle(m), w = parseFloat(c.backgroundSize.split(",").pop()), y = parseFloat(c.getPropertyValue("--art-y")), h = parseFloat(c.getPropertyValue("--art-h")); m.style.setProperty("--office-bg", was); return [y, y + h / (w / 400)]; }, k);
+    assert.ok(r[0] <= a + 4 && r[1] >= b - 6, k + " shows " + r.map(Math.round) + " of its subject " + [a, b]); }
+});
