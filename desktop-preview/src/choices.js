@@ -190,7 +190,9 @@ const chxWait=()=>[...document.querySelectorAll("[data-chx]:not([data-done])")].
 // Fills every waiting card whose answers have all been read. While the pointer is on an answer, every card keeps its room (one above could move it too), so nobody presses the wrong one; it goes when the pointer leaves.
 // Asked by place, not by :hover: after the page is drawn again the browser can take a while to notice what lies under a pointer that has not moved.
 // The room is held while the pointer is anywhere among the answers (the gaps too), or has moved in the last CXCALM ms, because it may be on its way to one.
-const CXBOX=".chx,.pp-c";/* an answer, or a person to choose */const CXCALM=500;let CXPT=null,CXMOV=-1e9,CXLT=0,CXWAS=null;const chxKeep=()=>{if(performance.now()-CXMOV<CXCALM)return true;if(!CXPT)return false;const e=document.elementFromPoint(CXPT[0],CXPT[1]);return!!e&&!!e.closest(".chx-g,.opts,.pp,"+CXBOX)};
+const CXBOX=".chx,.pp-c";/* an answer, or a person to choose */const CXCALM=500;let CXPT=null,CXMOV=-1e9,CXLT=0,CXWAS=null;const chxKeep=()=>{if(performance.now()-CXMOV<CXCALM)return true;if(!CXPT)return false;const e=document.elementFromPoint(CXPT[0],CXPT[1]);return!!e&&!!e.closest(".chx-g,.opts,.pp,.sty-row,"+CXBOX)};
+// The list of stories lies under the answers: with the pointer on one of its rows, the last answer may not grow either.
+const chxBelow=()=>{const e=CXPT&&document.elementFromPoint(CXPT[0],CXPT[1]);return!!e&&!!e.closest(".sty-row")};
 // Last safeguard, for a finger or a very quick press: rows that move are remembered, and for CXSAFE ms a press does nothing where another answer stood a moment ago.
 const CXSAFE=400,chxBoxes=()=>[...document.querySelectorAll("[data-chx]")].map(e=>e.closest(CXBOX)).filter(e=>e&&e.offsetParent).map(e=>[e,e.getBoundingClientRect()]);
 function chxMoved(B){if(B.some(([e,r])=>Math.abs(e.getBoundingClientRect().top-r.top)>3))CXWAS={t:performance.now(),B}}
@@ -202,7 +204,7 @@ function chxFill0(L){const by=new Map(),done=[];for(const e of L){const c=chxCar
  for(const E of by.values())if(E.every(e=>chxOut(e.dataset.chx))){const hold=chxKeep(),B=chxBoxes(),H=E.map(e=>e.getBoundingClientRect().height);E.forEach((e,i)=>{e.dataset.done="1";e.classList.remove("chx-r");e.style.minHeight="";if(!hold)done.push(e);e.innerHTML=chxFillH(e.dataset.chx,chxOut(e.dataset.chx),e.dataset.lab)});if(hold)chxHold(E,H);if(hold)chxTight(E,H,B);chxMoved(B);if(hold)chxRelax()}
  chxNote(done)}
 // The held room is a guess, and about a third of rows need more. A row that would push another answer down shows the lines that fit, and the rest when the pointer leaves the answers.
-function chxTight(E,H,B){const end=B.reduce((z,b)=>b[1].width?b[0]:z,null);E.forEach((e,i)=>{if(/:~$/.test(e.dataset.chx)){e.classList.add("chx-one");e.style.maxHeight=H[i]+"px";return}const b=B.find(z=>z[0]===e.closest(CXBOX));if(!b||b[0]===end||e.getBoundingClientRect().height<=H[i]+.5)return;
+function chxTight(E,H,B){const end=B.reduce((z,b)=>b[1].width?b[0]:z,null);E.forEach((e,i)=>{if(/:~$/.test(e.dataset.chx)){e.classList.add("chx-one");e.style.maxHeight=H[i]+"px";return}const b=B.find(z=>z[0]===e.closest(CXBOX));if(!b||b[0]===end&&!chxBelow()||e.getBoundingClientRect().height<=H[i]+.5)return;
   const L=[...e.querySelectorAll(":scope>p,:scope>details,:scope>ul>li,:scope>div")].filter(x=>x.offsetHeight),n=document.createElement("p");n.className="chx-rest";n.textContent="Move the pointer off the cards to read the rest.";e.append(n);
   while(L.length>1&&e.getBoundingClientRect().height>H[i]+.5){const x=L.pop();x.dataset.wait="1";x.hidden=true}})}
 function chxLoosen(e){e.classList.remove("chx-one");e.style.maxHeight="";for(const x of e.querySelectorAll("[data-wait]")){delete x.dataset.wait;x.hidden=false}const n=e.querySelector(":scope>.chx-rest");if(n)n.remove()}

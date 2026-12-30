@@ -6,7 +6,7 @@ const stgUp = t => { t = String(t || ""); return t.charAt(0).toUpperCase() + t.s
 function stgH(o) {
   const facts = (o.facts || []).filter(f => f && f[1]), acts = (o.acts || []).filter(Boolean);
   return `<section class="bst bst-${o.k}" aria-label="${esc(o.lab || o.kick || "")}">${o.scene ? scenePaintH(o.scene, "bst-art") : ""}${o.poster || ""}
-  <div class="bst-t">${o.kick ? `<small class="bst-k">${o.kick}</small>` : ""}<h2>${o.h}</h2>${o.say || ""}
+  <div class="bst-t">${o.kick ? `<small class="bst-k">${o.kick}</small>` : ""}<h2${/* a long bill title takes smaller type, so the page below keeps its place */String(o.h).replace(/<[^>]*>|&[a-z#0-9]+;/g, "x").length > 40 ? ' class="bst-long"' : ""}>${o.h}</h2>${o.say || ""}
    ${facts.length ? `<dl class="bst-f">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : ""}
    ${acts.length ? `<div class="bst-a">${o.ask ? `<h3>${o.ask}</h3>` : ""}<div class="bst-c">${acts.map(a => `<button type="button" class="${a.main ? "" : "s"}" onclick="${a.on}"><b>${a.t}</b>${a.n ? `<small>${a.n}</small>` : ""}</button>`).join("")}</div></div>` : ""}${o.foot || ""}</div></section>`;
 }

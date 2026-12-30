@@ -195,6 +195,8 @@ const LGX = (() => {
 
   function seatingMarkup(st, mode, b) {
     let html = hemi(st.ch, { mode: mode === "trust" ? "trust" : "party", bill: b });
+    // The count stands above the seats, so the well says how many seats there are.
+    if (b) html = html.replace(/(class="hc">)\d+(<)/, "$1" + st.M.length + "$2").replace(/(class="hs">)likely Yea(<)/, "$1seats$2");
     const action = b && st.my === st.ch ? G.act && G.act["v" + b.id] : undefined;
     if (b && action !== undefined) {
       const label = G.me.nm + " · Your vote: " + (action === 1 ? "yea" : action === 0 ? "nay" : "present");
@@ -210,7 +212,7 @@ const LGX = (() => {
   // The whole chamber, not the committee, because every seat on the plan is colored.
   function countLine(b, ch) {
     const p = projected(Object.assign({}, b, { st: "calendar" }), ch), gate = ch === "USS" && !b.clo, short = p.need - p.y;
-    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed to pass</span><p>${short > p.u ? p.u ? `Even all ${p.u} undecided would not pass it.` : "" : short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
+    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed</span><p>${short > p.u ? p.u ? `Even all ${p.u} undecided would not pass it.` : "" : short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
   }
   // The question of the day in one line, from the same count as the seats.
   function headlineOf(b, ch) {
@@ -464,7 +466,7 @@ const LGX = (() => {
       return `<article class="lgx-biz-row${modeOf() === "b" + b.id ? " shown" : ""}">
         <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${askedFor(b) ? `<strong>You asked for this.</strong> Carried by ` : ""}${E((twin(b) + sponsor(b)).replace(askedFor(b) ? " · executive request" : /^$/, ""))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small>${(t => t ? `<p class="lgx-does">${E(t)}</p>` : "")(billSummary(b, st.ch))}</div>
         <span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span>
-        <div class="lgx-biz-proj">${p ? `<small><b>${p.y}</b> likely Yea, ${p.need} needed${p.u ? ` · ${p.u} undecided` : ""}</small>` : ""}</div>
+        <div class="lgx-biz-proj">${/* the count of the bill on the seats already stands above them */p && modeOf() !== "b" + b.id ? `<small><b>${p.y}</b> likely Yea, ${p.need} needed${p.u ? ` · ${p.u} undecided` : ""}</small>` : ""}</div>
         <div class="lgx-biz-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='${modeOf() === "b" + b.id ? "party" : "b" + b.id}';render()" aria-pressed="${modeOf() === "b" + b.id}" aria-label="${modeOf() === "b" + b.id ? "Stop showing the likely votes" : "Show the likely votes"} on ${E(b.t)} in the seating plan">${modeOf() === "b" + b.id ? "Shown on the seats ✓" : "Show likely votes"}</button>${typeof coSignBtn === "function" ? coSignBtn(b) : ""}</div>${askedFor(b) ? billPathH(b) + callsH(b) : ""}
       </article>`;
     }).join("")}</div>${more > 0 ? `<p class="lgx-note lgx-more">${more} more ${more === 1 ? "is" : "are"} in the full list under “Routine business” below.</p>` : ""}`;
