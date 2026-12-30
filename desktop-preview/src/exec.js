@@ -29,13 +29,18 @@ function exInit(){const E=G.ex=G.ex||{ag:{F:[],S:[]},ord:[],oid:1,em:{},dis:[],n
    const tg=A.map(a=>{const h=a.head?who(a.head):null;return perfTarget(a,h&&h.cmp!=null?h.cmp:.55)}),mean=tg.reduce((x,y)=>x+y,0)/tg.length;
    A.forEach((a,i)=>{a.perf=Math.round(cl(tg[i]-mean+62,40,85))})}if(fresh||E.ch[l]===undefined)E.ch[l]=c.id||0}}
 // ---- agencies: budget comes from the laws actually in force; staffing, morale and the head's competence set performance
+// More money helps a department while it is new. The programs and people that come with it soon fill the time it bought, so what counts is the money above or below what the
+// department has been used to (a.ub), and that catches up by AGUSED a quarter, half the way in about two years. One change can add or take only so much (AGMOST).
+// Before this, every department stood at 90 to 98 of 100 within about ten years, whoever ran it. Real scores for the federal government stayed between 63 and 72 from 1999 to 2025
+// while its spending grew several times over (docs/research/department-performance.md).
+const AGUSED=.08,AGMOST=.15,agNew=a=>AGMOST*Math.tanh(((a.bud||1)-(a.ub??1))/AGMOST);
 function agBud(l,a){if(!CATS[a.iss])return 1;const s=h0(),b=s.b[a.iss]||1;let d=0;for(const L of s.laws||[]){if(L.st!="active"||/^\[Federal/.test(L.title)!=(l=="F"))continue;for(const it of L.items)if(it.st=="active"&&it.p.t=="sp"&&it.p.k==a.iss)d+=it.p.d}return cl(1+d/b,.4,2)}
-function agStep(l,a){const h=headOf(a),c=chief(l),bud=agBud(l,a);a.bud=bud;const cmp=h?h.cmp??.5:.35,al=h?1-Math.min(1,Math.abs(h.ideo-c.ideo)/1.6):.5;
- const ts=cl(60+(bud-1)*220+(a.hx||0),15,100);a.stf+=.22*(ts-a.stf);a.hx*=.85;
+function agStep(l,a){const h=headOf(a),c=chief(l),bud=agBud(l,a);a.bud=bud;a.ub=(a.ub??1)+AGUSED*(bud-(a.ub??1));const nw=agNew(a),cmp=h?h.cmp??.5:.35,al=h?1-Math.min(1,Math.abs(h.ideo-c.ideo)/1.6):.5;
+ const ts=cl(60+nw*220+(a.hx||0),15,100);a.stf+=.22*(ts-a.stf);a.hx*=.85;
  const sdw=sdOn(l)?1:0;if(sdw){a.stf=Math.max(15,a.stf-9);a.bk=Math.min(40,a.bk+6);a.perf=Math.max(5,a.perf-8)}
  a.mor=cl(a.mor+.18*((50+20*al+(h?0:-16)+(a.stf>55?4:-8)-(a.ov||0)*4)-a.mor),0,100);a.bk=cl(a.bk+(a.stf<50?(50-a.stf)*.12:-(a.stf-50)*.1),0,40);
  a.perf+=.3*(perfTarget(a,cmp)-a.perf);a.err=cl(a.err+.15*((h?(1-h.int)*.7:.5)+(a.mor<35?.2:0)+(a.ov||0)*.1-a.err),0,1);a.ov=Math.max(0,(a.ov||0)-.05)}
-const perfTarget=(a,cmp)=>cl(20+36*cmp+.25*a.stf+.18*a.mor+(a.bud-1)*60-a.bk*.5,5,98);
+const perfTarget=(a,cmp)=>cl(20+36*cmp+.25*a.stf+.18*a.mor+agNew(a)*60-a.bk*.5,5,98);
 function exFx(){for(const id in G.S){const s=G.S[id];s.agf={};for(const k in CATS){const F=agOf("F",k).perf,S=agOf("S",k).perf;s.agf[k]=cl(((id==G.home?.7*(S-62):0)+.3*(F-62))/620-(sdOn("F")?SDF[k]:0)-(sdOn("S")&&id==G.home?SDF[k]:0),-.18,.1)}}}
 // what a shutdown actually stops (share of a program's effectiveness lost while nonessential services are closed)
 const SDF={edu:.015,hlt:.03,inf:.06,wel:.035,hou:.06};
@@ -454,13 +459,18 @@ function bsup(m,req,l){const c=chief(l),P=[],steps=BAREA.map(k=>req[k]),net=step
 // Why a chamber would not pass the draft as it stands: the vote model's own terms (bsup), averaged over the chamber's members.
 // Pure: reads state only, uses no random numbers and changes nothing.
 const BWHY={"Party":["party loyalty","Most members belong to the other party; only spending that serves their own priorities or pet issues will move them."],"Priorities":["spending priorities","Members of this chamber want a different mix of spending; shift steps toward what they favor."],"Their pet issue":["their pet issues","Members care about specific areas; meeting a holdout's pet issue wins that vote."],"Deficit worries":["worry about the deficit","The draft spends more than revenue allows; trim the net increase."],"Your standing with them":["your standing with them","Members who know and trust you are easier to move; build relationships before the vote."],"Local politics":["local politics","Home-district pressure is the one term you cannot change."]};
+// Whose votes are missing: how many seats the executive's party has there against what the budget needs. Then the one step that wins the most votes there now, tried on a copy.
+function bParty(ch,M){const B=G.ex.bud,p=chief(B.l).p,all=members(ch),own=all.filter(m=>m.p===p).length,need=bNeed(ch,B.l,M.length),t=need-own;
+ return t>0?`${G.off>=0?"Your":"The"} party has ${own} seats of the ${need} votes this needs, so at least ${t} must come from the other party. Only spending on what they care about will move them.`:`${G.off>=0?"Your":"The"} party has ${own} seats and this needs ${need} votes, so it can pass without the other party if your own members hold together.`}
+function bBest(ch,M){const B=G.ex.bud,y=r=>M.filter(m=>bsup(m,r,B.l).x>0).length,y0=y(B.req);let b=null;for(const k of BAREA)for(const d of[1,-1]){const v=B.req[k]+d;if(v<-3||v>4)continue;const w=y({...B.req,[k]:v})-y0;if(w>0&&(!b||w>b.w))b={k,d,w}}
+ return b?` Change one step at a time. The step that wins the most votes there now: ${b.d>0?"more":"less"} for ${CATS[b.k]} (${b.w} vote${b.w>1?"s":""}).`:" Change one step at a time. No single step wins a vote there now; it takes two or more."}
 function bWhy(ch){const B=G.ex.bud;if(!B||B.st==="done")return null;const M0=members(ch).filter(m=>!m.P);if(!M0.length)return null;
  // The whole chamber's average can stay positive while a majority votes Nay (a few strong supporters pull it up), so a failing chamber falls back to the members who would vote Nay.
  const sumOf=M=>{const sum={};for(const m of M)for(const [k,v] of bsup(m,B.req,B.l).P)sum[k]=(sum[k]||0)+v/M.length;return Object.entries(sum).sort((a,b)=>a[1]-b[1])};
  let t=sumOf(M0);if(t[0]&&t[0][1]>=0&&!(G.ex.bud.tally&&G.ex.bud.tally.ch[ch]&&G.ex.bud.tally.ch[ch].ok)){const nay=M0.filter(m=>bsup(m,B.req,B.l).x<=0);if(nay.length)t=sumOf(nay)}
  const worst=t[0],best=t[t.length-1];if(!worst||worst[1]>=0)return null;
- const dir=" Change one step at a time: the vote count above updates at once, and a step in an area many members care about moves more votes than a general cut.";
- const dr=(BWHY[worst[0]]||[worst[0],""]).slice();if(worst[0]==="Party"||worst[0]==="Priorities")dr[1]=dr[1]+dir;
+ const dir=bBest(ch,M0);
+ const dr=(BWHY[worst[0]]||[worst[0],""]).slice();if(worst[0]==="Party")dr[1]=bParty(ch,M0);if(worst[0]==="Party"||worst[0]==="Priorities")dr[1]=dr[1]+dir;
  return{drag:dr,help:best&&best[1]>0?(BWHY[best[0]]||[best[0],""])[0]:null,key:worst[0]}}
 // What accepting one of the legislature's demands would do to each chamber's Yea count. Restores the draft afterwards; no random numbers.
 function bDemandFx(i){const B=G.ex.bud,d=B&&B.dem&&B.dem[i];if(!d)return null;const keep=B.req[d.k],b0=bTally(),was=Object.fromEntries(Object.entries(b0.ch).map(([c,x])=>[c,x.y]));B.req[d.k]=cl(keep+d.d,-3,4);const t=bTally(),fx=Object.entries(t.ch).map(([c,x])=>({c,d:x.y-was[c],ok:x.ok}));const ok=t.ok;B.req[d.k]=keep;bTally();return{fx,ok}}
