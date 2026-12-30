@@ -80,7 +80,8 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 ## ROUND NINE (12-30): Chamber, Laws, History, Stories
 - Chamber: the steps of a bill (Hearing to Signature) read as a line, not as buttons; "Draft another" is quiet while a bill of yours moves; the seat key names your seat where you sit; "Markup is next" is said once.
 - Laws: a bill whose hearing is over says so (it used to say it still had to be heard); one title with its sentence. History: "Your record", percent marks, a taller line, labels in fewer rows, promises below the portrait. Stories: the whole answer is the button, so its label is a small tag and five answers fit at 1706x919.
-- Tests: the last two in tests/launcher-stage-1230.test.js.
+- Elections: once filing has closed it says so, instead of "One office is open to you". The veto button no longer repeats the vote count beside it.
+- Tests: the last three in tests/launcher-stage-1230.test.js.
 
 ## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
 

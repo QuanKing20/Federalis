@@ -314,3 +314,13 @@ test("Laws never says a bill still needs a hearing it has had, and a story's ans
     assert.ok(r.length >= 2, "answers to choose from"); for (const x of r) { assert.equal(x.pos, "absolute"); assert.ok(x.room >= 90, "the title keeps clear of its label: " + JSON.stringify(x)); } assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("Elections: once filing has closed the page does not say an office is open to you this year", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30975, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 0, 1138, 613); await p.evaluate(() => { setExec("gov", G.me, "defeated"); G.me.tm = 1; G.off = 1; syncSeat(); G.camp = null; G.run = "none"; G.mm = []; tab = "Office"; }); const head = async () => { await go(p, "Elections"); return p.evaluate(() => [filingOpen(), document.querySelector(".cdp-h").innerText]); };
+    const a = await head(); assert.equal(a[0], true); assert.match(a[1], /open to you in 2028|Which office do you want in 2028/);
+    await p.evaluate(() => { for (let i = 0; i < 8 && filingOpen(); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; QREP = null; });
+    const z = await head(); assert.equal(z[0], false); assert.match(z[1], /Filing for 2028 has closed/); assert.doesNotMatch(z[1], /open to you|do you want|deadline/); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
