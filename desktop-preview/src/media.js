@@ -130,7 +130,7 @@
   function others(){
     if(filter!=="edition")return "";
     const L=Object.keys(OUT).filter(k=>k!==pub()).map(k=>[k,pressOf(k).lead]).filter(z=>z[1]);
-    return L.length?`<section class="pd-others"><h3>On the other front pages</h3>${L.map(([k,x])=>`<button type="button" data-k="mp-front-${k}" data-mp="outlet" data-value="${k}"><span class="mp-kicker">${safe(OUT[k].n)}</span><strong>${safe(c105Frame(x,k).h)}</strong></button>`).join("")}</section>`:"";
+    return L.length?`<section class="pd-others"><h3>On the other front pages</h3>${L.map(([k,x])=>`<button type="button" data-k="mp-front-${k}" data-mp="outlet" data-value="${k}"><span class="mp-kicker">${safe(OUT[k].n)}</span><strong>${safe(c105Frame(x,k).h)}</strong><span class="pd-other-b">${safe(String(c105Frame(x,k).b||"").split(/(?<!\b(?:U\.S|D\.C|Gov|Sen|Rep|Dr|St|No|[A-Z]))(?<=\.) (?=[A-Z])/)[0])}</span></button>`).join("")}</section>`:"";
   }
   // An opened story gets the page to itself: the state it is about, from the same figures as the Nation page, instead of the front page's polls and search.
   // The one state a story is about, or null. The headline decides; the text is asked only when the headline names none, and two states mean it is not certain.

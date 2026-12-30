@@ -23,6 +23,8 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - A governor's or President's Office: the briefing fills the column under a short list. A legislator's Executive page has two things to do.
 - Orders say in words how strong their legal authority is; Energy and Justice figures say what they count.
 - State office picture redrawn; the statehouse in its window follows a Library of Congress photo of the New Hampshire State House (accuracy.json). The room is made up.
+- Two more fresh reviews gave 3.2 and 3.0 (stricter reviewers than the 3.3 before; first-quarter pictures, portraits left out). They named the same things, now fixed: pictures cut by panels (each scene has its own `--art-y` and ends at the panels' right edge), different titles and tabs per page (one face, size, left edge; dark tabs with a gold line), the first-day Office (the work to start comes first), empty corners on Press, Nation and Courts.
+- Still open: many boxes of equal weight on People, Executive and Energy; the last changes were not scored again.
 
 ## 2026-12-29: seventh pass (`claude/project-thread-glmreb`)
 - Elections: at 1280x720 the first Visit and Canvass buttons are in view (compact head, end of ui4.css). When few voters know the player the page says most vote by party (`rkHero`); "ground game" is explained once.

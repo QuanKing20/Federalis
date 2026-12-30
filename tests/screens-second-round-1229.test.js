@@ -20,7 +20,7 @@ test("Economy and Nation give a state one rank and one color, and the first quar
   const rank = /(\d+(?:st|nd|rd|th) (?:lowest|highest) of 50)/.exec(n.s[0])[1];
   assert.ok(e.cap.includes("Ohio is " + rank), e.cap + " / " + n.s[0]); assert.equal(e.tiles[0], rank); assert.equal(e.tiles.length, 4); assert.ok(!e.tiles.includes("First reading")); assert.equal(e.bars, 4);
   assert.ok(e.fill.length > 300); assert.equal(e.fill, n.fill, "the two maps color every state alike");
-  assert.deepEqual(n.s.slice(4), ["The same in every state so far", "The same in every state so far"]); assert.equal(n.dots, 0);
+  assert.equal(n.s.length, 4, "no tile for a figure that is the same in all fifty states"); assert.equal(n.dots, 0);
 });
 test("ranks: ties, ends and equal values", { skip, timeout: 60000 }, async () => {
   assert.deepEqual(await p.evaluate(() => [stRankSay([1, 2, 3, 4], 1), stRankSay([1, 2, 3, 4], 2), stRankSay([1, 2, 3, 4], 4), stRankSay([5, 5, 5], 5), nth(11), nth(12), nth(21), nth(43)]), ["lowest of 4", "2nd lowest of 4", "highest of 4", "the same in every state", "11th", "12th", "21st", "43rd"]);
@@ -47,7 +47,7 @@ test("a tied Senate count says who breaks the tie, on the Office desk too", { sk
 });
 test("page tabs follow the title and leave the picture at the top right free", { skip, timeout: 60000 }, async () => {
   await career(); await p.setViewportSize({ width: 1706, height: 919 });
-  for (const [t, s] of [["Economy", ".economic-report>.subnav"], ["Energy", ".economic-report>.subnav"], ["Justice", ".economic-report>.subnav"], ["News", ".mp-nav"], ["Legislature", ".cir-mast-foot"], ["Courts", ".court-rules"], ["Elections", ".elh-figs"]]) { await go(t); const r = await p.evaluate(s => document.querySelector(s).getBoundingClientRect().right, s); assert.ok(r < 1320, t + " tabs end at " + Math.round(r)); }
+  for (const [t, s] of [["Economy", ".economic-report>.subnav"], ["Energy", ".economic-report>.subnav"], ["Justice", ".economic-report>.subnav"], ["News", ".mp-nav"], ["Legislature", ".cir-mast-foot"], ["History", ".economic-report>.subnav"], ["Courts", ".court-rules"], ["Elections", ".elh-figs"]]) { await go(t); const r = await p.evaluate(s => document.querySelector(s).getBoundingClientRect().right, s); assert.ok(r < 1290, t + " tabs end at " + Math.round(r)); }
 });
 test("Drafting reads title, then text, then the buttons", { skip, timeout: 60000 }, async () => {
   await career(); await go("Draft");
@@ -57,4 +57,19 @@ test("Drafting reads title, then text, then the buttons", { skip, timeout: 60000
 test("a legislator can act from the Executive page", { skip, timeout: 60000 }, async () => {
   await career(); await go("Executive"); assert.equal(await p.locator(".xg-from-b button").count(), 2);
   await p.locator(".xg-from-b button").first().click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => tab), "Draft");
+});
+test("the first-day Office leads with the work to start, and no words leave their tile on the Nation page", { skip, timeout: 90000 }, async () => {
+  await career(); await go("Office");
+  const o = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), m = r(".dk-main"), b = r(".dk-brief"); return { wide: m.width > b.width * 1.5, first: m.left < b.left, level: Math.abs(m.bottom - b.bottom) }; });
+  assert.ok(o.wide && o.first && o.level < 60, JSON.stringify(o));
+  for (const [w, h] of [[1706, 919], [1138, 613], [778, 745]]) { await p.setViewportSize({ width: w, height: h }); await go("State"); const out = await p.evaluate(() => [...document.querySelectorAll(".cp-nation li")].flatMap(l => [...l.children].filter(e => e.scrollWidth > l.clientWidth - 8 || e.getBoundingClientRect().right > l.getBoundingClientRect().right - 4).map(e => e.textContent))); assert.deepEqual(out, [], w + " wide"); }
+  await p.setViewportSize({ width: 1706, height: 919 });
+});
+test("each other front page gives its first sentence", { skip, timeout: 60000 }, async () => {
+  await career(); await go("News"); const t = await p.locator(".pd-others .pd-other-b").allTextContents(); assert.equal(t.length, 2); assert.ok(t.every(x => /[.?!]$/.test(x) && x.length > 15), t.join("|"));
+});
+test("every page title has one face, one size and one left edge", { skip, timeout: 90000 }, async () => {
+  await career(); const S = [];
+  for (const t of ["Stories", "People", "Legislature", "Draft", "Laws", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) { await go(t); S.push(await p.evaluate(t => { const h = document.querySelector("#main-content :is(.scene-heading>h2,.report-hero-heading>h2,.cir-mast-row>h1)"), c = getComputedStyle(h); return [t, c.fontFamily, c.fontWeight, c.fontSize, Math.round(h.getBoundingClientRect().left)]; }, t)); }
+  for (const x of S) { assert.deepEqual(x.slice(1, 4), S[0].slice(1, 4), x[0]); assert.ok(Math.abs(x[4] - S[0][4]) <= 1, x[0] + " starts at " + x[4]); }
 });

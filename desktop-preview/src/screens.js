@@ -566,7 +566,7 @@ function officeExecDeskH0(kind){
  if(pick){
   const jd=!!pick.jud,tot=(members(confirmationCh(l))||[]).length,need=Math.floor(tot/2)+1,
    rows=pick.cands.map((m,i)=>{let o=null;try{o=(pick.proj||[])[i]||cfV(m,l,jd)}catch(e){}
-   const line=jd?`${jobSay(m).replace(/^./,c=>c.toUpperCase())} · ${ph(m.ph)} · ${METH[m.me]}`:`${jobSay(m)} · ${m.yrs} years in public life · ${m.cmp>.68?"highly capable":m.cmp<.45?"thin résumé":"capable"} · ${m.int>.65?"clean record":m.int<.4?"ethics questions":"ordinary record"}`;
+   const line=jd?`${jobSay(m).replace(/^./,c=>c.toUpperCase())} · ${ph(m.ph)} · ${METH[m.me]}`:`${jobSay(m).replace(/^./,c=>c.toUpperCase())} · ${m.yrs} years in public life · ${m.cmp>.68?"highly capable":m.cmp<.45?"thin résumé":"capable"} · ${m.int>.65?"clean record":m.int<.4?"ethics questions":"ordinary record"}`;
    // Whose agenda this would be is the decision itself, so the sheet names it from the
    // nominee's own beliefs rather than leaving the player to guess.
    const al=Math.abs(m.ideo-G.me.ideo)<.28?"politically close to you":(m.ideo>0)!==(G.me.ideo>0)?"from the other party’s wing":m.ideo>G.me.ideo?"to your right":"to your left";
