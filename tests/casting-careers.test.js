@@ -8,8 +8,8 @@ const CAREERS = [ // state, seed, party, how the player spends it, quarters
 for (const [st, seed, pt, mode, quarters] of CAREERS) test(`casting promises hold every quarter: ${st} seed ${seed} ${pt}, ${mode}, ${quarters} quarters`, () => {
   const o = career({ st, seed, pt, mode, quarters });
   assert.equal(o.errors, 0, "every quarter ran");
-  // The library is a fixed stock and the people who mattered keep their face for life, so it can run dry after about 18 years. Measured 2026-12-30 on 20 Texas careers of 25 years: 3 had such gaps
-  // before the laws and careers work joined the screens work, 5 after, the first in quarter 71; holding more paintings back for chairs changed nothing (docs/research/portrait-casting.md).
+  // The library is a fixed stock and the people who mattered keep their face for life, so it can run dry late in a career: 11 of 36 careers of 25 years, 7 of 36 before the laws and careers work,
+  // which does not create more leaders (measured 2026-12-30, docs/research/portrait-casting.md). These 21 careers are held to 17 full years; a few others fall short from year 14.
   assert.deepEqual(o.frontMissing.filter(x => x[0] <= 68).slice(0, 5), [], "every current leader, chair and successor has a painting for 17 years");
   const late = {}; for (const [q] of o.frontMissing) late[q] = (late[q] || 0) + 1; assert.ok(Math.max(0, ...Object.values(late)) <= 8, "and later at most 8 of about 34 wait behind a nameplate: " + JSON.stringify(late));
   // Meeting a stranger every quarter for more than 12 years can use up the library; from then on only new acquaintances may wait behind a nameplate, and after 17 years anybody new.

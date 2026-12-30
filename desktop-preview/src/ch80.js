@@ -31,6 +31,8 @@
     const c = cats.find(x => x.chair == m.id); if (c) return { k: "chair", t: "Chair, " + c.nm };
     return null;
   }
+  // The list has room for about 17 letters of a committee's name. Longer ones give their first subject ("Agriculture, Nutrition, and Forestry" is "Agriculture"); the full name is in the tip, the committee list and the file.
+  const shortRole = t => { const n = /^Chair, (.{17,})/.exec(t); return n ? "Chair, " + n[1].split(/ & |, | and /)[0].replace("Financial", "Fin.") : t.replace("Ways and Means", "Ways & Means"); };
   const facName = m => { try { return FNAME(m.fac || facOf(m)); } catch (e) { return ""; } };
   const facKey = m => String(m.fac || (typeof facOf === "function" ? facOf(m) : ""));
   const seatsOf = (m, ch) => (G.cm[ch] || []).filter(c => (c.mem || []).includes(m.id)).map(c => c.nm);
@@ -91,7 +93,7 @@
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
       `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${m.st && /^US/.test(ch) ? `<span class="r80-stc"><abbr aria-label="${safe(typeof sn === "function" ? sn(m.st) : m.st)}">${safe(m.st)}</abbr> · </span>` : ""}${safe(jobRow(m) || "Public life")}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
-      `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
+      `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" style="white-space:normal!important" title="${safe(ro.t)}">${safe(shortRole(ro.t))}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
       `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m)).replace(/ (Democrats|Republicans)$/, (x, w) => `<span class="fw"> ${w}</span><span class="fwl"> ${w[0]}</span>`)}</span>` +
       `${relCell(m)}<span class="r80-gnd">${inCell ? `<i class="g-y g-mem"></i>${safe(short.replace(/\.$/, ""))}` : ground(m)}</span>${inCell ? "" : line}</button></li>`;
   }
