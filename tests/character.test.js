@@ -120,7 +120,7 @@ test("what they remember is said in the first person", () => {
 test("a temperament is learned by dealing with someone, shown on the profile, and never written by drawing a screen", () => {
   const g = game();
   const r = J(g, `(()=>{const m=cast("dealer");delete m.chr;delete m.chk;const T=chType(m),before=saveText();const h0_=proH(m),c0=personCardH(m,"");const same=saveText()===before;meet(m);cvAct("ask");const mid=convoH(),b2=saveText(),h1=proH(m),c1=personCardH(m,"");return{T:heT(m,CHT[T].n),h0_,c0,h1,c1,mid,same,same2:saveText()===b2}})()`);
-  assert.ok(r.same && r.same2, "drawing changed nothing"); assert.match(r.h0_, /You have not dealt with/); assert.ok(!r.h0_.includes(r.T) && !r.c0.includes(r.T));
+  assert.ok(r.same && r.same2, "drawing changed nothing"); assert.match(r.h0_, /You do not know this about/); assert.ok(!r.h0_.includes(r.T) && !r.c0.includes(r.T));
   assert.ok(r.h1.includes(r.T) && r.c1.includes(r.T) && r.mid.includes(r.T));
 });
 test("the same choices give the same conversation, and a career continues identically after a reload", () => {
