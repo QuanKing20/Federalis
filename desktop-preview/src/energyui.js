@@ -68,10 +68,10 @@ function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab
  const kp=[kpi("Electricity price",f1(E.p)+"¢","per kWh · bill $"+Math.round(E.bill).toLocaleString("en-US")+" a year",E.p>E.p0*1.12?"bad":""),
  
   kpi("Clean power",enPct(g,["win","sol","hyd","nuc"])+"%","of generation"),
-  kpi("Emissions",f1(E.co2)+" Mt","CO₂ a year",E.co2>(E.co20||0)*1.1?"bad":""),
+  kpi("Emissions",f1(E.co2),"million metric tons of CO₂ a year",E.co2>(E.co20||0)*1.1?"bad":""),
   Number.isFinite(E.rm)?kpi("Spare capacity",Math.round(E.rm*100)+"%",E.rm<.08?"dangerously thin":E.rm<.15?"thin; planners want 15 to 20%":"planners want 15 to 20%",E.rm<.08?"bad":""):"",
   kpi("Outages",Math.round(E.H)+" min","per customer a year",E.H>E.H0*1.8?"bad":""),
-  kpi("Air quality",Math.round(E.aq),"lower is cleaner (health damage ≈ "+Math.round(E.deaths||0)+" lives a year)",E.aq>(E.aq0||70)*1.1?"bad":"")].join("");
+  kpi("Air quality",Math.round(E.aq),"index; lower is cleaner. Costs about "+Math.round(E.deaths||0)+" lives a year",E.aq>(E.aq0||70)*1.1?"bad":"")].join("");
  const acts=(s.laws||[]).filter(L=>L.st!="repealed").flatMap(L=>L.items.filter(it=>["ecredit","ctax","erps","estd","epermit","egrid","eeff","eenv","erate","eplant"].includes(it.p.t)&&it.st!="ended"&&it.st!="void").map(it=>[L.title,it])),
   fed=(s.laws||[]).filter(L=>L.st!="repealed"&&L.fed).length;
  return`<div class="kpis">${kp}</div><div class="cols"><div>

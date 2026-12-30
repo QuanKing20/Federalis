@@ -55,8 +55,8 @@ test("launcher: layout pickers are not on the page, Stories counts and Chamber c
     const c = await p.evaluate(() => { const e = document.querySelector(".ch67-counts"); return e ? getComputedStyle(e).backgroundColor : "missing"; });
     assert.notEqual(c, "missing", "Stories counts exist"); assert.notEqual(c, "rgba(0, 0, 0, 0)", "counts have a glass background " + c);
     await p.evaluate(() => { tab = "Legislature"; render(); }); await p.waitForTimeout(600);
-    const g = await p.evaluate(() => [...document.querySelectorAll(".ch70-col > .lgx-biz, .ch70-col > .lgx-own, .ch70-col > section")].map(e => getComputedStyle(e).backgroundImage));
-    assert.ok(g.length >= 2 && g.every(x => /gradient/.test(x)), "Chamber columns have glass " + JSON.stringify(g));
+    const g = await p.evaluate(() => [...document.querySelectorAll(".ch70-col > .lgx-biz, .ch70-col > .lgx-own, .ch70-col > section")].map(e => getComputedStyle(e).backgroundImage + " " + getComputedStyle(e).backgroundColor));
+    assert.ok(g.length >= 2 && g.every(x => /gradient|rgb\(/.test(x)), "Chamber columns have a backing, glass or solid " + JSON.stringify(g));
   });
 });
 test("launcher Elections: campaign headquarters hero with portrait, name recognition and funds", async () => {

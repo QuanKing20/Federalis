@@ -195,7 +195,7 @@ function xgCabTable(X) {
       ${!l ? "" : r.h ? `<button class="s xm-go" onclick="xFire('${show}','${r.id}')" aria-label="Replace ${xgE(r.h.nm)}">Replace</button>` : m ? "" : `<button class="s xm-go xm-pickgo" onclick="xmPick('${r.id}',1)" aria-label="Choose a nominee for ${xgE(r.title)}">Choose a nominee</button>`}</li>`; }).join("")}</ul>`;
 }
 // What a legislator's desk really covers: state legislators pass the state budget; the Senate alone confirms federal nominees; the House does not.
-function xgRole() { const o = G.off; return o < 0 ? "You hold no office. You can read how the government is run, but you decide nothing here." : o == 4 ? "As a member of the House you pass the federal budget, can investigate and can impeach; the Senate confirms nominees." : o == 5 ? "As a senator you confirm nominees, pass the federal budget and can investigate." : "As a legislator you pass the budget and can open an investigation. Some states also let senators confirm these heads." }
+function xgRole() { const o = G.off; return o < 0 ? "You hold no office. You can read how the government is run, but you decide nothing here." : o == 4 ? "As a member of the House you pass the federal budget, can investigate and can impeach; the Senate confirms nominees." : o == 5 ? "As a senator you confirm nominees, pass the federal budget and can investigate." : "As a legislator you vote on the budget that pays for these departments. In some states senators also confirm their heads." }
 // Layout A: bills to sign first, side by side, then every other matter as a row that opens. The most urgent one is open until the player opens another.
 // A matter with a single way forward shows its button in the row. The rows use the same decision cards as the Office and Courts screens.
 const xgKey0 = r => r.kind + (r.it ? r.it.id : "");
@@ -253,7 +253,7 @@ function xgA(X) {
     ${xgAcc(X, "bud", "Plan the budget", xgBudgetHint(X), xgBudgetOpen(X) ? budH : null)}
     ${xgAcc(X, "ord", "Sign an executive order", `Takes 1 slot${nOrd ? ` · ${nOrd} in force` : ""}`, () => ordCatH(l) + (X.E.ord.length ? `<h4 class="xm-sub">Orders in force and recent ones</h4>` + ordsH() : ""))}
     ${nPr ? xgAcc(X, "prb", "Under investigation", `${nPr} inquir${nPr === 1 ? "y" : "ies"}`, () => probesH()) : ""}</section>`
-    : `<section class="xg-sec xg-levers"><div class="xg-sh"><h3>Executive orders</h3></div>${xgSafe("Orders in force", ordsH)}${nPr ? xgSafe("Investigations", probesH) : ""}</section>`;
+    : `<section class="xg-sec xg-levers"><div class="xg-sh"><h3>Executive orders</h3></div>${xgSafe("Orders in force", ordsH)}${nPr ? xgSafe("Investigations", probesH) : ""}</section>${G.off === 0 || G.off > 2 ? `<section class="xg-sec xg-from"><div class="xg-sh"><h3>What you can do from here</h3></div><div class="xg-from-b"><button type="button" class="s" onclick="tab='Draft';render()">Draft a bill for a department</button><button type="button" class="s" onclick="openPro(${+X.chief.id})">Open ${show === "F" ? "the President" : "the governor"}’s file</button></div></section>` : ""}`;
   return `<div class="xg xg-a" data-xg="a">${xgHero(X)}<div class="xg-wrap"><div class="xg-main">${queue}${cab}</div><div class="xg-side">${levers}</div></div>${xgSwitch()}</div>`;
 }
 

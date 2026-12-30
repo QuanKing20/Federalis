@@ -17,6 +17,13 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
 - Known simplification: running in the district next door means the player moves there; Congress uses the six generic committees.
 
+## THIRD ROUND ON THE PAGES UNDER 3.5 (2026-12-29)
+- Tabs of a page follow its title, so nothing stands on the picture at the top right (Economy, Energy, Justice, Press, Courts, Elections). Panels are solid.
+- Drafting reads title, text, buttons; an empty text box is short. The help column has its own frame.
+- A governor's or President's Office: the briefing fills the column under a short list. A legislator's Executive page has two things to do.
+- Orders say in words how strong their legal authority is; Energy and Justice figures say what they count.
+- State office picture redrawn; the statehouse in its window follows a Library of Congress photo of the New Hampshire State House (accuracy.json). The room is made up.
+
 ## 2026-12-29: seventh pass (`claude/project-thread-glmreb`)
 - Elections: at 1280x720 the first Visit and Canvass buttons are in view (compact head, end of ui4.css). When few voters know the player the page says most vote by party (`rkHero`); "ground game" is explained once.
 - Meetings: trade and hand-over answers are a short line with a plain note (`n`), and the count says some members dislike a change when it loses votes. With four or more answers the other person's words are readable in full from 778x745 up.

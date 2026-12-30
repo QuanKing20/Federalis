@@ -45,3 +45,16 @@ test("in a window 778 px wide every page keeps its width", { skip, timeout: 6000
 test("a tied Senate count says who breaks the tie, on the Office desk too", { skip, timeout: 60000 }, async () => {
   const src = await p.evaluate(async () => (await (await fetch("src/screens.js")).text())); assert.equal((src.match(/likely confirmed/g) || []).length, (src.match(/the Vice President can break the tie/g) || []).length);
 });
+test("page tabs follow the title and leave the picture at the top right free", { skip, timeout: 60000 }, async () => {
+  await career(); await p.setViewportSize({ width: 1706, height: 919 });
+  for (const [t, s] of [["Economy", ".economic-report>.subnav"], ["Energy", ".economic-report>.subnav"], ["Justice", ".economic-report>.subnav"], ["News", ".mp-nav"], ["Legislature", ".cir-mast-foot"], ["Courts", ".court-rules"], ["Elections", ".elh-figs"]]) { await go(t); const r = await p.evaluate(s => document.querySelector(s).getBoundingClientRect().right, s); assert.ok(r < 1320, t + " tabs end at " + Math.round(r)); }
+});
+test("Drafting reads title, then text, then the buttons", { skip, timeout: 60000 }, async () => {
+  await career(); await go("Draft");
+  const y = await p.evaluate(() => [".dft", "textarea", ".draft-actions", ".dfx-tray"].map(s => Math.round(document.querySelector(".draft-editor " + s).getBoundingClientRect().top)));
+  assert.deepEqual(y, [...y].sort((a, b) => a - b)); assert.ok(y[2] - y[1] < 200, "an empty text box is short: " + y);
+});
+test("a legislator can act from the Executive page", { skip, timeout: 60000 }, async () => {
+  await career(); await go("Executive"); assert.equal(await p.locator(".xg-from-b button").count(), 2);
+  await p.locator(".xg-from-b button").first().click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => tab), "Draft");
+});
