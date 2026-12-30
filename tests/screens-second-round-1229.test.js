@@ -73,3 +73,12 @@ test("every page title has one face, one size and one left edge", { skip, timeou
   for (const t of ["Stories", "People", "Legislature", "Draft", "Laws", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) { await go(t); S.push(await p.evaluate(t => { const h = document.querySelector("#main-content :is(.scene-heading>h2,.report-hero-heading>h2,.cir-mast-row>h1)"), c = getComputedStyle(h); return [t, c.fontFamily, c.fontWeight, c.fontSize, Math.round(h.getBoundingClientRect().left)]; }, t)); }
   for (const x of S) { assert.deepEqual(x.slice(1, 4), S[0].slice(1, 4), x[0]); assert.ok(Math.abs(x[4] - S[0][4]) <= 1, x[0] + " starts at " + x[4]); }
 });
+test("a nominee likely to be rejected has a quiet button whose words can be read", { skip, timeout: 60000 }, async () => {
+  const say = "Senate about 17 to 83: likely rejected"; await career(); await go("Executive");
+  const c = await p.evaluate(say => { const d = document.createElement("div"); d.innerHTML = pickPeopleH([G.me, G.me].map(m => ({ m, btn: "Nominate", cost: say, go: "" })), { label: "x" }); document.querySelector("#main-content").append(d); const b = d.querySelector(".pp-go"), s = b.querySelector(".opt-cost"); const r = [b.classList.contains("pp-no"), getComputedStyle(b).backgroundColor, getComputedStyle(s).color]; d.remove(); return r; }, say);
+  assert.deepEqual(c, [true, "rgba(0, 0, 0, 0)", "rgb(91, 35, 32)"]);
+});
+test("a legislator with no bill is told to write one, and that button alone is gold", { skip, timeout: 60000 }, async () => {
+  await career(); await go("Office"); assert.equal(await p.locator(".dk-clear h3").textContent(), "Write your first bill.");
+  assert.deepEqual(await p.locator(".dk-powers button:not(.s) b").allTextContents(), ["Draft a bill"]);
+});
