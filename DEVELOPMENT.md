@@ -1,3 +1,7 @@
+## 2026-12-30: committees as large as real ones
+Every committee held a third of its chamber (145 members in the U.S. House). Congress now has the 119th Congress's sizes and states follow a rule fitted to four real chambers (`cmSize`, `cmMaj`, congress.js). Sources, figures and simplifications: docs/research/committee-sizes.md; test: tests/committee-sizes.test.js. Chairs keep their committees when they are formed again, and every committee lists its members.
+Found on the way: a vote count taken before an election is never called settled (`seatsTurn`, office.js); the quarter report leads with what the committee did, not with who followed whom; the final check brings the File button into view under a long answer from the chair.
+
 ## 2026-12-30: time for a change
 One party used to win a third White House term 68% of the time (real: 2 of 10 since 1948). It now starts 3.5 points behind after two terms (`changeTerm`, contest.js), and wins 30% (30 of 100). `G.n.whn` counts the terms in a row; it is optional, so saves keep working. Sources and measurements: docs/research/time-for-change.md; `tools/qa/play/white-house.js` measures it again.
 

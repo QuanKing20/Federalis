@@ -654,6 +654,8 @@ function officeCaseH(){
  if(G.off<0)return"";
  const C=conWrote();
  if(!C.length&&(G.off===1||G.off===2))return""; /* most letters go to a member; an executive’s empty box says nothing */
+ const cs=typeof sxOpen==="function"?sxOpen().filter(s=>s.k==="con").length:0; /* cases that came as a story: they wait on the desk too */
+ if(!C.length&&cs)return`<section class="c office-casework" aria-label="Constituency casework"><h3>Casework</h3><p class="m">No case settled yet · ${cs===1?"one resident has":`${cs} residents have`} written about a case.</p></section>`;
  if(!C.length)return`<section class="c office-casework" aria-label="Constituency casework"><h3>Casework</h3><p class="m">Nobody has written to the office yet this term. Letters arrive when a resident has a problem they think you can fix.</p></section>`;
  const helped=C.filter(c=>(c.mood||0)>=1).length,upset=C.filter(c=>(c.mood||0)<=-1).length,working=C.filter(c=>c.cs&&(c.mood||0)<1&&(c.mood||0)>-1).length,waiting=C.length-helped-upset-working;
  const iss={};C.forEach(c=>iss[c.iss]=(iss[c.iss]||0)+1);
