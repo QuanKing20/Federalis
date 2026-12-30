@@ -1,6 +1,23 @@
 ## 2026-12-30: time for a change
 One party used to win a third White House term 68% of the time (real: 2 of 10 since 1948). It now starts 3.5 points behind after two terms (`changeTerm`, contest.js), and wins 30% (30 of 100). `G.n.whn` counts the terms in a row; it is optional, so saves keep working. Sources and measurements: docs/research/time-for-change.md; `tools/qa/play/white-house.js` measures it again.
 
+## A presidential race played by hand (2026-12-30)
+Two races were played by real clicks from filing to election night (one lost 204-334, one won 284-254). Fixed: the last poll was taken before the debate and never again; national name recognition had three different figures (`pwNidFor`, `primFore` and `ready` now share `natKnown`); the general-election panel lacked the opponent (`precinctMatch`); filing jumped to a receipt at the bottom (`cdFile`); bills waiting for a signature counted as "0 matters" (`advBar`); the visit plan picked the least visited place even when another was worth three times as much (`roadStop`); the quarter report left out a presidential race's standing (`qrStand`); a presidential candidate was told about signatures and fees; "Your election" named a year the law bars (`ownElecLab`); election night now says how much of a poll miss was chance (`pollLuck`). Tests: `tests/presidential-race-screens.test.js`. Not fixed here (page layout): the painting at the top right of the general-election page is cut off behind the timeline.
+
+## The new President's first year, played by hand (2026-12-30)
+Q4 2032 to Q1 2034 was played by real clicks in the launcher: crisis, address, rules, lawsuits, a healthcare bill from drafting to the Senate, a Supreme Court seat and the budget. About 28 faults fixed:
+- The tariff order follows Section 122: at most 150 days and no second signing without Congress (`ordSpent`, exec.js; docs/research/tariff-orders.md, tests/tariff-orders.test.js).
+- Federal bills are costed for the nation, with federal samples in Drafting (`tplOf`, `splitNote`, `gstance`; docs/research/federal-bill-taxes.md).
+- A bill the President or governor asked for is followed on the desk, in the Chamber and in the report until it is signed or fails (`askedFor`, `dkMine`), and asks for calls only when votes are short.
+- Approval in the report equals approval on the page (`apClose`, sim.js). Stories that ended say how: a ruling repaired, repealed or run out; a budget passed, waiting or refused.
+- Texts written for a governor no longer appear for a President. Test: tests/presidential-race-screens.test.js.
+
+## A member is known at home; one line per tax (2026-12-30)
+- A sitting member starts a re-election as well known in the district as any other sitting member (47% in a first term, before 8%): `seatKnown`, `ownKnown` (contest.js), `pwNidFor` (polling.js). It stays in the district: a wider race starts from `G.me.nid`. Sources and 160 measured careers: docs/research/incumbents.md. Test: tests/member-known-at-home.test.js.
+- An amendment that pays for a bill with a tax the bill already raises makes that one increase larger (`amendOpts`, office.js). Test: tests/one-tax-line.test.js.
+- Checked, no change needed: every member more than 12 points ahead early held the seat, even without campaigning (160 careers), so "any plan is safe" is true.
+- tests/casting.test.js asks for a painting for everyone during 13 years, not 14: the known shortage begins there (4 of 24 careers before this change, 2 of 24 after). Make it 14 again when the new portraits arrive.
+
 ## 2026-12-30: cards about dead bills
 A vote, hearing or request card stayed open after its bill was set aside, and every answer failed. `deadCards` (congress.js) closes such cards with the reason, at no cost to anyone. Test: tests/dead-bill-cards.test.js.
 

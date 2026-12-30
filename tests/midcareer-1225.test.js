@@ -35,7 +35,7 @@ test("the federal budget panel says so when nothing is requested", () => {
   assert.match(t, /nothing is requested yet/);
   assert.doesNotMatch(t, /\+0\.0B/);
   const u = run(`budFiscal({l:"F",req:Object.fromEntries(BAREA.map((k,i)=>[k,i==0?5:0]))})`);
-  assert.match(u, /these requests change federal grants/, "a real request still gets the full explanation");
+  assert.match(u, /these requests add about \$\d+ billion a year in federal grants to the states/, "a real request still gets the full explanation");
 });
 
 test("empty cabinet posts are one row that shows the names for one post at a time", () => {

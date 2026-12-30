@@ -75,7 +75,11 @@ const persona=c=>{const g=(v,d)=>v==null?d:v,m=g(c.cash,30)/60;return{hawk:cl(g(
 function openStyle(c,inc){const z=persona(c);return z.hawk>.78&&!inc?"attack":inc&&z.hawk<.7?"frontrunner":z.purse>.62&&z.field<.62?"air":z.field>=.62||z.purse<.45?"ground":inc?"frontrunner":"air"}
 function csNew(C,c){const inc=C.seat===c;const z=csNew0(C,c);if(typeof rvPressed=="function"&&C.nom&&!c.P)z.fav-=1.5*rvPressed(c);return z}
 // `mean` gives the average start without drawing random numbers, for a look at a race nobody has entered yet.
-function csNew0(C,c,mean){const inc=C.seat===c,rnd_=mean?()=>.5:rnd,gs_=mean?()=>0:gs;return{nid:cl(Math.max(10+(c.hi||0)*16+(c.yrs||0)*1.5+(inc?32:0)+(c.P?(G.me.nid||0)*.5:0)+rnd_()*10,inc&&!c.P&&contestOffice(C)=="uss"?SENFLOOR+hn(c.id||0,C.yr+3)*14:0),4,97),fav:Math.round(gs_()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd_()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[contestOffice(C)]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:C.depth===1&&!c.P?openStyle(c,inc):c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
+// How well a sitting member is known at home. The same start for everyone who holds a district seat, the player included (docs/research/incumbents.md, "How well a sitting member is known").
+const seatKnown=c=>42+(c.hi||0)*16+(c.yrs||0)*1.5;
+// The player's figure in their own district, or 0 without a district seat. G.me.nid stays the wider figure that a run for another office starts from.
+const ownKnown=()=>G.off===0||G.off===3||G.off===4?cl(seatKnown(G.me)+5,4,97):0;
+function csNew0(C,c,mean){const inc=C.seat===c,rnd_=mean?()=>.5:rnd,gs_=mean?()=>0:gs;return{nid:cl(Math.max(seatKnown(c)-(inc?0:32)+(c.P?(G.me.nid||0)*.5:0)+rnd_()*10,inc&&!c.P&&contestOffice(C)=="uss"?SENFLOOR+hn(c.id||0,C.yr+3)*14:0),4,97),fav:Math.round(gs_()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd_()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[contestOffice(C)]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:C.depth===1&&!c.P?openStyle(c,inc):c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
 // Old saves could contain an independent entrant with no stock. Repair once during
 // career loading on a contest-local seeded stream, preserving the career's RNG.
 function restoreIndependentStock(C){initLateStock(C,C.ind)}

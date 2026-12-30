@@ -32,7 +32,8 @@ async function contrastFails(browser, p, tab) {
     }
     return out.slice(0, 400);
   });
-  await p.addStyleTag({ content: ":root:root:root:root:root:root:root:root:root:root body main.view *{-webkit-text-fill-color:transparent !important;color:transparent !important;text-shadow:none !important}" });
+  // Set on each element itself: a page rule can outrank any style sheet, and text left visible would be compared with itself (the Energy cards, 2026-12-30).
+  await p.evaluate(() => { for (const e of document.querySelectorAll("main.view *")) for (const [k, v] of [["-webkit-text-fill-color", "transparent"], ["color", "transparent"], ["text-shadow", "none"], ["transition", "none"]]) e.style.setProperty(k, v, "important"); });
   await p.waitForTimeout(200);
   const png = (await p.screenshot()).toString("base64");
   const q = await p.context().newPage(); await q.goto("about:blank");

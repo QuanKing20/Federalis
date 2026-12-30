@@ -1,5 +1,7 @@
 "use strict";
-function tick(sim){const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")natSnap(G.camp);
+// The approval record holds the figure at the end of each quarter, as the player last saw it, so "since last quarter" on the Office page and the quarter report are the same number.
+const apClose=()=>{const A=G.apH;if(A&&A.length&&pwJob())A[A.length-1]=appr()};
+function tick(sim){apClose();const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")natSnap(G.camp);
  n.q++;if(G.off>=0){G.yrs+=.25;const hy=G.me.hy||(G.me.hy={});hy[G.off]=(hy[G.off]||0)+.25;tlServe()}distSync();if(n.q>=16&&G.ra==null&&typeof reappNews=="function")reappNews();if(n.q>=20&&G.rc==null&&typeof reappEV=="function")reappEV();svTick();wrTick();
  natStep(n);
  for(const id in S){const s=S[id];
@@ -17,8 +19,8 @@ function tick(sim){const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")na
  if(G.me.cit&&G.off>=0&&!G.me.held){G.me.held=1;try{grSworn()}catch(e){}}
  campTick();openNotice();seasonTick();rsTick();
  // cards posted earlier in this quarter may be about an office that an election or a special election has just given or taken
- staleInbox();exStale();
- lbills();G.cap=slotMax();ooPlanRun();if(typeof runFresh=="function")runFresh();/* the comeback cards state how fast signatures come in: stories and elections above may have changed that since the card was written */if(!sim)sv("A",1)}
+ staleInbox();exStale();if(typeof pnMoved=="function")pnMoved();
+ lbills();G.cap=slotMax();ooPlanRun();if(typeof runFresh=="function")runFresh();/* the comeback cards state how fast signatures come in: stories and elections above may have changed that since the card was written */apClose();if(!sim)sv("A",1)}
 const seatUp=(o,yr)=>(o==0&&seatUpC(G.home,"SH",yr,G.me))||(o==4&&yr%2==0)||(o==3&&seatUpC(G.home,"SS",yr,G.me))||(o==5&&((members("USS").find(m=>m.P)||{}).cls==clsOf(yr)));
 function driftDist(){const seen=new Set(),f=m=>{if(!m||seen.has(m)||m.dl==null||!m.ar||(m.dst&&m.dst.sw))return;seen.add(m);const t=DK.find(k=>k.k==m.ar);if(!t)return;m.dl=cl(m.dl+t.tr*.7+(rnd()-.5)*.5,-85,85);if(m.dst)m.dst.dl=m.dl};for(const c of CHALL)members(c).forEach(f);f(G.me)}
 // After a presidential election, say what the new balance of power means for laws and nominees, and whether it changed (G.rg remembers the last one; optional, absent in older saves).
@@ -266,8 +268,8 @@ function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],pv=[],yr=k>1;
 // A matter's title in quotation marks; a bill's name inside it takes single ones.
 function advQ(i){return"“"+String(i.t||"a decision").replace(/[.!?]$/,"").replace(/“/g,"‘").replace(/”/g,"’")+"”"}
 function advBar(){if(!ADV||!G||MN.on)return"";const br=advBrief(ADV.k);if(!br||br.sig!==ADV.sig||ADV.go)return"";
- const its=br.ids.map(id=>G.inbox.find(i=>i.id===id)).filter(Boolean),face=its.map(i=>i.mid!=null&&who(i.mid)).filter(Boolean).filter((m,i,A)=>A.indexOf(m)===i).slice(0,3),nm=its.slice(0,2).map(i=>advQ(i)),more=its.length-nm.length;
- return`<div class="adv-ask" role="alertdialog" aria-label="Matters are waiting">${face.length?`<span class="adv-faces">${face.map(m=>portrait(m,64)).join("")}</span>`:""}<div class="adv-t"><b>${its.length===1?"One matter is":its.length+" matters are"} still waiting for your answer</b><p>${esc(nm.join(more>0?", ":" and "))}${more>0?esc(" and "+more+" more"):""}.</p><p class="adv nx" role="status">If you advance now: ${esc(br.txt)}</p></div><div class="adv-go"><button onclick="advReview()" class="big">Review first</button><button class="s" onclick="advGo()">Advance anyway</button></div></div>`}
+ const its=br.ids.map(id=>G.inbox.find(i=>i.id===id)).filter(Boolean),face=its.map(i=>i.mid!=null&&who(i.mid)).filter(Boolean).filter((m,i,A)=>A.indexOf(m)===i).slice(0,3),bl=deskOpen(),tot=its.length+bl.length,nm=[...bl,...its].slice(0,2).map(i=>advQ(i)),more=tot-nm.length;// bills on the desk count too: they are not inbox matters
+ return`<div class="adv-ask" role="alertdialog" aria-label="Matters are waiting">${face.length?`<span class="adv-faces">${face.map(m=>portrait(m,64)).join("")}</span>`:""}<div class="adv-t"><b>${tot===1?"One matter is":tot+" matters are"} still waiting for your answer</b><p>${esc(nm.join(more>0?", ":" and "))}${more>0?esc(" and "+more+" more"):""}.</p><p class="adv nx" role="status">If you advance now: ${esc(br.txt)}</p></div><div class="adv-go"><button onclick="advReview()" class="big">Review first</button><button class="s" onclick="advGo()">Advance anyway</button></div></div>`}
 function advGo(){if(!ADV)return;const k=ADV.k,br=advBrief(k);if(br)for(const it of G.inbox)if(br.ids.includes(it.id))it.bd=1;ADV.go=1;nq(k);ADV=null}
 function advReview(){ADV=null;tab="Office";PRO=null;const b=deskOpen()[0];if(b&&typeof dkSel==="function"){DKS="b"+b.id;DKQ=(G.pws||0)+":"+G.n.q}render()}
 function nq(k){
@@ -353,4 +355,5 @@ function intro(){const d=DR;if(!d||!d.P.length)return;const opts=introOpts(),ch=
   if(dup){const own=dup.sp.id==0&&!dup.req,where=dup.st=="committee"?"in committee":dup.st=="exec"?"on the executive's desk":dup.st=="conference"?"in conference":"in the floor queue";
    msg=own?`You already have “${dup.t}” moving through the ${CHN[ch]}: it is ${where}. Amend that bill, or wait for a decision before filing the same provisions again.`:`“${dup.t}” (bill ${dup.id}) already does exactly this in the ${CHN[ch]}: it is ${where}. Amend that bill, or wait for a decision before filing the same provisions again.`;return render()}}
  G.fl=(G.fl||0)+1;const h=G.S[G.home],ex=G.off==1||G.off==2,me=G.me,ld=G.ld[ch],sid=ex?(ld.maj==me.p?ld.lead:ld.min):0,
-  b=mkB(esc(d.title||autoTitle(d.txt||TXT))||"Custom Act",d.P,{id:sid,p:me.p},h,G.bid++);if(d.bad.length)b.drop=d.bad.map(x=>x.c);fileBill(b,ch,ex);if(DFID){G.drafts=(G.drafts||[]).filter(x=>x.id!=DFID);DFID=0}{const x=bx(bv(b,d.P));G.me.eff=G.me.eff||{};x.iss.forEach(k=>G.me.eff[k]=(G.me.eff[k]||0)+1)}DR=null;DRC=0;tab="Legislature";CHV=ch;render()}
+  b=mkB(esc(d.title||autoTitle(d.txt||TXT))||"Custom Act",d.P,{id:sid,p:me.p},h,G.bid++);if(d.bad.length)b.drop=d.bad.map(x=>x.c);fileBill(b,ch,ex);if(DFID){G.drafts=(G.drafts||[]).filter(x=>x.id!=DFID);DFID=0}{const x=bx(bv(b,d.P));G.me.eff=G.me.eff||{};x.iss.forEach(k=>G.me.eff[k]=(G.me.eff[k]||0)+1)}DR=null;DRC=0;tab="Legislature";CHV=ch;
+ if(ex){const C=cmte(ch,b.cm);msg=`${nmOf(sid)} filed your “${b.t}” in the ${CHN[ch]}. It goes first to the ${C.nm} Committee.`;const s=G.sx&&(G.sx.st||[]).find(s=>s.k==="pag"&&s.open&&s.d.res==="bill");if(s)sxLog(s,`You sent “${b.t}” to the ${CHN[ch]}.`)}render()}

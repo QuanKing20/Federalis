@@ -82,7 +82,7 @@ function bx(b){let x=BXC.get(b);if(x)return x;const P=b.p||[];
   if(["program","credit","exempt"].includes(t)){if(p.cap||p.g)x.tgt++;else if(c>0)x.brd=1}
   const k=p.k||p.area;if(CATS[k])x.iss.add(k);if(t=="housing"||t=="rentcap"||t=="reg")x.iss.add("hou");if(t=="mw"||t=="credit"||t=="exempt"||t=="program"&&p.area=="wel")x.iss.add("wel")}
  const d=b.def||0;x.def=d;
- for(const[g]of GROUPS){const[v,r]=gstance(g,P,x);x.gs[g]=v;x.bad[g]=r}
+ for(const[g]of GROUPS){const[v,r]=gstance(g,P,x,b.lvl==="F"||!!b.ch&&FEDQ(b.ch));x.gs[g]=v;x.bad[g]=r}
  for(const f in FACS){const[v,r]=fstance(f,x,d);x.fx[f]=v;x.fr[f]=r}
  x.pv=pvOf(P,pc);
  // Provisions that pull in opposite directions. The net position above says a tax cut and a tax rise cancel out; the people voting do not see it that way,
@@ -93,8 +93,8 @@ function bx(b){let x=BXC.get(b);if(x)return x;const P=b.p||[];
   const cf=up.map((u,a)=>Math.min(1,u,dn[a]));x.mix=Math.min(1,L,R);if(cf.some(c=>c>0))x.cf=cf}
  BXC.set(b,x);BXP.set(P,{q:G.n.q,d:b.def||0,x});return x}
 // interest groups: stance in [-1,1] and the provision text that drives it
-function gstance(g,P,x){let v=0,r="";const add=(a,t)=>{v+=a;if(Math.abs(a)>=Math.abs(v)*.5)r=t};
- for(const p of P){const t=p.t,k=p.k||p.area,u=D(p,h0());
+function gstance(g,P,x,fed){let v=0,r="";const add=(a,t)=>{v+=a;if(Math.abs(a)>=Math.abs(v)*.5)r=t};
+ for(const p of P){const t=p.t,k=p.k||p.area,u=D(p,h0(),fed);
   if(g=="tea"&&(k=="edu"))add(p.d<0?-1:.8,p.d<0?`cuts to schools (“${u}”)`:"more money for schools");
   if(g=="lab"){if(t=="mw")add(p.d>0?.9:-.9,p.d>0?"a higher minimum wage":"a lower minimum wage");if(k=="wel"&&t!="tax")add(p.d<0?-.5:.4,"welfare spending");if(t=="bracket"&&p.d<0&&p.above)add(-.4,"tax cuts for high earners")}
   if(g=="cha"){if(t=="tax"&&p.k=="corp")add(p.d>0?-1:.9,p.d>0?"a higher corporate tax":"a lower corporate tax");if(t=="mw")add(p.d>0?-.8:.6,p.d>0?"a higher minimum wage":"a lower minimum wage");if(t=="reg")add(p.d>0?-.7:.7,p.d>0?"more regulation":"less regulation");if(t=="rentcap")add(-.3,"rent regulation")}
@@ -184,7 +184,9 @@ function amendOpts(b,P){const s=h0(),o=[],/* a bill with one provision has nothi
   if((c>0||t=="tax"&&p.d>0)&&!(p.dl>=4))o.push({id:`dl${i}`,kind:"delay",i,l:`Start ${pt(i)} one year later`,d:`“${dn}” starts a year later.`,fn:Q=>Q.map((q,j)=>j==i?{...q,dl:(q.dl||0)+4}:q)});
   if(P.length>1&&(!p.o||P.filter(q=>q.o).length>1))o.push({id:`st${i}`,kind:"strike",i,l:`Strike part ${i+1}`,d:`“${dn}” is struck from the bill.`,fn:Q=>Q.filter((_,j)=>j!=i)})});
  const txN=k=>b.lvl=="F"?"federal "+(k=="sal"?"excise":TX[k]):TX[k];if(stat(s,P)>.004*rev(s)){const k=["sal","inc"].filter(kk=>!banWhy(s,{t:"tax",k:kk,d:1})).map(kk=>{const one=-stat(s,[{t:"tax",k:kk,d:1}]),d=Math.min(3,Math.ceil(stat(s,P)/one*20)/20);return{kk,d}});
-  k.forEach(({kk,d})=>{if(d>0&&!P.some(p=>p.t=="tax"&&p.k==kk&&p.d<0)/* never raise the tax the bill cuts */)o.push({id:`of${kk}`,kind:"offset",l:`Pay for it with a ${f2(d)}-point ${txN(kk)} tax increase`,d:`A ${f2(d)}-point ${txN(kk)} tax increase is added to cover the cost.`,fn:Q=>[...Q,{t:"tax",k:kk,d,dl:Math.max(0,...Q.map(q=>q.dl||0)),sup:"full",f:1}]})})}
+  k.forEach(({kk,d})=>{const dl=Math.max(0,...P.map(q=>q.dl||0)),j=P.findIndex(p=>p.t=="tax"&&p.k==kk&&p.d>0&&(p.dl||0)==dl&&p.len==null&&p.until==null),up=j<0?0:+(P[j].d+d).toFixed(2);/* a bill that already raises this tax reads as one increase, not two lines for the same tax */
+   if(d>0&&j>=0)o.push({id:`of${kk}`,kind:"offset",l:`Pay for it by raising the ${txN(kk)} tax ${f2(up)} points instead of ${f2(P[j].d)}`,d:`The ${txN(kk)} tax increase in the bill goes from ${f2(P[j].d)} to ${f2(up)} points to cover the cost.`,fn:Q=>Q.map((q,i)=>i==j?{...q,d:up}:q)});
+   else if(d>0&&!P.some(p=>p.t=="tax"&&p.k==kk&&p.d<0)/* never raise the tax the bill cuts */)o.push({id:`of${kk}`,kind:"offset",l:`Pay for it with a ${f2(d)}-point ${txN(kk)} tax increase`,d:`A ${f2(d)}-point ${txN(kk)} tax increase is added to cover the cost.`,fn:Q=>[...Q,{t:"tax",k:kk,d,dl:Math.max(0,...Q.map(q=>q.dl||0)),sup:"full",f:1}]})})}
  const cat=CATS[b.ec]?b.ec:null;
  for(const ec of Object.keys(CATS))o.push({id:`em:${ec}`,kind:"earmark",cat:ec,l:`Add ${/^[aeiou]/.test(CATS[ec])?"an":"a"} ${CATS[ec]} grant for local projects`,d:`A two-year ${CATS[ec]} grant of about ${usdM(Math.max(2,Math.round(s.pop*6)))} is added for local projects.`,fn:Q=>[...Q,{t:"grant",area:ec,k:ec,total:Math.max(2,Math.round(s.pop*6))*1e6,len:8,dl:0,sup:"partial"}]});
  return o.filter(a=>{const Q=a.fn(P);return Q.length&&!badP(Q)&&!onlyPay(b,Q)})}
@@ -594,7 +596,7 @@ function expireInbox(){staleInbox();const said=[];
   else if(it.k=="carry"){it.res=b?`You did not take up carrying ${bt}; it stays with its sponsor.`:"You left the bill with its sponsor."}
   else if(it.k=="sign"){it.res=b?`You did not decide on ${bt} in time; it is signed or vetoed under the ordinary rule, and the record shows it as yours.`:"You did not decide in time; the ordinary rule decides."}
   else if(it.k=="sto")storyAct(it,"auto");else if(it.k=="exec"){it.st="open";exAct(it,"auto",1);if(it.st=="open"){it.st="expired";it.res="The deadline passed; the ordinary rule governs."}}else it.res="The deadline passed and the quarter moved on.";
-  if((it.opts||[]).length>1&&it.res&&!/^(Noted|Left unanswered)\.$/.test(it.res))said.push(it.res)}
+  if((it.opts||[]).length>1&&it.res&&!/^(Noted|Left unanswered)\.$/.test(it.res))/* the quarter report prints this line away from its card, so it has to name the matter itself */said.push(/^(The deadline passed|They |You (did not answer|never|gave no))/.test(it.res)?`No answer on “${inQ(it.t).replace(/[.?!\s]+$/,"")}”: ${it.res.replace(/^[A-Z]/,c=>c.toLowerCase())}`:it.res)}
  if(said.length)digest(said.slice(0,2).join(" "))}
 // ---- generators: each quarter a few things happen that are actually worth your attention
 function chambersMine(){const c=pch();return c?[c]:[]}
@@ -1081,7 +1083,7 @@ const whipN=(b,ch)=>{const M=members(ch),P=b.ver[ch]||b.p,bb=bv(b,P);let y=0,n=0
 function splitNote(b,ch,P){P=P||b.ver[ch]||b.p;const bb=bv(b,P),x=bx(bb);if(P.length<2||!(x.mix||x.cf))return null;
  let any=0;const M=members(ch).filter(m=>!m.P).map(m=>{const o=[],v=V(m,bb,o);return{m,y:v>0,s:o.some(t=>t[0]=="split")}}),L=[];
  P.forEach((q,i)=>{const r=bv(b,P.filter((_,j)=>j!=i));let lost=0,kept=0,s=0;for(const z of M){const y=V(z.m,r)>0;if(y&&!z.y){lost++;if(z.s)s++}else if(!y&&z.y)kept++}
-  any+=s;L.push({d:D(q,h0()).replace(/^./,c=>c.toUpperCase()).replace(/[.]+$/,""),lost,kept})});
+  any+=s;L.push({d:D(q,h0(),FEDQ(ch)).replace(/^./,c=>c.toUpperCase()).replace(/[.]+$/,""),lost,kept})});
  return any?L.sort((a,c)=>(c.lost-c.kept)-(a.lost-a.kept)):null}
 function splitNoteH(b,ch,P){const L=splitNote(b,ch,P);if(!L)return"";const n=k=>`${k} member${k==1?"":"s"}`,net=x=>x.lost-x.kept,cost=L.filter(x=>net(x)>0);
  // the heading follows the numbers under it: a trade that is winning is not described as losing

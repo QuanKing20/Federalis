@@ -868,7 +868,7 @@
     const area = (window.XPSEL && window.XPSEL.L2area) || "edu";
     const keys = ["surge", "permit", "stand", "wage"].concat(d.l === "F" ? ["tariff", "opentrade"] : []);
     const card = k => {
-      const O = ORD[k], a = k === "surge" ? area : null, au = ordAuth(d.l, O.key(a), O.proc, O.doc), pc = Math.round(au.v * 100);
+      const O = ORD[k], a = k === "surge" ? area : null, au = ordAuth(d.l, O.key(a), O.proc, O.doc, O.own), pc = Math.round(au.v * 100);
       return `<div class="xp-L2-ord"><h4>${esc(O.nm(a))}</h4>
         <span class="xp-L2-auth${pc >= 65 ? " ok" : pc >= 40 ? " mid" : " bad"}"><i style="width:${cl(pc, 2, 100)}%"></i><b>${pc}%</b><small>legal authority</small></span>
         <p class="xp-L2-note">${esc(au.t.charAt(0).toUpperCase() + au.t.slice(1))}${O.proc ? "; issued through notice and comment" : ""}.</p>

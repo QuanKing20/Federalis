@@ -116,15 +116,17 @@ function resolveVote(it,oid){const n=G.ex.nom.find(x=>x.id==it.nid);if(!n||n.st!
 const ORD={surge:{doc:"approp",nm:a=>`Surge funding for ${CATS[a]}`,key:a=>a,P:(s,a)=>{const src=Object.keys(CATS).filter(k=>k!=a).sort((x,y)=>s.sp[y]/s.b[y]-s.sp[x]/s.b[x])[0],d=Math.round(s.b[a]*.06);return[{t:"sp",k:a,d,len:8,o:1},{t:"sp",k:src,d:-d,len:8,o:1}]},dir:()=>-.4,g:a=>[[AGG[a],4]]},
  permit:{doc:"ultra",nm:()=>"Fast-track permits for construction and housing",key:()=>"reg",P:()=>[{t:"reg",d:-1,len:12,o:1}],dir:()=>.5,proc:1,g:()=>[["rea",5],["ten",-3]]},
  stand:{doc:"ultra",nm:()=>"Tighten safety and consumer-protection standards",key:()=>"reg",P:()=>[{t:"reg",d:1,len:12,o:1}],dir:()=>-.5,proc:1,g:()=>[["lab",3],["cha",-5]]},
- tariff:{doc:"ultra",nm:()=>"Impose emergency tariffs (+5 points for two years)",key:()=>"tar",P:()=>[{t:"tariff",d:5,len:8,o:1}],dir:()=>.4,g:()=>[["lab",3],["cha",-4]],fed:1},
- opentrade:{doc:"ultra",nm:()=>"Lower tariffs by 3 points for two years",key:()=>"tar",P:()=>[{t:"tariff",d:-3,len:8,o:1}],dir:()=>-.3,g:()=>[["cha",4],["lab",-3]],fed:1},
+ // Emergency powers do not allow tariffs (Learning Resources v. Trump, Supreme Court, February 20, 2026). What a President can do alone and at once is a surcharge under section 122 of the Trade Act of 1974:
+ // up to 15%, 150 days, longer only by Act of Congress. The trade court ruled against the one of 2026, so the authority is uncertain. Sources: docs/research/tariff-orders.md. A tariff law passed in the game sets a rate; it does not delegate this power.
+ tariff:{doc:"ultra",nm:()=>"Impose a temporary tariff on all imports (+5 points for 150 days)",was:"Impose emergency tariffs (+5 points for two years)",own:{v:.24,t:"section 122 of the Trade Act of 1974, which allows a tariff for 150 days; a trade court ruled against one in 2026"},wait:6,key:()=>"tar",P:()=>[{t:"tariff",d:5,len:2,o:1}],dir:()=>.4,g:()=>[["lab",3],["cha",-4]],fed:1},
+ opentrade:{doc:"ultra",nm:()=>"Lower tariffs by 3 points for two years",own:{v:.4,t:"section 301 of the Trade Act of 1974, under which an administration can also ease tariffs that were set earlier"},key:()=>"tar",P:()=>[{t:"tariff",d:-3,len:8,o:1}],dir:()=>-.3,g:()=>[["cha",4],["lab",-3]],fed:1},
  wage:{doc:"ultra",nm:()=>"Raise the wage floor for government contractors",key:()=>"mw",P:()=>[{t:"cmw",d:.75,len:12,o:1}],dir:()=>-.6,g:()=>[["lab",5],["cha",-4]]}};
 function statSupport(l,key){const s=h0();let n=0;for(const L of s.laws||[]){if(L.st!="active"||L.ord||/^\[Federal/.test(L.title)!=(l=="F"))continue;for(const it of L.items){if(it.st!="active"&&it.st!="enj")continue;const p=it.p;if(key=="reg"&&p.t=="reg"||key=="mw"&&p.t=="mw"||key=="tar"&&p.t=="tariff"||p.k==key||p.area==key)n++}}return n}
 const emOn=l=>{const e=G.ex.em[l];return e&&G.n.q<e.q1?e:null};
-function ordAuth(l,key,proc,doc){const n=statSupport(l,key),em=emOn(l),pa=ctPrec?ctPrec(doc,l):0;
- const v=cl(.26+(n>0?.4:0)+(n>1?.08:0)+(em?.25:0)+(proc?.15:0)+pa,.05,.97);
- return{v,n,em:!!em,t:n>0?`delegated by ${n} enacted provision${n>1?"s":""}`:em?"emergency powers":"no statute covers this; inherent powers only"}}
-function mkOrder(l,o){const E=G.ex,c=chief(l),au=ordAuth(l,o.key,o.proc,o.doc),refs=[],sts=o.only?[o.only]:l=="F"?Object.keys(G.S):[G.home];
+function ordAuth(l,key,proc,doc,own){const n=own?0:statSupport(l,key),em=own?null:emOn(l),pa=ctPrec?ctPrec(doc,l):0;
+ const v=cl(.26+(own?own.v:0)+(n>0?.4:0)+(n>1?.08:0)+(em?.25:0)+(proc?.15:0)+pa,.05,.97);
+ return{v,n,em:!!em,own:own||null,t:own?own.t:n>0?`delegated by ${n} enacted provision${n>1?"s":""}`:em?"emergency powers":"no statute covers this; inherent powers only"}}
+function mkOrder(l,o){const E=G.ex,c=chief(l),au=ordAuth(l,o.key,o.proc,o.doc,o.own),refs=[],sts=o.only?[o.only]:l=="F"?Object.keys(G.S):[G.home];
  const fid=G.lid;for(const id of sts){const s=G.S[id];s.laws=s.laws||[];const L=enact(s,{p:o.P(s),t:o.nm},(l=="F"?"[Federal] ":"")+o.nm,G.n.q,fid);L.ord=1;refs.push([id,L.id])}
  const r={id:E.oid++,nm:o.nm,l,by:c.P?0:c.id,q:G.n.q,au:au.v,bs:au.t,doc:o.doc,proc:o.proc?1:0,ag:o.ag||null,refs,st:"active",kind:o.kind||"order",key:o.key,dir:o.dir,em:au.em?1:0,g:o.g||[]};
  E.ord.push(r);if(E.ord.length>60)E.ord=E.ord.filter(x=>x.st=="active").concat(E.ord.filter(x=>x.st!="active").slice(-20));
@@ -133,12 +135,15 @@ function mkOrder(l,o){const E=G.ex,c=chief(l),au=ordAuth(l,o.key,o.proc,o.doc),r
  if(typeof ctQueue=="function")ctQueue({src:"order",ord:r.id,lv:l,t:o.nm,P:o.P(G.S[G.home]),doc:o.doc,au:au.v,par:c.p,ag:o.ag});
  return r}
 // An order that is already in force is not signed again (it would stack its effect and add a second copy of the same law); revoke it first.
-function ordInForce(k,a){const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return!!(l&&O&&G.ex&&(G.ex.ord||[]).some(r=>r.st=="active"&&r.l==l&&(r.full||r.nm)==O.nm(a)))}
+function ordInForce(k,a){const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return!!(l&&O&&G.ex&&(G.ex.ord||[]).some(r=>r.st=="active"&&r.l==l&&((r.full||r.nm)==O.nm(a)||O.was&&(r.full||r.nm)==O.was)))}
+// A time limit set by law cannot be stepped around by signing the same order again when it runs out (O.wait, in quarters from the first signature).
+function ordSpent(k){const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return!!(l&&O&&O.wait&&G.ex&&(G.ex.ord||[]).some(r=>r.l==l&&r.st!=="active"&&G.n.q-r.q<O.wait&&(r.full||r.nm)==O.nm()))}
 function xOrder(k,a){const l=exLv();if(!l){exCan(null,"Signing an executive order");return false}const O=Object.hasOwn(ORD,k)?ORD[k]:null;
  if(!O||k==="surge"&&(!Object.hasOwn(CATS,a)||!agOf(l,a))){msg="That executive order is no longer available.";render();return false}
  if(O.fed&&l!=="F"){msg="Only the Presidency can issue this federal trade order.";render();return false}
  if(ordInForce(k,a)){msg="That order is already in force. Revoke it before issuing it again.";render();return false}
- if(G.cap<1){msg="Your schedule is full this quarter.";render();return false}G.cap--;const ag=k=="surge"?a:"com",r=mkOrder(l,{nm:O.nm(a),doc:O.doc,key:O.key(a),P:s=>O.P(s,a),proc:O.proc,dir:O.dir(a),g:O.g(a),ag});
+ if(ordSpent(k)){msg="This tariff has had its 150 days. Only Congress can extend it now.";render();return false}
+ if(G.cap<1){msg="Your schedule is full this quarter.";render();return false}G.cap--;const ag=k=="surge"?a:"com",r=mkOrder(l,{nm:O.nm(a),doc:O.doc,own:O.own,key:O.key(a),P:s=>O.P(s,a),proc:O.proc,dir:O.dir(a),g:O.g(a),ag});
  G.me.eff=G.me.eff||{};for(const k of Object.keys(CATS))if(ordHas(r,k))G.me.eff[k]=(G.me.eff[k]||0)+1;G.ex.cr.push({k:"ordr",due:G.n.q+2,oid:r.id});
  const c=chief(l);news(`${chN(l)} ${c.nm} signs an order: ${r.nm}`,`${r.bs.replace(/^./,x=>x.toUpperCase())}. ${r.au<.4?"Legal experts expect a challenge.":r.au<.7?"The administration says the order rests on firm ground.":"The order rests on explicit statutory authority."}`,undefined,c);digest(`You issued an order: ${r.nm}`);msg=`Order signed: ${r.nm}. Legal authority ${Math.round(r.au*100)}%.`;render();return true}
 function xRevoke(id){const E=G.ex,r=E.ord.find(x=>x.id==id);if(!r||r.st!="active")return;if(!exCan(r.l,"Revoking an executive order"))return;for(const[sid,lid]of r.refs)repealLaw(G.S[sid],lid);r.st="revoked";r.end=G.n.q;for(const g of r.g||[])G.grp[g[0]].rel=cl(G.grp[g[0]].rel-g[1]*.5,-100,100);
@@ -212,7 +217,7 @@ function exAct(it,oid,exp){if(it.sub==="cvote"){const n=G.ex.nom.find(x=>x.id===
  if(sub&&sub.startsWith("ct"))return ctAct(it,oid,exp);
  if(sub=="nom")return done(appoint(it.nid,oid=="auto"?null:+oid.slice(1)));
  if(sub=="cab"){const l2=l;const res=[];for(const n of E.nom.filter(n=>n.st=="pick"&&!n.jud&&n.l==l2))res.push(appoint(n.id,null));const ok=res.filter(r=>/confirmed/.test(r)).length;return done(res.length?`Staff sent ${res.length} name${res.length===1?"":"s"}; ${ok===res.length?"all were":ok?ok+(ok===1?" was":" were"):"none was"} confirmed.`:"You had already filled every post yourself.")}
- if(sub=="bud")return done(E.bud&&E.bud.rd?"The budget is with the legislature.":"The budget was never sent.");
+ if(sub=="bud"){const B=E.bud,F=B&&B.l==="F",who1=F?"Congress":"the legislature",who2=F?"Congress":"The legislature";return done(!B||!B.rd?"The budget was never sent.":(E.bd||{})[B.l+B.fy]?`${who2} approved the budget.`:B.tally&&!B.tally.ok?`${who2} did not pass your budget, so last year’s spending levels go on.`:`The budget is with ${who1}.`)}
  if(sub=="adr"){if(oid.startsWith("k:")){const k=oid.slice(2);if(!CATS[k])return done("Noted.");if(!slot())return;E.adr={q,k,l,y:2027+Math.floor(q/4)};G.sal=G.sal||{};G.sal[k]=cl((G.sal[k]||0)+1.4,0,3);
    news(`${chN(l)} ${chief(l).nm} makes ${CATS[k]} the priority of the year`,`In the annual address, ${chief(l).nm} (${chief(l).p}) asked ${l=="F"?"Congress":"the legislature"} to act on ${CATS[k]} and said the administration would be judged on it.`,undefined,chief(l));digest(`You named ${CATS[k]} the year’s priority.`);
    return done(`You named ${CATS[k]} the year’s priority. Members will hear from voters, and the press will check what you do about it.`)}
@@ -538,7 +543,7 @@ function exNatReview(){const E=G.ex,e=E.em.F;if(!e||!e.nat||e.rv==null||G.n.q<e.
 function exEmAct(it,oid,done){const E=G.ex,e=E.em[it.l];if(!e||it.emQ!=null&&it.emQ!==e.q0||it.emEnd!=null&&it.emEnd!==e.q1)return done("That emergency declaration is no longer pending.");if(oid=="ext"&&it.l=="F"&&e.nat){e.q1=G.n.q+4;e.done=0;e.rv=G.n.q+2;pub("crisis",-.3,"You renewed the national emergency");return done("You published the notice of continuation; the emergency runs another year.")}
  if(oid=="ext"){const ok=(G.ld[lowerOf(it.l)]||{}).maj==chief(it.l).p||hn(G.n.q+careerSalt()*1.37,5)<.35;if(ok){e.q1=G.n.q+(it.l=="S"?1:2);e.done=0;return done("The legislature voted to extend the emergency for one more quarter.")}lapse(it.l);return done("The legislature refused to extend it; emergency powers lapse.")}lapse(it.l);return done("You let the emergency lapse.")}
 function lapse(l){const E=G.ex;let n=0;for(const r of E.ord)if(r.l==l&&r.st=="active"&&r.em&&!r.proc){for(const[sid,lid]of r.refs)repealLaw(G.S[sid],lid);r.st="lapsed";r.end=G.n.q;if(typeof ctMoot=="function")ctMoot(r.id,"lapse");n++}if(n)news(`${chN(l)}'s emergency orders lapse`,`${n} order${n>1?"s":""} issued under emergency powers ended with the emergency.`)}
-function npcOrder(l){const c=chief(l),E=G.ex;if(E.ord.filter(o=>o.l==l&&o.st=="active"&&o.by).length>=3)return;const d=c.p=="D",k=d?pick(["surge","stand","wage","surge"]):pick(["permit","permit","surge"]),a=k=="surge"?pick(d?["hou","wel","hlt","edu"]:["inf","edu"]):null,O=ORD[k];if(ordAuth(l,O.key(a),O.proc,O.doc).v<.4&&rnd()<.65)return;const r=mkOrder(l,{nm:O.nm(a),doc:O.doc,key:O.key(a),P:s=>O.P(s,a),proc:O.proc,dir:O.dir(a),g:O.g(a),ag:k=="surge"?a:"com"});
+function npcOrder(l){const c=chief(l),E=G.ex;if(E.ord.filter(o=>o.l==l&&o.st=="active"&&o.by).length>=3)return;const d=c.p=="D",k=d?pick(["surge","stand","wage","surge"]):pick(["permit","permit","surge"]),a=k=="surge"?pick(d?["hou","wel","hlt","edu"]:["inf","edu"]):null,O=ORD[k];if(ordAuth(l,O.key(a),O.proc,O.doc,O.own).v<.4&&rnd()<.65)return;const r=mkOrder(l,{nm:O.nm(a),doc:O.doc,own:O.own,key:O.key(a),P:s=>O.P(s,a),proc:O.proc,dir:O.dir(a),g:O.g(a),ag:k=="surge"?a:"com"});
  news(`${chN(l)} ${c.nm} signs an order: ${r.nm}`,`${r.bs.replace(/^./,x=>x.toUpperCase())}. The order takes effect immediately.`,undefined,c)}
 // An order is only "in force" while at least one of its provisions still is: expired, repealed and struck orders are closed out.
 function exExpire(){const E=G.ex,q=G.n.q;for(const r of E.ord){if(r.st!="active")continue;const Ls=r.refs.map(([sid,lid])=>(G.S[sid].laws||[]).find(l=>l.id==lid)).filter(Boolean);if(!Ls.length||Ls.some(L=>L.st=="active"&&L.items.some(it=>it.st=="active"||it.st=="pending"||it.st=="enj")))continue;

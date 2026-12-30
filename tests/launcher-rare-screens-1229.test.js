@@ -77,7 +77,7 @@ test("a co-sponsor's yes leaves the page where it was and the keyboard on the li
   assert.equal(b.cos, a.cos + 1, "they signed"); assert.ok(Math.abs(b.y - a.y) < 60, `the page moved from ${a.y} to ${b.y}`); assert.ok(b.list && b.seen, "the keyboard is at " + b.tag);
 }));
 test("Elections at 1280x720: every campaign plan and its button are in view, and low recognition is explained", () => game(async p => {
-  await career(p); await p.evaluate(() => { for (let i = 0; i < 6; i++) { tick(1); if (G.en) enClose(); } G.me.nid = 8; const s = G.camp && G.camp.s && G.camp.s[0]; if (s) s.nid = 8; }); await show(p, "Elections"); await p.waitForTimeout(400);
+  await career(p); await p.evaluate(() => { for (let i = 0; i < 6; i++) { tick(1); if (G.en) enClose(); } cs(G.camp, G.me).nid = 8; /* a sitting member starts far better known; this checks the words for one who is not */ }); await show(p, "Elections"); await p.waitForTimeout(400);
   const r = await p.evaluate(() => { const b = [...document.querySelectorAll("#main-content button")].filter(e => /^Choose this plan/.test(e.innerText)); return { n: b.length, low: Math.max(...b.map(e => e.getBoundingClientRect().bottom)), bar: document.querySelector("#bar").getBoundingClientRect().top, t: (document.querySelectorAll("#main-content details").forEach(d => { d.open = true; }), document.querySelector("#main-content").innerText), map: document.querySelector(".trail-map .trail-label [data-t]").dataset.t }; });
   assert.ok(r.n >= 3 && r.low <= r.bar, `buttons end at ${r.low}, the bar starts at ${r.bar}`); assert.match(r.t, /8% of voters know your name/); assert.match(r.map, /Your ground game: volunteers and organizers who .* bring your voters out/);
 }));

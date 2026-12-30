@@ -125,7 +125,7 @@ function pnPast(m){const d=(G.dl||[]).filter(x=>x.mid===m.id&&x.by==="me"&&(x.k=
  return d?(d.st==="open"?`You promised ${m.nm} to ${d.t}, and it is still pending.`:d.st==="kept"?`You kept your word to ${m.nm} on ${d.t}.`:d.st==="broken"?`You broke your word to ${m.nm} on ${d.t}, and they have not forgotten it.`:""):""}
 const pnWho=m=>`${m.nm} (${m.p}${m.st?"-"+m.st:""})`;
 STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b.t}”`:"your bill"}`},
- scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pnReq().map(b=>({key:"pcn"+b.id,sc:G.home,w:3,cool:12,go:()=>STY.pcn.mk(b)}))},
+ scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pnReq().map(b=>({key:"pcn"+b.id+(b.ch===b.org?"":b.ch)/* each chamber is a count of its own */,sc:G.home,w:3,cool:12,go:()=>STY.pcn.mk(b)}))},
  mk(b){const ch=b.ch,ld=who(G.ld[ch]&&G.ld[ch].lead),sw=pnSwing(b),w=whipN(b,ch),cast={};if(ld)cast.l={k:"p",id:ld.id};if(sw[0])cast.a={k:"p",id:sw[0].id};if(sw[1])cast.b={k:"p",id:sw[1].id};
   const opp=ld&&ld.p!==chief(EXL()).p,past=sw.map(pnPast).filter(Boolean).join(" ");
   const t=sxMake("pcn",G.home,cast,{bid:b.id,ch,l:EXL(),res:{}},`The ${CHN[ch]} count on “${b.t}” stands at ${w.yf} Yea, ${w.nf} Nay and ${w.u} undecided; ${lineOf(b,ch,w.need).fil?"60 are needed to end a filibuster":w.need+" are needed"}. ${ld?`${pnWho(ld)} runs the chamber and ${opp?"belongs to the other party, so the calendar is not yours":"shares your party"}. `:""}${sw.length?`The votes in play are ${sw.map(pnWho).join(" and ")}. `:"Nobody is close to the line. "}${past}`,{her:`The administration is short of votes on “${b.t}”.`,dis:`Critics say the White House has not done the work to pass “${b.t}”.`});
@@ -134,15 +134,16 @@ STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b
  step(s){const d=s.d,b=pnBill(d.bid),age=G.n.q-s.t0;if(!EXD()||EXL()!==d.l){sxEnd(s,"You left the office.");return}
   if(!b){const x=(G.done||[]).find(y=>y.id===d.bid);sxEnd(s,x&&x.st==="law"?`“${x.t}” became law.`:x?`“${x.t}” died: ${x.why||"it never reached a vote"}.`:"The bill left the calendar.");return}
   if(b.st==="exec"||b.st==="law"){sxEnd(s,`“${b.t}” reached your desk.`);return}
+  if(d.ch&&b.ch!==d.ch){const p=(b.hist||[]).find(h=>h.ch===d.ch&&h.ev==="passage"),y=p&&/Yeas (\d+), Nays (\d+)/.exec(p.t);sxEnd(s,`“${b.t}” passed the ${CHN[d.ch]}${y?`, ${y[1]} to ${y[2]}`:""}, and is now in the ${CHN[b.ch]}.`);return}
   if(age>=6)sxEnd(s,`“${b.t}” is still waiting in the ${CHN[b.ch]}.`)},
- ask(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b||!["committee","calendar","conference"].includes(b.st))return null;const ld=s.cast.l&&who(s.cast.l.id),A=s.cast.a&&who(s.cast.a.id),B=s.cast.b&&who(s.cast.b.id),opts=[];
+ ask(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b||!["committee","calendar","conference"].includes(b.st)||d.ch&&b.ch!==d.ch/* it has left the chamber this count was about */)return null;const ld=s.cast.l&&who(s.cast.l.id),A=s.cast.a&&who(s.cast.a.id),B=s.cast.b&&who(s.cast.b.id),opts=[];
   for(const [k,m] of [["ca",A],["cb",B]])if(m)opts.push({id:k,l:`Call ${m.nm} for the vote (1 slot)`,lock:sxLock(!(b.cmt&&b.cmt[m.id]),"already committed")});
   const tr=[A,B].map(m=>{const t=m&&tradeFor(m);return t&&t.id!==b.id&&!pmDone(t)?t:null}).map((x,i)=>x?[i?"tb":"ta",x,i?B:A]:null).filter(Boolean)[0];
   if(tr)opts.push({id:tr[0],l:`Offer to sign ${tr[2].nm}’s “${tr[1].t}” in return (1 slot)`,lock:sxLock(!(b.cmt&&b.cmt[tr[2].id]),"already committed")});
   if(ld)opts.push({id:"ld",l:`Ask ${ld.nm} to bring it up (1 slot)`});
   opts.push({id:"pub",l:"Take the case to the public (1 slot)"});opts.push({id:"ign",l:"Leave it to the whips"});
   return{t:`Whip count: “${b.t}”`,body:s.why,why:"A call is remembered; a member who can be moved commits a vote, one who cannot says so. A promise to sign their bill is a real promise: it is kept or broken when their bill reaches your desk. Asking the leader raises their regard for you, which is how they weigh the bill; going public raises the issue in members’ districts. Nothing here guarantees a vote."+(tr?` What the signature costs: ${pmNote(tr[1])}`:""),dl:2,opts}},
- act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b)return false;const ld=s.cast.l&&who(s.cast.l.id),bb=bv(b,(b.ver&&b.ver[b.ch])||b.p);
+ act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b||d.ch&&b.ch!==d.ch)return false;const ld=s.cast.l&&who(s.cast.l.id),bb=bv(b,(b.ver&&b.ver[b.ch])||b.p);
   if(oid!=="ign"&&!sxSlot())return false;
   const commit=(m,why,paid)=>{if(paid||hidden(vote(m,bb)>(LW(m)>1?-.25:-.05))){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});return true}return false};
   if(oid==="ca"||oid==="cb"){const m=who(s.cast[oid==="ca"?"a":"b"].id);remember(m,"help",1.5,`you called them yourself about ${b.t}`,b.id);
@@ -155,6 +156,8 @@ STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b
   if(oid==="pub"){const x=bx(bb);x.iss.forEach(k=>G.sal[k]=cl((G.sal[k]||0)+1.2,0,3));b.att=cl((b.att||0)+.35,0,1);b.pq=G.n.q;log(b,b.ch,"rally","The President took the case to the public; members hear from constituents in their districts.");pub("press",.4,`You took “${b.t}” to the public`);return"You took the case to the public. Attention will fade over several quarters."}
   return""},
  auto:()=>"The whips were left to count on their own."};
+// A bill that left the chamber during this quarter closes its count at once, so the desk never shows the count of a vote already held.
+function pnMoved(){if(!EXD()||!G.sx)return;for(const s of G.sx.st)if(s.open&&s.k==="pcn"){const b=pnBill(s.d.bid);if(!b||s.d.ch&&b.ch!==s.d.ch)STY.pcn.step(s)}}
 SXC.pcn=["#c9a24e","gavel","Congress"];
 
 // ---- Your agenda -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -169,14 +172,14 @@ STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislatur
   const body=l==="F"?"Congress":"the legislature",t=sxMake("pag",G.home,cast,{k,l,res:0},`${(A=>A&&A.l===l&&A.k===k?`You named ${CATS[k]} the priority of the year. `:"")(G.ex.adr)}${(D=>D.length?`On ${CATS[k]} since you took office: ${paList(D)}. No new bill of yours is before ${body}, and voters still raise it. `:`No bill of yours is before ${body}, and voters rank ${CATS[k]} among the issues they raise most. `)(paDone(k))}${own===tot?`Your party holds ${tot>1?"both chambers":"the chamber"}.`:own===0?`The other party holds ${tot>1?"both chambers":"the chamber"}.`:`Your party holds one chamber; the other party controls the other.`} ${H?`${pnWho(H)} runs the ${CHN[c1]}. `:""}${S?`${pnWho(S)} runs the ${CHN[c2]}.`:""}`,{her:"Advocates ask what the administration will send.",dis:"Critics say the administration has no agenda."});
   sxLog(t,`Your staff asked what you want ${l==="F"?"Congress":"the legislature"} to do about ${CATS[k]}.`);return t},
  urgent:()=>false,
- step(s){if(!EXD()||EXL()!==s.d.l){sxEnd(s,"You left the office.");return}if(paOpen()&&!s.d.res){sxEnd(s,"A bill of yours is now before Congress.");return}
+ step(s){if(!EXD()||EXL()!==s.d.l){sxEnd(s,"You left the office.");return}if(paOpen()&&(!s.d.res||s.d.res==="bill")){sxEnd(s,`A bill of yours is now before ${s.d.l==="F"?"Congress":"the legislature"}.`);return}
   if(s.d.res&&G.n.q-s.t0>=2)sxEnd(s,s.d.res==="bill"?"The drafting desk is where this goes next.":s.d.res==="meet"?"You met both leaders.":"You made your case in public.");
   else if(!s.d.res&&G.n.q-s.t0>=5)sxEnd(s,s.d.l==="F"?"No agenda reached Congress.":"No agenda reached the legislature.")},
  ask(s){const d=s.d;if(!EXD()||EXL()!==d.l||d.res)return null;const H=s.cast.h&&who(s.cast.h.id),S=s.cast.s&&who(s.cast.s.id),opts=[];
   opts.push({id:"bill",l:`Send ${d.l==="F"?"Congress":"the legislature"} a bill on ${CATS[d.k]}`});
   if(H||S)opts.push({id:"meet",l:`Meet the leaders${H&&S?` (${H.nm} and ${S.nm})`:""} first (1 slot)`});
   opts.push({id:"pub",l:`Make ${CATS[d.k]} the theme of your next speeches (1 slot)`});opts.push({id:"ign",l:"Not now"});
-  return{t:`Your agenda: ${CATS[d.k]}`,body:s.why,why:"A bill you send is carried by a member of the legislature and still has to pass the committees and both chambers. Meeting the leaders first earns their regard before you ask. Speeches raise the issue but pass nothing.",dl:3,opts}},
+  return{t:s.t||`Your agenda: ${CATS[d.k]}`,body:s.why,why:"A bill you send is carried by a member of the legislature and still has to pass the committees and both chambers. Meeting the leaders first earns their regard before you ask. Speeches raise the issue but pass nothing.",dl:3,opts}},
  act(s,oid){const d=s.d;if(!EXD()||EXL()!==d.l)return false;if(oid==="ign")return"You left the agenda for now.";
   if(oid==="bill"){d.res="bill";return sxDraft(`Increase ${CATS[d.k]} spending by 5%`)}
   if(!sxSlot())return false;
@@ -308,7 +311,7 @@ if(typeof STY!=="undefined"&&STY.clo&&typeof STY.clo.scan==="function"){const c0
  if(G.n.q-pdStart()<2||sxOpen().some(s=>s.k==="clo"))return[];return o}}
 
 // Plants shopping for state money, power-plant permits, utility rates and closings in the President's old home state are the governor's business there. They do not open on a President's desk (other states' troubles still do, as news a President can weigh in on).
-if(typeof STY!=="undefined")for(const k of["site","plant","rate","clo"])if(STY[k]&&typeof STY[k].scan==="function"){const h0s=STY[k].scan;STY[k].scan=function(){const o=h0s.apply(this,arguments);return G.off===2?o.filter(x=>x.sc!==G.home):o}}
+if(typeof STY!=="undefined")for(const k of["site","plant","rate","clo","fed"/* a President does not negotiate with the White House */])if(STY[k]&&typeof STY[k].scan==="function"){const h0s=STY[k].scan;STY[k].scan=function(){const o=h0s.apply(this,arguments);return G.off===2?o.filter(x=>x.sc!==G.home):o}}
 
 // ---- Taking office: the old job's files change hands -----------------------------------------------------------------------------------------------------------------------------------------------
 // Company closings, site fights, housing files and casework that belonged to the seat the player has just left do not carry over onto the President's desk: each is closed with a line saying who took it over, so the first quarter belongs to the presidency.

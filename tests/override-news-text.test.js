@@ -24,7 +24,7 @@ test("a veto override reads as an override in the news and the governor's record
     for (let q = 0; q < 8; q++) {
       await p.evaluate(() => { G.cap = 4; G.inbox.filter(i => i.st == "open" && i.k == "exec" && i.sub == "rule").forEach(i => { try { inboxAct(i.id, "shelve"); } catch (e) { } }); });
       await advClick(p); await p.waitForTimeout(250);
-      for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) await c.first().click().catch(() => { }); else break; await p.waitForTimeout(100); }
+      for (let k = 0; k < 10; k++) { /* one quarter can bring several cards and then its report */ const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) await c.first().click().catch(() => { }); else break; await p.waitForTimeout(100); }
     }
     const items = await p.evaluate(() => (G.news || []).map(x => x.h + " | " + x.b).concat((G.al && G.al.log ? G.al.log : []).map(x => x.t || x.x || "")));
     assert.ok(items.some(t => /overrides .+’s veto of the/.test(t)), "this seed must produce an override for the test to mean anything");

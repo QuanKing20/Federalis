@@ -120,7 +120,7 @@ function rkHero(){try{
  const out=G.off<0;if(out)race=noOfficeTxt();else if(!(G.run&&G.run!="none"))race="No campaign declared.";if(R&&G.run&&G.run!="none"){race=R.C?esc(rkRaceName(R.C)):"No campaign declared.";if(R.C&&R.C.ph!=="prim"&&me.p!=="I"&&nid<35)race=(G.camp&&!G.camp.dead&&inRace(G.camp)&&+ST.elx===1?"":race+". ")+"Few know your name yet; most vote by party.";const b=pwBallot(R),y=b&&b.cands?b.cands.find(c=>c.you):null;if(y){poll=`<div class="elh-fig"><b>${Math.round(y.sh)}%</b><small>${b.prim?"primary support":"ballot support"}</small></div>`}}
  const E=G.en,mineWon=E&&E.mine&&E.w===me.nm,after=E&&E.mine&&!E.sp&&E.w&&G.n.q-((E.yr-2027)*4+3)<=1&&G.n.q>=(E.yr-2027)*4+3?`<p class="elh-last"><b>${mineWon?`You won the ${E.yr} election`:E.myShare!=null?`You lost the ${E.yr} election to ${esc(E.w)}`:`${esc(E.w)} won the ${E.yr} election without you on the ballot`}</b>${E.myShare!=null?` with ${f1(E.myShare)}% of the vote`:""}. <button type="button" class="lnk" onclick="document.querySelector('.official-result')?.scrollIntoView({block:'start'})">See the full result</button></p>`:"";
  const m=slotMax(),live=G.camp&&!G.camp.dead&&inRace(G.camp)&&+ST.elx===1;
- return`<section class="el-hero${live&&!after?" el-hero-slim":""}" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home&&G.off!==2?" · "+esc(sn(G.home)):""}. ${race}</p>${after}</div><div class="elh-figs">${poll}${out&&!live?"":live&&nid<25?`<p class="elh-few">Few voters know your name yet: ${nid}% ${esc(nidWhere())}, so most who back you are voting for your party.</p>`:`<div class="elh-fig"><b>${nid}%</b><small>name recognition ${esc(nidWhere())}</small></div>`}${live&&!(+ST.elx===1&&G.cap>0)/* the plans below carry both, with what each is worth */?`<div class="elh-go"><button type="button" onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Raise money <small>(1 slot)</small></button><button type="button" class="s" onclick="document.querySelector('.trail-map')?.scrollIntoView({block:'center'})">Meet voters</button></div>`:""}</div></section>`}catch(e){return""}}
+ return`<section class="el-hero${live&&!after?" el-hero-slim":""}" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home&&G.off!==2?" · "+esc(sn(G.home)):""}. ${race}</p>${after}</div><div class="elh-figs">${poll}${out&&!live?"":live&&nid<25?`<p class="elh-few">Few voters know your name yet: ${nid}% ${esc(nidWhere())}, ${R&&R.ph==="prim"?"and primary voters rarely choose a name they do not know":"so most who back you are voting for your party"}.</p>`:`<div class="elh-fig"><b>${nid}%</b><small>name recognition ${esc(nidWhere())}</small></div>`}${live&&!(+ST.elx===1&&G.cap>0)/* the plans below carry both, with what each is worth */?`<div class="elh-go"><button type="button" onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Raise money <small>(1 slot)</small></button><button type="button" class="s" onclick="document.querySelector('.trail-map')?.scrollIntoView({block:'center'})">Meet voters</button></div>`:""}</div></section>`}catch(e){return""}}
 function rkFrame(v,body){
  const look=CD.open&&G.camp&&!G.camp.dead&&inRace(G.camp)&&!CD.ask;/* looking at another office: the choice is the page, the race waits below it */
  return`<div class="rkv rkv-${"abc"[v-1]}${look?" rk-looking":""}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${CD.ask&&cdStepH()||rkHero()}${!G.camp&&!CD.ask?rkNext():""}${body}</div>`}
@@ -238,18 +238,21 @@ function precinctMatch(d){
  if(d.primary){
   rival=d.riv.slice().sort((a,b)=>d.pst[b.id]-d.pst[a.id])[0];
   if(rival)other=d.pst[rival.id]
- }else if(!d.pres&&!d.pr){
+ }else if(d.pres){
+  // The strongest opponent and every electoral vote the player does not lead for (the few an independent leads for are counted there too).
+  rival=mainOpp(d.C)||null;if(rival)other=100-mine
+ }else if(!d.pr){
   const value=c=>d.pub?rkPub(d,c):d.C.ind?100*(d.p.V[c===d.C.ind?"I":c.p]||0):100-mine;
   rival=d.riv.slice().sort((a,b)=>value(b)-value(a))[0];
   if(rival)other=value(rival)
  }
- const label=d.primary?"Primary standing":d.pres?"Electoral vote share":d.pub?"Last published poll":d.C.ind?"Three-way estimate":"Polling estimate";
- const gap=mine-other,verdict=!rival?d.primary?"Unopposed":d.pres?d.gp.ev+" of "+d.gp.total+" EV":"Projected share":Math.abs(gap)<.05?"Level":f1(Math.abs(gap))+" points "+(gap>0?"ahead":"behind");
+ const label=d.primary?"Primary standing":d.pres?d.gp.majority+" needed to win":d.pub?"Last published poll":d.C.ind?"Three-way estimate":"Polling estimate";
+ const gap=mine-other,verdict=electoral?d.gp.ev>=d.gp.majority?"Ahead today":d.gp.majority-d.gp.ev+" votes short":!rival?d.primary?"Unopposed":"Projected share":Math.abs(gap)<.05?"Level":f1(Math.abs(gap))+" points "+(gap>0?"ahead":"behind");
  const fallback=d.primary?"No challenger":d.pres?"Winning threshold":"Other candidates";
  return `<section class="pc-match" aria-label="Race standings">
- ${candidate(d.me,"pc-home",electoral?"Projected EV share":"Your campaign",rkPct(mine))}
+ ${candidate(d.me,"pc-home",electoral?"Projected electoral votes":"Your campaign",electoral?d.gp.ev:rkPct(mine))}
  <div class="pc-arc">${precinctGauge(mine,other)}<div><small>${label}</small><strong>${verdict}</strong></div></div>
- ${candidate(rival,"pc-away",rival?(d.riv.length>1?"Top rival":"Opponent"):fallback,rival?rkPct(other):d.primary?"—":d.pres?d.gp.majority+" EV":rkPct(100-mine))}
+ ${candidate(rival,"pc-away",rival?(d.riv.length>1?"Top rival":"Opponent"):fallback,rival?electoral?d.gp.total-d.gp.ev:rkPct(other):d.primary?"—":d.pres?d.gp.majority+" EV":rkPct(100-mine))}
  </section>`
 }
 // Plans first, because a plan spends half a quarter; the single moves sit below, closed until the player asks for them, starts spending the quarter move by move, or has no plan left to choose.

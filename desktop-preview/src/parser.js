@@ -83,7 +83,7 @@ function seg1(c,dir,cur){ // one segment -> {P:[],W:[],bad?}
  if(/\btax(es)?\b/.test(c)){
   if(el.g||el.cap)return fail("income-specific rates need a bracket (raise/cut income tax … on incomes over/under $X)");
   if(/\b(over|above|under|below|exceeding|brackets?|wealthy|top 1)\b/.test(c))return fail("tax thresholds are only supported for the income tax");
-  const ks=Object.keys(TAXN).filter(k=>TAXN[k].test(c));if(!ks.length)return fail("unsupported tax type (supported: income, sales, corporate, property)");
+  const ks=Object.keys(TAXN).filter(k=>TAXN[k].test(c)||k=="sal"&&cur.$fed&&/\bexcises?\b/.test(c)/* the federal tax on goods, in the words the desk itself uses */);if(!ks.length)return fail("unsupported tax type (supported: "+(cur.$fed?"income, excise, corporate":"income, sales, corporate, property")+")");
   if(money(c)!=null&&!pctOf(c)&&!/\bby\s+\d|\bto\s+\d/.test(c))return fail("tax rates are percentages, not dollar amounts");
   const pc=pctOf(c),nm=c.match(/(\d+(?:\.\d+)?)/);if(!nm&&!zr)return fail("no amount given");const v=pc?pc.v:nm?+nm[1]:0,P=[];
   for(const k of ks){const cu=cur.tx[k];let d;

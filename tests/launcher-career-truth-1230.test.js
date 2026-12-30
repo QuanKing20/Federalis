@@ -16,7 +16,7 @@ async function open(w, h) {
     const has = re => (G.ms || []).some(m => re.test(m.k || ""));
     for (let i = 0; i < 30 && !(has(/^primlose/) && G.off < 0 && !G.camp); i++) { if (!has(/^won/)) { if (G.run !== "seat") setRun("seat"); } else if (G.run !== "ush" && !has(/^primlose/)) { fund(); fund(); balDrive("ush"); setRun("ush"); } tick(); EN = null; ELN = 0; }
     tick(); EN = null; ELN = 0; const n = re => G.ms.filter(m => re.test(m.k || "")).length;
-    if (n(/^won/) === 1 && n(/^primlose/) === 1 && !n(/^lost/) && G.off < 0) return saveText(); } return null; });
+    if (n(/^won/) === 1 && n(/^primlose/) === 1 && !n(/^lost/) && G.off < 0 && !G.ms.some(m => /became chair/.test(m.t))) return saveText(); } return null; });
   assert.ok(SAVE, "a career with a seat won, then a primary lost");
   assert.equal(await p.evaluate(s => { MN.on = 0; const r = loadText(s); G.intro = 0; EN = null; ELN = 0; render(); return r; }, SAVE), true);
   return p;

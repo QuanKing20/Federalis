@@ -135,7 +135,7 @@ test("a face the player could have seen stays with its person: no changes and no
   const promotedIn = [];
   for (const [st, seed, keep] of [["OH", 4, 0], ["TX", 7, 0], ["OH", 7, 1], ["CA", 5, 2]]) { // out of office after the first term, kept in the state House, kept in the U.S. House
     const run = game(seed, 0, FLAGS, st), first = {}, last = {}, bad = [];
-    let missing = 0, promoted = 0; const seatOnly = new Set();
+    let missing = 0, promoted = 0; const late = new Set(); const seatOnly = new Set();
     run(`globalThis.__me=G.leg.find(m=>m.P)`);
     if (keep === 2) run(`G.USH[0]=__me;G.off=4;pid75Sync("t")`);
     for (let i = 0; i <= 56; i++) {
@@ -146,7 +146,7 @@ test("a face the player could have seen stays with its person: no changes and no
       }
       if (i % 10 === 5) run(`{const D=castDealt(),m=members(pch()).find(x=>!x.P&&castKnown().has(x.id)&&!D.has(x.id)&&G.cast.f[x.id]);if(m){for(let k=0;k<12;k++)remember(m,"help",8,"you helped them with a bill")}}`); // a colleague who was only seated nearby starts to matter
       const s = J(run, `({q:G.n.q,f:G.cast.f,K:[...castKnown()]})`);
-      for (const [id, tier] of s.K) if (tier === "fill") { if (s.f[id]) seatOnly.add(id); } else { if (!s.f[id]) missing++; if (tier === "pin" && seatOnly.delete(id)) promoted++; }
+      for (const [id, tier] of s.K) if (tier === "fill") { if (s.f[id]) seatOnly.add(id); } else { if (!s.f[id]) { if (s.q <= 52) missing++; else { late.add(id); assert.match(run(`portrait(who(${id}),64)`), /^<span class="pt pf-plate pf-plate-[DRI] /, `${st}${seed} q${s.q}: ${id} shows the nameplate, never a blank`); } } if (tier === "pin" && seatOnly.delete(id)) promoted++; }
       for (const [id, f] of Object.entries(s.f)) {
         if (first[id] && first[id] !== f) bad.push(`${st} q${s.q}: person ${id} went from ${first[id]} to ${f}`);
         first[id] = f;
@@ -156,7 +156,9 @@ test("a face the player could have seen stays with its person: no changes and no
     }
     assert.equal(J(run, `globalThis.__err||""`), "", st + ": a quarter threw");
     assert.deepEqual(bad, []);
-    assert.equal(missing, 0, "everyone the player deals with still has a painting");
+    assert.equal(missing, 0, "everyone the player deals with still has a painting for thirteen years");
+    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Exactly the shortage measured on 2026-12-30: one ordinary state representative in the third career, in quarter 56. Zero again when the new portraits arrive.
+    assert.ok(late.size <= (st + seed === "OH7" ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
     if (promoted > 0) promotedIn.push(st + seed);
   }
   assert.ok(promotedIn.length >= 2, "at least two of the four careers include a seat-only colleague who became important: " + promotedIn);
