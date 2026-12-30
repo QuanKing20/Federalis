@@ -11,6 +11,8 @@ async function open(b, game, start, q, w, h) {
   await p.evaluate(([start, q]) => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start }); G.intro = 0; for (let i = 0; i < q; i++) { if (G.en) enClose(); tick(1); } G.mm = []; msg = ""; }, [start, q]);
   return p;
 }
+// The Chamber leads with a coming vote; whether one is due in a given quarter depends on the career, so play on until there is one.
+const untilVote = p => p.evaluate(() => { for (let i = 0; i < 8 && !G.bills.some(b => b.ch === pch() && b.st === "calendar"); i++) { if (G.en) enClose(); tick(1); } G.mm = []; msg = ""; });
 const go = async (p, t) => { await p.evaluate(t => { tab = t; render(); const m = document.querySelector("main.view"); if (m) m.scrollTop = 0; }, t); await p.waitForTimeout(700); };
 // page: [the subject, its headline, something to press]
 const PAGES = {
@@ -23,7 +25,7 @@ for (const [w, h] of [[1706, 919], [1138, 613]]) test(`each most-played page ope
   try {
     const p = await open(b, game, "office", 5, w, h);
     for (const [t, [sub, head, act]] of Object.entries(PAGES)) {
-      const before = await p.evaluate(() => JSON.stringify(G)); await go(p, t);
+      if (t === "Legislature") await untilVote(p); const before = await p.evaluate(() => JSON.stringify(G)); await go(p, t);
       const r = await p.evaluate(([sub, head, act]) => {
         const bar = Math.min(innerHeight, ...[...document.querySelectorAll("footer,.bot,.bottom")].map(e => e.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight / 2).map(q => q.top));
         const seen = s => [...document.querySelectorAll(s)].filter(e => { const q = e.getBoundingClientRect(); return q.width > 30 && q.height > 8 && q.top >= 0 && q.top < bar; });
@@ -54,7 +56,7 @@ test("the campaign letter, the poll bar and the next vote carry the figures of t
     assert.match(await p.locator(".it-facts").first().textContent(), /Latest poll.*Campaign fund.*Election/s);
     await go(p, "Elections"); const bar = await p.evaluate(() => [...document.querySelectorAll(".vs-three>i")].map(e => parseFloat(e.style.width))); assert.equal(bar.length, 3); assert.ok(Math.abs(bar[0] + bar[1] + bar[2] - 100) < .3, "you, undecided and them make 100: " + bar); assert.match(await p.locator(".el-vs").innerText(), new RegExp(`${Math.round(bar[1])}% undecided`));
     assert.equal(await p.evaluate(() => stgYou("You never answered their request (Silas Ibarra wants your endorsement)", "Silas")), "You never answered Silas’s request"); assert.equal(await p.evaluate(() => stgYou("you campaigned with them.", "Lois")), "You campaigned with Lois");
-    await go(p, "Legislature"); const v = await p.evaluate(() => ({ head: document.querySelector(".lgx-next").parentElement.textContent, y: +document.querySelector(".lgx-count .y b").textContent, need: +document.querySelectorAll(".lgx-count>span b")[3].textContent }));
+    await untilVote(p); await go(p, "Legislature"); const v = await p.evaluate(() => ({ head: document.querySelector(".lgx-next").parentElement.textContent, y: +document.querySelector(".lgx-count .y b").textContent, need: +document.querySelectorAll(".lgx-count>span b")[3].textContent }));
     if (v.y < v.need) assert.match(v.head, new RegExp(`is ${v.need - v.y} votes? short`)); else assert.match(v.head, /has the votes today/);
     assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }

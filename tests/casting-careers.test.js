@@ -17,5 +17,5 @@ for (const [st, seed, pt, mode, quarters] of CAREERS) test(`casting promises hol
   assert.deepEqual(o.missing.filter(x => x[0] < 48 || x[2] === "pin" && x[0] <= 68).slice(0, 5), [], "nobody the player deals with, and nobody who wrote to them, lacks a painting");
   assert.deepEqual(o.shared, [], "no shared faces"); assert.deepEqual(o.changed, [], "no changed faces"); assert.deepEqual(o.early, [], "no reuse inside 15 years of the last post, seat or part in the story, and none while they hold one"); if (quarters >= 100) assert.ok(o.reused >= 15, "paintings really were reused: " + o.reused);
   assert.ok(o.maxDealt > 25 && o.letters > 0, "people were dealt with and wrote: " + o.maxDealt + ", " + o.letters);
-  if (mode !== "free") { assert.ok(o.met >= quarters / 3, "met unpainted colleagues: " + o.met); if (quarters <= 48) assert.equal(o.metPlain, 0, "a first meeting shows a painting on that screen"); }
+  if (mode !== "free") { assert.ok(o.met >= quarters / 3, "met unpainted colleagues: " + o.met); if (quarters <= 48) assert.deepEqual(o.metQ.filter(q => q < 48), [], "a first meeting shows a painting on that screen, for 12 full years"); }
 });
