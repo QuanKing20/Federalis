@@ -8,19 +8,20 @@ test("in a small window or on an enlarged screen the first choice of a waiting s
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30874, desktop: true }); await game.listen();
   const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
+    let from = 5; // the career found at the first window size serves the others
     for (const [w, h] of [[960, 600], [1024, 640], [1152, 720], [1280, 720], [1440, 900]]) {
       const p = await b.newPage({ viewport: { width: w, height: h } }); await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(500);
-      const r = await p.evaluate(async () => {
+      const r = await p.evaluate(async from => {
         const wait = () => new Promise(r => setTimeout(r, 400)), first = () => document.querySelector(".ch67-card.decide .dec .opts button");
         // The first seed whose career has a story waiting for an answer after six quarters.
-        for (let sd = 5; sd < 45; sd++) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
+        let found = 0; for (let sd = from; sd < 45; sd++) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
         for (let i = 0; i < 6; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } G.mm = [];
-        tab = "Stories"; render(); scrollTo(0, 0); if (first()) break; } await wait();
+        tab = "Stories"; render(); scrollTo(0, 0); await new Promise(r => setTimeout(r, 120)); /* the answers are added just after the page draws */ if (first()) { found = sd; break; } } await wait();
         const c = first().getBoundingClientRect(), bar = [...document.querySelectorAll("button")].find(b => /Advance a quarter/.test(b.innerText)).getBoundingClientRect();
         tab = "Draft"; render(); await wait();
-        return { bottom: c.bottom, bar: bar.top, wide: document.documentElement.scrollWidth <= innerWidth, tops: [...document.querySelectorAll(".dfx-tray button")].map(x => Math.round(x.getBoundingClientRect().top)) };
-      });
-      assert.ok(r.bottom <= r.bar, `${w}x${h}: first choice ends at ${r.bottom}, the bar starts at ${r.bar}`); assert.ok(r.wide, w + ": no sideways scrolling");
+        return { found, bottom: c.bottom, bar: bar.top, wide: document.documentElement.scrollWidth <= innerWidth, tops: [...document.querySelectorAll(".dfx-tray button")].map(x => Math.round(x.getBoundingClientRect().top)) };
+      }, from);
+      from = r.found; assert.ok(r.found, "a career with a waiting story"); assert.ok(r.bottom <= r.bar, `${w}x${h}: first choice ends at ${r.bottom}, the bar starts at ${r.bar}`); assert.ok(r.wide, w + ": no sideways scrolling");
       assert.equal(r.tops.length, 10); for (let i = 0; i < 10; i += 2) assert.equal(r.tops[i], r.tops[i + 1], `${w}: samples ${i} and ${i + 1} share a row`);
       await p.close();
     }
