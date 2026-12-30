@@ -11,7 +11,9 @@ function stgH(o) {
    ${acts.length ? `<div class="bst-a">${o.ask ? `<h3>${o.ask}</h3>` : ""}<div class="bst-c">${acts.map(a => `<button type="button" class="${a.main ? "" : "s"}" onclick="${a.on}"><b>${a.t}</b>${a.n ? `<small>${a.n}</small>` : ""}</button>`).join("")}</div></div>` : ""}${o.foot || ""}</div></section>`;
 }
 // A person as a campaign poster: the picture, and a plate in the party's color with the name.
-const stgPosterH = (m, lines) => `<aside class="bst-p p-${stgPc(m)}"><div class="bst-pic">${portrait(m, 190, "priority")}</div><div class="bst-n"><b>${esc(m.nm)}</b>${lines.filter(Boolean).map(l => `<em>${esc(l)}</em>`).join("")}</div></aside>`;
+// The band under a face has the color of the picture above it: party colors only for people who stand for a party here, slate for constituents, staff and nominees.
+const stgTone = m => { const t = stgPc(m); return t !== "I" && typeof ppPal === "function" && ppPal(m) === "N" ? "N" : t; };
+const stgPosterH = (m, lines) => `<aside class="bst-p p-${stgTone(m)}"><div class="bst-pic">${portrait(m, 190, "priority")}</div><div class="bst-n"><b>${esc(m.nm)}</b>${lines.filter(Boolean).map(l => `<em>${esc(l)}</em>`).join("")}</div></aside>`;
 
 // The first n sentences of a briefing, and the rest: the stage says the first part large and folds the other away.
 function stgLead(t, n) { const S = String(t || "").match(/[^]*?[.!?](?=\s+[A-Z“]|$)\s*/g) || [String(t || "")]; return [S.slice(0, n).join("").trim(), S.slice(n).join("").trim()]; }
@@ -21,7 +23,7 @@ const STG_ART = [[/\bplant\b/i, "factory"], [/permit|construct/i, "broker"], [/t
 const stgArtOf = (text, more) => (STG_ART.find(x => x[0].test(text)) || more && STG_ART.find(x => x[0].test(more)) || [0, "office"])[1]; // the title decides, then what the law does
 function stgPrintH(text, name, line, kind) {
   const k = kind || stgArtOf(text);
-  return `<aside class="bst-p bst-print" style="${esc(paVars(G.me && G.me.p))}"><div class="bst-pic">${paArt(k)}</div><div class="bst-n"><b>${esc(name)}</b>${line ? `<em>${esc(line)}</em>` : ""}</div></aside>`;
+  return `<aside class="bst-p bst-print" style="${esc(paVars(G.me && G.me.p))}"><div class="bst-pic">${paTall(k)}</div><div class="bst-n"><b>${esc(name)}</b>${line ? `<em>${esc(line)}</em>` : ""}</div></aside>`;
 }
 
 const stgDeskKind = x => { const t = x.tag; return /campaign/i.test(t) && !/endorse/i.test(x.t) ? "stump" : /endorse/i.test(t + x.t) ? "organizer" : /interest group/i.test(t) ? stgArtOf(x.t) : /constituent|letter/i.test(t) ? "porch" : /budget/i.test(x.t) ? "cpa" : /executive|cabinet|only you|governor/i.test(t) ? "office" : ""; };

@@ -42,7 +42,7 @@ const DK_ART={
  plan:()=>PA_R(8,9,30,41,0,2)+PA_R(11,13,24,34,3)+PA_R(17,6,12,7,1,2)+PA_N(3,i=>PA_L(`M14 ${22+i*9}l2.500 2.500 4-5`,1,2)+PA_L(`M24 ${22+i*9}h8`,0,2)),
  letter:()=>PA_R(5,17,36,25,3)+PA_L("M5 17h36v25H5zM5 18l18 14 18-14",0,2.2)+PA_R(32,34,6,5,1)};
 function dkArt(x){if(x.face)return"";const t=x.tag+" "+x.t,k=/budget/i.test(t)?"budget":/clemency|pardon|court|judge|lawsuit|justice/i.test(t)?"court":/cabinet|nomin|vacan|department head/i.test(t)?"cabinet":/platform|agenda|promise/i.test(t)?"plan":/letter|constituent/i.test(t)?"letter":"";
- if(!k&&typeof paArt==="function")return paArt(stgDeskKind(x)||stgArtOf(t)).replace("<svg ",`<svg style="${paVars(G.me&&G.me.p)}" `);return k?`<svg class="pa" viewBox="0 0 46 56" preserveAspectRatio="xMidYMid slice" style="${paVars(G.me&&G.me.p)}"><rect width="46" height="56" fill="var(--t4)"/>${DK_ART[k]()}</svg>`:""}
+ if(!k&&typeof paArt==="function")return paTall(stgDeskKind(x)||stgArtOf(t)).replace("<svg ",`<svg style="${paVars(G.me&&G.me.p)}" `);return k?`<svg class="pa" viewBox="0 0 46 56" preserveAspectRatio="xMidYMid slice" style="${paVars(G.me&&G.me.p)}"><rect width="46" height="56" fill="var(--t4)"/>${DK_ART[k]()}</svg>`:""}
 function dkQueue(W){
  const q=[],cab=deskCab(W.inbox);
  // a vacancy is a decision only the officeholder can take: a court seat is one, the cabinet is one (execNeeds). With none open, one card holds the orders the player may sign and waits at the end of the list

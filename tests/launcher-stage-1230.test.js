@@ -85,3 +85,35 @@ test("a bill to sign says only what changed, and an hour with a colleague costs 
     assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("on the Office desk no line prints over another, whoever brings the matter, and a justice's job can be read", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30957, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    let faces = 0;
+    for (const [w, h] of [[1706, 919], [1138, 613]]) {
+      const p = await open(b, game, "office", 16, w, h); await go(p, "Office"); const n = await p.locator("button.dk-q").count(); assert.ok(n >= 3, "matters on the desk: " + n);
+      for (let i = 0; i < n; i++) { await p.evaluate(i => document.querySelectorAll("button.dk-q")[i].click(), i); await p.waitForTimeout(150);
+        const r = await p.evaluate(() => { const box = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, k = document.querySelector(".dk-read>.dk-kick"), t = document.querySelector(".dk-read .it>.row>.pf>span>b, .dk-read .office-story>div>b"); if (!k || !t || !k.offsetWidth) return null; const a = box(k), c = box(t); return { t: t.textContent, face: !!document.querySelector(".dk-staged .it>.row>.pf>button"), over: Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top), across: Math.min(a.right, c.right) - Math.max(a.left, c.left) }; });
+        if (r) { faces += r.face; assert.ok(r.over <= 6 || r.across <= 0, w + ": " + JSON.stringify(r)); } }
+      await p.context().close(); }
+    assert.ok(faces >= 2, "matters brought by a person were looked at: " + faces);
+    const p = await open(b, game, "office", 5, 1706, 919), c = await p.evaluate(() => { tab = "Executive"; render(); const d = document.createElement("div"); d.className = "xm-pick"; d.innerHTML = '<article class="pp-c"><p class="pp-role">Judge, age 56</p></article>'; document.querySelector("#main-content>*").append(d); return getComputedStyle(d.querySelector(".pp-role")).color.match(/\d+/g).map(Number); });
+    assert.ok(Math.max(...c.slice(0, 3)) < 120, "dark ink on the cream card: " + c);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("the first answers and every plan button are above the bottom bar at 1706x919, and nothing on the race page touches or wraps", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30958, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    let p = await open(b, game, "office", 3, 1706, 919), con = 0; const bar = () => p.evaluate(() => document.querySelector("footer.foot, .foot").getBoundingClientRect().top);
+    for (const id of await p.evaluate(() => G.sx.st.filter(s => sxStatus(s).k === "decide").map(s => s.id))) {
+      await p.evaluate(id => { tab = "Stories"; SXV = id; render(); document.querySelector(".main").scrollTop = 0; }, id); await p.waitForTimeout(700);
+      const r = await p.evaluate(() => { const f = document.querySelector(".bst-story .opts>.chx"), n = document.querySelector(".bst-story .ch67-face"), s = G.sx.st.find(x => x.id === SXV); return { t: s.t, k: s.k, bottom: f.getBoundingClientRect().bottom, band: n && n.className }; });
+      assert.ok(r.bottom <= await bar(), "the first answer is in view: " + JSON.stringify(r)); if (r.k === "con") { con++; assert.match(r.band, /\bp-N\b/, "a constituent wears no party color"); } }
+    assert.ok(con, "a constituent's story was looked at");
+    await go(p, "Elections"); const top = await bar(), e = await p.evaluate(() => { const box = x => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect(); }; return { btn: [...document.querySelectorAll(".career-tasks .camp-plan>button")].map(x => [Math.round(x.getBoundingClientRect().bottom), box(x).height]), li: [...document.querySelectorAll(".rk-track li")].map(li => [...li.querySelectorAll("*")].filter(x => !x.children.length && x.textContent.trim()).map(box)).map(L => [Math.min(...L.map(r => r.left)), Math.max(...L.map(r => r.right))]) }; });
+    assert.ok(e.btn.length >= 3 && e.btn.every(([y, h]) => y <= top && h < 30), "plan buttons on one line above " + top + ": " + JSON.stringify(e.btn));
+    assert.ok(e.li.length >= 3 && e.li.every((x, i) => !i || x[0] - e.li[i - 1][1] >= 8), "the dates stand apart: " + JSON.stringify(e.li)); await p.context().close();
+    p = await open(b, game, "office", 3, 1138, 613); await go(p, "Elections"); const c = await p.evaluate(() => [...document.querySelectorAll(".vs-c")].map(x => { const r = x.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })); assert.equal(c.length, 2); assert.deepEqual(c[0], c[1], "both name plates are the same size"); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
