@@ -70,7 +70,7 @@ const siteBid=(d,own)=>Math.round(d.pos=="opp"?own*.4:own+(d.pos=="back"?d.jobs*
 // Where the player stood last time (G.me.ssd, optional) is remembered: changing sides is quoted back.
 const siteBig=jobs=>cl(Math.sqrt(jobs/1000),.6,2.2);
 function siteStand(d,p){const o=G.me.ssd;d.pos=p;if(o&&o.p!==p&&G.n.q-o.q<32)pub("integrity",-.7,p=="opp"?`You called business subsidies corporate welfare. In ${2027+Math.floor(o.q/4)} you backed one`:`You backed a business subsidy. In ${2027+Math.floor(o.q/4)} you called them corporate welfare`);G.me.ssd={p,q:G.n.q}}
-const sitePast=()=>{const o=G.me.ssd;return o&&G.n.q-o.q<32&&o.q<G.n.q?` In ${2027+Math.floor(o.q/4)} you ${o.p=="opp"?"called deals like this corporate welfare":"backed a deal like this"}, and people remember.`:""};
+const sitePast=d=>{const o=G.me.ssd;return o&&!d.pos&&G.n.q-o.q<32&&o.q<G.n.q?` In ${2027+Math.floor(o.q/4)} you ${o.p=="opp"?"called deals like this corporate welfare":"backed a deal like this"}, and people remember.`:""};
 // The share of trained workers is the game’s own number, not a real statistic, so the card gives it as the company’s view.
 // What the company weighs, piece by piece (the same terms sxSite adds up): who is in front, what puts them there, and what would close the gap.
 const SITEW=[["tax","business tax is lower there","Cut corporate tax by 1 point",z=>-.3*(z.tx.corp-6)/3],["reg","the rules for business are lighter there","Loosen business regulation by 2 points",z=>-.25*(z.reg-5)/3],["inf","it spends more on roads","",z=>.9*(z.sp.inf/z.b.inf-1)],["edu","the company prefers the trained workers it found there","",z=>3*(z.ec.dm.edu-.45)],["wage","wages are lower there","",z=>-.5*(z.w/G.n.aw-1)]];
@@ -110,7 +110,7 @@ STY.site={gap:5,title:s=>`${sxWho(s,"b").nm} shops a ${s.d.jobs.toLocaleString()
   opts.push({id:"back",l:"Publicly back an incentive package",lock:sxLock(!PLGOV()&&PLLEG(),"")||sxLock(!d.pos,"you have taken a side")});opts.push({id:"opp",l:"Call the subsidies corporate welfare",lock:sxLock(!d.pos,"you have taken a side")});
   opts.push({id:"term",l:"Press for local hiring and a clawback (1 slot)",lock:sxLock(!d.term,"already done")});
   {const w=siteWhy(s);if(w&&w.fix&&w.gap>.03&&PLLEG()&&sxLv()=="S")opts.push({id:"bill",l:`Draft a bill: ${ooLc(w.fix)}`})}
-  return{t:`${sxWho(s,"b").nm} is choosing between ${andList(d.fin.map(sn))}`,body:`${s.why} ${s.stg==1?`Rival offers: ${rivals}.`:"No state has made an offer yet."}${siteSays(s)}${sitePast()}`,why:"A site decision weighs workers, taxes, roads, wages and money. Subsidies can tip a close call, but they are paid from your reserve and voters check whether the jobs arrive.",dl:2,opts}},
+  return{t:`${sxWho(s,"b").nm} is choosing between ${andList(d.fin.map(sn))}`,body:`${s.why} ${s.stg==1?`Rival offers: ${rivals}.`:"No state has made an offer yet."}${siteSays(s)}${sitePast(d)}`,why:"A site decision weighs workers, taxes, roads, wages and money. Subsidies can tip a close call, but they are paid from your reserve and voters check whether the jobs arrive.",dl:2,opts}},
  act(s,oid){const d=s.d,b=sxBiz(s.cast.b.id);
   if(oid=="bid"||oid=="max"){const M=siteM(d.jobs,oid=="bid"?SITE$.bid:SITE$.max);d.bid[G.home]=M;d.mine=oid=="bid"?1:2;siteStand(d,"back");if(oid=="max")d.term=1;sxPay(G.home,0);remember(b,"help",3,`you offered ${sxM(M)} to land their plant`,0);return`You put ${sxM(M)} on the table${oid=="max"?", with job guarantees":""}.`}
   if(oid=="bill"){const w=siteWhy(s);return w&&w.fix?sxDraft(w.fix):""}
