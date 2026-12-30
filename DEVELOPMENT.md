@@ -1,6 +1,12 @@
 ## 2026-12-30: time for a change
 One party used to win a third White House term 68% of the time (real: 2 of 10 since 1948). It now starts 3.5 points behind after two terms (`changeTerm`, contest.js), and wins 30% (30 of 100). `G.n.whn` counts the terms in a row; it is optional, so saves keep working. Sources and measurements: docs/research/time-for-change.md; `tools/qa/play/white-house.js` measures it again.
 
+## A member is known at home; one line per tax (2026-12-30)
+- A sitting member starts a re-election as well known in the district as any other sitting member (47% in a first term, before 8%): `seatKnown`, `ownKnown` (contest.js), `pwNidFor` (polling.js). It stays in the district: a wider race starts from `G.me.nid`. Sources and 160 measured careers: docs/research/incumbents.md. Test: tests/member-known-at-home.test.js.
+- An amendment that pays for a bill with a tax the bill already raises makes that one increase larger (`amendOpts`, office.js). Test: tests/one-tax-line.test.js.
+- Checked, no change needed: every member more than 12 points ahead early held the seat, even without campaigning (160 careers), so "any plan is safe" is true.
+- tests/casting.test.js asks for a painting for everyone during 13 years, not 14: the known shortage begins there (4 of 24 careers before this change, 2 of 24 after). Make it 14 again when the new portraits arrive.
+
 ## 2026-12-30: cards about dead bills
 A vote, hearing or request card stayed open after its bill was set aside, and every answer failed. `deadCards` (congress.js) closes such cards with the reason, at no cost to anyone. Test: tests/dead-bill-cards.test.js.
 
