@@ -60,3 +60,10 @@ test("a Governor's picture reaches the window's edge", { skip, timeout: 60000 },
   const png = await p.screenshot({ clip: { x: 1690, y: 75, width: 16, height: 30 } }), v = await p.evaluate(async s => { const i = new Image(); i.src = "data:image/png;base64," + s; await i.decode(); const c = document.createElement("canvas"); c.width = 16; c.height = 30; const x = c.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, 16, 30).data; let r = 0, b = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; b += d[k + 2]; } return [r / 480, b / 480]; }, png.toString("base64"));
   assert.ok(v[0] > v[1] + 25, "red curtain at the edge, not a dark strip: " + v);
 });
+test("a nominee's strong and weak points stand out in the line, in their own colors and readable on the paper", { skip, timeout: 60000 }, async () => {
+  await L.career(p, "president"); await go("Office");
+  const r = await p.evaluate(() => { const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    return { t: [...document.querySelectorAll(".office-choice small.m")].map(e => e.textContent), m: [...document.querySelectorAll(".oc-good,.oc-bad")].map(e => ({ t: e.textContent, k: e.className, ratio: (lum("rgb(230, 217, 184)") + .05) / (lum(getComputedStyle(e).color) + .05), one: e.getClientRects().length })) }; });
+  assert.equal(r.t.length, 3); const all = r.t.join(" · ").split(" · "); assert.equal(r.m.filter(x => x.k === "oc-bad").length, all.filter(x => /^(thin résumé|ethics questions)$/.test(x)).length); assert.ok(r.m.length >= 2);
+  for (const x of r.m) assert.ok(x.ratio >= 4.5, JSON.stringify(x));
+});
