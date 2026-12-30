@@ -63,7 +63,10 @@ test("keyboard still edits the bill and a saved draft still loads", async () => 
     await p.evaluate(() => { dfSave(); });
     const id = await p.evaluate(() => (G.drafts || [])[0] && G.drafts[0].id);
     assert.ok(id != null, "a draft was saved");
-    await p.evaluate(() => { dfNew(); }); await p.evaluate(i => { dfOpen(i); }, id); await p.waitForTimeout(300);
+    // "New draft" clears the desk and puts the keyboard in the bill, so the button always shows it did something.
+    await p.focus("#tx"); await p.evaluate(() => { dfNew(); });
+    assert.deepEqual(await p.evaluate(() => [TXT, document.querySelector("#tx").value, document.activeElement.id]), ["", "", "tx"]);
+    await p.evaluate(i => { dfOpen(i); }, id); await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => TXT), "Raise the minimum wage by $1.");
     assert.equal(await p.evaluate(() => document.querySelector("#tx").value), "Raise the minimum wage by $1.");
   } finally { await browser.close(); }

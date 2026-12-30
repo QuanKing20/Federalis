@@ -27,11 +27,11 @@ test("a minority member stuck behind the other party's chair is offered majority
 test("a carrier changes the chair's view and the members' votes, costs a slot, and is remembered", () => {
   const g = setup(); tickTo(g, `G.inbox.some(i=>i.sub=="mccarry"&&i.st=="open")`);
   const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="mccarry"),b=G.bills.find(x=>x.id==it.bill),C=cmte(b.ch,b.cm),ch=who(C.chair);
-   const before={ok:chairOK(ch,b,0),n:members(b.ch).filter(m=>!m.P&&vote(m,bv(b,b.p))>0).length};G.cap=3;const m=who(it.cands[0]);m.chr="keeper";const t=mcAct(it,"mc0");
-   const after={ok:chairOK(ch,b,0),n:members(b.ch).filter(m=>!m.P&&vote(m,bv(b,b.p))>0).length,mc:b.mc,spid:b.sp.id,cos:b.cos.includes(m.id),cap:G.cap,mem:(m.mem||[]).some(x=>/carried your bill/.test(x.t||"")),t};return{before,after,id:m.id}})()`);
+   const before={ok:chairOK(ch,b,0),n:members(b.ch).filter(m=>!m.P&&vote(m,bv(b,b.p))>0).length,lean:members(b.ch).filter(m=>!m.P&&m.p==ch.p).reduce((s,m)=>s+V(m,bv(b,b.p)),0)};G.cap=3;const m=who(it.cands[0]);m.chr="keeper";const t=mcAct(it,"mc0");
+   const after={ok:chairOK(ch,b,0),n:members(b.ch).filter(m=>!m.P&&vote(m,bv(b,b.p))>0).length,lean:members(b.ch).filter(m=>!m.P&&m.p==ch.p).reduce((s,m)=>s+V(m,bv(b,b.p)),0),mc:b.mc,spid:b.sp.id,cos:b.cos.includes(m.id),cap:G.cap,mem:(m.mem||[]).some(x=>/carried your bill/.test(x.t||"")),t};return{before,after,id:m.id}})()`);
   assert.equal(r.after.mc, r.id); assert.equal(r.after.spid, 0, "the player stays the author"); assert.ok(r.after.cos);
   assert.equal(r.after.cap, 2, "one slot"); assert.ok(r.after.mem, "the carrier remembers");
-  assert.ok(r.after.n >= r.before.n, "no member loses a Yea"); assert.ok(r.after.ok || r.after.n > r.before.n, "the chair or the count moves: " + JSON.stringify(r));
+  assert.ok(r.after.n >= r.before.n, "no member loses a Yea"); assert.ok(r.after.lean > r.before.lean + 1, "the carrier's party moves toward Yea: " + JSON.stringify(r));
 });
 test("each kind of member asks for something different", () => {
   const out = {};
@@ -56,7 +56,7 @@ function hostSetup() {
   g.run('newGame({st:"OH",pt:"D",sd:6,nm:"Mn QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){};elect=function(){}');
   g.run(`(()=>{const c=pch(),h0_=h0(),P1=parse("Spend $10 million on infrastructure.",h0_,false).P,P2=parse("Spend $40 million on infrastructure.",h0_,false).P;
    const b=mkB("Mn Roads",P1,{id:0,p:G.me.p},h0_,G.bid++);fileBill(b,c,false);G.mnT=b.id;const C=cmte(b.ch,b.cm),ch=who(C.chair);ch.ideo=ch.p=="R"?5:-5;
-   const m=members(c).find(z=>!z.P&&z.p==ch.p&&z.id!=ch.id);const h=mkB("Host Roads",P2,{id:m.id,p:m.p},h0_,G.bid++);fileBill(h,c,false);h.hn=1;h.hd=G.n.q;m.ideo=h.i;m.loy=.4;G.mnH=h.id;G.mnM=m.id})()`);
+   const m=members(c).find(z=>!z.P&&z.p==ch.p&&z.id!=ch.id);const h=mkB("Host Roads",P2,{id:m.id,p:m.p},h0_,G.bid++);fileBill(h,c,false);h.hn=1;h.hd=G.n.q;m.ideo=h.i;m.loy=.4;G.mnH=h.id;G.mnM=m.id;G.bills=G.bills.filter(x=>x===b||x===h||x.ch!==c);genBill=function(){return null}})()`); // no other bill in the chamber can be the host
   return g;
 }
 test("a minority bill that the chair will not hear can ride on a majority member's bill, with credit", () => {

@@ -171,6 +171,7 @@ test("choosing a National Security Adviser: three people to choose from, no post
     const r = await p.evaluate(() => { const c = document.querySelector('.ch67-card[data-sk="pns"]'), B = [...c.querySelectorAll("button")].filter(x => /^Appoint/.test(x.textContent.trim())); return { posters: c.querySelectorAll(".bst>.bst-p").length, art: c.querySelector(".bst-art").getAttribute("src"), low: B.map(x => x.getBoundingClientRect().bottom), bar: document.querySelector("#bar").getBoundingClientRect().top }; });
     assert.equal(r.posters, 0); assert.match(r.art, /president-office/); assert.equal(r.low.length, 3); assert.ok(r.low.every(y => y <= r.bar), JSON.stringify(r)); assert.deepEqual(p.errs, []); await p.context().close();
     const m = await open(b, game, "office", 0, 1138, 613); await Q.career(m, "legislator"); await m.evaluate(() => { TTL = ""; TXT = "Give a tax credit of $200 to every veteran."; an(); intro(); }); await Q.adv(m, 12); await m.evaluate(() => { G.mm = []; }); await go(m, "People");
+    await m.evaluate(() => members(pch()).filter(x => !x.P).slice(0, 5).forEach((x, i) => { x.rel = i < 4 ? 9 + i : -6; })); await go(m, "People"); // who has warmed to the player depends on the career; the row is what is read here
     const c = await m.evaluate(() => { const T = [...document.querySelectorAll(".cp-tie")].filter(e => e.offsetWidth), bar = document.querySelector("#bar").getBoundingClientRect().top; return { rows: new Set(T.map(e => e.offsetTop)).size, n: T.length, act: [...document.querySelectorAll(".bst .bst-c button b, .bst button b")].filter(e => e.getBoundingClientRect().bottom <= bar).length }; });
     assert.ok(c.n >= 2 && c.rows === 1, JSON.stringify(c)); assert.ok(c.act >= 1, "an answer is in view: " + JSON.stringify(c)); assert.deepEqual(m.errs, []);
   } finally { await b.close(); game.server.close(); }
@@ -392,8 +393,8 @@ test("Elections: a long verdict and its opened small print stay clear of the rac
 test("one fact once: the Chamber's count, a story's deadline in Office, a race whose filing has closed, and how a nominee judges", async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30987, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
-    const p = await open(b, game, "office", 8, 1138, 613);
-    // the first quarter with a bill up for a vote here and a story waiting in Office
+    const p = await open(b, game, "office", 1, 1138, 613);
+    // the first quarter, in the first term too (this career may lose its seat), with a bill up for a vote here and a story waiting in Office
     for (let i = 0; i < 16; i++) { await go(p, "Legislature"); if (await p.evaluate(() => !!document.querySelector(".lgx-count") && !!document.querySelector(".lgx-biz-row.shown") && dkQueue(officeWork()).some(x => x.k[0] === "s"))) break; await p.evaluate(() => { if (G.en) enClose(); G.mm = []; tick(1); G.mm = []; QREP = null; }); }
     const c = await p.evaluate(() => { const bill = document.querySelector(".lgx-biz-row.shown"), L = document.querySelector(".lgx-count"), row = [...L.querySelectorAll("span")].map(e => Math.round(e.getBoundingClientRect().bottom)), yea = L.querySelector(".y b").textContent;
       return { yea, seats: document.querySelector(".lgx-plan .hc").textContent, n: members(pch()).length, card: bill && bill.querySelector(".lgx-biz-proj").textContent, rows: new Set(row).size, wide: document.documentElement.scrollWidth <= innerWidth }; });

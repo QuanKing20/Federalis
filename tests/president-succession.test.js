@@ -27,12 +27,13 @@ test("it never fires in an election year and never for the player", () => {
 
 const QS = "[0,1,2,3,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]";
 test("a death with a bill waiting for the executive leaves it to resolve under the successor", () => {
-  const run = setup(11);
-  const r = JSON.parse(run(`(()=>{let found=[];for(let q=0;q<14&&!found.length;q++){tick(1);found=G.bills.filter(b=>b.st=="exec").map(b=>b.id)}
+  let r; for (const seed of [11, 12, 13, 14, 15, 16]) { const run = setup(seed); // whether a President of 99 dies in these quarters is a chance
+  r = JSON.parse(run(`(()=>{let found=[];for(let q=0;q<14&&!found.length;q++){tick(1);found=G.bills.filter(b=>b.st=="exec").map(b=>b.id)}
     if(!found.length){const b=G.bills.find(b=>b.lvl=="F"&&b.st=="calendar");b.fin=b.ver[b.ch]||b.p;b.pass={USH:1,USS:1};b.st="exec";found=[b.id]} /* an executive who is not the player now acts the quarter a bill arrives, so one is put on the desk */
     const old=G.prs,q0=G.n.q;old.birthYear=Y0()-99;let died=false;for(const q of ${QS}){G.n.q=q;presExit();if(G.prs!==old){died=true;break}}G.n.q=q0;
     for(let q=0;q<8;q++)tick(1);
     return JSON.stringify({died,hadExec:found.length,left:found.filter(id=>G.bills.some(b=>b.id==id&&b.st=="exec")).length})})()`));
+  if (r.died) break; }
   assert.ok(r.died, "the President died in the test: " + JSON.stringify(r)); assert.ok(r.hadExec >= 1, "a bill was waiting for the executive: " + JSON.stringify(r)); assert.equal(r.left, 0, "no bill is stuck waiting for the dead President: " + JSON.stringify(r));
 });
 test("a President named in the player's live race is never removed (and is removed without the race)", () => {

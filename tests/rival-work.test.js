@@ -9,15 +9,19 @@ function world() {
   const g = load();
   g.run('newGame({st:"OH",pt:"D",sd:21,nm:"Rival QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
   for (let i = 0; i < 2; i++) g.run("tick()");
+  g.run(UNDECIDED);
   return g;
 }
+// A rival can only turn colleagues who are still undecided, so the bill is the first one that leaves some of them undecided.
+const UNDECIDED = `globalThis.undecided=(r,ch)=>{for(const src of G.bills.filter(x=>x.p&&x.p.length&&x.lvl=="S")){const b=mkB("Rival Act",JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);
+  b.ch=ch;const i0=r.ideo;r.ideo=-b.i*3;if(V(r,bv(b,b.p))<0&&members(ch).filter(x=>!x.P&&x.id!=r.id&&x.p==r.p&&Math.abs(V(x,bv(b,b.p)))<.4).length){fileBill(b,ch,false);return b}r.ideo=i0}throw Error("no bill leaves the rival's party undecided")}`;
 const J = (g, c) => JSON.parse(g.run(`JSON.stringify(${c})`));
 const CASE = `(()=>{const ch=pch();const r=members(ch).find(x=>!x.P&&x.p!=G.me.p);
   const b=fileBill(G.me,"Rival Act","A tax cut for working families",ch)||G.bills.find(x=>x.sp.id==0);return {ch,r,b}})()`;
 test("rivalWork pledges swing colleagues of the rival's party against the bill, once", () => {
   const g = world();
   const out = J(g, `(()=>{const ch=pch();const r=members(ch).find(x=>!x.P&&x.p!=G.me.p);
-    const src=G.bills.find(x=>x.p&&x.p.length&&x.lvl=="S");const b=mkB("Rival Act",JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,ch,false);
+    const b=undecided(r,ch);
     b.st="calendar";b.ch=ch;b.cmt={};b.rw=0;const n0=G.inbox.length;
     r.ideo=-b.i*3;rivalWork(r,{ch,esc:0});const first=(b.rwl||[]).slice();const neg=first.filter(id=>b.cmt[id]==-1).length;const n1=G.inbox.length;
     rivalWork(r,{ch,esc:0});return {first:first.length,neg,rw:b.rw,rid:r.id,inbox:n1-n0,again:G.inbox.length-n1,samep:first.every(id=>who(id).p==r.p)}})()`);
@@ -31,7 +35,7 @@ test("rivalWork pledges swing colleagues of the rival's party against the bill, 
 test("a truce releases the pledges", () => {
   const g = world();
   const out = J(g, `(()=>{const ch=pch();const r=members(ch).find(x=>!x.P&&x.p!=G.me.p);
-    const src=G.bills.find(x=>x.p&&x.p.length&&x.lvl=="S");const b=mkB("Rival Act",JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,ch,false);
+    const b=undecided(r,ch);
     b.st="calendar";b.ch=ch;b.cmt={};b.rw=0;r.ideo=-b.i*3;rivalWork(r,{ch,esc:0});const had=(b.rwl||[]).length;rivalRelease(r.id);
     return {had,left:Object.values(b.cmt).filter(v=>v==-1).length}})()`);
   assert.ok(out.had >= 1);

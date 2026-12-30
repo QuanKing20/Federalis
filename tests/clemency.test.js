@@ -86,6 +86,6 @@ test("a petition or a governor's defiance left unanswered never does what the pl
       const r = JSON.parse(g.run(`G.ex.cr=[];(()=>{const it=G.inbox.find(i=>i.id==${it.id});it.st="open";exAct(it,"auto",1);return JSON.stringify([it.res,G.ex.cr.filter(c=>c.k=="pdn").length])})()`));
       assert.equal(r[1], 0, st); assert.match(r[0], alone ? /You did not vote\. The others freed/ : /You never answered, so .+ stays in prison\./); alone ? went++ : stay++; }
     assert.ok(stay >= 5 && (st !== "NE" || went >= 1), `${st} ${stay} ${went}`); }
-  const g = mk("pres", 24), r = JSON.parse(g.run(`(()=>{G.inbox.forEach(i=>i.st="done");briefItem("F","dispF",null);const it=openI().find(i=>i.sub=="dispF"),c=G.cap=4,n=(G.gov.mem||[]).length;exAct(it,"auto",1);return JSON.stringify([it.res,G.cap-c,(G.gov.mem||[]).length-n])})()`));
+  const g = mk("pres", 24), r = JSON.parse(g.run(`(()=>{G.inbox.forEach(i=>i.st="done");G.ex.ord.push({id:9001,l:"F",st:"active",nm:"Fair Rents Order",q:G.n.q,by:0});briefItem("F","dispF",null);const it=openI().find(i=>i.sub=="dispF"),c=G.cap=4,n=(G.gov.mem||[]).length;exAct(it,"auto",1);return JSON.stringify([it.res,G.cap-c,(G.gov.mem||[]).length-n])})()`));
   assert.deepEqual(r, ["You did not respond, and the state went on refusing.", 0, 0]);
 });

@@ -263,7 +263,7 @@ const reconOK=b=>{const ld=G.ld&&G.ld.USS;return!!ld&&!!b.sp&&b.sp.p===ld.maj&&(
 function lineOf(b,ch,need){return ch!=="USS"||b.clo?{n:need,fil:0,t:`${need} needed`}:reconOK(b)?{n:need,fil:0,rec:1,t:`${need} needed through reconciliation, otherwise 60`}:{n:60,fil:1,t:"60 needed to end a filibuster"}}
 // whether a commitment survives a change to the text (amend() uses the same test, so the count shown first is the count the change leaves)
 const cmtDrops=(b,P,Q,k,mid)=>{if(!(b.cmt[k]>0&&k!=mid&&dist(b,P,Q)>.25))return false;const m=who(+k),t=m&&chType(m);return!(t=="keeper"&&dist(b,P,Q)<=.5)};
-function fixAfter(b,Q,m){const P=b.ver[b.ch]||b.p,c={...b.cmt};for(const k of Object.keys(c))if(cmtDrops(b,P,Q,k,m&&m.id))delete c[k];const z={...b,cmt:c,ver:{...b.ver,[b.ch]:Q}};if(m&&!(c[m.id]>0)){const v=V(m,bv(z,Q));if(exLv()?v>lobbyBar(m):v>.05||v>-.1&&m.rel>25)c[m.id]=1}return whipN(z,b.ch)}
+function fixAfter(b,Q,m){const P=b.ver[b.ch]||b.p,c={...b.cmt};for(const k of Object.keys(c))if(cmtDrops(b,P,Q,k,m&&m.id))delete c[k];const z={...b,cmt:c,am:(b.am||0)+1/* a sponsor may stop voting for a bill that is no longer the one they filed (asFiled) */,ver:{...b.ver,[b.ch]:Q}};if(m&&!(c[m.id]>0)){const v=V(m,bv(z,Q));if(exLv()?v>lobbyBar(m):v>.05||v>-.1&&m.rel>25)c[m.id]=1}return whipN(z,b.ch)}
 // what a change to the text does to the whole chamber, not only to the member asking for it: shown on the button before it is chosen
 function fixCount(b,Q,m){const w=whipN(b,b.ch),x=fixAfter(b,Q,m),d=x.yf-w.yf,ln=lineOf({...b,ver:{...b.ver,[b.ch]:Q}},b.ch,x.need);return`${CHN[b.ch]} count: ${x.yf===w.yf?`stays at ${w.yf} Yea`:`${w.yf} Yea now, ${x.yf} after`}${d<=-10&&x.yf<ln.n?". This loses the bill more votes than it wins":""} (${x.u} undecided; ${ln.t}).`}
 function objOf(m,b,P){const bb=bv(b,P),parts=[],v=V(m,bb,parts),neg=parts.filter(p=>p[1]<-.1&&p[0]!="ideo"&&p[0]!="noise").sort((a,c)=>a[1]-c[1])[0];
@@ -402,6 +402,13 @@ function compromise(b,V0,M,need){let P=V0,names=[];for(let k=0;k<2;k++){const ba
 // ---- setup and upgrade of the office layer (new games and old saves)
 const JOBC={wel:["home-care aide","single parent of two","retired postal worker"],hou:["renter","landlord","restaurant owner"],edu:["high-school teacher","community-college student"],hlt:["night-shift nurse","retired veteran"],inf:["truck driver","small-farm owner","machinist"]};
 const TOWN=()=>pick(["Maple","River","Oak","Cedar","Lake","Fair","Green","Stone","Pine"])+pick(["ton","field","ville","port","burg","dale","ford"]);
+// What voters care about, for every line that ranks the five issues. Three parts: the steady share of adults who call it a top priority (Pew Research Center, January 2023: health care costs 60,
+// education 57, problems of poor people 47, roads, bridges and transit 42; housing 47 is worked out from the June 2026 University of Texas poll, see docs/research/issue-priorities.md), how the state stands on it,
+// and the attention it gets now (G.sal, which fades). Pure: it changes nothing and never touches the vote model.
+const CAREB={hlt:.60,edu:.57,wel:.47,hou:.47,inf:.42};
+function voterCare(k,l){const h=h0(),D=G.ex&&G.ex.ag&&G.ex.ag[l||(G.off===2?"F":"S")],a=D&&D.find(x=>x.id===k);
+ return CAREB[k]+(a?cl((62-a.perf)*.004,-.1,.12):0)+(k==="hou"?cl((h.h-5)*.04,-.1,.16):k==="wel"?cl((h.pov-11)*.02,-.08,.12):0)+cl(((G.sal||{})[k]||0)*.12,0,.36)}
+const careTop=l=>Object.keys(CATS).sort((a,b)=>voterCare(b,l)-voterCare(a,l));
 function issueNow(){const h=h0(),w={hou:.5+Math.max(0,h.h-4.5),wel:.5+Math.max(0,h.pov-9)*.5,edu:.7,hlt:.7,inf:.5+Math.max(0,h.u-5)*.6};for(const k in w)w[k]+=(G.sal[k]||0)*.5;let r=rnd()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){r-=w[k];if(r<=0)return k}return"edu"}
 function initOffice(){G.me=G.me||G.leg.find(m=>m.P)||G.leg[0];Object.assign(G,{pub:G.pub||[],rep:G.rep||{k:0,b:0},inbox:G.inbox||[],dl:G.dl||[],sto:G.sto||[],dig:G.dig||[],sal:G.sal||{},did:G.did||1,iid:G.iid||1,trk:G.trk||0,arch:G.arch||[],ms:G.ms||[],lov:G.lov||{},snap:G.snap||[],nlaws:G.nlaws||[]});
  G.grp=G.grp||Object.fromEntries(GROUPS.map(g=>[g[0],{rel:0}]));
@@ -447,7 +454,7 @@ function clotureOfferClosed(it,b){if(it.k!=="floor"||it.sub!=="clot")return fals
  const d=b?.cdoffer;return !b||!G.bills.includes(b)||b.ch!=="USS"||b.st!=="calendar"||b.clo||b.cdeal||b.sp?.id!==0||!d||
   (it.attempt!=null&&it.attempt!==d.attempt)||(d.base!=null&&d.base!==JSON.stringify(b.ver?.[b.ch]||b.p))}
 function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return;const m=it.mid?who(it.mid):null,b=it.bill?(G.bills.find(x=>x.id==it.bill)||G.done.find(x=>x.id==it.bill)||(G.arch||[]).find(x=>x.id==it.bill)):null;let res="";
- if(oid==="bill"){if(b&&G.bills.includes(b)){tab="Legislature";CHV=b.ch;G.foc=b.id;return render()}if(b){tab="Laws";return render()}return}
+ if(oid==="bill"&&it.k!=="sx"/* a story's own "bill" answer opens the drafting desk (stories.js) */){if(b&&G.bills.includes(b)){tab="Legislature";CHV=b.ch;G.foc=b.id;return render()}if(b){tab="Laws";return render()}return}
  const done=t=>{it.st="done";it.res=t||res;it.end=G.n.q};
  if(it.sub==="rsfav"){rsFavor(it,oid,m,done);if(it.st==="done"){msg=it.res;render()}return}
  const pending=b&&G.bills.includes(b)&&["committee","calendar","conference"].includes(b.st);
@@ -1051,7 +1058,7 @@ function budgetTick(){const a=OFFB[G.off]||0;G.bud=Math.min(a*2,(G.bud||0)+a);if
  if(G.bud>=sal)G.bud-=sal;else if(G.stf){G.stf--;G.cap=Math.min(G.cap,slotMax());post("sto",{key:"lay"+G.n.q,t:"A staffer resigned",body:"The office budget could not cover everyone’s salary, so one of your staff left for a better-funded office.",why:"Fewer staff means fewer meetings and fewer bills you can prepare each quarter.",dl:2,opts:[{id:"ok",l:"Understood"}],pri:1})}
  G.fl=0;G.met={}}
 // Whatever waited on an office the player no longer holds closes at once, not at the next quarter: a defeated member must not open the Office tab to a constituent's letter.
-function closeOfficeItems(){if(G.off<0)G.inbox.forEach(i=>{if(i.st=="open"&&OFFK.includes(i.k)){i.st="expired";i.res="You no longer hold the seat."}})}
+function closeOfficeItems(){if(G.off<0)G.inbox.forEach(i=>{if(i.st=="open"&&OFFK.includes(i.k)){i.st="expired";i.res="You no longer hold the seat."}});if(typeof sxLeftOffice==="function")sxLeftOffice()}
 function officeTick(){closeOfficeItems();budgetTick();CHALL.flatMap(members).forEach(m=>{if(!m.P&&m.mem&&m.mem.length)relOf(m)});for(const g in G.grp)G.grp[g].rel*=.97;
  const h=h0(),old=h.hist[h.hist.length-5]||h.hist[0],bump={hou:h.h-old[4],wel:(h.pov-old[3])/2,inf:h.u-old[0]};
  for(const k of Object.keys(CATS))G.sal[k]=cl((G.sal[k]||0)*.85+Math.max(0,bump[k]||0)*1.2+(k=="hou"&&h.h>6?.15:0)+(k=="wel"&&h.pov>14?.15:0)+(k=="inf"&&h.u>6.5?.2:0),0,3);

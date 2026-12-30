@@ -61,6 +61,8 @@ const sxReceiptDue=it=>it.q+(it.dl==null?2:it.dl);
 function sxReceiptMatches(s,it){return !!(s&&s.open&&s.pend&&it&&it.k==="sx"&&it.sid==s.id&&
  (it.stage==null?it.key==="sx"+s.id+"-"+s.stg:it.stage===s.stg)&&
  sxReceiptDue(it)===s.due&&(s.askId==null||it.id===s.askId))}
+// Out of office from election night on: a decision that came with the office (an embassy, a bill to sign) leaves the desk at once, not a quarter later. Matters a private citizen can act on stay.
+function sxLeftOffice(){if(G.off>=0||!G.sx)return;for(const it of G.inbox)if(it.k==="sx"&&it.st==="open"&&it.of>=0){const s=G.sx.st.find(x=>x.id==it.sid);if(!s||OUTK.includes(s.k))continue;sxRetire(s,"You left office before you answered; the matter passed to your successor.");s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}}
 function sxRetire(s,reason){for(const it of G.inbox)if(it.k==="sx"&&it.sid==s.id&&it.st==="open"){it.st="done";it.res=reason;it.end=G.n.q}
  if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}
 function sxStage(s,n){sxRetire(s,"The situation moved to a new stage.");s.stg=n;s.t0=G.n.q;s.pend=0;delete s.askId}
@@ -104,7 +106,7 @@ function sxReturn(s){const la=s.la;if(!la||la.stg!==s.stg)return"";
 // A story choice can itself use "go"; keep opening the file distinct from it.
 function sxReceiptOptions(a){const opts=a.opts.filter(o=>!o.lock&&(!a.top||a.top.includes(o.id))).map(o=>({id:o.id,l:o.l,...(Number.isSafeInteger(o.actor)?{actor:o.actor}:{})}));return opts.concat([{id:opts.some(o=>o.id==="go")?"sxfile":"go",l:a.top?"See every other choice":"Open the case file"}])}
 function sxAsk(s,urg){if(!s.t&&STY[s.k]&&STY[s.k].title)s.t=STY[s.k].title(s);if(!s.open||s.sc!=G.home)return;const a=sxAskOf(s);if(!a||!a.opts.some(o=>!o.lock)||s.pend)return;sxRetire(s,"Superseded by a new decision.");s.pend=1;s.asked=1;s.acted=0;s.due=G.n.q+(a.dl==null?2:a.dl);s.urg=urg?1:0;
- const e=a.mid?{mid:a.mid}:{},it=post("sx",{key:"sx"+s.id+"-"+s.stg,sid:s.id,stage:s.stg,due:s.due,t:a.t,body:sxReturn(s)+a.body,why:a.why,dl:a.dl==null?2:a.dl,opts:sxReceiptOptions(a),pri:urg?3:1,...e});
+ const e=a.mid?{mid:a.mid}:{},it=post("sx",{key:"sx"+s.id+"-"+s.stg,sid:s.id,stage:s.stg,due:s.due,t:a.t,body:sxReturn(s)+a.body,why:a.why,dl:a.dl==null?2:a.dl,opts:sxReceiptOptions(a),pri:urg?3:1,of:G.off,...e});
  s.la={q:G.n.q,stg:s.stg,d:dt(),ig:s.ign||0};
  if(it){s.askId=it.id;if(urg&&!G.sx.halt)G.sx.halt={sid:s.id,t:a.t}}}
 // choosing "Wait" means wait: the same stage does not ask again for three quarters (a new stage always may)
@@ -115,14 +117,17 @@ function sxShownOptions(it){if(it.k!=="sx")return it.opts;const s=G.sx.st.find(x
 function sxDo(sid,oid,stage,due,askId,actor){return sxRng(()=>sxDo0(sid,oid,stage,due,askId,actor))}
 function sxDo0(sid,oid,expectedStage,expectedDue,expectedId,actor){const s=G.sx.st.find(x=>x.id==sid);
  if(!s||!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q||(expectedStage!=null&&s.stg!==expectedStage)||(expectedDue!=null&&s.due!==expectedDue)||(expectedId!=null&&s.askId!==expectedId))return"";
- const T=STY[s.k],a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);if(!o||o.lock){msg=o&&o.lock?"Not available: "+o.lock:"";render();return""}
+ const T=STY[s.k],a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
+ // Something else can settle the matter, or replace a choice, while the card lies on the desk: say so instead of leaving a button that does nothing.
+ if(!o){const it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i));if(!a||!a.opts.some(x=>!x.lock&&x.id!="ign")){sxRetire(s,"This was settled before you answered.");s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==sid)G.sx.halt=null;msg="This was settled before you answered."}else{if(it){it.opts=sxReceiptOptions(a);it.body=a.body}msg="That choice is no longer open. These are the choices now."}render();return""}
+ if(o.lock){msg="Not available: "+o.lock;render();return""}
  if(actor!=null&&actor!==o.actor){msg="The project team changed. Review who will do the work and choose again.";render();return""}
  const stage=s.stg,promptId=s.askId,it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i)),res=sxResolveChoice(s,T,oid);if(res===false)return"";s.used=s.used||{};s.used[stage+":"+oid]=1;s.act.push({q:G.n.q,d:dt(),t:o.l,r:res||"",stage,id:oid});if(!s.open){const h=G.sx.hist.find(x=>x.id===s.id);if(h)h.you=s.act.length}if(s.stg===stage&&s.askId===promptId)s.acted=1;sxLog(s,`You: ${o.l}${res?" — "+res:""}`,1);if(G.off<0&&typeof runFresh=="function")runFresh();
  // a decision stays open until you say you are done or the deadline passes, so you can do several things in one quarter
- if(!s.open||s.stg!==stage||s.askId!==promptId||!s.pend){if(it){it.st="done";it.res=res||o.l;it.end=G.n.q}msg=res||"";render();return res||o.l}
+ if(!s.open||s.stg!==stage||s.askId!==promptId||!s.pend){if(it){it.st="done";it.res=res||`You chose “${o.l.replace(/ \(1 slot\)$/,"").replace(/“/g,"‘").replace(/”/g,"’")}.”`;it.end=G.n.q}msg=res||"";render();return res||o.l}
  const nx=sxAskOf(s),more=nx&&nx.opts.some(x=>!x.lock&&x.id!="ign");
  if(G.sx.halt&&G.sx.halt.sid==sid)G.sx.halt=null;
- if(oid=="ign"||!more||!s.open||T.once){s.pend=0;if(oid=="ign")s.mute={stg:s.stg,q:G.n.q+4};if(it){it.st="done";it.res=res||o.l;it.end=G.n.q}}else if(it){it.opts=sxReceiptOptions(nx);it.body=nx.body}
+ if(oid=="ign"||!more||!s.open||T.once){s.pend=0;if(oid=="ign")s.mute={stg:s.stg,q:G.n.q+4};if(it){it.st="done";it.res=res||`You chose “${o.l.replace(/ \(1 slot\)$/,"").replace(/“/g,"‘").replace(/”/g,"’")}.”`;it.end=G.n.q}}else if(it){it.opts=sxReceiptOptions(nx);it.body=nx.body}
  msg=res||"";render();return res||o.l}
 // optional involvement in stories elsewhere: no inbox pressure, just a call or a statement if you want it
 function sxOtherGov(s){return (s.cast.g&&s.cast.g.id!=null?who(s.cast.g.id):null)||sxGov(s.sc)}

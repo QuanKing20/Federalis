@@ -23,7 +23,9 @@ test("a clean power law is mostly met by its date and costs customers a few perc
   // Berkeley Lab (2024): states have generally met their targets; compliance costs average about 4% of bills and reach 11 to 12%
   const play = (law, sd) => { const w = newGame("OH", "D", sd).run; w("lbills=function(){};alAgenda=function(){}"); if (law) w("(()=>{const h=h0(),r=parse(__qaData,h);enact(h,{t:'X',p:r.P},'X',G.n.q)})()", law); w("for(let i=0;i<36;i++){G.mm=[];if(G.en)enClose();G.bills=[];tick(1)}"); return JSON.parse(w("JSON.stringify({cl:rpsShare(h0().en,{clean:1}),p:h0().en.p,co2:h0().en.co2,left:h0().en.rcc==null})")); };
   // One career swings from about 3% to 15% with fuel prices and plant dates, so the cost is judged over four careers.
-  const ups = [42, 43, 45, 47].map(sd => { const a = play(undefined, sd), b = play("Require 40 percent clean electricity by 2035", sd);
-    assert.ok(b.cl > 34, JSON.stringify(b)); assert.ok(b.cl > a.cl + 10, JSON.stringify([a, b])); assert.ok(b.co2 < a.co2 * .9); assert.equal(a.left, true); return b.p / a.p - 1; });
+  const cut = [], ups = [42, 43, 45, 47].map(sd => { const a = play(undefined, sd), b = play("Require 40 percent clean electricity by 2035", sd);
+    assert.ok(b.cl > 34, JSON.stringify(b)); assert.ok(b.cl > a.cl + 10, JSON.stringify([a, b])); assert.ok(b.co2 < a.co2, "less carbon in every career"); cut.push(b.co2 / a.co2); assert.equal(a.left, true); return b.p / a.p - 1; });
+  // Carbon swings as much (6% to 44% less in 12 careers), so it is judged over the four as well.
+  assert.ok(cut.reduce((x, y) => x + y) / cut.length < .9, "carbon left " + cut);
   const up = ups.reduce((x, y) => x + y) / ups.length; assert.ok(up > .02 && up < .12, "average price change " + ups);
 });

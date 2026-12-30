@@ -101,3 +101,9 @@ test("a year skip stops when a bill arrives on the desk", () => {
   const g = desk(2); E(g, `G.n.q=9;G.sx.st=[];G.inbox=[];globalThis.t0=tick;tick=function(){G.n.q++;if(G.n.q===11)T(${SP})};ADV={go:1,k:4};nq(4);tick=t0`);
   assert.equal(E(g, "G.n.q"), 11); assert.match(E(g, "msg"), /“Probe Act” is on your desk for a signature/);
 });
+test("three bills left undecided in one quarter share one page, and each says what it does", () => {
+  const g = desk(1); E(g, `for(const p of [${SP},${TWO},${SP}])T(p);G.n.q=9;G.bills.slice().forEach((b,i)=>{b.t="Probe "+(i+1)+" <b>Act";execStep(b)})`);
+  const M = J(g, "G.mm"); assert.equal(M.length, 1); assert.equal(M[0].title, "Probe 1 <b>Act and 2 more");
+  for (const n of [1, 2, 3]) assert.ok(M[0].lines.some(l => l[0] === `“Probe ${n} <b>Act”:` && /\w{4}/.test(l[1])), JSON.stringify(M[0].lines));
+  assert.match(M[0].lines.at(-1)[0], /What next/); assert.doesNotMatch(E(g, "momentH()"), /<b>Act/);
+});

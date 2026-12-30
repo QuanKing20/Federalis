@@ -30,7 +30,7 @@ function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],fed=!
   const P=r.P;if(mine.some(b=>provNear(b.p||[],P))||mine.length&&liveTwin(ch,P))continue; // not a bill the player has already filed, nor one a colleague has moving
   const i=bi(P),b={id:G.bid,p:P,sp:{id:0,p:G.me.p},i,def:fed?0:stat(h,P)/rev(h),ver:{}},w=whip(b,ch),co=chairOutlook(P,ch,autoTitle(text));if(!co||!w.tot)continue;
   const against=Math.abs(ideo)>.12&&Math.abs(i)>.25&&Math.sign(i)!==side,near=cat&&pri.includes(cat),promised=!!cat&&(G.plat||[]).includes(cat),sh=w.yy/w.tot;
-  out.push({text,area,cat,yy:w.yy,tot:w.tot,i,p:co.p,c:co.c||null,near:!!near,promised,against,score:1.2*co.p+sh+(near?.25:0)+(promised?co.p>=.5&&sh>.6?.5:.25:0)/* An issue the player promised to act on goes first when a hearing is at least as likely as not and most members would vote Yea. In 18 Ohio careers such a bill became law as often as the easiest one (4 of 9 each). */-(against?.5:0)})}
+  out.push({text,area,cat,yy:w.yy,tot:w.tot,i,p:co.p,c:co.c||null,near:!!near,promised,against,score:1.2*co.p+sh+(near?.25:0)+(promised?co.p>=.5&&sh>.6?.75:.25:0)/* An issue the player promised to act on goes first when a hearing is at least as likely as not and most members would vote Yea. In 18 Ohio careers such a bill became law as often as the easiest one (4 of 9 each). */-(against?.5:0)})}
  out.sort((a,b)=>b.score-a.score||(a.text<b.text?-1:1));const pick=[],used=new Set();
  for(const x of out){if(pick.length>=3)break;if(used.has(x.area))continue;used.add(x.area);pick.push(x)}
  STC={k:key,v:pick};return pick}
@@ -86,9 +86,11 @@ function addTpl(i){if(!TPL[i])return;const box=$("tx");TXT=String(box?box.value:
 function dfSave(){dfSplit();const t=dfTitle()||autoTitle(TXT)||"Untitled draft";if(!String(TXT||"").trim()){msg="There is nothing to save yet.";return render()}
  G.drafts=G.drafts||[];let d=G.drafts.find(x=>x.id==DFID);if(!d){if(G.drafts.length>=20){msg="You can keep 20 saved drafts. Delete one first.";return render()}d={id:(G.dfi=(G.dfi||0)+1)};G.drafts.push(d);DFID=d.id}
  d.t=t;d.x=TXT;d.ch=ICH||"";d.q=G.n.q;msg=`Draft saved: ${t}.`;render()}
-function dfOpen(id){const d=(G.drafts||[]).find(x=>x.id==id);if(!d)return;TTL=d.t;TTLX=0;TXT=d.x;ICH=d.ch||"";DFID=d.id;DR=null;DRC=0;msg=`Opened the draft “${d.t}”. Analyze it before you introduce it.`;render()}
+// A redraw puts back what was typed in the field that has the keyboard. Let go of it before the desk shows another text.
+function dfLetGo(){const e=$("tx");if(e&&typeof document!="undefined"&&document.activeElement===e)e.blur()}
+function dfOpen(id){const d=(G.drafts||[]).find(x=>x.id==id);if(!d)return;TTL=d.t;TTLX=0;TXT=d.x;ICH=d.ch||"";DFID=d.id;DR=null;DRC=0;msg=`Opened the draft “${d.t}”. Analyze it before you introduce it.`;dfLetGo();render()}
 function dfDel(id){G.drafts=(G.drafts||[]).filter(x=>x.id!=id);if(DFID==id)DFID=0;render()}
-function dfNew(){TTL="";TTLX=0;TXT="";DR=null;DRC=0;DFID=0;render()}
+function dfNew(){TTL="";TTLX=0;TXT="";DR=null;DRC=0;DFID=0;dfLetGo();render();const t=$("tx");if(t){t.focus({preventScroll:true});t.scrollIntoView({block:"nearest"})}}
 function dfAccept(){if(DR&&DR.bad.length&&DR.P.length&&dfFresh()){DR.acc=1;render()}}
 function dfReview(){if(dfReady()){DRC=1;render();dfShow(".dfconf")}}
 function dfScratch(){const v=DR.fed?natView(G.S[G.home]):G.S[G.home],VER={};VER[DR.ch]=DR.P;return{id:DR.bid,p:DR.P,sp:{id:0,p:G.me.p},i:bi(DR.P),def:DR.fed?0:stat(G.S[G.home],DR.P)/rev(G.S[G.home]),ver:VER}}

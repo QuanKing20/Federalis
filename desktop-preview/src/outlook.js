@@ -172,9 +172,9 @@ for(let i=1;i<4;i++)CXL[`grb/${i}:ign`]=CXL["grb/0:ign"];
 function cxlNext(){const y=nextBallotYr("seat");return y?`The next chance is the ${y} election.`:"The next chance is the next election for the seat."}
 for(const k of["back","opp","term","bill"])CXL["site/1:"+k]=CXL["site/0:"+k];
 // The issues of an annual address, a cause or a community project differ in how much voters care about them now.
-function cxlCare(k){const L=Object.keys(CATS).sort((a,b)=>((G.sal||{})[b]||0)-((G.sal||{})[a]||0)),i=L.indexOf(k),v=(G.sal||{})[k]||0;return v<.05?"few voters are asking about it now":i==0?"it is what voters raise most":i<3?"it is among the things voters raise most":"some voters raise it, more raise other things"}
+function cxlCare(k){const i=careTop().indexOf(k);return i==4?"voters raise it least of the five":i==0?"it is what voters raise most":i<3?"it is among the things voters raise most":"some voters raise it, more raise other things"}
 // The three issues of an annual address: how much voters raise each, then the state of your own department for it, so no two answers read alike. Pure.
-function cxlAdr(k,l){const v=(G.sal||{})[k]||0,L=Object.keys(CATS).filter(c=>((G.sal||{})[c]||0)>v+.01).length,care=v<.05?"Few voters ask about it now.":["What voters raise most.","Second on voters’ minds.","Third on voters’ minds."][L]||"Voters raise other things more.";
+function cxlAdr(k,l){const L=careTop(l).indexOf(k),care=["What voters raise most.","Second on voters’ minds.","Third on voters’ minds."][L]||"Voters raise other things more.";
  const done=agDone(l,k,G.n.q-4)[0],D=((G.ex&&G.ex.ag&&G.ex.ag[l])||[]).filter(a=>CATS[a.id]),a=D.find(x=>x.id===k),by=D.slice().sort((x,y)=>x.perf-y.perf);if(!a)return care;
  const N=`Your Department of ${AGD.find(x=>x[0]===k)[1]}`,dep=!headOf(a)?`${N} has no one in charge`:a===by[0]?`${N} is ${a.perf>=55?"the weakest of your five":"your weakest, and "+(a.perf>=42?"struggling":"failing")}`:a===by[by.length-1]?`${N} is your strongest`:`${N} is ${a.perf>=72?"doing well":a.perf>=55?"doing an ordinary job":a.perf>=42?"struggling":"failing"}`;
  return`${care} ${dep}${done?`, and ${done} is already law`:""}.`}

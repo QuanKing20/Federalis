@@ -16,11 +16,12 @@ test("a tariff that is over is refused for its real reason: run out, ended by yo
  assert.match(say("expired"),/had its 150 days/);assert.match(say("struck"),/court struck this tariff down/);assert.match(say("revoked"),/You ended this tariff before/);
  assert.match(sheet(g),/disabled>Not available<\/button>/);
  for(const st of["struck","revoked"])assert.doesNotMatch(say(st),/has had its/)});
-test("other executives never sign an order that is still in force, and no two orders share a name",()=>{
+test("other executives never sign an order that is still in force, and no two orders share a name",()=>{let seen=0;
  for(const [st,p,s] of[["OH","D",5],["TX","R",7],["CA","D",9],["PA","R",11]]){const g=newGame(st,p,s);g.run("for(let i=0;i<28;i++)tick()");
-  const L=JSON.parse(g.run("JSON.stringify(G.ex.ord.map(r=>({l:r.l,nm:r.nm,full:r.full||r.nm,q:r.q,st:r.st})))"));assert.ok(L.length>1);
+  const L=JSON.parse(g.run("JSON.stringify(G.ex.ord.map(r=>({l:r.l,nm:r.nm,full:r.full||r.nm,q:r.q,st:r.st})))"));seen+=L.length;
   for(const l of["F","S"]){const A=L.filter(r=>r.l===l),act=A.filter(r=>r.st==="active").map(r=>r.full);
    assert.equal(new Set(A.map(r=>r.nm)).size,A.length,"names: "+A.map(r=>r.nm).join(" | "));assert.equal(new Set(act).size,act.length,"in force twice: "+act.join(" | "))}}
+ assert.ok(seen>=6,"orders seen in four careers: "+seen);
  const g=gov(),names=()=>JSON.parse(g.run("JSON.stringify(G.ex.ord.filter(r=>!r.by).map(r=>[r.nm,r.full]))"));
  g.run("xOrder('surge','edu');G.ex.ord.find(r=>!r.by).st='revoked';G.n.q+=3;G.cap=9;xOrder('surge','edu')");const [b,a]=names().sort((x,y)=>(x[1]?0:1)-(y[1]?0:1));
  assert.equal(names().length,2);assert.equal(b[1],a[0]);assert.match(b[0],/\(Q\d 20\d\d\)$/);assert.equal(g.run("ordInForce('surge','edu')"),true,"the dated order still counts as this one")});

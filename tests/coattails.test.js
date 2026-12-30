@@ -9,10 +9,12 @@ test("each point of the presidential vote moves Congress by about a third of a p
   assert.ok(Math.abs(J(g, `coatOf(${res(.6)})`) - 3.4) < .01); assert.ok(Math.abs(J(g, `coatOf(${res(.45)})`) + 1.7) < .01); assert.equal(J(g, "coatOf(null)"), 0);
   const r0 = g.run("R"), b = J(g, 'congTide("USH",2032)'), u = J(g, 'congTide("USH",2032,3.4)'), d = J(g, 'congTide("USH",2032,-3.4)'); assert.ok(u > b + 1.5 && d < b - 1.5, [d, b, u].join()); assert.ok(Math.abs(u) <= 5 && Math.abs(d) <= 5); assert.equal(J(g, 'congTide("SH",2032,3.4)'), 0); assert.equal(g.run("R"), r0);
 });
-test("over several careers the party with the larger presidential vote does better in the House", () => {
-  let hi = 0, lo = 0, nh = 0, nl = 0; for (const [st, sd] of [["PA", 700], ["OH", 701], ["GA", 702], ["TX", 703], ["CA", 704], ["NC", 705]]) { const g = newGame(st, "D", sd); g.run("render=function(){}"); let prev = J(g, 'G.USH.filter(m=>m.p==="D").length');
-    for (let q = 0; q < 24; q++) { g.run("G.inbox=[];G.mm=[];if(G.en)enClose();tick(1)"); if (q % 8 === 7) { const s = J(g, `[coatOf({st:Object.fromEntries(Object.entries(G.P.res).map(([k,v])=>[k,{V:{D:v,R:100-v}}]))}),G.USH.filter(m=>m.p==="D").length]`); if (s[0] > 0) { hi += s[1] - prev; nh++; } else { lo += s[1] - prev; nl++; } } else if (q % 4 === 3) prev = J(g, 'G.USH.filter(m=>m.p==="D").length'); } }
-  assert.ok(nh > 1 && nl > 1, "both kinds of year: " + nh + " " + nl); assert.ok(hi / nh > lo / nl + 3, `${hi / nh} against ${lo / nl}`);
+// The same careers are played twice up to the same election night, with the presidential vote well ahead for one party and then for the other.
+// (Until 12-30 this compared different years of six careers: chance alone moves such an average by several seats, more than the effect it looked for.)
+test("the same election night gives a party more House seats when its nominee for President runs well ahead", () => {
+  const night = (st, sd, c) => { const g = newGame(st, "D", sd); g.run("render=function(){}"); for (let q = 0; q < 8; q++) { if (q === 6) g.run(`globalThis.tide0=congTide;congTide=(ch,yr,k=0)=>tide0(ch,yr,k?${c}:0)`); g.run("G.inbox=[];G.mm=[];if(G.en)enClose();tick(1)"); } return J(g, 'G.USH.filter(m=>m.p==="D").length'); };
+  const d = [["PA", 700], ["OH", 701], ["GA", 702], ["TX", 703], ["CA", 704], ["NC", 705]].map(([st, sd]) => night(st, sd, 3.4) - night(st, sd, -3.4));
+  assert.ok(d.every(x => x > 0), "House seats gained: " + d.join()); const m = d.reduce((a, b) => a + b, 0) / d.length; assert.ok(m > 8, "on average " + m);
 });
 test("a second win is told as the last one, and a far-ahead President is not called in danger", () => {
   const g = newGame("PA", "D", 11); g.run('render=function(){};MN.on=0;for(let i=0;i<12;i++){G.inbox=[];G.mm=[];if(G.en)enClose();tick(1)}G.off=2;syncSeat();setExec("pres",G.me)');
