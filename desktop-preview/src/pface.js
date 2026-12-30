@@ -62,7 +62,8 @@ function pfPick(m){if(!PFL.length)return null;const a=lookOf(m),ix=pfIdx();
  const as=typeof G!="undefined"&&G&&G.pf&&G.pf[m.id];if(as&&ix.has(as))return ix.get(as);
  const k=(m.id||0)+"|"+a.g+a.sk+a.hairC+a.facial+a.glasses;let e=pfPick.memo.get(k);if(e===undefined){e=pfBest(a,m.id||0,null)||pfCoverage(a,m.id||m.nm);if(pfPick.memo.size>3000)pfPick.memo.clear();pfPick.memo.set(k,e)}return e}
 pfPick.memo=new Map();
-function pfBand(age,e){return e.bench?"defg"[Math.max(0,pfBandOf(age)-3)]:pfStages(e)[pfBandOf(age)]}
+// The new drawings were made in the corrected age order, so they use it in every career, older ones too.
+function pfBand(age,e){return e.bench?"defg"[Math.max(0,pfBandOf(age)-3)]:(naHas(e.i)&&pfAgeFix.get(e.i)||pfStages(e))[pfBandOf(age)]}
 // The player's own painting by id, even while the newer sets are out of the library (they are added only while a career that uses them is open). Without this the title
 // screen and the first page of a new career showed a stranger to anyone who had picked one of those paintings. Display only: who owns which face is never read from here.
 const pfKnown=id=>{const x=pfIdx().get(id);if(x)return x;const late=typeof CH102_ART!="undefined"&&CH102_ART.find(e=>e.i===id);return late||pfKnown.seen.get(id)||null};
@@ -71,6 +72,8 @@ function pfFile(m){const own=m&&m.P&&lookOf(m).pid,e=(own&&pfKnown(own))||pfPick
 // Retry the nearest other age stage of the same painted identity only.
 function pfRecover(img){
  if(!img||!img.parentNode)return;
+ // A new drawing that does not load: the same person's painting at the same age.
+ if((img.getAttribute("src")||"").startsWith(NA_ROOT)){const f=img.getAttribute("src").slice(NA_ROOT.length,-5),i=pfInset(f,+img.getAttribute("width"));if(img.style&&i)img.style.setProperty("object-view-box",i);img.src=ppOldSrc(f);return}
  const file=img.getAttribute("src")||"",match=/^assets\/(?:judges\/)?(?:portraits|posters)\/([A-Za-z][A-Za-z0-9_-]+)([a-g])(\.webp|\.svg#[DRN]X?)$/.exec(file);
  const e=match&&(pfIdx().get(match[1])||(typeof courtPortraits!=="undefined"&&courtPortraits.get(match[1]))),tried=new Set((img.dataset.pfTried||"").split(","));
  if(e){
@@ -95,6 +98,7 @@ function pfInset(file,size){
  return 'inset('+top+'% '+inset/2+'% '+(inset-top)+'% '+inset/2+'%)';
 }
 function pfFrame(file,size){
+ if(naHas(file.slice(0,-1)))return ""; // the new drawings are framed alike already
  const inset=pfInset(file,size);
  return inset?'style="object-view-box:'+inset+'" ':"";
 }

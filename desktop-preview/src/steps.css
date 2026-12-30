@@ -54,6 +54,7 @@ html body .op .pr #stp .pz .pz-party{background:var(--t4);color:#f6edda}
 html body .op .pr #stp .pz .pz-party.on{background:var(--t4);color:#f6edda}
 html body .op .pr #stp .pz .pz-pface{display:block;height:clamp(74px,calc(12vh + 2.2vw - 16px),230px);overflow:hidden;background:var(--t4)}
 html body .op .pr #stp .pz .pz-pface img{display:block;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 16%;border:0!important;border-radius:0!important;box-shadow:none}
+html body .op .pr #stp .pz .pz-pface>.pz-yard{display:block;overflow:visible;width:100%;height:100%}
 html body .op .pr #stp .pz .pz-pn{display:flex;flex-direction:column;gap:3px;flex:1;padding:10px 14px 12px;background:#1b2330}
 html body .op .pr #stp .pz [data-pp="D"] .pz-pn{background:#173a5c}
 html body .op .pr #stp .pz [data-pp="R"] .pz-pn{background:#6d1f22}

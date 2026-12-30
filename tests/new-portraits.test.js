@@ -1,0 +1,86 @@
+"use strict";
+// The new angular portraits (docs/research/new-portraits.md): the regular game does not change until everybody is redrawn; the test version shows the finished people,
+// at the right age, with true labels, without touching who owns which face.
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto");
+const { runtime, ROOT } = require("./lib/desktop-runtime.js"), flags = require("../tools/casting/flags.js"), { build, batches } = require("../tools/new-portraits/build.js");
+const files = path.join(__dirname, "../art/new-portraits/files"), people = batches(), ids = Object.keys(people);
+const out = fs.mkdtempSync(path.join(os.tmpdir(), "new-portraits-")); test.after(() => fs.rmSync(out, { recursive: true, force: true }));
+build(out);
+const start = (root, pid = "cast302") => { const run = runtime(root, flags); run(`render=()=>{};startFresh();MN.on=1;ngPid('${pid}');NG.nm='Marcus Reyes Jr.';NG.age=44`); return run; };
+const career = root => { const run = runtime(root, flags); run('render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:21,start:"office",age:44,se:"comp",nm:"Marcus Reyes",app:{...NGD().app,pid:"cast302"}});MN.on=0'); return run; };
+
+test("the regular game keeps its posters and paintings", () => {
+  const run = start(ROOT);
+  assert.equal(run("naOn()"), false);
+  assert.match(run("pfThumb(pfKnown('cast302'),44,640)"), /assets\/posters\/cast302b\.svg#/);
+  assert.ok(!fs.existsSync(path.join(ROOT, "assets/portraits-new")));
+  assert.ok(!Object.keys(require("../desktop-preview/tools/runtime-profile/inventory.json")).some(f => f.includes("portraits-new")));
+});
+
+test("every finished person has seven full-size pictures, in the age order the game uses, and a place first on the wall", () => {
+  assert.ok(ids.length >= 19);
+  const run = start(out), inv = JSON.parse(fs.readFileSync(path.join(out, "tools/runtime-profile/inventory.json"), "utf8"));
+  assert.equal(fs.readdirSync(files).length, ids.reduce((n, i) => n + people[i].ages.length, 0));
+  for (const id of ids.filter(i => !/^bench/.test(i))) {
+    const shown = JSON.parse(run(`JSON.stringify([22,30,40,50,60,70,80].map(a=>/src="([^"]+)"/.exec(pfThumb(pfKnown('${id}'),a,640))[1]))`));
+    assert.deepEqual(shown, [...people[id].ages].map(l => `assets/portraits-new/${id}${l}.webp`), id);
+    for (const f of shown) {
+      const b = fs.readFileSync(path.join(out, f)), at = b.indexOf("VP8 ") + 14;
+      assert.deepEqual([b.readUInt16LE(at) & 0x3fff, b.readUInt16LE(at + 2) & 0x3fff], [768, 960], f);
+      assert.equal(inv[f], crypto.createHash("sha256").update(b).digest("hex"), f);
+    }
+    assert.equal(run(`PF_OUT.has('${id}')`), false, id + " is retired");
+  }
+  const first = JSON.parse(run("JSON.stringify(cwLooks().map(m=>m[0].i))")), n = first.findIndex(i => !people[i]);
+  assert.ok(n >= 10); assert.ok(first.slice(n).every(i => !people[i]), "a finished face stands behind an unfinished one");
+  assert.equal(run("new Set(cwLooks().flat().map(e=>e.i)).size"), 256);
+});
+
+test("the words and the filters say what the new drawing shows", () => {
+  const run = start(out), say = (i, a) => run(`cwDesc(pfKnown('${i}'),${a})`);
+  assert.equal(say("cast169", 40), "Medium-length dark hair, glasses");
+  assert.equal(say("cast080", 40), "Short dark hair"); // the painting has a beard, the drawing does not
+  assert.equal(say("cast028", 80), "Curly white hair, facial hair");
+  const listed = f => JSON.parse(run(`JSON.stringify(pfList({...PFF_DEF(),${f}}).map(e=>e.i))`));
+  const beards = listed("fh:1"), specs = listed("gl:1");
+  for (const id of ids) { assert.equal(beards.includes(id), people[id].f !== null && people[id].f <= 44, id); assert.equal(specs.includes(id), !!people[id].g, id); }
+});
+
+test("the labels of three earlier drawings match them", () => {
+  const all = require("../art/new-portraits/standin-labels.json");
+  assert.equal(all.pilot3003.g, 0); assert.equal(all.studio2061.h, "Cdk"); assert.equal(all.studio2039.f, null);
+});
+
+test("Politics shows three signs in three colors, never one face three times, and the name plate takes the party color", () => {
+  for (const [root, set] of [[out, ""], [ROOT, "ST.pst='paint';"]]) {
+    const run = start(root); run(set + "MN.step=2");
+    const h = run("pzPolitics()");
+    assert.equal((h.match(/class="pz-yard"/g) || []).length, 3); assert.ok(!/pz-pface"><img/.test(h));
+    assert.equal((h.match(/>Reyes<\/text>/g) || []).length, 3, "the family name without Jr.");
+    assert.match(run("prPersonH(2)"), /class="pr-plate" data-pp="U"/);
+    run("NG.paOk=1;NG.pa='R'"); assert.match(run("prPersonH(2)"), /class="pr-plate" data-pp="R"/);
+    run("NG.nm='A <b>'"); assert.match(run("pzSign()"), /&lt;b&gt;<\/text>/);
+  }
+  const run = start(ROOT); run("MN.step=2"); assert.equal((run("pzPolitics()").match(/pz-pface"><img/g) || []).length, 3, "posters keep the face in three colors");
+});
+
+test("the same career has the same people in both versions", () => {
+  const a = career(ROOT), b = career(out), S = "JSON.stringify([G.pf,G.cast,G.me.app.pid,R])";
+  assert.equal(b(S), a(S));
+  a("nq(1)"); b("nq(1)"); assert.equal(b(S), a(S));
+});
+
+test("older careers open in the test version with everybody's own face", () => {
+  const dir = path.join(__dirname, "fixtures/casting"), zlib = require("node:zlib");
+  for (const n of ["oh-40q", "tx-80q"]) {
+    const run = runtime(out, flags), want = JSON.parse(fs.readFileSync(path.join(dir, n + ".faces.json"), "utf8")).faces;
+    run("render=()=>{}"); assert.equal(run("!!loadText(__qaData)", zlib.gunzipSync(fs.readFileSync(path.join(dir, n + ".save.gz"))).toString()), true);
+    const got = JSON.parse(run("JSON.stringify(Object.fromEntries(__qaData.map(i=>[i,(pfPick(who(+i))||{}).i])))", Object.keys(want)));
+    assert.deepEqual(got, want); assert.ok(Object.values(want).some(i => people[i]), n + " shows a finished portrait");
+  }
+});
+
+test("a new picture that does not load falls back to the same person's painting", () => {
+  const run = start(out);
+  assert.equal(run('(()=>{const a={src:"assets/portraits-new/cast302b.webp",width:"640"},i={parentNode:1,dataset:{},style:{setProperty(){}},getAttribute:k=>a[k],set src(v){a.src=v}};pfRecover(i);return a.src})()'), "assets/portraits/cast302b.webp");
+});

@@ -11,7 +11,7 @@ const PP_PAL={
 };
 // U, undecided: a new character before the party step. The plum files shown without color (posters.css), so nobody reads the poster as an independent's.
 const PP_U=["#25262a","#5b5d61","#a7a8a9","#ece8df","#d3d3d0"];
-const ppOn=()=>!(typeof ST!="undefined"&&ST&&ST.pst==="paint");
+const ppOn=()=>!naOn()&&!(typeof ST!="undefined"&&ST&&ST.pst==="paint");
 // Your own staff and the people asking to join it. A read of what is already there: nothing is created while drawing.
 const ppStaff=m=>{const c=typeof G!="undefined"&&G&&G.me&&G.me.crew;return !!c&&((c.ld||[]).some(l=>l.m&&l.m.id===m.id)||!!(c.cd&&(c.cd.l||[]).some(l=>l.m&&l.m.id===m.id)))};
 // Whose colors: Democrats blue, Republicans red. The third set is for independents, judges (jlv), constituents and neighbors (cn), heads of private companies (ent), staff,
@@ -25,11 +25,12 @@ function ppPal(m){
 // The opening: gray until a party has been picked (ngPicked, menu.js), then the colors of the party.
 const ppNew=()=>!ngPicked()?"U":NG.pa==="I"?"N":NG.pa;
 // sz: from 600 on the picture is shown larger than it is, and the X version of the same colors keeps its edges sharp.
-const ppSrc=(f,p,sz)=>{
- const root=/^bench[0-9]{4}[d-g]$/.test(f)?"assets/judges":"assets";
- return ppOn()?`${root}/posters/${f}.svg#${PP_PAL[p]?p:"N"}${sz>=600?"X":""}`:`${root}/portraits/${f}.webp`;
-};
+const ppRoot=f=>/^bench[0-9]{4}[d-g]$/.test(f)?"assets/judges":"assets";
+const ppOldSrc=f=>`${ppRoot(f)}/portraits/${f}.webp`;
+const ppSrc=(f,p,sz)=>naHas(f.slice(0,-1))?NA_ROOT+f+".webp":ppOn()?`${ppRoot(f)}/posters/${f}.svg#${PP_PAL[p]?p:"N"}${sz>=600?"X":""}`:ppOldSrc(f);
 const ppAttr=p=>ppOn()?`data-pp="${p}" `:"";
+// The name plate under the big portrait carries the party color whatever the portrait style is.
+const ppPlate=p=>`data-pp="${p}" `;
 // ---- step 1: the chosen face in all three colors. Looking only: the party is chosen in step 3.
 let PPV=null; // the color being looked at (null: the character's own)
 const ppSeen=()=>PPV||ppNew();

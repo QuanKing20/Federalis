@@ -33,7 +33,7 @@ async function checkDir(dir, { log = console.log, port = 47940 } = {}) {
     // The creator shows one painting per look, so every identity is also fetched and decoded at every age it was painted at.
     const lib = await page.evaluate(async () => {
       // both pictures of everybody: the poster that is shown and the painting the Settings switch goes back to
-      const L = PFL.flatMap(e => e.b.flatMap(b => { const f = e.i + "abcdefghij"[b]; return ["assets/portraits/" + f + ".webp", ...(typeof ppSrc === "function" ? ["assets/posters/" + f + ".svg#N"] : [])]; })), bad = []; let k = 0;
+      const L = PFL.flatMap(e => e.b.flatMap(b => { const f = e.i + "abcdefghij"[b]; return ["assets/portraits/" + f + ".webp", ...(typeof ppSrc === "function" ? ["assets/posters/" + f + ".svg#N"] : []), ...(typeof naHas === "function" && naHas(e.i) ? ["assets/portraits-new/" + f + ".webp"] : [])]; })), bad = []; let k = 0;
       await Promise.all(Array.from({ length: 12 }, async () => { while (k < L.length) { const u = L[k++], i = new Image(); i.src = u; try { await i.decode(); } catch (e) { bad.push(u); } } }));
       return { people: PFL.length, files: L.length, bad };
     });
