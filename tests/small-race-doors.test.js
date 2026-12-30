@@ -24,3 +24,7 @@ test("plans come first; the single moves wait in a fold that says what is left, 
  const page=g("rkRoot(1)");assert.equal(page.split('data-plan="org"').length,2,"nor again in the campaign file below")});
 test("an ad size already used this quarter says so instead of an empty figure",()=>{const g=go("OH");g("G.cash=500;adBuy('rec',3)");assert.equal(g("cs(G.camp,G.me).sf===G.n.q"),true);const h=g("campaignAdButton(G.camp,'rec',3,mainOpp(G.camp),'nat','')");assert.doesNotMatch(h,/· points/);assert.equal(g("adTail(null)")," · used this quarter")});
 test("drawing changes nothing",()=>{const g=go("OH"),b=g("saveText()");g("rkRoot(1)");assert.equal(g("saveText()"),b)});
+test("a plan's gain is also given in votes, from the voters in the district, and only where a few hundred people decide",()=>{const g=go("OH"),V=g("doorVoters(G.camp)");
+ g("G.camp.ph='gen'");for(const p of[.1,.6,1.2,4]){const n=+g(`inVotes(G.camp,${p})`).replace(/,/g,"");assert.ok(Math.abs(n-V*p/100)<=Math.max(1,V*p/100*.05),`${p} points: ${n} of ${V}`)}
+ assert.equal(g("inVotes(G.camp,.01)"),"","too small to measure is not called a vote");assert.equal(g("inVotes({...G.camp,k:'pres'},1)"),"");
+ const h=g("rkA(rkData())");assert.match(h,/points<\/i><\/dd><dd class="cp-l">about [\d,]+ votes? (by|if)/);assert.doesNotMatch(h,/about  votes|about 1 votes/)});

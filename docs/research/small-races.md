@@ -17,6 +17,8 @@
 - Voters in a district: population divided by seats, times 45% (`VOTESHARE`).
 - The cards show what a move adds up to if it is made in every quarter left (`campKeep`), and what the largest ad buy would add if held for the last quarter.
 
+- Since 2026-12-30 the plan cards also give the gain in votes (`inVotes`): points times the voters in the district, rounded to two figures. The sizes of the gains did not change, because the studies above support them.
+
 ## Simplifications and judgments
 - 600 conversations a quarter for one schedule slot, the 45% turnout and the 10 points are estimates.
 - Computer opponents do not get the same bonus. Someone who holds no office yet knocks on doors in the same way.
