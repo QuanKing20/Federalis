@@ -7,6 +7,7 @@ const { openLauncher } = require("./helpers/launcher"), skip = chromium ? false 
 const watch = async place => {
   MN.on = 0; startFresh(); newGame({ st: "OH", pt: "R", sd: 3, ix: 40, se: "safe", nm: "Dana Reyes", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
   for (let i = 0; i < 3; i++) { tick(); if (G.en) G.en.seen = 1; QREP = null; G.mm = []; }
+  /* a notice with one button has no answers to watch */ G.inbox = G.inbox.filter(i => i.k === "sx" || (i.opts || []).length > 1);
   tab = "Office"; msg = ""; render(); const ids = sxOpen().filter(s => sxStatus(s).k === "decide").map(s => s.id);
   let frames = 0, full = 0, draws = 0, was = new Set(); const lost = [], r0 = render; render = function () { if (!CXDRY) draws++; return r0.apply(this, arguments); };
   const probe = document.createElement("div"); probe.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px"; document.documentElement.append(probe);
