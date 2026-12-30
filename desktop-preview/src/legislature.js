@@ -111,7 +111,7 @@ const LGX = (() => {
   const membershipLine = st => {
     if (st.my && st.my !== st.ch) return "You serve in the " + CHN[st.my] + ", so here you can watch but not vote.";
     if (G.off === 1 || G.off === 2) return "As " + (G.off === 2 ? "President" : "Governor") + ", you sign or veto what both chambers pass. " + (() => { const n = (G.bills || []).filter(b => b.st === "exec" && (b.lvl === "F" ? 2 : 1) === G.off).length; return n ? (n === 1 ? "One bill is" : n + " bills are") + " waiting for you below." : "No bill is waiting for you now."; })();
-    return "Anyone may watch. You hold no seat here, so you cannot vote or file a bill, but you can open any member’s page, read their record and practice writing a bill.";
+    return "You hold no seat here, but you can watch, open any member’s page and practice writing a bill.";
   };
   const votingText = (y, n, p, nv) => `${y} Yea, ${n} Nay` + (p ? `, ${p} Present` : "") + (nv ? `, ${nv} Not Voting` : "");
 
