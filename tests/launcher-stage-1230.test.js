@@ -369,3 +369,16 @@ test("Stories: a story picked far down the list, by mouse or keyboard, comes int
     }
   } finally { await b.close(); game.server.close(); }
 });
+
+test("Elections: a long verdict and its opened small print stay clear of the race calendar", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30985, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await b.newPage({ viewport: { width: 1706, height: 919 } }); await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(400);
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 12, ix: -40, se: "comp", nm: "Dana Reyes", age: 50, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 6; i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; QREP = null; });
+    for (const [w, h] of [[1706, 919], [1500, 900], [1440, 900]]) {
+      await p.setViewportSize({ width: w, height: h }); await go(p, "Elections");
+      for (const open of [false, true]) { const r = await p.evaluate(async o => { const m = document.querySelector(".vs-mid"), d = m.querySelector(".vs-sure"); d.open = o; await new Promise(r => setTimeout(r, 200)); return [m.querySelector(".vs-verdict").textContent, Math.round(document.querySelector(".rk-phase").getBoundingClientRect().top - Math.max(...[...m.children].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().bottom)))]; }, open);
+        assert.ok(r[0].length > 30, "a long verdict: " + r[0]); assert.ok(r[1] >= 8, `${w} ${open ? "open" : "closed"}: ${r[1]} px`); }
+    }
+  } finally { await b.close(); game.server.close(); }
+});
