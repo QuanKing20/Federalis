@@ -258,7 +258,7 @@ main.view .lgs.lgs-M2 .bc .path .pk { color:#493b23 !important; }
 body[data-shell] { --sh-acc: #b9c3cf; --sh-acc-ink: #10151b; --sh-acc-dim: #b9c3cf24; --sh-line: #34404d; --sh-text: #e6ebf1; --sh-mute: #a9b6c3; }
 body[data-shell][data-off="0"], body[data-shell][data-off="3"] { --sh-acc: #7fcfa9; --sh-acc-dim: #7fcfa926; }   /* state chamber: green baize */
 body[data-shell][data-off="4"], body[data-shell][data-off="5"] { --sh-acc: #94b8f2; --sh-acc-dim: #94b8f226; }   /* Congress: marble blue */
-body[data-shell][data-off="1"] { --sh-acc: #eba08b; --sh-acc-dim: #eba08b26; }                                   /* governor: mansion brick */
+body[data-shell][data-off="1"] { --sh-acc: #d2bf98; --sh-acc-dim: #d2bf9826; }                                   /* governor: mansion oak; brick red read as a warning */
 body[data-shell][data-off="2"] { --sh-acc: #f0c46c; --sh-acc-dim: #f0c46c26; }                                   /* president: Oval gold */
 
 /* ---- shared mechanics: kill the 14 px hairline labels, keep one minimum text size of 12 px ---- */

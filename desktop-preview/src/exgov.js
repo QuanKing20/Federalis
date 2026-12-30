@@ -91,7 +91,7 @@ function xgHero(X) {
   // The status line holds only what is true now and stands nowhere else on the page: no zeros, no budget, no vice president.
   const cases = G.ct.cs.filter(x => x.st != "closed" && x.lv === l).length, ord = X.E.ord.filter(o => o.st === "active" && o.l === l).length;
   const facts = [ord ? `${ord} order${ord === 1 ? "" : "s"} in force` : "", cases ? `<button class="lnk" onclick="tab='Courts';CTV='${l}';render()">${cases} case${cases === 1 ? "" : "s"} before the courts</button>` : ""].filter(Boolean);
-  return `<div class="xhero">${scene}<div class="ht"><div><h2>${l == "F" ? "The Oval Office" : "The Governor’s Mansion"}</h2></div>${facts.length ? `<div class="m">${facts.join(" · ")}</div>` : ""}</div></div>`;
+  return `<div class="xhero">${scene}<div class="ht"><div><h2>${l == "F" ? "The White House" : "The Governor’s Mansion"}</h2></div>${facts.length ? `<div class="m">${facts.join(" · ")}</div>` : ""}</div></div>`;
 }
 const xgNm = h => `<button class="lnk xg-nm" onclick="openPro(${h.id})">${xgE(h.nm)}</button>`;
 const xgPf = (h, sz, priority=false) => (h ? `<button class="lnk xg-pf" onclick="openPro(${h.id})" aria-label="Open profile of ${xgE(h.nm)}">${portrait(h, sz,priority?"priority":"")}</button>` : `<span class="xg-pf xg-empty" style="width:${sz}px;height:${sz}px" aria-hidden="true">?</span>`);

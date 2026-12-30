@@ -69,3 +69,9 @@ test("a nominee's strong and weak points stand out in the line, in their own col
   assert.equal(r.t.length, 3); const all = r.t.join(" · ").split(" · "); assert.equal(r.m.filter(x => x.k === "oc-bad").length, all.filter(x => /^(thin résumé|ethics questions)$/.test(x)).length); assert.ok(r.m.length >= 2);
   for (const x of r.m) assert.ok(x.ratio >= 4.5, JSON.stringify(x));
 });
+test("both of the President's pages name the building in their picture, and a Governor's buttons are not the color of a warning", { skip, timeout: 60000 }, async () => {
+  await L.career(p, "president"); await go("Office"); assert.match(await p.evaluate(() => document.querySelector("#main-content header, #main-content .office-head").textContent), /The White House/);
+  await go("Executive"); assert.equal(await p.evaluate(() => document.querySelector(".xhero h2").textContent), "The White House");
+  await L.career(p, "governor"); await go("Office");
+  const [r, g, b] = await p.evaluate(() => getComputedStyle([...document.querySelectorAll(".cmd button")].find(e => /Advance a quarter/.test(e.textContent))).backgroundColor.match(/\d+/g).map(Number)); assert.ok(r - g < 35, "not salmon: " + [r, g, b]);
+});
