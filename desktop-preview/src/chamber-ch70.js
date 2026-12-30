@@ -82,15 +82,14 @@
   }
   const KINDS = { ms: "Milestone", law: "Law", veto: "Veto", ord: "Order", word: "Pledge", vote: "Key vote" };
   const entry = f => `<li class="ch70-ev k-${f.k}" data-kind="${f.k}"><time>${E(ql(f.q))}</time><span class="ch70-badge">${E(f.k==="word"&&f.d.startsWith("Endorsement")?"Backing":KINDS[f.k])}</span><p><b>${E(f.t)}</b>${f.d ? `<small>${E(f.d)}</small>` : ""}</p></li>`;
-  function facts() {
-    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = billsNow();
-    return `${typeof cpFresh === "function" && cpFresh() ? "" : `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li>`}<li>${plural(nb, "bill is", "bills are")} before ${billsFed() ? "Congress" : "the legislature"}.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
-  }
   function emptyRecord() {
-    const w = el("div", "ch70-empty");
-    const exec = G.off == 1 || G.off == 2, kinds = exec ? [["ballot", "Milestones", "An election won or lost, a new office"], ["quill", "Bills decided", "Each one you sign or veto"], ["gavel", "Orders", "Each order you sign and each rule your departments issue"], ["handshake", "Promises", "What you said, and whether you kept it"]] : [["ballot", "Milestones", "An election won or lost, a new office"], ["quill", "Laws", "Each one that carries your name, and what it did"], ["handshake", "Promises", "What you said, and how the recorded vote judged it"], ["gavel", "Key votes", "Your votes on your own bills and on bills that became law"]];
-    w.innerHTML = `<h3>Your record starts with your first act</h3><p>Nothing is on it yet. The quarter something happens, it appears here with its date.</p><ul class="ch70-will">${kinds.map(([i, t, d]) => `<li>${typeof ic === "function" ? `<i class="ch70-wi">${ic(i, 20)}</i>` : ""}<b>${t}</b><span>${d}</span></li>`).join("")}</ul><ul class="ch70-facts">${facts()}</ul>`;
-    const row = el("div", "ch70-actions"); row.append(exec ? go("Open Executive", "Executive") : G.off >= 0 ? go("Draft a bill", "Draft") : go("Open Elections", "Elections"), go("Open the Chamber", "Legislature"), go("Open Laws", "Laws"), go("Meet colleagues", "People")); w.append(row); return w;
+    const w = el("div", "ch70-empty hs-start"), exec = G.off == 1 || G.off == 2, out = !(G.off >= 0), ne = nextElection();
+    // Each card says what will be written here and opens the page where it happens.
+    const K = exec ? [["quill", "Bills decided", "Each one you sign or veto", "Open the Chamber", "Legislature"], ["gavel", "Orders", "Each order you sign and each rule your departments issue", "Open Executive", "Executive"], ["handshake", "Promises", "What you said, and whether you kept it", "Meet colleagues", "People"], ["ballot", "Milestones", "Each election you win or lose, and each new office", "Open Elections", "Elections"]]
+      : [["quill", "Laws", "Each one that carries your name, and what it did", out ? "Open Laws" : "Draft a bill", out ? "Laws" : "Draft"], ["gavel", "Key votes", "Your votes on your own bills and on bills that became law", "Open the Chamber", "Legislature"], ["handshake", "Promises", "What you said, and how the recorded vote judged it", "Meet colleagues", "People"], ["ballot", "Milestones", "Each election you win or lose, and each new office", "Open Elections", "Elections"]];
+    w.innerHTML = `<h3>Your record starts with your first act</h3><p>${out ? "Nothing is on it yet." : "Four kinds of things are written here, each with its date."}${ne ? ` The next election is the ${E(ne.replace(/ · .*/, "").replace(/^General/, "general"))}.` : ""}</p><div class="hs-cards">${K.map(([i, t, d, l, g]) => `<button type="button" class="hs-card" data-go="${g}"><i>${typeof ic === "function" ? ic(i, 26) : ""}</i><b>${t}</b><span>${d}</span><em>${l}</em></button>`).join("")}</div>`;
+    for (const x of w.querySelectorAll(".hs-card")) x.addEventListener("click", () => { tab = x.dataset.go; render(); });
+    return w;
   }
   function chips(ws, list) {
     const n = k => list.filter(f => f.k === k).length, bar = el("div", "ch70-chips"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show in the record");

@@ -22,7 +22,7 @@ nodeTest("a President's crisis on the desk: every answer is one box, in even row
       await p.setViewportSize({ width, height }); await p.waitForTimeout(300);
       const r = await p.evaluate(() => [...document.querySelectorAll(".office-ask .chx")].map(c => {
         const s = getComputedStyle(c), b = c.querySelector("button"), a = c.getBoundingClientRect(), t = c.querySelector(".chx-f").getBoundingClientRect(), n = b.getBoundingClientRect();
-        return { say: b.textContent.trim().slice(0, 40), box: s.borderTopWidth !== "0px" && s.backgroundColor !== "rgba(0, 0, 0, 0)", clear: getComputedStyle(b).backgroundColor === "rgba(0, 0, 0, 0)", inside: t.bottom <= a.bottom + 1 && n.top >= a.top - 1 && t.right <= a.right + 1, w: Math.round(c.offsetWidth) };
+        return { say: b.textContent.trim().slice(0, 40), box: s.borderTopWidth !== "0px" && s.backgroundColor !== "rgba(0, 0, 0, 0)", clear: getComputedStyle(b).backgroundColor === "rgb(34, 48, 61)" || b.disabled, /* the name of the answer is a dark bar across the box */ inside: t.bottom <= a.bottom + 1 && n.top >= a.top - 1 && t.right <= a.right + 1, w: Math.round(c.offsetWidth) };
       }));
       assert.ok(r.length > 2, `${width}: answers are shown`);
       assert.deepEqual(r.filter(x => !x.box || !x.clear || !x.inside), [], `${width}: each answer and what it brings share one box`);

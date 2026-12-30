@@ -62,7 +62,7 @@ function pfPick(m){if(!PFL.length)return null;const a=lookOf(m),ix=pfIdx();
  const as=typeof G!="undefined"&&G&&G.pf&&G.pf[m.id];if(as&&ix.has(as))return ix.get(as);
  const k=(m.id||0)+"|"+a.g+a.sk+a.hairC+a.facial+a.glasses;let e=pfPick.memo.get(k);if(e===undefined){e=pfBest(a,m.id||0,null)||pfCoverage(a,m.id||m.nm);if(pfPick.memo.size>3000)pfPick.memo.clear();pfPick.memo.set(k,e)}return e}
 pfPick.memo=new Map();
-function pfBand(age,e){return pfStages(e)[pfBandOf(age)]}
+function pfBand(age,e){return e.bench?"defg"[Math.max(0,pfBandOf(age)-3)]:pfStages(e)[pfBandOf(age)]}
 // The player's own painting by id, even while the newer sets are out of the library (they are added only while a career that uses them is open). Without this the title
 // screen and the first page of a new career showed a stranger to anyone who had picked one of those paintings. Display only: who owns which face is never read from here.
 const pfKnown=id=>{const x=pfIdx().get(id);if(x)return x;const late=typeof CH102_ART!="undefined"&&CH102_ART.find(e=>e.i===id);return late||pfKnown.seen.get(id)||null};
@@ -71,25 +71,32 @@ function pfFile(m){const own=m&&m.P&&lookOf(m).pid,e=(own&&pfKnown(own))||pfPick
 // Retry the nearest other age stage of the same painted identity only.
 function pfRecover(img){
  if(!img||!img.parentNode)return;
- const file=img.getAttribute("src")||"",match=/^assets\/(?:portraits|posters)\/([A-Za-z][A-Za-z0-9_-]+)([a-g])(\.webp|\.svg#[DRN]X?)$/.exec(file);
- const e=match&&pfIdx().get(match[1]),tried=new Set((img.dataset.pfTried||"").split(","));
+ const file=img.getAttribute("src")||"",match=/^assets\/(?:judges\/)?(?:portraits|posters)\/([A-Za-z][A-Za-z0-9_-]+)([a-g])(\.webp|\.svg#[DRN]X?)$/.exec(file);
+ const e=match&&(pfIdx().get(match[1])||(typeof courtPortraits!=="undefined"&&courtPortraits.get(match[1]))),tried=new Set((img.dataset.pfTried||"").split(","));
  if(e){
   tried.add(match[2]);img.dataset.pfTried=[...tried].join(",");
-  const stages=pfStages(e),target=stages.indexOf(img.dataset.pfOrigin ||= match[2]);
+  const stages=e.bench?"defg":pfStages(e),target=stages.indexOf(img.dataset.pfOrigin ||= match[2]);
   const order=[...stages].sort((a,b)=>Math.abs(stages.indexOf(a)-target)-Math.abs(stages.indexOf(b)-target));
   const next=order.find(b=>!tried.has(b));
-  if(next){img.src=file.slice(0,file.lastIndexOf("/")+1)+e.i+next+match[3];return}
+  if(next){
+   if(img.style)img.style.setProperty("object-view-box",pfInset(e.i+next,+img.getAttribute("width")));
+   img.src=file.slice(0,file.lastIndexOf("/")+1)+e.i+next+match[3];return}
  }
  img.removeAttribute("onerror");
  img.outerHTML=portraitUnavailable({sz:img.getAttribute("width"),nm:img.alt,cls:"pf-fallback"})
 }
 // Source-specific framing keeps faces at a consistent scale without changing source art.
 const pfInsets={cast075e:17,cast103e:14,cast112b:12,cast112e:10,cast115c:9,cast255g:10,cast185e:19};
-function pfFrame(file,size){
- const inset=Math.max(size<=56?16:0,pfInsets[file]||0,file.startsWith("cast158")?6:file.startsWith("cast253")?10:0);
+function pfInset(file,size){
+ const crop={bench0041d:15,bench0041e:19,bench0041f:0,bench0041g:38}[file];
+ const inset=crop??Math.max(size<=56?16:0,pfInsets[file]||0,file.startsWith("cast158")?6:file.startsWith("cast253")?10:0);
  if(!inset)return "";
  const top=inset>=16?2:0;
- return 'style="object-view-box:inset('+top+'% '+inset/2+'% '+(inset-top)+'% '+inset/2+'%)" ';
+ return 'inset('+top+'% '+inset/2+'% '+(inset-top)+'% '+inset/2+'%)';
+}
+function pfFrame(file,size){
+ const inset=pfInset(file,size);
+ return inset?'style="object-view-box:'+inset+'" ':"";
 }
 function pfImg(m,sz,cls){if(!pfOn()||!m)return null;const f=pfFile(m);if(!f)return null;const mir=!(m.P||(typeof G!="undefined"&&G&&G.pf&&G.pf[m.id]))&&pfHash(m.id||0,"mirror")>.5;
  return`<img ${pfFrame(f,sz)}class="pt pf ${esc(cls||"")}${mir?" pfm":""}" ${ppAttr(ppPal(m))}src="${ppSrc(f,ppPal(m),sz)}" width="${sz}" height="${Math.round(sz*1.2)}" alt="${esc(m.nm?"Portrait of "+m.nm:"Portrait")}" loading="${/(^|\s)priority(\s|$)/.test(cls||"")?"eager":"lazy"}" decoding="async" draggable="false" onerror="pfRecover(this)">`}

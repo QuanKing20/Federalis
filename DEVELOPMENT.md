@@ -9,6 +9,7 @@ Eighteen laws were passed in matched copies of a state. Sources, figures and sim
 - Long careers and memory (measured 2026-12-29, one idle Ohio career): 90 MB of memory after 40 years against 56 MB after 5; the save text is 6.3 MB and takes 1.1 MB once stored, 0.2 seconds to build. The growth is people who left office (kept by rule). No change needed.
 - Party sides: every crime, energy, immigration, defense and tariff law carried the wrong sign in `lean` (plus is left, unlike `pvOf`), so the wrong party liked it. `law-party-side.test.js` holds the two together.
 - The drafting desk shows crime, prisons, rents and building for the bills that aim at them (`cpAims`, elections.js).
+- Joined the screens work (af327200d) on 2026-12-30. Kept from both sides: one dated-vote rule, one committee count that includes your own vote, the promise check that counts orders and signatures.
 - Tests: `law-effects-crime-homes`, `executive-promise`. `election-rules-1228` now searches for a career with a runoff.
 
 ## 2026-12-29: careers, saves and a law passed by hand (`claude/project-thread-8il2eh`, PR 1171)
@@ -32,6 +33,33 @@ Fifty laws were passed in matched copies of a state and compared with published 
 - Congress counts age at the swearing-in (`ageAt`, campaign.js).
 - Tests: `law-effects-minwage`, `law-effects-budget`, `law-voters`, `law-wording`, `congress-age`. `law-review-accuracy` uses an $8 raise in Texas because $5 no longer costs enough jobs to measure.
 - Second terms (`second-terms.js please`, seeds 1 to 24): 13 of 24 against 15 of 24 before.
+
+## 2026-12-29: most-played screens from good to excellent (`claude/project-thread-glmreb`, PR 1169)
+Order from the owner, 13:17Z: counts, posters and guide search first, then Executive, Stories, Laws and History, Office, Elections, Chamber, People to 3.5 from a fresh reviewer, then one career by hand. Reports: `docs/screens/reviews/batch35.md` to `batch62.md`; the hand play: `docs/screens/play-notes-1229.md`.
+- **One count.** `officeWork()` is the only count of waiting decisions. Executive counts its own part and links to the rest; Stories says how many more wait on the desk.
+- **Portrait priority.** Leaders and committee chairs in all four chambers, the vice president, lieutenant governor and chief justices get priority from the existing paintings. The remaining justices show the legal approach the simulation gives them. When the court takes a player's case, its judges join the permanent cast. Existing painted faces stay with their holders. The original 215 reserve (202 after exclusions), 60-quarter reuse delay, appearance cap and independent scanner remain in force. If absolutely no eligible painting remains, wait for a compatible one. No new art.
+- **Guide search** with no match clears the old article.
+- **Stories** tells one story at a time (`storiesB`, chamber-ch67.js); before the first one it shows `firstDay()`: three kinds of stories this office gets, with pictures (`factory` and `bridge` are new in printart.js, generic, no real place), and one main button. A closed story opened from the report or History stays open (`lastSx`).
+- **Elections** puts the four plans before the trail. What a slot could raise is said once above them (`.cp-inst`). A President's plans use national wording (`nat`).
+- **People** starts with who to talk to. The list repeats what the cards say about a person (`PCSAY`). `jobRow` writes "Former ..." for members of Congress, who serve full time (a simplification; the outside-work rules of the House and Senate are still to verify from a source). From 900 px of width the leaders' strip is hidden, because the same people open the list. The cards at the top prefer painted people; where nobody close has a painting they show that party's leader ("Leads your party here") or the chamber's leader. On a window of 760 px or less in height the filter row opens with the Filters button (`fltOn`, ch80.js) and stays open while a filter is on. At most three cards stand at the top. A short note about the player ("Endorsed your campaign") stands in the You and them column.
+- **People, last round (reviews 60 to 62, score 3.3):** the first steps stand in the page title (`header.scene .r80-next`), short windows get a Filters button, groups are cards with their picture (`grpRows`). The first story of somebody without office says what each plan is for and folds its effects (`chxBodyH(…, one)`). Still open from the reviewers: Congress uses state committee names, and two leaders can share a surname or a job.
+- **Procedure:** a hearing that is set survives the end of a session (`sessHd`), the final check warns when a filing is late (`sessLate`), a dated floor vote is kept while the firm Yeas are enough (`datedSafe`, the same rule as PR 1171), safe floor votes no longer interrupt.
+- **Leadership and succession.** Hold back portraits when supply is low. All four chambers are checked directly, and each painting must wait at least 15 years after its previous holder leaves office and the story. See docs/research/portrait-casting.md.
+- **Review of 6227dfcbc:** History's four first cards follow the width of their column; "0 / 0" stays on one line; Choose never covers a plan's title.
+- **A preview changed the game:** trying a minimum-wage bill on a copy wrote the copy's wage (`p.at`) into the real bill, so opening its campaign changed the career. Only a real state may set it now (policy.js; looks-apart-1228).
+- Known simplification: running in the district next door means the player moves there; Congress uses the six generic committees.
+
+## 2026-12-29: seventh pass (`claude/project-thread-glmreb`)
+- Elections: at 1280x720 the first Visit and Canvass buttons are in view (compact head, end of ui4.css). When few voters know the player the page says most vote by party (`rkHero`); "ground game" is explained once.
+- Meetings: trade and hand-over answers are a short line with a plain note (`n`), and the count says some members dislike a change when it loses votes. With four or more answers the other person's words are readable in full from 778x745 up.
+- Stories: an agency's error rate and staff morale are said in words. The reporter card is shorter and names what a broken confidence costs.
+- Tests: last tests of `launcher-rare-screens-1229`, `casework-press-1229`, `deal-handover`. Review: batch34 (3).
+
+## Owner's scorecard of d18e77de9, screen findings (2026-12-29)
+- V1: People no longer falls back to initials for leaders and chairs in any chamber; the Cabinet already shows large posters. Judges stay gray on purpose (gray = no party); their cards now line up.
+- V2/V3/U2: at 200% zoom the decision count keeps its digits on one line and the race calendar becomes two columns inside the page (`tests/launcher-zoom-200-1229.test.js`). All 15 tabs are now also measured for contrast through the launcher (`tests/painted-contrast-1227.test.js`); Stories passes, one pale sentence on Executive was found and fixed.
+- V4: the filing question closes and the ballot receipt opens (the change of draft PR 1166, taken over as it stood, with its test).
+- G4: the winner's card says the oath is in January and that the new desk opens now. Simplification: the game hands over the office in the election quarter, because it moves in quarters and the winner's work starts there.
 
 ## 2026-12-29: sixth pass (`claude/project-thread-glmreb`)
 - Chamber: after any action the browser's scroll anchoring could throw the page thousands of pixels down while the page was rebuilt; it is off for this screen (`overflow-anchor`, end of ui4.css). After a co-sponsor says yes the keyboard stays on the co-sponsor list (`.cos-list`, ch151-focus.js), not on the next Ask.

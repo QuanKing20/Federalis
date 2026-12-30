@@ -84,7 +84,9 @@ function grFieldPlan(gap,moves){
  const steps=plan.ids.map(id=>moves.find(m=>m.id===id).title);
  if(plan.firms)steps.push("Petition firm"+(plan.firms>1?" × "+plan.firms:""));
  const n=plan.ids.length;
- return "Finish this quarter for "+(plan.cash?hqMoney(plan.cash):"free")+" in "+n+" slot"+(n===1?"":"s")+". "+steps.join(" → ")+(plan.firms?". Paid collectors lower favorability.":".")
+ const runs=[];for(const t of steps){const l=runs[runs.length-1];if(l&&l.t===t)l.n++;else runs.push({t,n:1})}
+ const say=runs.map((x,i)=>(i?x.t[0].toLowerCase()+x.t.slice(1):x.t)+(x.n>1?" "+["","","twice","three times","four times","five times","six times","seven times","eight times"][x.n]:"")).join(", then ");
+ return "You can finish this quarter: "+say[0].toLowerCase()+say.slice(1)+" ("+n+" slot"+(n===1?"":"s")+", "+(plan.cash?hqMoney(plan.cash):"free")+")."+(plan.firms?" Paid collectors lower favorability.":"")
 }
 function grPetitionH(){
  if(!grCit())return "";
@@ -99,13 +101,13 @@ function grPetitionH(){
   const after=have+m.n;
   return `<button type="button" class="${m.id===best?"best":""}" data-drive="${m.id}" onclick="grPetition('${m.id}')" ${m.lock?"disabled":""}>
     <span><strong>${m.title}</strong><span>${cost}</span></span>
-    <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n}</span>
+    <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n+" <i>signatures</i>"}</span>
     <span class="fd-note">${m.note}</span>
-    <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":after+" total"}</span>
+    <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":"brings you to "+after}</span>${m.lock?"":`<span class="fd-go">Collect now</span>`}
   </button>`
  };
  return `<section class="pet-card fd" id="petition" aria-label="Petition drive">
-  <div class="fd-top"><span>Your next step</span><span${left===0?' class="fd-last"':""}>${timing}</span></div>
+  <div class="fd-top"><small class="command-kicker">Your next step</small><span${left===0?' class="fd-last"':""}>${timing}</span></div>
   <div class="fd-head"><div><h3>${gap?`Collect ${need} signatures to run for the state legislature`:"You have enough signatures to run"}</h3><span>${gap?`${esc(sn(G.home))} asks for them before your name goes on the ballot.${left===0?" Do this before you advance.":""}`:"File as a candidate to put your name on the ballot."}</span></div>
    <span class="fd-dial" style="--fill:${pct}%"><strong>${Math.floor(pct)}%</strong></span></div>
   <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span>${gap?gap+" still needed":"Target reached"}</span></div>

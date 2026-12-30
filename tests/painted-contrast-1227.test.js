@@ -7,7 +7,7 @@ const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
 async function open(browser) {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + "?plain=1"); await p.waitForTimeout(600);
-  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); });
+  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } if (G.en) enClose(); });
   return p;
 }
 
@@ -25,6 +25,9 @@ async function contrastFails(browser, p, tab) {
       const r = document.createRange(); r.selectNodeContents(n); const bb = r.getBoundingClientRect();
       if (bb.width < 8 || bb.height < 6 || bb.bottom > vh || bb.top < 60 || bb.left < 210) continue;
       const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
+      // Only an entirely clipped, one-pixel screen-reader label is invisible.
+      const rect = e.getBoundingClientRect();
+      if (cs.clipPath === "inset(50%)" && cs.overflow === "hidden" && rect.width <= 1 && rect.height <= 1) continue;
       out.push({ s: s.slice(0, 40), x: bb.left, y: bb.top, w: bb.width, h: bb.height, c: cs.color.match(/[\d.]+/g).map(Number), fs: parseFloat(cs.fontSize), fw: +cs.fontWeight });
     }
     return out.slice(0, 400);
@@ -63,4 +66,15 @@ test("Painted screens: text has WCAG AA contrast against the brightest and darke
     }
     assert.deepEqual(all, [], all.join("\n"));
   } finally { await browser.close(); }
+});
+
+test("The same rule in the game as it ships, through its own launcher", async () => { // the owner's scorecard, 2026-12-29 (U2)
+  const l = await require("./helpers/launcher.js").openLauncher(), b = await chromium.launch(), all = [], T = ["Office", "Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News", "Executive", "Courts", "Justice", "Economy", "Energy", "History"];
+  try {
+    await Promise.all([0, 1, 2].map(async k => { for (const t of T.filter((x, i) => i % 3 === k)) {
+      const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); await p.goto(l.url); await p.waitForFunction(() => typeof newGame === "function" && typeof MN === "object");
+      await p.evaluate(t => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } if (G.en) enClose(); G.mm = []; QREP = null; tab = t; render(); }, t); await p.waitForTimeout(600);
+      const f = await contrastFails(b, p, t); if (f.length) all.push(t + ": " + f.slice(0, 4).join(" | ")); await p.context().close(); } }));
+  } finally { await b.close(); await l.close?.(); }
+  assert.deepEqual(all, []);
 });

@@ -125,7 +125,7 @@ test("out of office the desk asks once a year for a plan, the plan works every q
 
 test("an endorsement helps in the primary and a lost race is settled as lost, not as nothing", () => {
   const g = start("OH", "D", 3), r = J(g, `(()=>{const m=members("SH").find(x=>!x.P&&x.p==G.me.p&&mdBest(x)),n0=nomLine(m);mkDeal({k:"endorse",by:"me",mid:m.id,yr:Y0(),fromOffice:m.now||"",fromMove:m.mv??null,t:"x"});const n1=nomLine(m),d=G.dl[0].mid===m.id?G.dl[0]:G.dl.find(d=>d.mid===m.id);d.ran="prim";const p0=(G.pub||[]).length;endorseSettle(Y0()+1);return{up:n1/n0,st:d.st,why:d.why,pub:G.pub.length-p0,own:endorseStake(m)}})()`);
-  assert.ok(Math.abs(r.up - 1.25) < 1e-9); assert.equal(r.st, "lost"); assert.match(r.why, /lost the primary/); assert.equal(r.pub, 1); assert.match(r.own, /(a fair chance|a long shot)\. If they win/);
+  assert.ok(Math.abs(r.up - 1.25) < 1e-9); assert.equal(r.st, "lost"); assert.match(r.why, /lost the primary/); assert.equal(r.pub, 1); assert.match(r.own, /(a fair chance in the \d{4} election|still a long shot)\. A win puts/);
 });
 
 test("the press can break a confidence, and the department remembers", () => {

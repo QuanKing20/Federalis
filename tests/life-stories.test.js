@@ -43,7 +43,9 @@ test("a line that takes years in the job is only for somebody who had them, and 
 });
 test("someone who has only lost never won office, and everybody's painting is the one for their age", () => {
   const g = start("OH", 14); years(g, 3);
-  const r = J(g, `(()=>{const L=Object.values(G.pool).filter(m=>!m.P&&m.out&&!m.yrs&&!chOf(m)&&!(m.car||[]).some(e=>/^(?:Elected|Became|Moved|Comeback|Appointed)/.test(e.t)));const F=${ALL}.filter(m=>castFaceOf(m.id)).map(m=>{const e=pfIdx().get(castFaceOf(m.id));return pfFile(m)===e.i+pfStages(e)[pfBandOf(ageOf(m))]});return{n:L.length,bad:L.filter(m=>/first won office/.test(bioOf(m))).length,f:F.length,ok:F.filter(Boolean).length}})()`);
+  const r = J(g, `(()=>{const L=Object.values(G.pool).filter(m=>!m.P&&m.out&&!m.yrs&&!chOf(m)&&!(m.car||[]).some(e=>/^(?:Elected|Became|Moved|Comeback|Appointed)/.test(e.t)));const F=${ALL}.filter(m=>castFaceOf(m.id)).map(m=>{const id=castFaceOf(m.id),e=pfIdx().get(id),age=ageOf(m);
+    if(courtPortraits.has(id))return age>=45&&pfFile(m)===id+(age<55?"d":age<65?"e":age<75?"f":"g");
+    return pfFile(m)===e.i+pfStages(e)[pfBandOf(age)]});return{n:L.length,bad:L.filter(m=>/first won office/.test(bioOf(m))).length,f:F.length,ok:F.filter(Boolean).length}})()`);
   assert.ok(r.n > 0); assert.equal(r.bad, 0); assert.ok(r.f > 50); assert.equal(r.ok, r.f);
 });
 test("losing again does not move the year somebody first won office", () => {

@@ -24,7 +24,7 @@ test("the baseline follows the state model when it changes, and terms follow the
   const html = run("vLaws()");
   assert.ok(html.includes("<b>7.3%</b><small>Income tax") || html.includes("<b>7.2%</b><small>Income tax"), "shows the changed income tax");
   assert.ok(html.includes("$12.50 an hour"));
-  assert.match(html, /<b>Two-year<\/b><small>Governor’s term/, "Vermont governors serve two years");
+  assert.match(html, /<b>Two years<\/b><small>Governor’s term/, "Vermont governors serve two years");
 });
 
 test("the People banner shows the chamber's real leaders, and drawing it changes nothing", () => {

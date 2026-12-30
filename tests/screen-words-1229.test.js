@@ -30,7 +30,7 @@ test("older campaign layout: with no money it says to raise it, folds what money
 });
 test("the bottom bar's next date is the player's own primary when it comes before the general election", () => {
   const g = race(0), c = JSON.parse(g.run("JSON.stringify(calendar().filter(e=>e.k==='prim'||e.k==='elect'))"));
-  assert.equal(c[0].k, "prim"); assert.equal(c[0].q, g.run("(G.camp.yr-2027)*4+priQc(G.camp)")); assert.equal(c[0].t, g.run("G.camp.hop.D.length") > 1 ? "Your party’s primary" : "Your nomination is settled");
+  assert.equal(c[0].k, "prim"); assert.equal(c[0].q, g.run("(G.camp.yr-2027)*4+priQc(G.camp)")); assert.equal(c[0].t, g.run("G.camp.hop.D.length") > 1 ? "Your party’s primary" : "Your party names you its nominee");
   assert.ok(!JSON.parse(game().run("JSON.stringify(calendar())")).some(e => e.k === "prim"), "no campaign, no primary date");
 });
 test("nobody is called an ally, or said to trust you least, before there is a relationship", () => {
