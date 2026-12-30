@@ -72,7 +72,7 @@ for (const c of CAREERS) test(`everything stated as fact happens: ${c.join(" ")}
 
 test("a vote card says how the sponsor will remember each vote, and that is what the roll call leaves behind", () => {
   let seen = 0;
-  for (const sd of [3, 4, 5, 8]) for (const v of ["y", "n"]) {
+  /* how many cards name the sponsor depends on the career, so several are read */ for (const sd of [3, 4, 5, 8, 9, 11]) for (const v of ["y", "n"]) {
     const g = start("OH", "R", sd); let it = null;
     for (let q = 0; q < 14 && !it; q++) { g.run("tick();if(G.en)G.en.seen=1"); it = J(g, `G.inbox.find(i=>i.st=="open"&&i.k=="vote")||null`); }
     if (!it) continue;

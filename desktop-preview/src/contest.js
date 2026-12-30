@@ -19,9 +19,16 @@ const TWS={pres:1,uss:.85,ush:.85,gov:.6,ss:.5,seat:.45};
 const TIDE_MID=3.0;
 function natTide(n=G.n,yr=Y0()){const pp=n.pp||"R",un=cl((n.u-4.4)/1.1,-1,1.4),mo=cl(n.mood,-1.2,1.2),mid=yr%4===2?1:0,
  s=cl(TIDE_MID*mid+1.6*Math.max(0,un)+1.1*Math.max(0,-mo),0,7);return{s:+s.toFixed(1),pp,mid}};
+// Time for a change: a party that has held the White House for two terms or more running loses votes in the next presidential race, whoever it nominates.
+// Size and record: docs/research/time-for-change.md. G.n.whn counts the terms the party has won in a row; a career saved before it existed starts from the sitting president's own terms. Pure.
+const TFC={pts:3.5};
+// Until a career's first presidential election the count is one: the Republicans won in 2024 after a Democratic term (the president's own two terms are not in a row).
+const whTerms=()=>G.n.whn||(G.P?Math.max(1,(G.prs&&G.prs.tm)||1):1);
+const changeTerm=k=>k==="pres"&&whTerms()>=2?(G.n.pp==="D"?-1:1)*TFC.pts:0;
 // One plain sentence for the player: who the environment favors and by how much in this kind of race. Uses the same numbers as the vote model.
 function tideNote(k="seat",n=G.n,yr=Y0()){const td=natTide(n,yr),pts=td.s*(TWS[k]||.45),to=td.pp==="R"?"Democrats":"Republicans",wh=td.pp==="R"?"Republicans":"Democrats",
  race=k==="pres"?"presidential":k==="gov"?"governor’s":k==="uss"?"Senate":k==="ush"?"House":"legislative";
+ if(k==="pres"&&n===G.n&&changeTerm(k)){const t=whTerms();return`The ${wh} have held the White House for ${nn(t,"term")} running, and voters want a change: that costs their nominee about ${TFC.pts} points.${pts<.25?"":` Unemployment and the national mood cost them about ${pts.toFixed(1)} more.`}`}
  if(pts<.25)return`The national environment is about neutral for a ${race} race this year. It moves with unemployment and the national mood${yr%4===2?`, and in a midterm year like this one it turns against the ${wh}, who hold the White House`:""}.`;
  return`Voters are leaning toward ${to} this year: about ${pts.toFixed(1)} point${pts.toFixed(1)==="1.0"?"":"s"} in a ${race} race, against the ${wh} who hold the White House. It moves with unemployment and the national mood${yr%4===2?", and it is stronger in a midterm year like this one":""}.`}
 const totPop=()=>Object.values(G.S).reduce((a,s)=>a+s.pop,0),A_=x=>2.2*Math.log10(1+x);
@@ -201,7 +208,7 @@ function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];{const dm=doorShare(C,d)-doorShare(C,r);if(dm)ex.push(["Voters you met",DOORPTS*dm])}if(C.away&&(D.P||R.P))ex.push(["Local roots",(D.P?-1:1)*AWAYPTS]);
  {const ag=ageGap(D,R);if(ag)ex.push(["Age and stamina",ag])}
- if(D&&R){const td=natTide();ex.push(["National tide",+((D.p===td.pp?-1:1)*td.s*(TWS[k]||.45)).toFixed(2)]);
+ if(D&&R){const td=natTide();ex.push(["National tide",+((D.p===td.pp?-1:1)*td.s*(TWS[k]||.45)).toFixed(2)]);const tc=changeTerm(k);if(tc)ex.push(["Time for a change",tc]);
   const ic=C.seat&&(C.seat===D||C.seat===R)?C.seat:null;
   if(ic){const sg=ic.p==="D"?1:-1;ex.push(["Incumbent’s record",+(-sg*1.5*cl(mdVuln(ic),-1,1)).toFixed(2)]);if(ownPts(ic,C.ch))ex.push(["Personal following",ownPts(ic,C.ch)]);if(ic.P&&typeof appr=="function")ex.push(["Job approval",+(sg*(appr()-50)*APPRW).toFixed(2)])}}
  if(C.ph!="prim"||o.late)ex.push(["Debate",cl(d.deb-r.deb,-3,3)]);
