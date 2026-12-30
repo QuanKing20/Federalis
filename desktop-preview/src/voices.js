@@ -197,9 +197,10 @@ const VXGROUP={keeper:", and I told them that I would hear them first.",dealer:"
 const vxFull=t=>t.replace(/isn’t/g,"is not").replace(/doesn’t/g,"does not").replace(/hasn’t/g,"has not").replace(/haven’t/g,"have not").replace(/don’t/g,"do not").replace(/It’s/g,"It is").replace(/it’s/g,"it is").replace(/I’m/g,"I am").replace(/I’d/g,"I would").replace(/There’s/g,"There is").replace(/that’s/g,"that is").replace(/can’t/g,"cannot");
 const vxAsks=(m,b)=>m.vxb&&m.vxb[0]===b.id?m.vxb[3]||0:0;
 function vxStill(m,b,o,left,n,lean){const T=chType(m),k=o.key=="fiscal"||o.key=="sponsor"||o.key=="word"||o.key=="issue"||o.key=="split"?o.key:/^(faction|group|caucus)/.test(o.key)?"people":["ideo","beliefs"].includes(o.key)?left?"L":"R":"other",num=CHNUM[n+1]||String(n+1),cap=num.replace(/^./,c=>c.toUpperCase()),
-  z=Math.floor(hn((m.id||0)*1.7+3,b.id+.5)*30),same=VXSAME[T][0],no=VXSTILL[T].no,R3=VXREASON[k],s=z%2,
+  z=Math.floor(hn((m.id||0)*1.7+3,b.id+.5)*30),same=VXSAME[T][0],no=VXSTILL[T].no,R3=VXREASON[k],S=m.vxu=m.vxu||{},/* the two first answers take turns for one person, whatever the bill */s=n<2&&S.sm!=null?1-S.sm:z%2,
   // the first repeat uses the lines for "you asked me last time"; later ones go through all five in turn, against four wordings of the reason, so a pair does not come round for years
-  w=(lean?VXSTILL[T].back[(z+n)%2]:n<2?same[s]:[no[z%3],no[(z+1)%3],no[(z+2)%3],same[1-s],same[s]][(n-2)%5]).replace("%n",num).replace("%N",cap),S=m.vxu=m.vxu||{},c=S["n:"+k]=[((S["n:"+k]||[])[0]??z)+1]/* counted for the person, not the bill */,r=R3[c[0]%R3.length].replace("%c",CATS[m.cat]||"what matters at home").replace("%x",()=>k=="split"&&typeof splitWorst=="function"?D(splitWorst(m,b.ver&&b.ver[b.ch]||b.p),h0()).replace(/[.]+$/,""):"");
+  w=(lean?VXSTILL[T].back[(z+n)%2]:n<2?same[s]:[no[z%3],no[(z+1)%3],no[(z+2)%3],same[1-s],same[s]][(n-2)%5]).replace("%n",num).replace("%N",cap),c=S["n:"+k]=[((S["n:"+k]||[])[0]??z)+1]/* counted for the person, not the bill */,r=R3[c[0]%R3.length].replace("%c",CATS[m.cat]||"what matters at home").replace("%x",()=>k=="split"&&typeof splitWorst=="function"?D(splitWorst(m,b.ver&&b.ver[b.ch]||b.p),h0()).replace(/[.]+$/,""):"");
+ if(n<2)S.sm=s;
  return`${w} ${T=="keeper"?vxFull(r):r}`}
 // ---- a broken promise comes back when it matters: when the player asks this person for their word, or offers them the player's own. Each kind of moment uses it once.
 const VXBROKE={

@@ -7,7 +7,7 @@ function ruleGame(seed, st, pt) {
   for (let i = 0; i < 30; i++) { if (g.run("!!openI().find(i=>i.sub=='rule')")) return g; g.run(`(()=>{for(const it of openI()){const x=it.opts||[];if(x.length&&it.sub!='rule')try{inboxAct(it.id,x[0].id)}catch(e){}}G.mm=[];G.cap=4})()`); g.run("tick(1)"); }
   throw new Error("no rule item");
 }
-const probe = (g, o) => JSON.parse(g.run(`(()=>{const it=openI().find(i=>i.sub=='rule'),h=who(it.mid),m0=(h.mem||[]).length,r0=relOf(h),g0=Object.values(G.grp).reduce((a,x)=>a+x.rel,0);inboxAct(it.id,'${o}');return JSON.stringify({dm:(h.mem||[]).length-m0,dr:relOf(h)-r0,dg:Object.values(G.grp).reduce((a,x)=>a+x.rel,0)-g0,res:openI().some(i=>i.id==it.id)})})()`));
+const probe = (g, o) => JSON.parse(g.run(`(()=>{const it=openI().find(i=>i.sub=='rule'),h=who(it.mid),m0=(h.mem||[]).length,w0=(h.mem||[]).reduce((a,x)=>a+x.w,0),r0=relOf(h),g0=Object.values(G.grp).reduce((a,x)=>a+x.rel,0);inboxAct(it.id,'${o}');return JSON.stringify({dm:(h.mem||[]).length-m0,dw:h.mem.reduce((a,x)=>a+x.w,0)-w0,dr:relOf(h)-r0,dg:Object.values(G.grp).reduce((a,x)=>a+x.rel,0)-g0,res:openI().some(i=>i.id==it.id)})})()`));
 test("shelving a rule is remembered by its author and by the groups that wanted it", () => {
   const g = ruleGame(811, "OH", "D"), r = probe(g, "shelve"); assert.equal(r.dm, 1); assert.ok(r.dr < 0, "author's regard falls: " + r.dr); assert.ok(r.dg < 0, "groups that gained lose standing: " + r.dg);
 });
@@ -22,7 +22,7 @@ test("an unanswered rule costs the author less than a shelved one", () => {
   let cheaper = 0;
   for (const [sd, st] of [[818, "CA"], [820, "CA"], [823, "TX"], [824, "CA"], [825, "WA"], [811, "OH"], [812, "TX"], [813, "WA"], [814, "OH"], [815, "CA"]]) {
     const a = probe(ruleGame(sd, st, "D"), "shelve"), b = probe(ruleGame(sd, st, "D"), "auto");
-    assert.ok(b.dr < 0, "an unanswered rule is still remembered against the department: " + sd); assert.ok(b.dr >= a.dr, "never worse than shelving: seed " + sd); if (b.dr > a.dr) cheaper++;
+    assert.ok(b.dw < 0 && b.dr <= 0, /* the memory itself: half a point can round away in the whole-number regard */ "an unanswered rule is still remembered against the department: " + sd); assert.ok(b.dr >= a.dr, "never worse than shelving: seed " + sd); if (b.dr > a.dr) cheaper++;
   }
   assert.ok(cheaper >= 6, "cheaper than shelving on most seeds: " + cheaper + " of 10");
 });

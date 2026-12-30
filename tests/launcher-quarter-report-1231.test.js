@@ -12,7 +12,7 @@ nodeTest("launcher: the quarter report leads with your own bill and your own ele
     await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: 0, se: "comp", nm: "Walter Haas", age: 45, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; tab = "Draft"; render(); });
     await p.locator("#tx").fill("Grant $10 million to schools over 3 years."); await p.locator("#main-content button", { hasText: /^\s*Analyze bill/ }).first().click(); await p.waitForTimeout(300); await p.locator("#dbtn").click(); await p.waitForTimeout(300); await p.locator(".dfconf button.big").click(); await p.waitForTimeout(500);
     const seen = await p.evaluate(() => {
-      const b = G.bills.find(b => b.sp.id === 0); for (let i = 0; i < 4; i++) { tick(); if (G.en) G.en.seen = 1; } G.mm = []; if (!G.bills.includes(b)) throw Error("the bill did not last");
+      const b = G.bills.find(b => b.sp.id === 0); /* three quarters: after four this bill can already be law */ for (let i = 0; i < 3; i++) { tick(); if (G.en) G.en.seen = 1; } G.mm = []; if (!G.bills.includes(b)) throw Error("the bill did not last");
       G.camp.log.unshift({ q: G.n.q, t: "Canvassed urban voters. Coverage reached 60%." }); G.camp.log.unshift({ q: G.n.q, t: "Canvassed urban voters. Coverage reached 80%." }); G.camp.log.unshift({ q: G.n.q, t: "you file for legislative seat" });
       const s0 = qrSnap(); tick(); if (G.en) G.en.seen = 1; G.mm = [];
       log(b, b.ch, "calendar", "Taken off the floor schedule: No momentum."); G.dig.unshift({ q: dt(), t: "Federal law enacted: Property Tax Relief Act" }); milestone("wonseat2099", "Won the state legislative race"); digest("Won the state legislative race");

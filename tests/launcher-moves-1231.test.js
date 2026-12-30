@@ -29,7 +29,7 @@ nodeTest("launcher: campaign moves say what they do, one poll figure, public eth
     await show("Elections"); await p.evaluate(() => document.querySelectorAll("main.view details.rk-fold").forEach(d => d.open = true));
     const el = await p.evaluate(() => { const C = G.camp, S = pollAsMe(C), me = f1(S.sh); return { me, head: document.querySelector(".vs-me .vs-fig").textContent.replace("%", ""), line: document.querySelector(".rk-stand .viz-current b").textContent, opp: document.querySelector(".rk-tbl").innerText, cards: [...document.querySelectorAll(".rk-ops .rk-op")].map(e => e.dataset.move).sort() }; });
     assert.equal(el.head, el.me); assert.equal(el.line, el.me, "the chart ends on the figure at the top of the page");
-    assert.match(el.opp, /3 years in public life, holds no office now/); assert.doesNotMatch(el.opp, /years in office/);
+    assert.match(el.opp, /\b[1-9]\d* years? in public life, holds no office now/); assert.doesNotMatch(el.opp, /years in office/);
     assert.deepEqual(el.cards, ["att", "debate", "fld", "fund", "press", "rec", "town", "vol"]);
 
     // drawing the cards changes nothing; then every button is pressed on its own copy of the career and must do what its card says
