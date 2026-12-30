@@ -6,7 +6,7 @@ const { runtime, ROOT } = require("./lib/desktop-runtime.js");
 test("the sample bill's analysis shows movement inside the two-year window, with no 'no effect yet' note", () => {
   const run = runtime(ROOT);
   run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:5,nm:"Dana Whitfield",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;G.inbox=[]`);
-  assert.equal(run("TXT"), run("DFTXT"), "a new game starts on the sample text");
+  assert.equal(run("TXT"), "", "a new game starts on an empty sheet"); run("TXT=DFEX"); // the example printed on it must still work
   const h = run("(()=>{an();return vD()})()").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   assert.doesNotMatch(h, /delay is longer than this window/);
   const u = /Unemployment ([\d.]+)% ([\d.]+)% ([+\u2212-][\d.]+)/.exec(h);

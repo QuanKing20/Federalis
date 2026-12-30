@@ -75,3 +75,9 @@ test("both of the President's pages name the building in their picture, and a Go
   await L.career(p, "governor"); await go("Office");
   const [r, g, b] = await p.evaluate(() => getComputedStyle([...document.querySelectorAll(".cmd button")].find(e => /Advance a quarter/.test(e.textContent))).backgroundColor.match(/\d+/g).map(Number)); assert.ok(r - g < 35, "not salmon: " + [r, g, b]);
 });
+test("a new bill starts on an empty sheet with a readable example; Analyze then asks for a sentence", { skip, timeout: 60000 }, async () => {
+  await career(); await go("Draft"); const t = p.locator("#tx"); assert.equal(await t.inputValue(), ""); assert.match(await t.getAttribute("placeholder"), /^For example: Raise the minimum wage/);
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector("#tx"), "::placeholder").color), "rgb(111, 101, 76)");
+  await p.click(".draft-actions button >> text=Analyze bill"); assert.match(await p.textContent("#dst"), /^The sheet is empty/); assert.equal(await p.evaluate(() => document.activeElement.id + " " + DR), "tx null");
+  await p.keyboard.type("Raise the minimum wage by $2."); assert.match(await p.textContent("#dst"), /^Next: analyze it/); await p.click(".draft-actions button >> text=Analyze bill"); assert.equal(await p.evaluate(() => DR.P.length), 1);
+});
