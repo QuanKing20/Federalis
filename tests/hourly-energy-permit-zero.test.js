@@ -8,7 +8,7 @@ const pct=parser.match(/function pctOf\(c\)\{[^\n]+\}/)?.[0];
 const ens=source.match(/const ENS=\[[^\]]+\]/)?.[0];
 assert.ok(pct&&ens);
 const parseEnergy=new Function('const PARSERS=[];'+ens+';'+pct+'\n'+source.slice(source.indexOf('const ENSRC='))+'\nreturn PARSERS[0]')();
-const inputs=[['streamline nuclear permits by 0 percent',null],['streamline nuclear permits by 0.0 percent',null],['streamline nuclear permits',.3],['streamline nuclear permits by 20 percent',.2],['streamline nuclear permits by 70 percent',.7],['streamline nuclear permits by 1 percent',.01],['streamline nuclear permits by 69.9 percent',69.9/100],['streamline nuclear permits by 70.1 percent',null],['streamline nuclear permits by 71 percent',null],['streamline nuclear permits by 80 percent',null],['streamline nuclear permits by 100 percent',null]];
+const inputs=[["expedite nuclear permits by 7e2 percent",null],["expedite nuclear permits by 1/2 percent",null],['streamline nuclear permits by 0 percent',null],['streamline nuclear permits by 0.0 percent',null],['streamline nuclear permits',.3],['streamline nuclear permits by 20 percent',.2],['streamline nuclear permits by 70 percent',.7],['streamline nuclear permits by 1 percent',.01],['streamline nuclear permits by 69.9 percent',69.9/100],['streamline nuclear permits by 70.1 percent',null],['streamline nuclear permits by 71 percent',null],['streamline nuclear permits by 80 percent',null],['streamline nuclear permits by 100 percent',null]];
 for(const [state,party] of [['OH','D'],['TX','R']])for(const fed of [false,true]){
  const ctx={cur:{$fed:fed,id:state,p:party},dn:false};
  for(const replay of [false,true])for(const [input,expected] of inputs){

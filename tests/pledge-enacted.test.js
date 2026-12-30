@@ -57,3 +57,16 @@ test("Governor requests must be in the right jurisdiction and on time, with a re
   assert.equal(result,want,JSON.stringify({lvl,q,ev,t}));
  }
 });
+test("Student aid guidance and settlement agree on education versus welfare",()=>{
+ const run=runtime(ROOT);
+ run("render=()=>{};startFresh();newGame(__qaData);MN.on=0;G.intro=0",{st:"WA",pt:"D",sd:93,nm:"Student QA",age:45});
+ run(`(()=>{
+  G.dl=[];G.bills=[];G.done=[];G.arch=[];
+  for(const iss of ["edu","wel"])mkDeal({k:"pledge",by:"me",mid:0,cid:G.con[0].id,iss,t:"act on "+iss,due:6});
+  const bill=fileBill(mkB("Schools",parse("Give $200 per year to every student.",h0(),false).P,{id:0,p:G.me.p},h0()),"SH",false);
+  bill.hist.push({ev:"markup",q:dt(),t:"Committee voted."});
+ })()`);
+ assert.equal(run('plBill("edu")'),true);
+ assert.equal(run('plBill("wel")'),false);
+ assert.deepEqual(Array.from(run('pledgesDue();G.dl.filter(d=>d.k==="pledge").map(d=>d.st)')),["kept","open"]);
+});
