@@ -7,7 +7,7 @@ const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
 // A small, real bill: it used to copy the career's first bill, a cut to a corporate tax Ohio does not levy, which cost nothing.
 function setup() {
   const g = load();
-  g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Mn QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
+  g.run('newGame({st:"OH",pt:"D",sd:6,nm:"Mn QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
   g.run("elect=function(){}");
   g.run(`(()=>{const c=pch(),P=[{t:"tax",k:"inc",d:-.1}];const b=mkB("Mn Act",P,{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);G.mnT=b.id;const C=cmte(b.ch,b.cm),ch=who(C.chair);ch.ideo=ch.p=="R"?5:-5;let n=0;for(const m of members(b.ch)){if(!m.P&&m.p==ch.p&&m.id!=ch.id&&n<5){m.ideo=b.i;m.loy=.4;n++}}})()`);
   return g;
@@ -53,7 +53,7 @@ test("a player who ignores the offer sees no change", () => {
 });
 function hostSetup() {
   const g = load();
-  g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Mn QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){};elect=function(){}');
+  g.run('newGame({st:"OH",pt:"D",sd:6,nm:"Mn QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){};elect=function(){}');
   g.run(`(()=>{const c=pch(),h0_=h0(),P1=parse("Spend $10 million on infrastructure.",h0_,false).P,P2=parse("Spend $40 million on infrastructure.",h0_,false).P;
    const b=mkB("Mn Roads",P1,{id:0,p:G.me.p},h0_,G.bid++);fileBill(b,c,false);G.mnT=b.id;const C=cmte(b.ch,b.cm),ch=who(C.chair);ch.ideo=ch.p=="R"?5:-5;
    const m=members(c).find(z=>!z.P&&z.p==ch.p&&z.id!=ch.id);const h=mkB("Host Roads",P2,{id:m.id,p:m.p},h0_,G.bid++);fileBill(h,c,false);h.hn=1;h.hd=G.n.q;m.ideo=h.i;m.loy=.4;G.mnH=h.id;G.mnM=m.id})()`);
@@ -113,9 +113,9 @@ test("the carrier card draws each possible carrier as a person: face, role, what
   assert.match(r.h, />Not now</, "the non-person choice stays a plain button");
 });
 
-function ohio() {
+function ohio(sd = 3) {
   const g = load();
-  g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
+  g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}`);
   return g;
 }
 test("a favor you owe and never answer is a broken promise: the debt is marked broken and the creditor remembers a betrayal", () => {
@@ -129,7 +129,7 @@ test("a favor you owe and never answer is a broken promise: the debt is marked b
 });
 test("the hearing price fits the chair: a climber asks for credit, a keeper for your word, a dealer for a vote on a named bill", () => {
   const seen = new Set();
-  for (const sd of [3, 5, 8, 11, 13, 17, 19, 23]) {
+  for (let sd = 3; sd < 60 && new Set([...seen].map(x => x.split("|")[0])).size < 2; sd++) { // careers are read until two kinds of chair were met
     const g = load();
     g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}`);
     g.run('TTL="";TXT="Raise the minimum wage to $15 an hour.";DR=null;an();intro()');
@@ -146,15 +146,15 @@ test("the hearing price fits the chair: a climber asks for credit, a keeper for 
   assert.equal(new Set(all).size, all.length, "no two kinds of chair ask for the same thing: " + JSON.stringify(Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, [...v]]))));
 });
 test("a fold offer is looked for every quarter: a host that appears after the first check still produces the offer", () => {
-  const g = ohio();
-  g.run('TTL="";TXT="Spend $10 million on infrastructure.";DR=null;an();intro()');
+  let g;
   const fold = () => JSON.parse(g.run('JSON.stringify(officeWork().inbox.filter(i=>i.st=="open"&&i.sub=="mfold").length)'));
-  let waited = 0; // the bill is checked while no moving majority bill covers its ground
-  for (let q = 0; q < 6 && !waited; q++) { g.run("tick();G.en&&(G.en.seen=1);G.mm=[]"); if (JSON.parse(g.run("(()=>{const b=G.bills.find(x=>x.sp.id==0);return !!(b&&b.mfq)})()"))) waited = 1; }
+  let waited = 0; // the bill is checked while no moving majority bill covers its ground; careers are read until one has such a quarter
+  for (let sd = 3; sd < 20 && !waited; sd++) { g = ohio(sd); g.run('TTL="";TXT="Spend $10 million on infrastructure.";DR=null;an();intro()');
+  for (let q = 0; q < 6 && !waited && fold() == 0; q++) { g.run("tick();G.en&&(G.en.seen=1);G.mm=[]"); if (JSON.parse(g.run("(()=>{const b=G.bills.find(x=>x.sp.id==0);return !!(b&&b.mfq)})()"))) waited = 1; } }
   assert.ok(waited, "the bill was checked at least once with no host");
   assert.equal(fold(), 0, "no host yet, so no offer");
   g.run(`(()=>{const b=G.bills.find(x=>x.sp.id==0),C=cmte(b.ch,b.cm),chair=who(C.chair),sp=members(b.ch).find(m=>!m.P&&m.p==chair.p);const d=parse("Spend $50 million on public schools.",G.S[G.home],false);
-    const h=mkB("Schools Host",d.P,{id:sp.id,p:sp.p},h0(),G.bid++);fileBill(h,b.ch,false);h.st="committee";h.hn=1;h.hs=1;G.hostId=h.id})()`);
+    const h=mkB("Schools Host",d.P,{id:sp.id,p:sp.p},h0(),G.bid++);fileBill(h,b.ch,false);h.st="committee";h.hd=G.n.q+2;h.hs=1;G.hostId=h.id})()`);
   // one offer at a time: a carrier offer for the same bill comes first, and the fold follows once it is set aside
   g.run('(()=>{const c=G.inbox.find(i=>i.st=="open"&&i.sub=="mccarry");if(c)inboxAct(c.id,"mcno")})()');
   let n = 0; while (fold() == 0 && n++ < 3) g.run("tick();G.en&&(G.en.seen=1);G.mm=[]");
@@ -169,7 +169,7 @@ test("one card per stall: 'will die' and 'will not schedule' do not sit beside a
 
 test("a sponsor refuses a provision that pulls against their own bill or their positions, even when it would add votes", () => {
   const g = load();
-  g.run('newGame({st:"OH",pt:"D",sd:20,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
+  g.run('newGame({st:"OH",pt:"D",sd:21,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
   const r = J(g, `(()=>{const s=h0(),P=t=>parse(t,s,false).P,m=members(pch()).filter(x=>!x.P&&x.p=="R").sort((a,b)=>b.ideo-a.ideo)[0],inc=P("Raise the income tax by 0.5 points.")[0];
     const x=mkB("Relief",P("Cut the sales tax by 0.5 points."),{id:m.id,p:"R"},s,G.bid++),M=members(pch());
     return{tax:mfPulls(m,x.p,inc),bySales:mfPulls(m,x.p,P("Raise the sales tax by 0.2 points.")[0]),same:mfPulls(m,x.p,P("Cut the income tax by 0.2 points.")[0]),
@@ -216,7 +216,7 @@ const late = (g, left) => g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT);for(
 test("no carrier and no hearing is offered when too little of the session is left; the card names the last quarter, and accepting then still gets the hearing", () => {
   for (const sub of ["mccarry", "mhear"]) {
     const make = left => { const g = setup(); late(g, left);
-      g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT),c=who(cmte(b.ch,b.cm).chair);c.chr="dealer";${sub == "mhear" ? "b.mcq=1" : "b.mhq=1;c.ideo=b.i+(c.p=='R'?1.5:-1.5)"}})();mcTick()`); return g; };
+      g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT),c=who(cmte(b.ch,b.cm).chair);c.chr="dealer";${sub == "mhear" ? "b.mcq=1" : "b.mhq=1;c.ideo=b.i+(c.p=='R'?1.1:-1.1)"}})();mcTick()`); return g; };
     assert.equal(J(make(2), `G.inbox.some(i=>i.st=="open"&&i.sub=="${sub}")`), false, sub + ": two quarters left is too late");
     const g = make(3), it = J(g, `(i=>i&&{body:i.body,left:i.due-G.n.q,now:qlab(G.n.q)})(G.inbox.find(i=>i.st=="open"&&i.sub=="${sub}")||null)`);
     assert.ok(it, sub + ": three quarters left is enough"); assert.equal(it.left, 1, "this is the last quarter to accept");

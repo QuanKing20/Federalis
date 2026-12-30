@@ -76,12 +76,13 @@ test("a leadership fight says whose caucus votes", () => {
   assert.match(t, /You have no vote in the Democratic caucus/); assert.match(t, /Nobody in that caucus counts you as a friend yet/); assert.doesNotMatch(t, /1 members|0 caucus/);
 });
 test("a hearing already set is held, even when the session has turned over; a bill without one still dies", () => {
-  const g = game(), r = JSON.parse(g.run(`(()=>{const o=[];for(const lvl of ["S","F"]){G.n.q=9;const b={lvl,qn:7,st:"committee",hd:9,hn:0};o.push([sessEnded(b),sessLeft(b),sessEnded({lvl,qn:7,st:"committee"})])}return JSON.stringify(o)})()`));
-  assert.deepEqual(r, [[false, 1, true], [false, 1, true]]);
+  const g = game(), r = JSON.parse(g.run(`(()=>{const o=[];G.home="AZ";for(const lvl of ["S"]){G.n.q=9;const b={lvl,qn:7,st:"committee",hd:9,hn:0};o.push([sessEnded(b),sessLeft(b),sessEnded({lvl,qn:7,st:"committee"})])}return JSON.stringify(o)})()`));
+  assert.deepEqual(r, [[false, 1, true]], "a one-year session, such as Arizona's");
+  // A two-year legislature is over when it is over, so its last quarter sets no hearing it could not hold (tests/bill-pace-1230.test.js).
 });
 test("the final check says when the session is about to end", () => {
   const g = game(), at = (q, l) => g.run(`G.n.q=${q};sessLate("${l}")`);
-  assert.equal(at(0, "S"), ""); assert.match(at(7, "S"), /This legislative session ends when Q1 2029 begins\. A bill with no hearing set before Q2 2029 dies .+Filed in Q1 2029, it would have two full years/); assert.match(at(6, "F"), /This Congress ends when Q1 2029 begins/); assert.equal(at(8, "F"), "");
+  assert.equal(at(0, "S"), ""); assert.match(at(7, "S"), /This legislature ends when Q1 2029 begins, and every bill that is not yet law dies then\. .+Filed in Q1 2029, it would have two full years/); assert.match(at(6, "F"), /This Congress ends when Q1 2029 begins/); assert.equal(at(8, "F"), "");
 });
 test("a file row says what came of your last step, not the log line, and its button names what it does", () => {
   const g = game(); assert.equal(g.run('sxSay("You: Build a coalition (1 slot) \u2014 Two members agreed.")'), "Two members agreed."); assert.equal(g.run('sxSay("The probe began.")'), "The probe began.");

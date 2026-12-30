@@ -4,7 +4,7 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
 const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
-// The world is picked so that every scene below happens in it; a different first quarter in Congress moves which one that is.
+// The world is picked so that every scene below happens in it (seed 101 since the bill pace changed on 2026-12-30: a willing chair, 7 of 10 on the committee, 29 of 50 on the floor).
 // Which careers have a chair with a winning amendment moves with every random draw (5 of 24 on 2026-12-29, before and after the law corrections), so that one is looked for.
 let offerSeed = 0;
 function setup(hostile, sd) {
@@ -13,7 +13,7 @@ function setup(hostile, sd) {
     assert.ok(offerSeed, "no career from 20 to 59 has a chair who offers an amendment");
     sd = offerSeed;
   }
-  sd = sd ?? 30;
+  sd = sd ?? 101;
   const g = load();
   g.run(`newGame({st:"PA",pt:"D",sd:${sd},nm:"Fb QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}`);
   for (let i = 0; i < 4; i++) g.run("tick()");
@@ -32,7 +32,7 @@ test("one card follows the bill into the second chamber and names its carrier an
   assert.equal(c.length, 1, "exactly one card");
   const who = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT)||G.done.find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);return {car:who(b.carry).nm,chair:who(C.chair).nm}})()`);
   assert.ok(c[0].body.includes(who.car), "names the carrier: " + c[0].body);
-  assert.ok(/\bChair /.test(c[0].body) && c[0].body.includes(who.chair), "names the chair: " + c[0].body);
+  assert.ok((who.car === who.chair ? /They chair the .+ Committee/ : /\bChair /).test(c[0].body) && c[0].body.includes(who.chair), "names the chair: " + c[0].body);
   g.run("tick()"); g.run("tick()");
   const all = CARDS(g, "fb");
   assert.ok(all.filter(x => x.st === "open").length <= 1, "never two open Following cards for one bill");
@@ -49,8 +49,8 @@ test("the chair offers an amendment only when it would win the committee, and th
   assert.equal(BILL(g).fba, 1);
   g.run("tick()");
   const b = BILL(g);
-  assert.equal(b.st, "calendar", JSON.stringify(b));
-  assert.match(b.last.join(" "), /offered an amendment/);
+  assert.notEqual(b.st, "committee", JSON.stringify(b)); // reported; with floor time left it may be voted on the same quarter (docs/research/bill-pace.md)
+  assert.match(J(g, "G.bills.concat(G.done).find(x=>x.id==G.fbT).hist.map(h=>h.t).join(' ')"), /offered an amendment/);
 });
 test("holding the text lets the committee vote on it as filed, and the record says so", () => {
   const g = setup(3);
@@ -149,7 +149,7 @@ test("three bills in the other chamber share one card", () => {
 });
 test("the executive card option leads to the existing price card, and accepting it commits a signature", () => {
   const g = setup(0);
-  const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);G.cap=3;const x=G.gov;x.p=b.sp.p=="D"?"R":"D";x.ideo=bv(b,b.ver[b.ch]||b.p).i+3;G.inbox=G.inbox.filter(i=>i.key!="fb"+b.id);b.fbs=null;fbTick();
+  const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);G.cap=3;const x=G.gov;x.p=b.sp.p=="D"?"R":"D";x.ideo=bv(b,b.ver[b.ch]||b.p).i+3;G.inbox=G.inbox.filter(i=>i.key!="fb"+b.id&&i.k!="vetow");b.fbs=null;fbTick();
    const c=G.inbox.find(i=>i.key=="fb"+b.id);return {opts:c&&c.opts.map(o=>o.id),id:c&&c.id,st:b.st}})()`);
   assert.ok(r.opts && r.opts.includes("signask"), JSON.stringify(r));
   g.run(`inboxAct(${r.id},"signask")`);
@@ -182,8 +182,8 @@ test("amendment wording reads as a sentence, not an editor label", () => {
   const g = setup(3);
   g.run("tick()");
   const c = CARDS(g, "fbam")[0];
-  assert.doesNotMatch(c.body, /of its size|is cut to \d+%|“[^”]+” expires/, c.body);
-  assert.match(c.body, /would vote for it if the provision to .+ were /, c.body);
+  assert.doesNotMatch(c.body, /of its size|is cut to \d+%|is added for|“[^”]+” expires/, c.body);
+  assert.match(c.body, /would vote for it if (?:the provision to .+ (?:were|carried) |it carried a .+ for local projects|it were paid for: )/, c.body);
 });
 test("every bill that reaches the executive's desk gets a choice, with the odds in words", () => {
   const g = setup(0);
@@ -250,7 +250,7 @@ test("a word from a trusted colleague and going public both resolve with a state
   }
 });
 test("a bill with the votes that the leader will not schedule offers to press for it, and pressing costs a slot and counts as pressed", () => {
-  const g = setup(0);
+  const g = setup(0, 39);
   g.run("tick()");
   const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.sched=0;b.idle=1;b.cal=Math.max(b.cal||0,1);G.cap=3;fbTick();const c=G.inbox.find(i=>i.sub=="fbstall"&&i.bill==b.id);return c&&{id:c.id,opts:c.opts.map(o=>o.id),st:b.st}})()`);
   assert.ok(r, "the stall card appears");
@@ -346,7 +346,7 @@ test("objections and the executive's price stand alone: the Following card and t
   assert.ok(!open.some(k => /^fb\d|^wh/.test(k)), JSON.stringify(open));
 });
 test("the player sees every card about their bill in the other chamber on the desk, not only in the inbox data", () => {
-  const g = setup(0, 21);
+  const g = setup(0, 39);
   g.run("fbTick()");
   turnAgainst(g, 8);
   g.run("tick()");
@@ -365,7 +365,7 @@ test("a different carrier is offered only when it adds committee votes, and the 
   assert.equal(c.length, 1);
   const car = c[0].opts.find(o => o.id == "fbcarry");
   if (car) assert.match(car.l, /: \d+ of \d+ votes, \d+ needed/, car.l);
-  else { const t = c[0].opts.find(o => o.id == "talk"); assert.ok(t && c[0].mid, "no carrier helps, so a member within reach is offered: " + JSON.stringify(c)); }
+  else { const t = c[0].opts.find(o => o.id == "talk"); assert.equal(!!(t && c[0].mid), g.run("!!fbWaverer(G.bills.find(x=>x.id==G.fbT))"), "no carrier helps, so a member within reach is offered when there is one: " + JSON.stringify(c)); }
   // the claim is true: put the offered carrier in place and count
   if (car) {
     const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);const i=G.inbox.find(i=>i.sub=="fbdoom"&&i.st=="open");G.cap=2;const C=cmte(b.ch,b.cm),M=C.mem.map(who).filter(Boolean);const before=yesN(M,b,b.ver[b.ch]||b.p);inboxAct(i.id,"fbcarry");return{before,after:yesN(M,b,b.ver[b.ch]||b.p)}})()`);
@@ -373,15 +373,17 @@ test("a different carrier is offered only when it adds committee votes, and the 
   }
 });
 test("when no other carrier would change the count, the card offers none", () => {
-  const g = setup(0);
-  g.run("fbTick()");
-  turnAgainst(g, 8);
-  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);fbCarrierBest=()=>null;})()`);
-  g.run("tick()");
-  const o = J(g, `G.inbox.filter(i=>i.sub=="fbdoom"&&i.bill==G.fbT&&i.st=="open").map(i=>i.opts.map(x=>x.id))`);
-  assert.equal(o.length, 1);
-  assert.ok(!o[0].includes("fbcarry"), JSON.stringify(o));
-  assert.ok(o[0].includes("talk"), JSON.stringify(o));
+  let talked = 0; // a talk is offered when a member is within reach, so careers are read until one has such a member
+  for (let sd = 30; sd < 42 && !talked; sd++) {
+    let g; try { g = setup(0, sd); } catch (e) { continue; }
+    g.run("fbTick()");
+    turnAgainst(g, 8);
+    g.run("fbCarrierBest=()=>null");
+    g.run("tick()");
+    const o = J(g, `G.inbox.filter(i=>i.sub=="fbdoom"&&i.bill==G.fbT&&i.st=="open").map(i=>i.opts.map(x=>x.id))`);
+    for (const x of o) { assert.ok(!x.includes("fbcarry"), JSON.stringify(o)); if (x.includes("talk")) talked++; }
+  }
+  assert.ok(talked, "in some career a member is close enough to talk to");
 });
 test("the carrier note closes a quarter after the carrier agreed; the Following card carries the name from then on", () => {
   const g = setup(0);

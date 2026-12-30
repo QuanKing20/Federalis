@@ -761,3 +761,14 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .nom-fx .chx-w0{display:none!important}
 /* Stories: while an answer is still being read, its card keeps the room its lines will need at this width, so the row below does not jump up. */
 @media(min-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .opts>.chx:not(:last-child)>.chx-r{min-height:84px!important}}
+/* Elections: five plans stand side by side in a wide window, each with a small picture, so every "Choose this plan" is in the first view. */
+@media(min-width:1600px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .career-tasks[data-n="5"]:has(>.camp-plan){grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  &>.camp-plan{grid-column:auto!important;padding:10px 14px 8px!important}
+  & .cp-art{top:10px!important;width:44px!important;height:44px!important;border-width:3px!important}
+  & .camp-plan>div>b{display:flex!important;align-items:center;min-height:44px;padding-left:56px;line-height:1.15!important;&>svg{display:none!important}}
+  & .camp-plan>div>small{margin:6px 0 0!important;max-width:none!important;min-height:40px}
+  & .cp-fig{margin-top:6px!important;& dd{max-width:none!important}}
+  & .cp-dn{margin-top:2px!important;& :is(dt,dd){font-size:13px!important;letter-spacing:-.01em}}
+  & .camp-plan>button{margin:auto 0 0!important;width:100%!important;font-size:14.5px!important;padding-inline:6px!important}
+  & .cp-why,& .cp-why>summary,& .cp-dn{margin-left:0!important}
+}}

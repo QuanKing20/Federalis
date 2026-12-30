@@ -360,9 +360,9 @@ function rivalAnswer(C,c,poll){const me=G.me;if(C.depth!==1||!C.player||!inRace(
  if(gen){if(C.ind===me||C.nom[me.p]!==me)return;const own=campaignOwnShare(C,c,poll),was=C.ro;if(!C.debated)s.prep=own<50||C.k==="pres"?2:1;C.ro=+own.toFixed(2);hot=own<50||was!=null&&own<was-1}
  else{const L=C.hop[me.p]||[];if(!L.includes(me)||L.length<2||!L.includes(c)||L.some(x=>!C.cs[x.id]))return;const sh=primShares(C,L,me.p),top=L.filter(x=>x!==me).sort((a,b)=>sh[b.id]-sh[a.id]||a.id-b.id)[0];hot=c===top&&sh[me.id]>sh[c.id]}
  if(!hot)return;const nm=c.nm;let k,t;
- if(m.gnd-s.gnd>10){k="gnd";s.gnd=cl(s.gnd+8,0,100);t=`${nm} answers your organization with a volunteer drive`}
- else if(m.nid-s.nid>8){k="nid";s.nid=cl(s.nid+4,0,100);t=`${nm} answers your publicity with a press tour`}
- else{const z=hit(C,c,me,.6);k="con";t=z.back?`${nm} attacks you, and it looks petty`:`${nm} attacks you on ${z.w[1]||"your record"}`}
+ if(m.gnd-s.gnd>10){k="gnd";s.gnd=cl(s.gnd+8,0,100);t=`${nm} answered your organization with a volunteer drive`}
+ else if(m.nid-s.nid>8){k="nid";s.nid=cl(s.nid+4,0,100);t=`${nm} answered your publicity with a press tour`}
+ else{const z=hit(C,c,me,.6);k="con";t=z.back?`${nm} attacked you, and it looked petty`:`${nm} attacked you on ${z.w[1]||"your record"}`}
  C.ans={q:G.n.q,k,nm};C.log.unshift({q:G.n.q,t})}
 function aiAct(C,f){const targets=C.k=="pres"?adTargets(C):null,gen=C.ph=="gen",all=gen?[C.nom.D,C.nom.R,C.ind]:[...C.hop.D,...C.hop.R],poll=gen?shareOf(C,{poll:1}):null;
  for(const c of all){if(!c||c.P)continue;const s=cs(C,c),inc=C.seat===c;rivalAnswer(C,c,poll);

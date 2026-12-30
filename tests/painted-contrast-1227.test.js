@@ -7,7 +7,7 @@ const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
 async function open(browser) {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + "?plain=1"); await p.waitForTimeout(600);
-  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } if (G.en) enClose(); });
+  await p.evaluate(() => { MN.on = 0; startFresh(); /* still in office after the 2028 election; the shipped page, below, is read in a career that lost it */ newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "safe", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } if (G.en) enClose(); });
   return p;
 }
 

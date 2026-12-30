@@ -70,3 +70,22 @@ test("Student aid guidance and settlement agree on education versus welfare",()=
  assert.equal(run('plBill("wel")'),false);
  assert.deepEqual(Array.from(run('pledgesDue();G.dl.filter(d=>d.k==="pledge").map(d=>d.st)')),["kept","open"]);
 });
+test("A postponed second-chamber markup does not count as a committee vote after reload",()=>{
+ const seed=42;
+ const run=runtime(ROOT);
+ run("render=()=>{};startFresh();newGame(__qaData);MN.on=0;G.intro=0",{st:'OH',pt:'D',sd:seed,nm:'Promise',age:45});
+ const text=run(`(()=>{
+  G.dl=[];G.bills=[];G.done=[];G.arch=[];
+  const b=fileBill(mkB("Schools",parse("Increase education spending by 2%.",h0(),false).P,{id:0,p:G.me.p},h0()),"SH",false);
+  b.pass.SH=1;b.ch='SS';b.ver.SS=b.p;b.hn=1;b.st='committee';
+  G.n.q=1;mkDeal({k:"pledge",by:"me",mid:0,cid:G.con[0].id,iss:"edu",t:"act on edu",due:7});
+  stepCommittee(b);return b.hist.at(-1).t;
+ })()`);
+ assert.match(text,/put the markup off to next quarter/);
+ const saved=run("saveText()");
+ assert.equal(run("loadText(__qaData)",saved),true);
+ assert.equal(run("pledgesDue();G.dl[0].st"),"open");
+ assert.equal(run("G.n.q=7;pledgesDue();G.dl[0].st"),"broken");
+ assert.equal(run("loadText(__qaData)",saved),true);
+ assert.equal(run('G.n.q=2;G.bills[0].hist.push({ev:"markup",q:dt(),t:"Committee voted."});pledgesDue();G.dl[0].st'),"kept");
+});

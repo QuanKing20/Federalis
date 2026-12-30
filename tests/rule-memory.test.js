@@ -26,6 +26,11 @@ test("an unanswered rule costs the author less than a shelved one", () => {
   }
   assert.ok(cheaper >= 6, "cheaper than shelving on most seeds: " + cheaper + " of 10");
 });
-const leave = (grudge) => { const g = ruleGame(811, "OH", "D"); return g.run(`(()=>{const it=openI().find(i=>i.sub=='rule'),h=who(it.mid),a=agOf(exLv(),it.ag);${grudge ? "for(let i=0;i<6;i++)remember(h,'slight',-4,'test slight',0);" : ""}a.mor=40;agStep=function(){};for(let q=0;q<40;q++){G.n.q++;exStale();exTick()}return JSON.stringify(G.news.map(n=>n.h+' '+n.b))})()`); };
-test("a department head who feels ignored may resign, saying so", () => { assert.ok(/no longer feels heard/.test(leave(true))); });
-test("without a grievance, middling morale gives no such resignation", () => { assert.ok(!/no longer feels heard/.test(leave(false))); });
+const leave = (grudge, sd = 811) => { const g = ruleGame(sd, "OH", "D"); return g.run(`(()=>{const it=openI().find(i=>i.sub=='rule'),h=who(it.mid),a=agOf(exLv(),it.ag);${grudge ? "for(let i=0;i<6;i++)remember(h,'slight',-4,'test slight',0);" : ""}a.mor=40;agStep=function(){};for(let q=0;q<40;q++){G.n.q++;exStale();exTick()}return JSON.stringify(G.news.map(n=>n.h+' '+n.b))})()`); };
+test("a department head who feels ignored may resign, saying so", () => { // whether this one leaves is a chance each quarter, so several careers are read
+  const left = [811, 812, 813, 814, 816, 819].filter(sd => /no longer feels heard/.test(leave(true, sd))); assert.ok(left.length >= 2, "left in careers " + left); });
+test("without a grievance, middling morale gives no such resignation", () => { for (const sd of [811, 812, 813, 814]) assert.ok(!/no longer feels heard/.test(leave(false, sd)), "" + sd); });
+test("a department is never disheartened when you approve the rule it asked for", () => {
+  const g = ruleGame(811, "OH", "D"); const r = JSON.parse(g.run(`(()=>{const out=[];for(const dir of [-.6,.6])for(const ideo of [-.8,.8]){const it=openI().find(i=>i.sub=='rule')||G.inbox.find(i=>i.sub=='rule'),l=exLv(),h=who(it.mid),a=agOf(l,it.ag);h.ideo=ideo;a.mor=60;mkOrder(l,{nm:"Rule: probe "+dir+ideo,doc:"ultra",key:"reg",P:()=>[{t:"reg",d:dir,len:16,o:1}],proc:1,ag:a.id,dir:dir>0?-.5:.5,kind:"rule",g:[]});out.push(a.mor)}return JSON.stringify(out)})()`));
+  assert.equal(r.length, 4); assert.ok(r.every(m => m >= 60), r.join());
+});

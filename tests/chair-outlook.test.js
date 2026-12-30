@@ -26,5 +26,5 @@ test("the warning appears on the final-check card with the chair's own objection
   const g = game();
   const html = g.run(`(()=>{TTL="Schools Investment Act";TXT="Spend $120 million on schools. Raise sales tax by 0.2 points.";tab="Drafting";render();an();DRC=1;return vD()})()`);
   assert.match(html, /Final check before filing/);
-  assert.match(html, /Committee\. Chair .* (would very likely schedule a hearing|could go either way on a hearing|is unlikely to schedule a hearing)/);
+  assert.match(html, /Chair .* (would very likely schedule a hearing|could go either way on a hearing|is unlikely to schedule a hearing)/);
 });

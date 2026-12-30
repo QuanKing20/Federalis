@@ -21,16 +21,17 @@ function trial(st, pt, sd, warm, law, k) {
 // The true effect is exact because no other bill becomes law in the window (procTick is stopped in trial). Laws are chosen that move unemployment; an income tax point moves it by less than 0.35 here.
 // One seed is noisy (each state opens on its own real economy, so the peers' drift differs from the state's own counterfactual), so the review is judged over twelve seeds (a median over six flipped on unrelated random-stream shifts: 0.54 vs the 0.5 limit):
 // in the seeds where the law really moves unemployment (|true effect| > 0.35) the review must have the right sign in at least 70% of those where it exceeds 0.6 (smaller effects are within the review's own noise), and its median error must stay under 0.5.
-function scenario(st, pt, seeds, warm, law, k) {
+function scenario(st, pt, seeds, warm, law, k, min) {
   const used = [];
-  for (const sd of seeds) { const r = trial(st, pt, sd, warm, law, k); if (Math.abs(r.truth) > .35) used.push({ ...r, sd }); }
+  for (const sd of seeds) { const r = trial(st, pt, sd, warm, law, k); if (Math.abs(r.truth) > min) used.push({ ...r, sd }); }
   return used;
 }
+// The small law (mw+2) moves unemployment by 0.25 to 0.35 in most seeds, so its row reads those above 0.25; with 0.35 it read only one or two chance outliers of 24.
 // The six-quarter row reads twenty-four: over twelve its median moved between 0.37 and 0.51 with unrelated changes, over twenty-four between 0.25 and 0.33.
-for (const [st, pt, sd, warm, law, k, n = 12] of [["TX", "R", 7, 6, "mw+8", 12], ["FL", "R", 7, 6, "mw+5", 6, 24], ["FL", "R", 7, 6, "mw+2", 6]]) {
+for (const [st, pt, sd, warm, law, k, n = 12, min = .35] of [["TX", "R", 7, 6, "mw+8", 12], ["FL", "R", 7, 6, "mw+5", 6, 24], ["FL", "R", 7, 6, "mw+2", 6, 12, .25]]) {
   test(`${st} seed ${sd}, law enacted after ${warm} quarters (${law}), review at ${k} quarters: direction and size match the counterfactual`, () => {
-    const rs = scenario(st, pt, Array.from({ length: n }, (_, i) => sd + i), warm, law, k);
-    assert.ok(rs.length >= 2, "scenario: the law really moves unemployment (|true effect| > 0.35) in at least two of the seeds: " + rs.length);
+    const rs = scenario(st, pt, Array.from({ length: n }, (_, i) => sd + i), warm, law, k, min);
+    assert.ok(rs.length >= 2, "scenario: the law really moves unemployment (|true effect| > " + min + ") in at least two of the seeds: " + rs.length);
     for (const r of rs) assert.equal(r.du, r.raw, "no pre-law trend is added on top of the comparison with other states");
     const big = rs.filter(r => Math.abs(r.truth) > .6), right = big.filter(r => Math.sign(r.du) === Math.sign(r.truth)).length;
     assert.ok(right >= Math.ceil(big.length * .7), `where the true effect is above 0.6 the review has the right sign in at least 70% of seeds: ${right} of ${big.length}`);

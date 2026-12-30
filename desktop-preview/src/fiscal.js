@@ -47,7 +47,7 @@ function fedPolitics(){const F=G.F,n=G.n,q=n.q;if(q%4!=0||q==0)return;const E=G.
  if(E&&((E.bd&&E.bd["F"+fy])||(B&&B.l=="F"&&B.fy==fy&&B.st=="done")))return;
  if(B&&B.l=="F"&&B.st!="done"&&G.prs&&G.prs.P)return;
  const pr=n.pp||"R",hm=(G.ld.USH||{}).maj,sm=(G.ld.USS||{}).maj,div=pr!=hm||pr!=sm;
- if(div&&rnd()<.16+(F.dpt>110?.08:0)+(n.mood<-1?.04:0)){if(rnd()<.45){if(E&&!E.sd){const d=1+Math.floor(rnd()*3);E.sd={q,l:"F",end:q+d,npc:1};
+ if(div&&rnd()<.16+(F.dpt>110?.08:0)+(n.mood<-1?.04:0)){if(rnd()<.45){if(E&&!E.sd){sdStart("F",1);
    news("Federal government shutdown",`The ${pr=="D"?"Democratic":"Republican"} President and the ${hm==pr?"Senate":"House"} majority deadlocked over spending. Nonessential agencies close, federal workers are furloughed and contractors stop work until a deal passes.`)}}
   else news("Congress passes a stopgap",`A continuing resolution freezes federal spending at last year’s levels for months while the parties argue. Agencies cannot start new programs.`);return}
  // Existing deficit deals can place spending below the ordinary appropriation floor. Do not force an increase or deepen the cut.

@@ -136,7 +136,7 @@
     const done = () => EV.forEach(e => window.removeEventListener(e, moved, { capture: true }));
     const look = () => { if (me !== showing || tab !== "Stories") return done();
       const c = document.querySelector(`main.view .sty-pane [data-sid="${id}"]`), h = c && c.querySelector("h3");
-      if (h && h.offsetWidth) { const m = (typeof appMain === "function" && appMain() || document.documentElement).getBoundingClientRect(), r = h.getBoundingClientRect(), top = Math.max(0, m.top); if (r.top < top || r.bottom > Math.min(m.bottom, innerHeight) - 80) bringIn(c.closest(".sty-pane")); if (document.activeElement !== h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (++seen > 8) return done(); } /* a few frames more: the page can still be drawn again */
+      if (h && h.offsetWidth) { const m = (typeof appMain === "function" && appMain() || document.documentElement).getBoundingClientRect(), r = h.getBoundingClientRect(), bar = document.querySelector("header.top"), b = bar ? bar.getBoundingClientRect() : null, /* the top bar covers the start of the page */ top = Math.max(0, m.top, b && b.top <= m.top + 2 ? b.bottom : 0); if (r.top < top || r.bottom > Math.min(m.bottom, innerHeight) - 80) bringIn(c.closest(".sty-pane")); if (document.activeElement !== h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (++seen > 8) return done(); } /* a few frames more: the page can still be drawn again */
       if (performance.now() - t0 < 4000) requestAnimationFrame(look); else done(); };
     requestAnimationFrame(look);
   }

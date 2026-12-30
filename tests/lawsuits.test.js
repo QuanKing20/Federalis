@@ -50,3 +50,11 @@ test("a case opened under the old rules keeps its plaintiff and ground and finis
 test("the notes give the sources and the date", () => {
   const t = fs.readFileSync("docs/research/lawsuits.md", "utf8"); for (const u of ["432/333", "taxpayer-standing", "Hall%20and%20Ura", "22-506", "2026-12-28"]) assert.ok(t.includes(u), u);
 });
+test("nobody sues over a rule that helps them: looser rules are fought by a state of the other party, or by nobody", () => {
+  const g = game();
+  const r = J(g, `(()=>{const out=[];for(const [lv,S] of [["S",RULES],["F",RULESF]])for(const k in S)for(const R of S[k]){const won=R[2].filter(x=>x[1]>0).map(x=>GNAME(x[0])),lost=R[2].some(x=>x[1]<0);
+    const x={src:"order",lv,ord:null,t:"Rule: "+R[0],P:[{t:"reg",d:R[1]}],doc:"ultra",au:.4,par:"D"};if(suitRule(x)=="none"){G.ct.cs=[];for(let i=0;i<30;i++){ctQueue(x);G.ct.pend[0].ord=-1;ctTick()}out.push([lv,R[0],won,lost,null,G.ct.cs.length]);continue}
+    const c=ctOpen(x,{g:R[2],refs:[]});out.push([lv,R[0],won,lost,c.pl,0])}return out})()`);
+  let bare = 0; for (const [lv, nm, won, lost, pl, n] of r) { assert.ok(!won.includes(pl), `${pl} gains from "${nm}" and sues over it`); if (lost) continue; bare++; assert.equal(n, 0, nm); if (lv === "F" && pl) assert.match(pl, /^State of /, nm); }
+  assert.ok(bare >= 5, "rules that burden no group: " + bare);
+});

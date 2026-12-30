@@ -4,7 +4,7 @@
 const { runtime, ROOT } = require("../../tests/lib/desktop-runtime.js"), FLAGS = require("./flags.js");
 function career({ st, seed, pt, mode, quarters }) {
   const run = runtime(ROOT, FLAGS); if (process.env.CAST) run(process.env.CAST); const J = s => JSON.parse(run(`JSON.stringify(${s})`)), first = {}, last = {}, seatOnly = new Set();
-  const o = { st, seed, pt, mode, reused: 0, missing: [], frontMissing: [], shared: [], changed: [], early: [], late: 0, promoted: 0, met: 0, metPlain: 0, letters: 0, maxDealt: 0, minAvail: 1e9, seatPlain: 0, errors: 0 };
+  const o = { st, seed, pt, mode, reused: 0, missing: [], frontMissing: [], shared: [], changed: [], early: [], late: 0, promoted: 0, met: 0, metPlain: 0, metQ: [], letters: 0, maxDealt: 0, minAvail: 1e9, seatPlain: 0, errors: 0 };
   run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt, sd: seed, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];globalThis.__me=G.leg.find(m=>m.P);globalThis.__er=0`);
   if (mode === "cong") run(`G.USH[0]=__me;G.off=4;pid75Sync("scan")`);
   for (let i = 0; i <= quarters; i++) {
@@ -14,7 +14,7 @@ function career({ st, seed, pt, mode, quarters }) {
       run("try{G.mm=[];if(G.en)enClose();G.inbox=G.inbox.filter(i=>i.q>=G.n.q);tick(1)}catch(e){__er++}");
       // sit down with one colleague nobody has painted yet
       const r = mode === "free" ? null : J(`(()=>{const ch=pch(),b=ch&&G.bills.find(x=>x.ch===ch&&!x.req);if(!b)return null;const m=members(ch).find(x=>!x.P&&G.cast.f[x.id]==null&&!(x.rv&&x.rel<-30));if(!m)return null;G.cap=4;G.cv=null;talk(m.id,b.id);return G.cv?{ok:G.cast.f[m.id]!=null}:null})()`);
-      if (r) { o.met++; if (!r.ok) o.metPlain++; }
+      if (r) { o.met++; if (!r.ok) { o.metPlain++; o.metQ.push(i); } }
     }
     const s = J(`({q:G.n.q,f:G.cast.f,K:[...castKnown()],
       // Read the offices directly, independently of castKnown or castFront.

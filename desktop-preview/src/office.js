@@ -265,7 +265,7 @@ function lineOf(b,ch,need){return ch!=="USS"||b.clo?{n:need,fil:0,t:`${need} nee
 const cmtDrops=(b,P,Q,k,mid)=>{if(!(b.cmt[k]>0&&k!=mid&&dist(b,P,Q)>.25))return false;const m=who(+k),t=m&&chType(m);return!(t=="keeper"&&dist(b,P,Q)<=.5)};
 function fixAfter(b,Q,m){const P=b.ver[b.ch]||b.p,c={...b.cmt};for(const k of Object.keys(c))if(cmtDrops(b,P,Q,k,m&&m.id))delete c[k];const z={...b,cmt:c,ver:{...b.ver,[b.ch]:Q}};if(m&&!(c[m.id]>0)){const v=V(m,bv(z,Q));if(exLv()?v>lobbyBar(m):v>.05||v>-.1&&m.rel>25)c[m.id]=1}return whipN(z,b.ch)}
 // what a change to the text does to the whole chamber, not only to the member asking for it: shown on the button before it is chosen
-function fixCount(b,Q,m){const w=whipN(b,b.ch),x=fixAfter(b,Q,m),d=x.yf-w.yf,ln=lineOf({...b,ver:{...b.ver,[b.ch]:Q}},b.ch,x.need);return`${CHN[b.ch]} count: ${x.yf===w.yf?`stays at ${w.yf} Yea`:`${w.yf} Yea now, ${x.yf} after`}${d<0&&!(d<=-10&&x.yf<ln.n)?"; some dislike it":""}${d<=-10&&x.yf<ln.n?". This loses the bill more votes than it wins":""} (${x.u} undecided; ${ln.t}).`}
+function fixCount(b,Q,m){const w=whipN(b,b.ch),x=fixAfter(b,Q,m),d=x.yf-w.yf,ln=lineOf({...b,ver:{...b.ver,[b.ch]:Q}},b.ch,x.need);return`${CHN[b.ch]} count: ${x.yf===w.yf?`stays at ${w.yf} Yea`:`${w.yf} Yea now, ${x.yf} after`}${d<=-10&&x.yf<ln.n?". This loses the bill more votes than it wins":""} (${x.u} undecided; ${ln.t}).`}
 function objOf(m,b,P){const bb=bv(b,P),parts=[],v=V(m,bb,parts),neg=parts.filter(p=>p[1]<-.1&&p[0]!="ideo"&&p[0]!="noise").sort((a,c)=>a[1]-c[1])[0];
  let k="ideo",txt=chObjTxt(m,bb.i<m.ideo,(b.id||0)+.5);if(neg){const key=neg[0];k=key.split(":")[0];const L=key=="split"?null:vxObj(m,key);txt=L?L[(L.indexOf(vxPick(L,m,(b.id||0)+.5))+vxAsks(m,b))%L.length]:key=="faction"?neg[2].replace(/^their /,"My ")+".":k=="group"?neg[2].replace(/^./,c=>c.toUpperCase())+VXGROUP[chType(m)]:k=="split"?`There is something in this bill for me, but it also asks me to vote for this: ${D(splitWorst(m,P),h0())}.`:txt}
  else if(!bx(bb).iss.has(m.cat)&&m.obj.k=="safe"){k="local";txt=`There’s nothing in it for my district, where ${CATS[m.cat]} is the concern.`}
@@ -316,10 +316,10 @@ function tradePress(m){if(exLv())return null;
  return null}
 const favorOf=m=>(G.dl||[]).find(d=>d.st=="open"&&d.k=="favor"&&d.by=="them"&&d.mid==m.id)||null;
 // The first time a chair refuses a hearing on the player's own bill, the player is told in the inbox: who, why (the chair's own objection to the text, and party), how long the bill has, and a way to act.
-function chairNote(b,chair,C){if(G.off<0||!chair||chair.P)return null;const P=b.ver[b.ch]||b.p,o=objOf(chair,b,P),left=Math.max(1,9-(b.age||0));
+function chairNote(b,chair,C){if(G.off<0||!chair||chair.P)return null;const P=b.ver[b.ch]||b.p,o=objOf(chair,b,P);
  const why=[o&&o.txt?`Their objection: “${o.txt}”`:"",chair.p!=G.me.p?`${chair.nm} belongs to the other party, which makes a chair less willing to move your bill.`:""].filter(Boolean).join(" ");
  return post("chair",{key:"ch"+b.id,mid:chair.id,bill:b.id,ch:b.ch,t:`Chair ${chair.nm} will not schedule “${b.t}”`,
-  body:`${chair.nm} (${chair.p}), chair of the ${C.nm} Committee, has declined to hold a hearing on your ${b.t}. ${why} Until the chair acts the bill cannot reach a vote, and it dies after about ${left} more quarters of inaction.`,
+  body:`${chair.nm} (${chair.p}), chair of the ${C.nm} Committee, has declined to hold a hearing on your ${b.t}. ${why} Until the chair acts the bill cannot reach a vote, and it dies ${dieSay(b,dieIn(b))}.`,
   why:"A chair weighs what the bill does, the relationship and the bill's momentum. Meet the chair, or change the bill to answer the objection.",dl:3,opts:[{id:"talk",l:"Meet the chair"},{id:"ok",l:"Noted"}]})}
 function idleNote(b,chair,C){if(G.off<0||!chair||chair.P)return null;const left=dieIn(b);
  return post("chair",{key:"ci"+b.id,mid:chair.id,bill:b.id,ch:b.ch,t:`“${b.t}” is waiting in committee`,
@@ -332,9 +332,9 @@ function dyingNote(b,chair,C){if(G.off<0||!chair||chair.P||b.st!="committee")ret
  return post("chair",{key:"cx"+b.id,mid:chair.id,bill:b.id,ch:b.ch,t:`“${b.t}” will die in committee`,
   body:`${why}. Your ${b.t} dies in ${left} quarter${left==1?"":"s"}${b.hn?"":" when the "+sessName(b)+" ends"} if it is still in the ${C.nm} Committee, and a bill that dies must be filed again from the start.`,
   why:"Meeting the chair, winning members of the committee, or amending the bill toward what the chair will accept are the ways to keep it alive.",dl:3,opts:[{id:"talk",l:"Meet the chair"},{id:"ok",l:"Noted"}],pri:2})}
-function calendarNote(b){if(G.off<0||b.sp.id!==0||b.req)return null;if(typeof fbOwn=="function"&&fbOwn(b))return null;const L=who(G.ld[b.ch].lead);if(!L||L.P)return null;const left=Math.max(1,9-(b.cal||0));
+function calendarNote(b){if(G.off<0||b.sp.id!==0||b.req)return null;if(typeof fbOwn=="function"&&fbOwn(b))return null;const L=who(G.ld[b.ch].lead);if(!L||L.P)return null;
  return post("chair",{key:"cc"+b.id,mid:L.id,bill:b.id,ch:b.ch,t:`“${b.t}” is waiting for a floor vote`,
-  body:`${L.nm} (${L.p}), who sets the ${CHN[b.ch]} floor calendar, has not scheduled your ${b.t}. Nobody has pressed for it lately, so it sits behind the leader's own priorities. It dies after about ${left} more quarters on the calendar.`,
+  body:`${L.nm} (${L.p}), who sets the ${CHN[b.ch]} floor calendar, has not scheduled your ${b.t}. Nobody has pressed for it lately, so it sits behind the leader's own priorities. It dies ${dieSay(b,floorLeft(b))}.`,
   why:"The leader schedules the bills members are asking about, and a meeting costs only a schedule slot. A leader who is against the bill will still not schedule it; the meeting tells you.",dl:3,opts:[{id:"talk",l:`Meet ${L.nm}`},{id:"ok",l:"Noted"}]})}
 function tradeStuck(m){return G.bills.some(x=>x.sp.id==m.id&&x.st!="dead"&&x.st!="law"&&bottled(x))}
 function amend(b,aid,by,mid){const ch=b.ch,P=b.ver[ch]||b.p,a=amendOpts(b,P).find(x=>x.id==aid);if(!a)return null;const Q=a.fn(P);b.ver[ch]=Q;b.am=(b.am||0)+1;
@@ -604,7 +604,10 @@ const enAsked=m=>{const e=(m.mem||[]).filter(x=>/^you (endorsed their campaign|d
 // Whether one vote is likely to matter. The count of everyone else is compared with what is needed; members can still move between the count and the roll call, so a
 // margin of VMOVE votes (one per 33 members in a bigger chamber, where more can move), and one more for about every seven undecided, is still called close (189 roll calls in 36 careers, chambers of 99 to 400: 0 of 94 settled calls wrong; with a flat 3 it was 3 of 115). Anything wider is said to be likely to pass or fail with or without the player.
 const VMOVE=3;
+// the chamber that votes next quarter is a newly elected one
+function seatsTurn(ch){if(G.n.q%4!==3)return false;const y=2027+Math.floor(G.n.q/4);return isFedCh(ch)?y%2===0:typeof chUpC==="function"&&!!chUpC(G.home,ch,y)}
 function voteLook(b,ch,w){const M=members(ch),bb=bv(b,b.ver[ch]||b.p),me=M.find(m=>m.P),mine=me&&vote(me,bb)>0?1:0,gap=w.y-mine-(w.need-1),room=Math.max(VMOVE,Math.round(M.length/33))+Math.floor(w.u*.15);
+ /* a vote set in the last quarter of an election year is held by the people elected since, so no count taken now can call it settled */if(seatsTurn(ch))return{k:"close",gap,t:"New members take their seats before the vote, and a few members changing their minds could flip it."};
  return Math.abs(gap)<=room?{k:"close",gap,t:gap===0?"As counted today, your vote decides it.":"It is close: a few members changing their minds would flip it."}:gap>0?{k:"pass",gap,t:"It is likely to pass without you. Your vote is about your record."}:{k:"fail",gap,t:"It is likely to fail whatever you do. Your vote is about your record."}}
 // Who will hold a vote on this bill for or against the player: groups with a firm position (the same ones that react to the roll call) and the player's own floor leader.
 const myLeader=ch=>{const L=ch&&G.ld&&G.ld[ch];if(!L||!G.me.p)return null;const m=who(G.me.p===L.maj?L.lead:L.min);return m&&!m.P&&m.p===G.me.p?m:null};
@@ -864,7 +867,7 @@ function pledgesDue(){
   const xl=exLv();
   const qualifies=b=>(b.sp.id==0&&!b.req||b.req&&xl&&b.lvl==xl)&&(b.qn||0)>=d.q-1&&(b.hist||[]).some(e=>
    ["markup","passage","law"].includes(e.ev)&&pledgeEventInWindow(d,e)&&
-   !(e.ev==="markup"&&/ refused to hold a markup\.$/.test(e.t||""))&&
+   !(e.ev==="markup"&&/ (?:refused to hold a markup|put the markup off to next quarter)\.$/.test(e.t||""))&&
    (e.ev==="law"&&Array.isArray(b.fin)?b.fin:b.p||[]).some(p=>pledgeIssue(d.iss,p)));
   const hit=G.bills.some(qualifies)||G.done.some(qualifies)||plActed(d);
   const c=G.con.find(x=>x.id==d.cid);if(hit){closeDeal(d,true);if(c){c.mood+=1.5;delete c.let;delete c.lt}}else if(G.n.q>=d.due){closeDeal(d,false,xl&&!d.law?"no order, budget increase or request on the issue came in time":"no bill on the issue reached markup in time");if(c){c.mood-=2;c.let=1;delete c.lt}}}

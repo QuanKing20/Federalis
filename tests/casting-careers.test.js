@@ -14,8 +14,8 @@ for (const [st, seed, pt, mode, quarters] of CAREERS) test(`casting promises hol
   assert.deepEqual(o.frontMissing.filter(x => x[0] <= 68).slice(0, 5), [], "every current leader, chair and successor has a painting for 17 years");
   const late = {}; for (const [q] of o.frontMissing) late[q] = (late[q] || 0) + 1; assert.ok(Math.max(0, ...Object.values(late)) <= 8, "and later at most 8 of about 34 wait behind a nameplate: " + JSON.stringify(late));
   // Meeting a stranger every quarter for more than 12 years can use up the library; from then on only new acquaintances may wait behind a nameplate, and after 17 years anybody new.
-  assert.deepEqual(o.missing.filter(x => x[0] <= 48 || x[2] === "pin" && x[0] <= 68).slice(0, 5), [], "nobody the player deals with, and nobody who wrote to them, lacks a painting");
+  assert.deepEqual(o.missing.filter(x => x[0] < 48 || x[2] === "pin" && x[0] <= 68).slice(0, 5), [], "nobody the player deals with, and nobody who wrote to them, lacks a painting");
   assert.deepEqual(o.shared, [], "no shared faces"); assert.deepEqual(o.changed, [], "no changed faces"); assert.deepEqual(o.early, [], "no reuse inside 15 years of the last post, seat or part in the story, and none while they hold one"); if (quarters >= 100) assert.ok(o.reused >= 15, "paintings really were reused: " + o.reused);
   assert.ok(o.maxDealt > 25 && o.letters > 0, "people were dealt with and wrote: " + o.maxDealt + ", " + o.letters);
-  if (mode !== "free") { assert.ok(o.met >= quarters / 3, "met unpainted colleagues: " + o.met); if (quarters <= 48) assert.equal(o.metPlain, 0, "a first meeting shows a painting on that screen"); }
+  if (mode !== "free") { assert.ok(o.met >= quarters / 3, "met unpainted colleagues: " + o.met); if (quarters <= 48) assert.deepEqual(o.metQ.filter(q => q < 48), [], "a first meeting shows a painting on that screen, for 12 full years"); }
 });

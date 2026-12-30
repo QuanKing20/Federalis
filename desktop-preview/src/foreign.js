@@ -24,6 +24,8 @@ function frTick(){const f=frInit(),F=G.F,n=G.n;if(!F)return;
 const frPres=()=>G.prs&&who(G.prs.id)?G.prs:null,PLPRES=()=>G.off==2;
 function frFx(s,o){const d=s.d,F=G.F,n=G.n,f=frInit(),sv=d.sev,ally=Math.max(.3,f.al/60);let t="";
  if(o=="deploy"){const c=Math.round(10*sv*(1.4-f.rd/100)*10)/10;fxOneOff(c);f.tn=cl(f.tn-9*sv*(f.rd/100+.35),5,95);f.rd=cl(f.rd-6*sv,5,100);f.al=cl(f.al+4,0,100);Object.assign(s.d,{dq:G.n.q,wp:1,c});sxStage(s,1);t=`Forces deploy. The operation costs about $${c} billion and wears on readiness. The President's report to Congress is due within 48 hours, and the 60-day War Powers clock is running.`}
+ // An attack through a network is answered through a network, not with ships: no troops go in, so no 60-day clock; the committees get a written notice within 48 hours (10 U.S.C. 395; docs/research/crises-abroad.md).
+ else if(o=="strike"){const c=Math.round(sv*10)/10;fxOneOff(c);f.tn=cl(f.tn-4.5*sv*(f.rd/100+.35),5,95);f.rd=cl(f.rd-sv,5,100);f.al=cl(f.al+1,0,100);t=`The military’s cyber force shuts down the hackers’ networks for several days. It costs about $${c} billion. The Armed Services committees of Congress get a written notice within 48 hours.`}
  else if(o=="sanction"){n.sk=(n.sk||0)+.22*sv;f.tn=cl(f.tn-5*sv*ally,5,95);f.al=cl(f.al-3,0,100);t="Sanctions take effect. They squeeze the rival, and the disruption raises prices at home."}
  else if(o=="talks"){f.tn=cl(f.tn-8*sv*ally,5,95);f.al=cl(f.al+2,0,100);t="Diplomats work the problem for weeks. Allies, trusted to share the burden, hold the line."}
  else{f.tn=cl(f.tn+6*sv,5,95);f.al=cl(f.al-4,0,100);pub("foreign",-.4*sv,"The White House waited as a foreign crisis deepened");t="No response. The crisis deepens and allies question American resolve."}
@@ -65,7 +67,7 @@ STY.frc={title:s=>s.d.t,gap:8,
   return s},
  urgent:s=>s.stg==0&&PLPRES(),
  step(s){const age=G.n.q-s.t0,f=frInit();
-  if(!s.d.res&&!PLPRES()&&age>=2){const o=f.rd>=20&&(f.rd>=55||frH(f,3,G.n.q)<.35)?"deploy":"talks";sxLog(s,frFx(s,o))}
+  if(!s.d.res&&!PLPRES()&&age>=2){const o=f.rd>=20&&(f.rd>=55||frH(f,3,G.n.q)<.35)?s.d.ty==="cyber"?"strike":"deploy":"talks";sxLog(s,frFx(s,o))}
   if(!s.d.res&&PLPRES()&&age>=3){sxLog(s,frFx(s,"none"))}
   if(s.d.res=="deploy")wpStep(s);
   if(s.d.res&&age>=4&&(s.d.truth==null||s.d.rev||!PLPRES()))sxEnd(s,f.tn<40?"Tension eased.":"The standoff continues but has stopped escalating.")},
@@ -75,11 +77,11 @@ STY.frc={title:s=>s.d.t,gap:8,
   return{t:"War Powers: the 60-day clock",body:ref?`Congress refused (House ${d.vote[0]}–${d.vote[1]}, Senate ${d.vote[2]}–${d.vote[3]}). The forces are still deployed.`:`Your report went to Congress within 48 hours and the 60 days are nearly up. Without an authorization the War Powers Resolution requires the forces to come home.`,
    why:`Authorization is a real vote of the House and Senate, member by member, on each one's own views on defense and foreign policy, party and the crisis. ${wpOpp()>0?"The other party controls "+(wpOpp()==1?"both chambers":"a chamber")+", so oversight and funding limits would follow a deployment without authorization.":"Your party controls both chambers, so authorization is likelier and oversight milder."} Every President since 1973 has said the resolution unduly limits the office, and most have continued; the cost is political and in the budget.`,dl:1,opts}}
  if(!PLPRES()||d.res)return null;const f=frInit(),opts=[];
-  opts.push({id:"deploy",l:"Deploy forces and ships",lock:sxLock(f.rd>=20,"forces are not ready")});
+  opts.push(d.ty==="cyber"?{id:"strike",l:"Strike back at the hackers’ networks",lock:sxLock(f.rd>=20,"forces are not ready")}:{id:"deploy",l:"Deploy forces and ships",lock:sxLock(f.rd>=20,"forces are not ready")});
   opts.push({id:"sanction",l:"Impose sanctions"});
   opts.push({id:"talks",l:"Lead a diplomatic effort (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
   opts.push({id:"wait",l:"Wait and watch"});
-  return{t:s.d.t,body:s.why,why:`Readiness is ${Math.round(f.rd)} of 100, allied confidence ${Math.round(f.al)} and world tension ${Math.round(f.tn)}. Deployments cost money and use up readiness; sanctions raise prices at home; talks work better when allies trust you; waiting lets the crisis grow.`,dl:2,opts}},
+  return{t:s.d.t,body:s.why,why:`Readiness is ${Math.round(f.rd)} of 100, allied confidence ${Math.round(f.al)} and world tension ${Math.round(f.tn)}. ${d.ty==="cyber"?"Striking back needs ready forces, but no troops":"Deployments cost money and use up readiness"}; sanctions raise prices at home; talks work better when allies trust you; waiting lets the crisis grow.`,dl:2,opts}},
  act(s,oid){const d=s.d;if(d.res==="deploy"&&(oid==="auth"||oid==="own"||oid==="recall")){
   if(oid==="auth"){if(!sxSlot())return false;return wpAuthorize(s)}
   if(oid==="recall")return wpRecall(s);

@@ -18,7 +18,7 @@ const servedSay=(m,leaving)=>{const n=servedYrs(m,leaving);return n?`${n} year${
 // Years in the seat they hold: somebody who came up from local office served fewer years here than in public life.
 const servedHere=m=>{const n=servedYrs(m,1);return m&&m.mv!=null?Math.min(n,Math.max(0,Y0()-m.mv)):n};
 const servedMem=m=>{const n=Math.max(1,servedHere(m));return`${/^(?:8|11$|18$)/.test(n)?"an":"a"} ${n}-year member`};
-function firstYr(m){if(m.fw!=null)return m.fw;let y=2027+Math.floor(((m.out?m.out.q:G.n.q)+(m.out||chOf(m)?1:0))/4)-(m.yrs||0),out=null;for(const e of m.car||[]){if(/^(?:Lost the .+ seat to|Retired from the) /.test(e.t||""))out=e.q;else if(out!=null&&/^Comeback: won /.test(e.t||"")){y-=Math.floor((e.q+1)/4)-Math.floor((out+1)/4);out=null}}return y}
+function firstYr(m){if(m.fw!=null)return m.fw;let y=2027+Math.floor(((m.out?m.out.q:G.n.q)+(m.out||chOf(m)?1:0))/4)-(m.yrs||0),out=null;for(const e of m.car||[]){if(/^(?:Lost the .+ seat to|Retired from the|Term-limited out of the|Resigned from the|Gave up the|Left the) /.test(e.t||""))out=e.q;else if(out!=null&&/^Comeback: won /.test(e.t||"")){y-=Math.floor((e.q+1)/4)-Math.floor((out+1)/4);out=null}}return y}
 function bioOf(m){if(isJudge(m))return judgeBio(m);if(typeof apptd==="function"&&apptd(m))return apptBio(m);const f=isF(m),first=m.nm.split(" ")[0],tr=traits(m),sub=f?"She":"He",yr=firstYr(m);
  const o=lvBio(m);
  const gone=!!m.out;return`${o} ${sub} ${lifeFirst(m,yr)} and ${gone?"was":"is"} ${ideoW(m.ideo)} ${FNAME(m.fac)==="Independent"?"and an independent":"in the "+FNAME(m.fac)}${tr.length?`, ${tr.join(" and ")}`:""}. ${CATS[m.cat]?`${sub==="She"?"Her":"His"} district ${gone?"cared":"cares"} most about ${CATS[m.cat]}.`:""}`}

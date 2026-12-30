@@ -45,7 +45,7 @@ test("Nation, Press and Chamber through the launcher", { skip: chromium ? false 
       await p.locator(".lgx-biz-row.shown [aria-pressed=true]").click(); await p.waitForTimeout(400); assert.equal(await p.locator(".lgx-count").count(), 0);
     });
     await t.test("a roll call says whether it passed: 49 of 99 seats is a failure in a state chamber", async () => {
-      const r = await p.evaluate(() => { const M = members("SH").map(m => m.id), b = G.bills.find(x => x.ch === "SH"), keep = [b.rcl, b.rc], say = n => { b.rcl = { ch: "SH", kind: "Passage", y: M.slice(0, n), n: M.slice(n), p: [], nv: [] }; b.rc = [{ q: "Q4 2027", ch: "SH", kind: "Passage", y: n, n: M.length - n }]; const h = LGX.render("A"); LGX.reset(); return h.match(/lgx-stamp (\w+)">([^<]*)/).slice(1).join(": "); }; const o = [say(49), say(50)]; [b.rcl, b.rc] = keep; return { o, n: M.length }; });
+      const r = await p.evaluate(() => { const M = members("SH").map(m => m.id), b = G.bills.find(x => x.ch === "SH"), others = [...G.bills, ...(G.done || [])].filter(x => x !== b && x.rcl).map(x => [x, x.rcl]), keep = [b.rcl, b.rc], say = n => { b.rcl = { ch: "SH", kind: "Passage", y: M.slice(0, n), n: M.slice(n), p: [], nv: [] }; b.rc = [{ q: "Q4 2027", ch: "SH", kind: "Passage", y: n, n: M.length - n }]; const h = LGX.render("A"); LGX.reset(); return h.match(/lgx-stamp (\w+)">([^<]*)/).slice(1).join(": "); }; others.forEach(([x]) => { x.rcl = null; }); /* the panel shows the newest recorded vote: leave only this one */ const o = [say(49), say(50)]; others.forEach(([x, r]) => { x.rcl = r; }); [b.rcl, b.rc] = keep; return { o, n: M.length }; });
       assert.equal(r.n, 99); assert.deepEqual(r.o, ["lost: Failed 49 to 50", "won: Passed 50 to 49"]);
     });
     assert.deepEqual(faults, []);

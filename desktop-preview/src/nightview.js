@@ -487,6 +487,7 @@
       '</div>' + hero + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
       (ro && fs ? '<h4 class="nva-second-h">' + (run ? "The runoff, " + dayH(ro.day) : "The last count") + ' · ' + escH(en.w) + ' wins by ' + (f1H(ro.ws) === f1H(ro.ls) ? 'less than a tenth of a point' : f1H(Math.round(ro.ws * 10) / 10 - Math.round(ro.ls * 10) / 10) + ' points') + '</h4>' : '') + fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
       (cons ? '<div class="nva-outcome"><h4>Political outcome</h4><p>' + escH(cons) + '</p></div>' : '') +
+      (en.chs && en.chs.t ? '<div class="nva-outcome nva-chambers"><h4>' + escH(en.chs.h) + '</h4><p>' + escH(en.chs.t) + '</p></div>' : '') +
       (items.length ? '<details class="nva-also nva-also-wrap"><summary>National and other results <b>' + items.length + '</b></summary>' + items.map(function(x){
         return '<details class="nva-detail"><summary>' + escH(x[0]) + '</summary><p>' + escH(x[1]) + '</p></details>';
       }).join("") + '</details>' : '') +
@@ -631,7 +632,7 @@
       '<div class="nvb-verdict"><div class="nvb-verdict-head"><div><span class="nvb-kicker">Official result' + (party ? ' · ' + escH(party) : '') + '</span>' +
       '<h3 id="broadcast-winner">' + escH(resultWins(en)) + '</h3></div><span class="nvb-verdict-tag nvb-k-' + kind + '">' + escH(kicker) + '</span></div>' +
       '<p class="nvb-personal nvb-k-' + kind + '"><b>' + escH(kicker) + '.</b> ' + escH(personal) + (onBallot(en) ? ' Your final share was <b>' + f1H(en.myShare) + '%</b>.' : '') + '</p>' +
-      (cons ? '<p class="nvb-cons">' + escH(cons) + '</p>' : '') + '</div>' +
+      (cons ? '<p class="nvb-cons">' + escH(cons) + '</p>' : '') + (en.chs && en.chs.t ? '<p class="nvb-cons"><b>' + escH(en.chs.h) + '.</b> ' + escH(en.chs.t) + '</p>' : '') + '</div>' +
       '<section class="nvb-section"><h4>Electoral performance</h4>' + perf + '</section>' +
       '<section class="nvb-section"><h4>Political consequences and record</h4>' + (context || '<p class="nvb-muted">No career archive data is available for this result.</p>') + '</section>' +
       other +

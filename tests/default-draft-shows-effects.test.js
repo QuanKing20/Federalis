@@ -21,3 +21,8 @@ test("'Accept the revised bill' appears only when something fileable is left aft
   g.run(`TTL="";TXT="Build a moon base.";DR=null;an();dfAccept()`); assert.notEqual(g.run("DR.acc"), 1, "and accepting does nothing");
   assert.ok(some.includes("Accept the revised bill"), "one provision survives, so the player may file without the other");
 });
+
+test("a federal bill gets a federal example, and every sentence of it can be used", () => {
+  const g = require("./desktop-hourly-harness.js").newGame("OH", "D", 12); g.run('render=function(){};G.off=2;syncSeat();setExec("pres",G.me);ICH="USH"');
+  const t = g.run("dfEx()"); assert.match(t, /federal excise/); assert.doesNotMatch(t, /sales tax/); g.run("TXT=dfEx();an()"); assert.equal(g.run("DR.bad.length"), 0); assert.equal(g.run("DR.P.length"), 3); g.run('ICH="SH"'); assert.match(g.run("dfEx()"), /sales tax/);
+});

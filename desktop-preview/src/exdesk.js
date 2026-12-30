@@ -872,7 +872,7 @@
       return `<div class="xp-L2-ord"><h4>${esc(O.nm(a))}</h4>
         <span class="xp-L2-auth${pc >= 65 ? " ok" : pc >= 40 ? " mid" : " bad"}"><i style="width:${cl(pc, 2, 100)}%"></i><b>${pc}%</b><small>legal authority</small></span>
         <p class="xp-L2-note">${esc(au.t.charAt(0).toUpperCase() + au.t.slice(1))}${O.proc ? "; issued through notice and comment" : ""}.</p>
-        <button type="button" class="xp-L2-small" onclick="xOrder('${k}',${a ? `'${a}'` : "null"})">Sign (1 slot)</button></div>`;
+        ${(no => no ? `<button type="button" class="xp-L2-small" disabled>${ordInForce(k, a) ? "In force" : "Not available"}</button><p class="xp-L2-note">${esc(no)}</p>` : `<button type="button" class="xp-L2-small" onclick="xOrder('${k}',${a ? `'${a}'` : "null"})">Sign (1 slot)</button>`)(ordShut(k, a))}</div>`;
     };
     return `<div class="xp-L2-ordgrid">
       <div class="xp-L2-ord xp-L2-surge"><h4>Surge funding</h4>

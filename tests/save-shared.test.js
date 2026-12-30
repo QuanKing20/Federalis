@@ -52,6 +52,15 @@ test("a save without the list, a damaged list and an edited copy all still open"
   assert.ok(!read(row[0]).includes("edited"));
 });
 
+test("two equal records that the running game keeps apart stay apart after loading, and shared ones stay shared", () => {
+  const { newGame } = require("./desktop-hourly-harness.js"), g = newGame("TX", "R", 43), r = newGame("OH", "D", 5);
+  g.run('G.off=3;syncSeat();G.me.pet={};G.me.cl=[{q:1,t:"a"}]'); // the player's own lists are replaced after an election; the seat keeps the old, equal ones
+  g.run('{const s=members(pch()).find(m=>m.P);s.pet={};s.cl=[{q:1,t:"a"}]}');
+  assert.equal(r.run(`loadText(${JSON.stringify(g.run("saveText()"))})`), true);
+  assert.equal(r.run(SHARED), g.run(SHARED)); const two = "{const s=members(pch()).find(m=>m.P);s.pet!==G.me.pet&&s.cl!==G.me.cl&&s.acc===G.me.acc}";
+  assert.equal(g.run(two), true); assert.equal(r.run(two), true);
+});
+
 test("a card never holds an empty field, which a save would drop and a later change would put back in another place", () => {
   const { newGame } = require("./desktop-hourly-harness.js"), g = newGame("OH", "D", 5);
   assert.equal(g.run(`(()=>{const it=post("fail",{key:"zz",t:"T",body:"B",mid:undefined,opts:[{id:"ok",l:"Noted"}]});return Object.keys(G.inbox.find(i=>i.key==="zz")).includes("mid")})()`), false);

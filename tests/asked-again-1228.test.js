@@ -13,7 +13,7 @@ test("eight visits about one bill: every refusal is worded differently from the 
   for (const x of r) {
     const L = x.L.map(strip); assert.equal(new Set(L).size, 8, `${x.k} ${x.key}: ${L.join("\n")}`);
     const re = x.key === "issue" ? new RegExp(x.cat) : RE[x.key]; if (re) L.slice(1).forEach((t, i) => assert.match(t.replace(/ is not /g, " isn’t "), re, `${x.k} ${x.key} visit ${i + 2}`));
-    const AGAIN = /ask|again|before|last time|times|back|since|still|same|then|had this|talked|told|said|persistent|hope|patient|new|stubborn|good company|had changed|what I’m going to say|meetings about one bill|already/i; L.slice(1).forEach(t => assert.match(t, AGAIN));
+    const AGAIN = /ask|again|before|last time|times|back|since|still|same|then|had this|talked|told|said|persistent|hope|patient|new|stubborn|good company|had changed|what I’m going to say|meetings about one bill|already|different answer|different bill/i; L.slice(1).forEach(t => assert.match(t, AGAIN));
   }
 });
 test("whatever the reason is, no kind says the same thing twice in twenty visits, whether they lean against or toward it", () => {

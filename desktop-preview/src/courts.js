@@ -75,10 +75,13 @@ function ctGround(P,lv){let best=null;const L=(P||[]).map((p,i)=>({i,s:ctSuit(p,
  return best?{lead:best.i,who:best.s.who,at:L.filter(x=>x.s.who.some(w=>best.s.who.includes(w))).map(x=>x.i),pf:1-L.reduce((a,x)=>a*(1-x.s.f),1)}:null}
 // A taxpayer cannot sue the federal government for spending money; the states whose programs it touches can. The largest state governed by the other party leads the case (Pure).
 function ctStateFor(par){let b=null;for(const id in G.S){if(id==G.home)continue;const g=who((G.sx&&G.sx.gv||{})[id]);if(g&&g.p&&g.p!=par&&(!b||G.S[id].pop>G.S[b].pop))b=id}return b}
+// Orders that burden none of the groups in the game, and who sues over each kind (docs/research/lawsuits.md, "Looser rules"). "state" is a state the other party governs; none means nobody is hurt, so nobody sues.
+const RSUE={"Shorter environmental review for road projects":"state","Easier export licenses for civilian drones":"state","Easier export licenses for satellites and rockets":"state","Wider choice of designs for manufactured homes":"none","More video visits paid by Medicare":"none","Environmental-review shortcut for road projects":"Conservation League","Telehealth licensing expansion":"State Medical Association"};
+const suitRule=x=>x.src=="order"&&!x.own?RSUE[Object.keys(RSUE).find(k=>String(x.t).includes(k))]||null:null;
 function ctTick(){const C=CT(),q=G.n.q;if(!C)return;
  for(const x of C.pend.splice(0)){if(q-x.q>2)continue;const ord=x.src=="order"?G.ex.ord.find(o=>o.id==x.ord):null;if(x.src=="order"&&ord&&ord.st!="active"&&!x.own)continue;
   // A law waits up to three quarters for a plaintiff; the chance each quarter adds up to the chance over all three.
-  const gr=x.src=="law"&&!x.own?ctGround(x.P,x.lv):null;if(x.src=="law"&&!x.own&&!gr)continue;
+  const gr=x.src=="law"&&!x.own?ctGround(x.P,x.lv):null;if(x.src=="law"&&!x.own&&!gr||suitRule(x)=="none")continue;
   const pf=x.own?1:gr?1-rPower(1-gr.pf,1/3):cl(.25+(1-(x.au||.4))*.6,.05,.9);if(rnd()>pf){C.pend.push(x);continue}ctOpen(x,ord)}
  for(const c of C.cs)if(c.st!="closed"&&q>=c.due)ctAdv(c);
  C.cs=C.cs.filter(c=>c.st!="closed"||q-c.end<24).slice(-40);ctBench();ctStand()}
@@ -90,7 +93,7 @@ function ctOpen(x,ord){const C=CT(),lv=x.lv=="F"?"F":"S",c={id:C.cid++,lv,src:x.
  const P=x.P||(ord&&ordP(ord))||[{t:"x",d:0}];const gr=x.src=="law"&&!x.own?ctGround(P,lv):null;if(gr&&gr.at.length<P.length)c.tot=P.length;
  c.provs=P.map((p,i)=>{const su=gr&&gr.at.includes(i)?ctSuit(p,lv):null,cl2=su?[su.cl,su.m]:p.t&&PROV[p.t]?provClaim(p,c):[x.claim||"fed",.4];return{i,t:p.t||"sp",k:p.k,desc:PROV[p.t]?D(p,h0(),lv=="F"):x.t,ln:PROV[p.t]?cl((PROV[p.t].lean||(()=>0))(p),-.7,.7):0,cl:cl2[0],m:cl(cl2[1]+(rnd()-.5)*.14,.03,.95)}});if(c.tot)c.provs=c.provs.filter(p=>gr.at.includes(p.i));
  c.claim=gr?ctSuit(P[gr.lead],lv).cl:c.provs.slice().sort((a,b)=>b.m-a.m)[0].cl;if(x.claim&&x.own)c.claim=x.claim;c.sal=cl(.2+Math.max(...c.provs.map(p=>p.m))*.8+(x.src=="order"?.15:0),.1,1);
- const f=x.src=="order"&&ord?G.grp:null,gnm=gr?ctName(pick(gr.who)):pickGroup(x,ord),sst=x.src=="order"&&lv=="F"&&!x.own&&c.claim=="approp"?ctStateFor(x.par):null;const stN="State of "+sn(x.pk||G.home);c.pl=x.pl=="state"&&lv=="F"?stN:x.pl=="fed"?"United States":sst?"State of "+sn(sst):gnm;c.df=x.src=="order"?(x.pl=="fed"?`State of ${sn(x.pk||G.home)}`:lv=="F"?"United States":"State of "+sn(G.home)):lv=="F"?"United States":"State of "+sn(G.home);
+ const f=x.src=="order"&&ord?G.grp:null,gnm=gr?ctName(pick(gr.who)):pickGroup(x,ord),sst=x.src=="order"&&lv=="F"&&!x.own&&(c.claim=="approp"||suitRule(x)=="state")?ctStateFor(x.par):null;const stN="State of "+sn(x.pk||G.home);c.pl=x.pl=="state"&&lv=="F"?stN:x.pl=="fed"?"United States":sst?"State of "+sn(sst):gnm;c.df=x.src=="order"?(x.pl=="fed"?`State of ${sn(x.pk||G.home)}`:lv=="F"?"United States":"State of "+sn(G.home)):lv=="F"?"United States":"State of "+sn(G.home);
  if(c.pl===c.df)c.pl=gnm;
  c.nm=`${c.pl} v. ${c.df}`;c.sub=x.t;c.judge=mkJudge(lv,0);const s=storyOpen({id:G.iid++,k:"case",cid:c.id,q:G.n.q,st:"open",lines:[{q:dt(),t:`${c.pl} sues over “${x.t}”, arguing ${ctSays(c)}.`}]});c.sid=s.id;C.cs.push(c);
  // Three ways to report the same filing: a court docket that says "lawsuit challenges" every time reads like a template.
@@ -98,7 +101,7 @@ function ctOpen(x,ord){const C=CT(),lv=x.lv=="F"?"F":"S",c={id:C.cid++,lv,src:x.
  if(ctTell(c))news(lh,`${c.nm}: the plaintiff argues ${ctSays(c)}. A preliminary hearing is set for next quarter.`,undefined,undefined,ctFacts(c));ctDefence(c);return c}
 const PGRP={tax:["tpa","cha"],mw:["cha","rea"],reg:["rea","cha","tpa"],rentcap:["rea"],sp:["tpa"],housing:["tpa","rea"],grant:["tpa"],program:["tpa","sen"]};
 const ctName=k=>GROUPS.some(g=>g[0]===k)?GNAME(k):k;
-function pickGroup(x,ord){const g=ord&&ord.g&&ord.g.filter(a=>a[1]<0)[0];if(g)return GNAME(g[0]);const P=x.P||[],o=[];for(const p of P)(PGRP[p.t]||[]).forEach(k=>o.push(k));const k=o.length?pick(o):pick(GROUPS)[0];return GNAME(k)}
+function pickGroup(x,ord){const g=ord&&ord.g&&ord.g.filter(a=>a[1]<0)[0];if(g)return GNAME(g[0]);const P=x.P||[],o=[];for(const p of P)(PGRP[p.t]||[]).forEach(k=>o.push(k));const k=o.length?pick(o):pick(GROUPS)[0],r=suitRule(x);return r&&r!="none"?r=="state"?"Conservation League":r:GNAME(k)}
 function mkJudge(lv,lvl){const m={nm:"Judge "+newName(),ph:cl(h0().lean/80*-1*(lv=="S"?1:0)+gs()*.4,-.9,.9),me:pick(["text","purp","prec","def"]),rs:cl(.45+gs()*.2,0,1),pr:cl(.5+gs()*.2,0,1),fd:cl(.5+gs()*.2,0,1),ed:cl(.5+gs()*.2,0,1),id:-1-Math.floor(rnd()*9999)};return m}
 // ---- the legal merits: every judge's vote on every provision is a sum of named terms
 function ctPrecN(claim,lv){let s=0;for(const p of CT().pr)if(p.claim==claim&&p.lv==lv)s+=(p.dir=="struck"?1:-1)*(p.tier==2?1:.5)*rPower(.5,(G.n.q-p.q)/40);return s}
@@ -172,7 +175,7 @@ const ctNarrowOrd=c=>{const o=!c.own&&c.src=="order"&&G.ex.ord.find(x=>x.id==c.o
 function ctNarrow(c){const o=ctNarrowOrd(c);if(!o)return false;const d0=Math.abs(ordP(o)[0].d),nm=o.nm.replace(new RegExp("(^|[^\\d.])"+String(d0).replace(".","\\.")+"(?= points?\\b)"),"$1"+Math.abs(ctHalf(d0))),now=`${nm}, narrowed ${qlab(G.n.q)}`;ctSet(c,c.provs.map(p=>p.i),"act");
  for(const[sid,lid]of o.refs){const s=G.S[sid],L=s&&(s.laws||[]).find(x=>x.id==lid);if(L){L.title=L.title.replace(o.nm,()=>now);for(const it of L.items){if(typeof it.p.d!="number"||it.st!="active"&&it.st!="pending")continue;const on=it.st=="active";if(on)PROV[it.p.t].off?.(s,it);it.p={...it.p,d:ctHalf(it.p.d)};if(on)PROV[it.p.t].on?.(s,it)}}}
  for(const x of CT().cs)if(x.ord==o.id&&x.st!="closed"){x.sub+=", before it was narrowed";x.nar=1}
- o.nar=G.n.q;o.full=o.nm;o.nm=now;for(const g of o.g||[])if(G.grp[g[0]])G.grp[g[0]].rel=cl(G.grp[g[0]].rel-g[1]/2,-100,100);
+ o.nar=G.n.q;o.full=o.full||o.nm;o.nm=now;for(const g of o.g||[])if(G.grp[g[0]])G.grp[g[0]].rel=cl(G.grp[g[0]].rel-g[1]/2,-100,100);
  news(`${chN(o.l)} ${chief(o.l).nm} narrows an order: ${nm}`,`The new text does about half as much. ${c.pl} dropped the lawsuit, and no court ruled on the old version.`,undefined,chief(o.l));
  ctMoot(o.id,"narrow");return true}
 const CTLATE={appeal:"The appeals judges are not known yet.",sc:"This ruling is final."};

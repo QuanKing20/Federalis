@@ -1,3 +1,31 @@
+## Bills finish or die with their legislature; years three and four of a presidency by hand (2026-12-30)
+**Bill pace.** Measured: 69 of 77 federal and 60 of 71 state laws passed in a later legislature than the one that filed them, because a bill needed six quarters. Now a bill takes 3 to 4 quarters (Congress: median 339 days), members file more in the first year, the last quarter is a rush, and a two-year legislature ends every bill that is not yet law (`procSame`, `lastQ`, `sessOver`, `FILEN`, congress.js). The player's own bill needs about 5 quarters instead of 7. It says in its last year when time runs out (`sessNote`), and every card about a bill closes once the bill is law or dead (`BILLASK`). Rules, sources, measurements and simplifications: docs/research/bill-pace.md. Test: tests/bill-pace-1230.test.js. Played by hand: a Pennsylvania school grant, filed Q2 2027, law in Q4 2028.
+**First bill.** The Office suggests a bill on a promised subject when a hearing is at least as likely as not and more than 60% would vote Yea (`starterIdeas`). In 18 Ohio careers it became law as often as the easiest bill. Test: tests/first-bill-promise-1230.test.js.
+**Played by hand, Q1 2034 to Q4 2036, a re-election included.** Fixed on the way:
+- Congress follows the vote for President (`coatOf`, campaign.js; docs/research/coattails.md; tests/coattails.test.js).
+- Governors open their budget in January and it takes effect on the state's own date; the federal request comes later in the year (`budQ`, `FYST`, exec.js). The desk names the voters who really block it. Tests: budget-calendar-1230, budget-why.
+- A President is asked about a second term in spring of the year before (docs/research/presidential-reelection.md; tests/second-term-question-1230.test.js). 53 of 87 careers win it; 55 before.
+- A cyberattack is answered through networks, not with ships (docs/research/crises-abroad.md). Shutdowns hurt the side that causes them. Sign and Veto stay in view.
+**Tests changed on purpose.** stall-warning and hand-played-1229 follow the new end of a legislature; first-bill-pace: a popular bill left alone may pass, but at least two quarters later; chamber-swing puts a budget draft on the desk itself; calendar-notice takes back a date the leader now gives sooner; presidential-approval follows the governor's new budget months. Tests that needed one exact career use another one or put the case on the desk themselves (casting, lost runoff, follow-bill, midcareer, minority-moves, shutdown, sponsor-own-bill, president-succession, stage, courts pages); each says why beside the change. The shutdown check reads the middle of eight careers, not the average of three.
+**Also fixed.** A bill a player President asked for keeps its quarter on the calendar, so the count and the lobbying come up (`procSame`). Loading a save that lists its shared records no longer joins equal ones the game keeps apart (`relinkSeatCareer`, tests/save-shared.test.js).
+**Known.** One-year sessions still carry a heard bill on: four quarters are too few at this pace. Tests that always need the online run: choices.test.js (over nine minutes here), the CH71, CH73 and CH76 receipts, court-confirmation-balance.
+
+## The President's second year, played by hand (2026-12-30)
+Q4 2033 to Q2 2035 was played by real clicks: orders, budget, midterm, veto, a scandal, crises. About 28 faults fixed. The larger ones:
+- One modest law raised a President's approval by 9 points at once. Laws and kept promises now count a quarter as much for a President (`PRESLAW`, congress.js); real polls barely moved (docs/research/presidential-approval.md; tests/president-laws-approval-1230.test.js). The same 43 careers won as many second terms before and after it.
+- Every department climbed to 90 to 98 of 100 within about ten years whoever ran it. Departments now get used to their money (`agNew`, `a.ub`, exec.js; docs/research/department-performance.md; tests/department-money-1230.test.js). `a.ub` is optional, so older careers ease down over a few years.
+- Election night never said who won Congress, not even in a President's midterm (`nightChambers`, sim.js; `G.en.chs`). Where the home state elects no governor that year, a card says it. Test: tests/election-night-congress-1230.test.js.
+- The budget desk names the missing votes and the step that wins the most (`bParty`, `bBest`), and a closed budget says what passed (`budSettled`).
+- An order can no longer be signed when it is in force, used up or struck down, and the card says why (`ordShut`, exec.js; the desk players use is `ordCatH`, govui.js). A repeated order carries its quarter in the name. Test: tests/orders-named-1230.test.js.
+- The annual address gives three different reasons, one per issue (`cxlAdr`, outlook.js). Campaign plans show their gain in votes (`inVotes`, hq.js).
+- Crises abroad are advised by the National Security Adviser and the Vice President, the Attorney General or a leader of Congress, never the Secretary of Labor (`pcAdvisers`). A corruption card says what is alleged and by whom, and closes once the official is out.
+- The gold court nominee is the one the staff would send (`nomBest`). The first report after loading does not repeat campaign news.
+Tests whose assumption changed, on purpose: casting-careers (quarter 48, the first of year 13, is no longer included: in 2 of 6 careers played to it, GA 19 and OH 12 R, four people show a nameplate, none a leader or chair; known shortage), casting (99 free paintings of one sex are enough at the start, not 100, when only leaders and chairs caused it), law-review-accuracy (one small wage law, .25 instead of .35), launcher-stage-1230, launcher-quarter-report-1231, screens-second-round-1229, launcher-rare-screens-1229 (they relied on one exact career).
+
+## 2026-12-30: committees as large as real ones
+Every committee held a third of its chamber (145 members in the U.S. House). Congress now has the 119th Congress's sizes and states follow a rule fitted to four real chambers (`cmSize`, `cmMaj`, congress.js). Sources, figures and simplifications: docs/research/committee-sizes.md; test: tests/committee-sizes.test.js. Chairs keep their committees when they are formed again, and every committee lists its members.
+Found on the way: a vote count taken before an election is never called settled (`seatsTurn`, office.js); the quarter report leads with what the committee did, not with who followed whom; the final check brings the File button into view under a long answer from the chair.
+
 ## 2026-12-30: time for a change
 One party used to win a third White House term 68% of the time (real: 2 of 10 since 1948). It now starts 3.5 points behind after two terms (`changeTerm`, contest.js), and wins 30% (30 of 100). `G.n.whn` counts the terms in a row; it is optional, so saves keep working. Sources and measurements: docs/research/time-for-change.md; `tools/qa/play/white-house.js` measures it again.
 
@@ -84,7 +112,8 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Elections: a race whose filing has closed has its own mark (`.cp-past`) and the key lists only what the chart shows; the road's title no longer repeats the player's own year; a long verdict stays clear of the race calendar.
 - Executive: a judicial nominee's card says how they judge (`METHW`) above the button. Signing: one sentence for an acting head who can carry the law out.
 - Stories: on a slow computer the lower answers appeared 66 px too low and moved up; the room kept for unread effects now fits the card (`.chx-r`, 84 px from 1300 px up).
-- Tests: the last two in tests/launcher-stage-1230.test.js. Fresh scores before these fixes: 3.0 to 3.5, docs in the project's round-ten-before folder; not scored again.
+- Stories: a story picked while scrolled down no longer opens with its headline under the top bar. Elections: five plans stand in one row at 1600 px and wider, with small pictures, so every plan's button is in the first view.
+- Tests: the last three in tests/launcher-stage-1230.test.js. Fresh scores before these fixes: 3.0 to 3.5, docs in the project's round-ten-before folder; not scored again.
 
 ## ROUND NINE (12-30): Chamber, Laws, History, Stories
 - Chamber: the steps of a bill (Hearing to Signature) read as a line, not as buttons; "Draft another" is quiet while a bill of yours moves; the seat key names your seat where you sit; "Markup is next" is said once.
@@ -94,7 +123,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Kept on purpose: "Stay out of it" beside "If you give no answer" on Stories, and the card title repeated under its tab on Executive.
 - Reported on PR 1182 and checked here: the Nation headline ranked only four of its six measures (now every measure on which states differ); the Chamber at 640 px wide (200% zoom) squeezed its title and side column (now one column); a citizen was told to ask members for a meeting, which no citizen can do.
 - Stories, found by the reviewer: picking a story far down the list opened it above the window, out of sight, with the keyboard place lost (the page is filled a frame after render()). `showStory` waits for the story, brings it into view and focuses its headline; groups in the list no longer stand 280 px tall.
-- Tests: the six before the last two in tests/launcher-stage-1230.test.js.
+- Tests: the six before the last three in tests/launcher-stage-1230.test.js.
 
 ## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
 

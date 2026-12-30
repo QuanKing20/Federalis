@@ -33,7 +33,7 @@ test("a governor is told what a chamber change means for the budget and appointm
     run("G.off=1;syncSeat();setExec('gov',G.me)"); for (let i = 0; i < 3; i++) run(STEP);
     if (run("G.ld.SH.maj") !== "D") continue;
     run('G.leg.filter(m=>m.p=="D"&&!m.P).sort((a,b)=>a.dl-b.dl).slice(0,12).forEach(m=>{m.dl=-12})');
-    for (let i = 0; i < 6 && run("G.ld.SH.maj") === "D"; i++) run(STEP);
+    for (let i = 0; i < 6 && run("G.ld.SH.maj") === "D"; i++) { run("G.ex.bd={};bOpen()"); run(STEP); } // a draft is on the desk whichever quarter the budget season falls in
     if (run("G.ld.SH.maj") !== "R" || +run("G.off") !== 1) continue;
     const it = J(run, 'G.inbox.find(x=>x.sub=="swing")||null'); if (it) { item = { it, seats: J(run, "G.ld.SH.seats"), n: +run("members('SH').length") }; sd0 = sd; }
   }

@@ -1,7 +1,9 @@
 "use strict";
 // The approval record holds the figure at the end of each quarter, as the player last saw it, so "since last quarter" on the Office page and the quarter report are the same number.
 const apClose=()=>{const A=G.apH;if(A&&A.length&&pwJob())A[A.length-1]=appr()};
-function tick(sim){apClose();const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")natSnap(G.camp);
+/* careers from before the year of the first win was stored: it is settled as the quarter opens, because somebody who leaves in the middle of a December quarter has not yet been credited with that year */
+function fwSettle(){for(const c of CHALL)for(const m of members(c))if(m&&!m.P&&m.id&&m.fw==null)m.fw=firstYr(m)}
+function tick(sim){fwSettle();apClose();const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")natSnap(G.camp);
  n.q++;if(G.off>=0){G.yrs+=.25;const hy=G.me.hy||(G.me.hy={});hy[G.off]=(hy[G.off]||0)+.25;tlServe()}distSync();if(n.q>=16&&G.ra==null&&typeof reappNews=="function")reappNews();if(n.q>=20&&G.rc==null&&typeof reappEV=="function")reappEV();svTick();wrTick();
  natStep(n);
  for(const id in S){const s=S[id];
@@ -47,7 +49,15 @@ function elect(yr){driftDist();const maj0=Object.fromEntries(CHALL.map(ch=>[ch,G
    // A governor or president is not on the ballot for the legislature but lives with the result: say what it changes for the office.
    else if((G.off==1&&(ch=="SH"||ch=="SS"))||(G.off==2&&(ch=="USH"||ch=="USS"))){const mine=G.me.p===L2.maj,pres=G.off==2,T=!pres&&G.ex&&G.ex.bud&&(G.ex.bud.st=="draft"||G.ex.bud.st=="talks")?(()=>{try{return bTally().ch[ch]}catch(e){return null}})():null,cf=ch=="USS"?" and confirms your nominees":"";
     post("exec",{key:"swing"+ch+yr,sub:"swing",t:`${PN2(L2.maj)} take control of the ${CHN[ch]}`,body:`The ${CHN[ch]} now has a ${L2.maj=="D"?"Democratic":"Republican"} majority under ${nmOf(L2.lead)}, ${L2.seats.D} Democrats to ${L2.seats.R} Republicans. ${mine?`Its leader is in your party, so your agenda has a friendlier floor.`:`${nmOf(L2.lead)} decides what reaches the floor${cf}, so your bills, ${pres?"budget request":"budget"} and appointments now depend on winning over that caucus.`}${T?` Your open budget draft stands at ${T.y} of ${T.y+T.n} Yeas there (${T.ok?"enough to pass":"short of a majority"}).`:""}`,why:"Chambers are reorganized after each election: new leaders, new committee chairs, and the leader's priorities set what reaches the floor.",opts:[{id:"go",l:"Open the Executive tab"}],tab:"Executive",dl:3,pri:4})}}}
+ nightChambers(yr,maj0,R);
  out.forEach(o=>news(o[0],o[1],o[2],undefined,o[3]))}
+// Election night says who holds the chambers the player works with. Without this a President's midterm showed a governor's race and never said what became of Congress.
+function nightChambers(yr,maj0,R){const fed=yr%2===0&&(G.off===2||G.off===4||G.off===5||G.off<0),PNs=p=>p=="D"?"Democrats":"Republicans",up=ch=>R[ch]&&!R[ch].none&&G.ld[ch]&&G.ld[ch].seats,L=(fed?["USH","USS"]:["SH","SS"]).filter(up);if(!L.length)return;
+ const one=ch=>{const l=G.ld[ch],o=l.maj=="D"?"R":"D",n=(R[ch].t.D-R[ch].t.R)*(l.maj=="D"?1:-1),was=maj0[ch];return`${l.seats[l.maj]===l.seats[o]?`The ${CHN[ch]} is tied, ${l.seats[o]} to ${l.seats[o]}, and ${PNs(l.maj)} lead it`:`${PNs(l.maj)} ${!was?"hold":was===l.maj?"keep":"take"} the ${CHN[ch]}, ${l.seats[l.maj]} to ${l.seats[o]}`} (${n?`${Math.abs(n)} ${n>0?"more":"fewer"} than before`:"no change"}).`};
+ const ex=G.off===1||G.off===2,both=fed?["USH","USS"]:["SH","SS"].filter(c=>G.ld[c]&&G.ld[c].seats),own=both.filter(c=>G.ld[c].maj===G.me.p).length;
+ const say=!ex||G.me.p==="I"?"":own===both.length?` Your party decides what comes to a vote${both.length>1?" in both chambers":""}.`:own?" You need the other party to pass a bill in one of the two chambers.":` The other party now decides what comes to a vote${both.length>1?" in both chambers":""}.`;
+ const h=fed?"The new Congress":"The new legislature",t=L.map(one).join(" ")+say;
+ if(G.en&&!G.en.none)G.en.chs={h,t};else if(ex||G.off===4||G.off===5)moment("chambers"+yr,"Election night "+yr,h,[...L.map(c=>[`${capFirst(CHN[c])}:`,one(c)]),say&&["What it means:",say.trim()]])}
 const ngDom=()=>({st:$("st").value,pt:$("pt").value,sd:$("sd").value,se:$("se").value,nm:$("nm").value,ix:+$("ix").value,bg:$("bg").value});
 function newGame(c){SVWARN=0;SVFAIL="";c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now()%99991);dfReset();
  const S={};RAW.split(",").forEach(a=>{const s=mk(a);S[s.id]=s});const h=S[st],N=SIZES[st][0];
@@ -165,7 +175,7 @@ function relinkNominees(){const P=G.pool||{};for(const n of (G.ex&&G.ex.nom)||[]
 function loadText(t){const oG=G,oR=R,oIX=IX,oDR=DR,back=m=>{G=oG;R=oR;IX=oIX;DR=oDR;msg=m;return false};DR=null;
  try{const x=parseSave(t);if(!x||typeof x!="object")throw 0;const m=migrate(x);if(m.err)return back(m.err);if(!saveCore(m.G))return back("That save is damaged; your current game is untouched.");
   G=m.G;R=m.R;IX=null;cashInit();if(!G.inst)initInst();if(!G.of)initOffice();campInit();exInit();ctInit();if(!G.sx)sxInit();
-  if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();relinkSeatCareer();relinkCrewStories();relinkNominees();whyFresh(G);dateCareer(true);seatDates();refreshDist(1);vOf();dt();appr();openI();MN.on=0;dfReset();SVWARN=0;SVFAIL="";return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
+  if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();if(!(x.v===SAVE_VER&&Array.isArray(x.sh)&&x.sh.length))relinkSeatCareer();/* a save with its own list of shared records was already joined exactly; guessing from equal copies would join records the running game keeps apart */relinkCrewStories();relinkNominees();if(typeof qrToldAll==="function")qrToldAll();whyFresh(G);dateCareer(true);seatDates();refreshDist(1);vOf();dt();appr();openI();MN.on=0;dfReset();SVWARN=0;SVFAIL="";return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
 // Long careers outgrow the browser's ~5 MB localStorage quota (a 35-year save is about 6 MB of JSON), so slots are stored
 // packed (src/pack.js) and read back transparently. Reads accept plain JSON too, so saves written before packing still load.
 const SAVE_PACK_AT=1500000; // below this a plain save is small enough that packing would only cost time
@@ -355,5 +365,5 @@ function intro(){const d=DR;if(!d||!d.P.length)return;const opts=introOpts(),ch=
   if(dup){const own=dup.sp.id==0&&!dup.req,where=dup.st=="committee"?"in committee":dup.st=="exec"?"on the executive's desk":dup.st=="conference"?"in conference":"in the floor queue";
    msg=own?`You already have “${dup.t}” moving through the ${CHN[ch]}: it is ${where}. Amend that bill, or wait for a decision before filing the same provisions again.`:`“${dup.t}” (bill ${dup.id}) already does exactly this in the ${CHN[ch]}: it is ${where}. Amend that bill, or wait for a decision before filing the same provisions again.`;return render()}}
  G.fl=(G.fl||0)+1;const h=G.S[G.home],ex=G.off==1||G.off==2,me=G.me,ld=G.ld[ch],sid=ex?(ld.maj==me.p?ld.lead:ld.min):0,
-  b=mkB(esc(d.title||autoTitle(d.txt||TXT))||"Custom Act",d.P,{id:sid,p:me.p},h,G.bid++);if(d.bad.length)b.drop=d.bad.map(x=>x.c);fileBill(b,ch,ex);if(DFID){G.drafts=(G.drafts||[]).filter(x=>x.id!=DFID);DFID=0}{const x=bx(bv(b,d.P));G.me.eff=G.me.eff||{};x.iss.forEach(k=>G.me.eff[k]=(G.me.eff[k]||0)+1)}DR=null;DRC=0;tab="Legislature";CHV=ch;
+  b=mkB(esc(d.title||autoTitle(d.txt||TXT))||"Custom Act",d.P,{id:sid,p:me.p},h,G.bid++);if(d.bad.length)b.drop=d.bad.map(x=>x.c);fileBill(b,ch,ex);sessWarn(b);if(DFID){G.drafts=(G.drafts||[]).filter(x=>x.id!=DFID);DFID=0}{const x=bx(bv(b,d.P));G.me.eff=G.me.eff||{};x.iss.forEach(k=>G.me.eff[k]=(G.me.eff[k]||0)+1)}DR=null;DRC=0;tab="Legislature";CHV=ch;
  if(ex){const C=cmte(ch,b.cm);msg=`${nmOf(sid)} filed your “${b.t}” in the ${CHN[ch]}. It goes first to the ${C.nm} Committee.`;const s=G.sx&&(G.sx.st||[]).find(s=>s.k==="pag"&&s.open&&s.d.res==="bill");if(s)sxLog(s,`You sent “${b.t}” to the ${CHN[ch]}.`)}render()}

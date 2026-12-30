@@ -5,6 +5,11 @@ const CHN={get SH(){return loHouse(typeof G=="undefined"||!G?"":G.home)},SS:"Sta
 // Real committees of Congress by what each handles (House Rule X, Senate Rule XXV; docs/research/legislative-procedure.md). The six ids are the game's; a state house keeps the plain names.
 const COMN={USH:{fin:"Ways and Means",lab:"Education and Workforce",edu:"Appropriations",hlt:"Energy and Commerce",inf:"Transportation and Infrastructure",hou:"Financial Services"},
  USS:{fin:"Finance",lab:"Agriculture, Nutrition, and Forestry",edu:"Appropriations",hlt:"Health, Education, Labor, and Pensions",inf:"Environment and Public Works",hou:"Banking, Housing, and Urban Affairs"}};
+/* Members on each committee. Congress: the 119th Congress's own numbers (Congressional Research Service, R40478 and RL34752, April 29, 2025). States: about 5 members and one more for every ten in the chamber, never over 26, and two fifths more on finance; fitted to the 2025-2026 rules of the Michigan, New York and Texas chambers. docs/research/committee-sizes.md */
+const CMSZ={USH:{fin:45,lab:37,edu:63,hlt:54,inf:67,hou:54},USS:{fin:27,lab:23,edu:29,hlt:23,inf:19,hou:24}};
+function cmSize(ch,id,n){const z=CMSZ[ch]&&CMSZ[ch][id]||Math.round(Math.min(26,5+n/10)*(id==="fin"?1.4:1));return Math.max(5,Math.min(z,Math.ceil(n/2)))}
+/* the larger party's seats: its share of the chamber, and always at least one more than half */
+function cmMaj(size,share){return Math.min(size-1,Math.max(Math.floor(size/2)+1,Math.round(size*share)))}
 const COMS=[["fin","Finance & Revenue"],["lab","Labor & Human Services"],["edu","Education"],["hlt","Health"],["inf","Infrastructure"],["hou","Housing"]],CAT2COM={edu:"edu",hlt:"hlt",inf:"inf",wel:"lab",hou:"hou"};
 // appropriations only: a line-item veto strikes spending items, never tax, credit or exemption provisions (Wisconsin's wider partial veto is a documented simplification)
 const APPR=["sp","program","grant","housing"];
@@ -98,17 +103,21 @@ function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[
  /* new games only (G.lsn, set by newGame): the two floor leaders never share a surname, which reads as a bug; saves made before keep their leaders */
  const mnm=(()=>{const a=pick1(mn);if(!G.lsn||!a||!lmem||sur(a)!=sur(lmem))return a;const sc=leadSc(M,mn),alt=M.filter(m=>m.p==mn&&sur(m)!=sur(lmem)&&!tk.has(sur(m))).sort((x,y)=>sc(y)-sc(x)||x.id-y.id)[0];return alt||a})();
  G.ld[ch]={maj,lead:ldr,min:(mnm||M[0]).id,seats:{D:cnt("D"),R:cnt("R")},q0:same?pv.q0:G.n.q,s0:same?pv.s0:+(cnt(maj)/M.length).toFixed(3),cq:pv?pv.cq:undefined};
- const size=Math.max(5,Math.ceil(M.length/3)),ms=cnt(maj)/M.length,mq=Math.min(size-1,Math.max(1,Math.round(size*ms))),pc=G.pcm||[];
+ const ms=cnt(maj)/M.length,pc=G.pcm||[];
  /* careers begun since 12-29 (G.ldx): the two leaders run no committee, as House Republican Conference Rule 2(d) says of the Speaker (docs/research/legislative-procedure.md); older careers keep their chairs */
  const gave=G.ldx&&ldr===0?(G.cm[ch]||[]).filter(C=>C.chair===0).map(C=>C.nm):[];
  const used={c:new Set(G.ldx?[ldr]:[]),r:new Set(G.ldx?[G.ld[ch].min]:[])};
  /* new games only (G.lsn): a new chair doesn't share a surname with a floor leader or another chair of the chamber, which reads as a bug; whoever holds a chair keeps it */
- const sit=new Set((G.cm[ch]||[]).flatMap(C=>[C.chair,C.rank])),fam=new Set(G.lsn?M.filter(m=>m.id==ldr||m.id==G.ld[ch].min||sit.has(m.id)).map(surOf):[]);G.cm[ch]=COMS.map(([id,nm],ci)=>{const aff=m=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)+(m.P&&pc.includes(id)?20:0)-2.5*(m.bot||0),
+ const sit=new Set((G.cm[ch]||[]).flatMap(C=>[C.chair,C.rank])),fam=new Set(G.lsn?M.filter(m=>m.id==ldr||m.id==G.ld[ch].min||sit.has(m.id)).map(surOf):[]);const aff0=(m,id,ci)=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)-2.5*(m.bot||0),
+  mine=M.find(m=>m.P),own=mine&&!pc.length?COMS.map(([id],ci)=>[id,aff0(mine,id,ci)]).sort((a,b)=>b[1]-a[1])[0][0]:""; /* a player who asked for nothing still gets the committee that suits them best: every member serves somewhere */
+ G.cm[ch]=COMS.map(([id,nm],ci)=>{const size=cmSize(ch,id,M.length),mq=cmMaj(size,ms),now=(G.cm[ch]||[]).find(C=>C.id===id),lead=now?[now.chair,now.rank]:[],aff=m=>aff0(m,id,ci)+(m.P&&(pc.includes(id)||own===id)?20:lead.includes(m.id)?10:0), /* whoever leads the committee stays on it */
    top=(p,n)=>M.filter(m=>m.p==p).sort((a,b)=>aff(b)-aff(a)||a.id-b.id).slice(0,n);
-  const a=top(maj,mq),b=top(mn,size-mq),sen=(l,u)=>{const s=l.slice().sort((x,y)=>y.yrs+.5*y.amb-x.yrs-.5*x.amb||x.id-y.id);return s.find(m=>!u.has(m.id)&&(!G.lsn||m.P||sit.has(m.id)||!fam.has(surOf(m))))||s.find(m=>!u.has(m.id))||s[0]};
-  const ch0=sen(a,used.c);if(ch0){used.c.add(ch0.id);fam.add(surOf(ch0))}const rk=sen(b,used.r);if(rk){used.r.add(rk.id);fam.add(surOf(rk))}
+  const a=top(maj,mq),b=top(mn,size-mq),sen=(l,u,p)=>{const s=l.slice().sort((x,y)=>y.yrs+.5*y.amb-x.yrs-.5*x.amb||x.id-y.id);return s.find(m=>!u.has(m.id)&&(!G.lsn||m.P||sit.has(m.id)||!fam.has(surOf(m))))||(G.lsn?swapIn(l,top(p,M.length).find(m=>!m.P&&!l.includes(m)&&!u.has(m.id)&&!fam.has(surOf(m)))):0)||s.find(m=>!u.has(m.id))||s[0]};
+  const ch0=sen(a,used.c,maj);if(ch0){used.c.add(ch0.id);fam.add(surOf(ch0))}const rk=sen(b,used.r,mn);if(rk){used.r.add(rk.id);fam.add(surOf(rk))}
   return{id,nm:cmName(id,ch),mem:a.concat(b).map(m=>m.id),chair:sxChairs(ch,id,a,(ch0||{}).id),rank:(rk||{}).id}});
  if(gave.length)digest(`You lead the ${CHN[ch]} now, so you gave up the chair of the ${andList(gave)} Committee${gave.length>1?"s":""}. A leader runs no committee.`)}
+/* a small committee where every surname clashes takes in one more member to lead it, in place of its last one */
+function swapIn(l,m){if(!m||!l.length||l[l.length-1].P)return null;l[l.length-1]=m;return m}
 const isIn=(ch,C,id)=>C.mem.includes(id);
 // ---- bills
 const bv=(b,P)=>({...b,p:P,i:bi(P),iz:bz(P),def:stat(h0(),P)/rev(h0())});
@@ -124,7 +133,8 @@ function fileBill(b,ch,req){b.org=b.ch=ch;b.lvl=FEDQ(ch)?"F":"S";b.st="committee
  const ld=G.ld[ch],C=cmte(ch,b.cm);b.fast=b.sp.id==C.chair||b.sp.id==ld.lead||req?1:0;
  log(b,ch,"intro",`Introduced in the ${CHN[ch]} by ${nmOf(b.sp.id)} (${b.sp.p})${req?`, at the request of the ${FEDQ(ch)?"President":"Governor"}`:""}; ${FEDQ(ch)?"referred":"read the first time (by title) and referred"} to the ${C.nm} Committee.`);G.bills.push(b);return b}
 // A bill that dies takes its open questions with it: a vote that will not be held, a hearing, a colleague's or a group's request about it. The card closes with the reason, and nobody holds the silence against the player.
-const BILLASK=i=>["vote","floor","hear","obj","grp"].includes(i.k)||i.k==="ask"&&i.sub==="trade";
+// Cards that only mean something while the bill is alive: a law on the books needs nobody to carry it, count it or talk its opponents round.
+const BILLASK=i=>["vote","floor","hear","obj","grp","carry","chair","vetow","lt"].includes(i.k)||i.k==="ask"&&["trade","gap","waver"].includes(i.sub)||i.k==="sto"&&/^(wh|lf|sgx)/.test(i.key||"");
 function deadCards(){for(const i of G.inbox)if(i.st==="open"&&i.bill&&BILLASK(i)&&!G.bills.some(b=>b.id==i.bill)){const b=G.done.find(b=>b.id==i.bill);if(!b)continue;i.st="done";i.res=b.st==="law"?`${b.t} is already law, so there is nothing left to answer.`:`${b.t} is no longer before the chamber, so ${i.k==="vote"||i.k==="floor"?"the vote will not be held":"there is nothing left to answer"}. ${b.why||""}`.trim();
  if(i.k==="vote")digest(`The vote on ${b.t} will not be held. ${b.why||""}`.trim(),b.id)}}
 function kill(b,ch,why){if(b.cred&&typeof mfDead=="function")mfDead(b);b.st="dead";b.why=why;b.end=G.n.q;log(b,ch,"dead",why);if(b.cos)wrFail(b);if(b.sp.id&&!b.req&&!/lost its sponsor/.test(why))learnFrom(b);if(b.sp.id==0)news(`${b.t} dies in the ${CHN[ch]}`,why);
@@ -186,6 +196,8 @@ function relUpdate(M,b,yes){const hist=dlHistory(M,b);if(b.sp.id===0&&b.cmt)for(
 // ---- committee
 // A press buys a session of urgency, not permanent immunity: work the bill, its chair, or the public in the last two quarters
 // and the leader and committee chair treat it as live. Older saves that only carry the old flag keep it until they are worked.
+// The card says the leader knows you want a vote while the bill still has momentum, so momentum counts like a recent push.
+const keenOK=b=>pressOK(b)||(b.att||0)>=.3;
 const pressOK=b=>b.pq!=null?G.n.q-b.pq<=2:!!b.pressed;
 // A bill that passed one chamber needs a member of the other chamber to manage it. The best-placed supporter (a committee
 // member with seniority) takes it on, and their standing with the chair is what gets a hostile committee to hold a hearing.
@@ -258,6 +270,7 @@ function stepCommittee(b){const ch=b.ch;if(!who((cmte(ch,b.cm)||{}).chair))organ
     if(mine&&b.hs==1&&typeof chairNote=="function")chairNote(b,chair,C);
     if(b.hs==1||b.hs%4==0)log(b,ch,"hearing",`Chair ${chair.nm} (${chair.p}) declined to schedule a hearing${b.sp.p!=chair.p?" on an opposing party’s bill":""}; the bill is stalled in the ${C.nm} Committee.${mine?" Meet the chair or build support among committee members to change that.":""}`);return}
    if(mine&&!waive&&!b.fast&&(b.att||0)<.3&&chair.rel<25&&!pressOK(b)){b.ix=(b.ix||0)+1;if(b.ix==1&&typeof idleNote=="function")idleNote(b,chair,C);if(b.ix==1||b.ix%3==0)log(b,ch,"idle",`No momentum: you have not pressed this bill lately, so Chair ${chair.nm} has other priorities. Talk to the chair or committee members to get it scheduled.`);return}
+   if(mine&&!waive&&!b.fast&&lastQ(b)){if(!b.lt){b.lt=1;log(b,ch,"hearing",`Chair ${chair.nm} has no room for a hearing before the ${sessName(b)} ends. The bill dies with it and can be filed again.`)}return}
    if(mine&&!waive&&!b.fast){b.hd=G.n.q+1;log(b,ch,"hearing",`Chair ${chair.nm} set a hearing for next quarter (${qlab(b.hd)}). You can choose the witnesses.`);
     post("hear",{key:"h"+b.id,bill:b.id,t:`Hearing on your ${b.t}`,body:`${["Chair "+chair.nm+" ("+chair.p+") will hold the hearing next quarter","The hearing is set: "+chair.nm+" ("+chair.p+") scheduled it for next quarter",chair.nm+" ("+chair.p+") has put the hearing on the committee's calendar for next quarter"][Math.floor(hn(b.id,3)*3)%3]}. You may invite up to three witnesses; the chair adds one of their own.`,why:"Testimony moves members. A witness backed by the state’s own projections can win votes; an overstated claim can backfire.",dl:1,opts:[{id:"go",l:"Choose witnesses"},{id:"staff",l:"Let staff choose"}],pri:2});return}}
   b.hn=1;b.hnq=G.n.q;holdHearing(b,b.ver[ch]||b.p,C,M,chair,waive);if(!b.fast&&!waive&&!easyMark(b,ch,M))return}
@@ -300,13 +313,15 @@ function myPledge(b){const d=(G.dl||[]).find(x=>x.st=="open"&&x.by=="me"&&x.bill
 // consent calendar even for a minority-party sponsor (docs/research/first-bill-pace.md). Nays leaning against it must be at most a tenth of the chamber.
 function consentOK(b,ch){const w=whipN(b,ch),tot=w.tot||members(ch).length;return tot>0&&w.n<=Math.floor(tot*.1)&&w.y>=Math.ceil(tot*.8)}
 function easyBill(b,ch){const ld=G.ld[ch],oc={SH:"SS",SS:"SH",USH:"USS",USS:"USH"}[ch],lo=oc&&G.ld[oc];return !!(b.sp.id==0&&!b.req&&ld&&lo&&(b.p||[]).length<=2&&pressOK(b)&&!G.done.some(x=>x.sp.id==0&&!x.req&&x.st=="law")&&((b.sp.p==ld.maj&&b.sp.p==lo.maj)||consentOK(b,ch)))}
-function easyMark(b,ch,M){return easyBill(b,ch)&&yesN(M,b,b.ver[ch]||b.p)>=Math.ceil(M.length*.6)}
-function easyFloor(b,ch){if(!easyBill(b,ch))return false;const w=whipN(b,ch);return w.y>=Math.ceil((w.tot||members(ch).length)*.6)}
+// Any bill of the player's with momentum gets the same, when the committee is behind it: before, a bill 24 of 25 members backed waited three months between its hearing and its markup (docs/research/bill-pace.md).
+function easyMark(b,ch,M){const mine=b.sp.id==0&&!b.req,y=yesN(M,b,b.ver[ch]||b.p)/(M.length||1);return y>=.6&&(easyBill(b,ch)||mine&&keenOK(b))||mine&&y>=.9/* nobody objects: it needs no push */}
+// In the second chamber a count nobody can upset needs no quarter of notice.
+function easyFloor(b,ch){const w=whipN(b,ch);if(b.sp.id==0&&!b.req&&b.org!==ch&&b.pass&&b.pass[b.org]&&keenOK(b)&&safeFloorCount(w))return true;if(!easyBill(b,ch))return false;return w.y>=Math.ceil((w.tot||members(ch).length)*.6)}
 // Leaders pull a scheduled vote when they lack the votes, not because the sponsor went quiet (Roll Call, July 31, 2013; docs/research/legislative-procedure.md). A date already given holds while the firm Yeas are enough.
 // A majority holds a date. A reminder is still useful until opposition is negligible.
 const safeFloorCount=w=>w.yf>=w.need*1.3&&w.nf<=w.tot*.1;
 function datedSafe(b,ch){if(!b.fv||b.fv!==G.n.q)return false;const w=whipN(b,ch);return w.yf>=w.need}
-function schedule(ch){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch);if(!cal.length)return;const ld=G.ld[ch],L=who(ld.lead),M=members(ch),maj=M.filter(m=>m.p==ld.maj),out=[];
+function schedule(ch,only){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch&&(!only||only.includes(b)));if(!cal.length)return;const ld=G.ld[ch],L=who(ld.lead),M=members(ch),maj=M.filter(m=>m.p==ld.maj),out=[];
  for(const b of cal){const bb=bv(b,b.ver[ch]||b.p);let yes=0,majorityYes=0;
   // Vote strength is deterministic and does not change between these counts.
   // Count the entire chamber and its majority caucus in the same traversal.
@@ -323,10 +338,10 @@ function schedule(ch){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch);if
   // The player's own bill keeps its date too while the votes are in hand (datedSafe). If the count is short and nobody is pressing, the leader pulls it, as its card warns.
   if(b.fv&&b.fv===G.n.q&&a!==0&&(!mine||datedSafe(b,ch))){out.push([1e6,b]);continue}
   if(disch&&!ok)b.disch=1;if(ok||disch)out.push([given?2e6:disch&&!ok?9:(ym+lv+(b.req?.4:0)+(b.sp.id==ld.lead?.3:0)),b])}
- out.sort((a,b)=>b[0]-a[0]||a[1].id-b[1].id).slice(0,Math.max(SLOTS[ch],out.filter(x=>x[0]===2e6).length)).forEach(x=>{const b=x[1]; /* a date a leader gave is kept however full the quarter is */
-  const w0=b.sp.id!=0&&pch()==ch&&!b.fv&&!b.disch?whipN(b,ch):null,contested=w0&&w0.y>=w0.tot*.38&&w0.y<=w0.tot*.62&&G.inbox.filter(i=>i.k=="vote"&&i.st=="open").length<2;
+ out.sort((a,b)=>b[0]-a[0]||a[1].id-b[1].id).slice(0,Math.max(SLOTS[ch]-(only?G.fused&&G.fused[ch]||0:0),out.filter(x=>x[0]===2e6).length)).forEach(x=>{const b=x[1]; /* a date a leader gave is kept however full the quarter is */
+  const w0=b.sp.id!=0&&pch()==ch&&!b.fv&&!b.disch&&!lastQ(b)?whipN(b,ch):null,contested=w0&&w0.y>=w0.tot*.38&&w0.y<=w0.tot*.62&&G.inbox.filter(i=>i.k=="vote"&&i.st=="open").length<2;
   if(contested){const lk=voteLook(b,ch,w0),own=V(G.me,bv(b,b.ver[ch]||b.p));b.fv=G.n.q+1;log(b,ch,"calendar",`${lk.k=="close"?"A close floor vote":"A floor vote"} is set for next quarter (${w0.yf} Yea, ${w0.nf} Nay, ${w0.u} undecided).`);post("vote",{key:"v"+b.id,bill:b.id,ch,t:`${lk.k=="close"?"Close vote":"Floor vote"} next quarter: ${b.t}`,cnt:[w0.yf,w0.nf,w0.u,w0.need],body:`${lk.t} ${nmOf(b.sp.id)} (${b.sp.p}) sponsors it: ${(b.ver[ch]||b.p).map(p=>D(p,h0(),b.lvl=="F")).join("; ")}. ${myPledge(b)?myPledge(b)+" ":""}${voteMind(b,ch)}Your own instinct is ${own>0?"to vote Yea":"to vote Nay"}. ${isFedCh(ch)?"A Present vote helps neither side.":"A Present vote counts like a Nay."}`,why:"",dl:1,opts:[{id:"y",l:"Vote Yea"},{id:"n",l:"Vote Nay"},{id:"p",l:"Vote Present"},{id:"auto",l:"Follow your instincts"}],pri:3});return}
-  if(b.sp.id==0&&!b.req&&!b.fv&&!b.disch&&easyFloor(b,ch)){const w=whipN(b,ch);b.fv=G.n.q;log(b,ch,"calendar",`The leader called the bill up at once; nobody was organizing against it. Current count: ${w.yf} Yea, ${w.nf} Nay (${w.u} undecided; ${w.need} needed).`);b.sched=1;return}
+  if(b.sp.id==0&&!b.req&&!b.fv&&!b.disch&&(lastQ(b)||easyFloor(b,ch))){const w=whipN(b,ch);b.fv=G.n.q;log(b,ch,"calendar",`The leader called the bill up at once; ${lastQ(b)?`the ${sessName(b)} is ending and there is no later date`:"nobody was organizing against it"}. Current count: ${w.yf} Yea, ${w.nf} Nay (${w.u} undecided; ${w.need} needed).`);b.sched=1;return}
   if(b.sp.id==0&&!b.req&&!b.fv&&!b.disch){b.fv=G.n.q+1;const w=whipN(b,ch);log(b,ch,"calendar",`The leader set a floor vote for next quarter. Current count: ${w.yf} Yea, ${w.nf} Nay (${w.u} undecided; ${w.need} needed).`);
    post("floor",{key:"fl"+b.id,bill:b.id,t:`Floor vote next quarter: ${b.t}`,body:`${["The leader has put your bill on the calendar","The chamber votes next quarter","The calendar is set for a floor vote"][Math.floor(hn(b.id,5)*3)%3]}: ${w.yf} Yea, ${w.nf} Nay, ${w.u} undecided; ${w.need} needed. Use the quarter to win the undecided or fix objections; a leader pulls a vote that looks short if nobody is pressing for the bill.`,/* a count nobody can upset asks nothing of the player: it is news, not a decision */nt:safeFloorCount(w)?1:0,res:`The vote is next quarter and the count is safe: ${w.yf} Yea, ${w.nf} Nay (${w.need} needed).`,why:"This is your last chance to change the outcome: the vote happens when you advance time.",dl:1,opts:[{id:"go",l:"Whip the vote"},{id:"ok",l:"Let it ride"}],pri:3});return}
   schedWhy(b,ch,L,ld);b.sched=1})}
@@ -339,7 +354,7 @@ function chamberVote(b,ch,P,kind,need){const M=members(ch),bb=bv(b,P),yes=ballot
  const rc={q:dt(),ch,kind,y,n,p,nv,t:ts(t)};b.rc.push(rc);b.rcl={ch,kind,y:[...L.y],n:[...L.n],p:[...L.p],nv:[...L.nv]};if(b.rc.length>12)b.rc.shift();return{yes,y,n,p,nv,t,M,rc}}
 // House floor paths (CRS 98-314, House Practice): broadly supported bills move under suspension of the rules (40 minutes, no amendments, two thirds of those voting); the rest need a special rule from the Rules Committee and then a majority
 const suspOK=r=>quorum(r)&&r.y+r.n>0&&r.y*3>=(r.y+r.n)*2,fpath=b=>b.ch=="USH"&&!b.disch?(b.sc&&b.sc.all>=.7&&!b.susp?"susp":"rule"):null;
-function floor(b){const ch=b.ch,V=b.ver[ch]||b.p,ld=G.ld[ch],path=fpath(b);b.sched=0;const r=chamberVote(b,ch,V,path=="susp"?"suspension":"passage"),tie=path=="susp"?false:vpTie(ch,r,b)&&vpYea(b,bv(b,V)),pass=path=="susp"?suspOK(r):carried(ch,r)||tie;
+function floor(b){const ch=b.ch;if(G.fused)G.fused[ch]=(G.fused[ch]||0)+1;const V=b.ver[ch]||b.p,ld=G.ld[ch],path=fpath(b);b.sched=0;const r=chamberVote(b,ch,V,path=="susp"?"suspension":"passage"),tie=path=="susp"?false:vpTie(ch,r,b)&&vpYea(b,bv(b,V)),pass=path=="susp"?suspOK(r):carried(ch,r)||tie;
  if(path=="susp"&&!pass){b.susp=1;relUpdate(r.M,b,r.yes);log(b,ch,"calendar",`Failed under suspension of the rules: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}); two thirds of those voting were needed. The bill returns to the calendar and may come up again under a special rule from the Rules Committee, which needs only a majority.`);b.st="calendar";return}
  if(ch=="USS"&&r.y<60&&!b.clo){const nays=r.M.filter(m=>m.v===0),np=nays.filter(m=>m.p=="D").length*2>=nays.length?"D":"R";
   {
@@ -536,7 +551,11 @@ function execStep(b){const f=b.lvl=="F",x=exOf(b),P=b.fin,bb=bv(b,P),mine=G.off=
  if(ovr){log(b,b.ch,"override",`Veto overridden: ${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")} (${ovLab(cs[0])} needed in each chamber).`);lawOf(b,true)}
  else{kill(b,b.ch,`Veto sustained: override failed (${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber).`);news(`${b.t} vetoed`,`${f?"President":"Governor"} ${mine?G.me.nm:x.nm} returned it unsigned. ${b.why}`,undefined,mine?G.me:x,vetoFacts(b,f,mine?G.me:x,rs,cs))}
  if(mine||(b.sp.id==0&&!b.req))deskMoment(b,"veto",f,x,ovr,rs,cs)}
-function lawOf(b,ov){if(b.cos)wrLaw(b);const f=b.lvl=="F",P=b.fin,bill={...b,p:P};if(b.sp.id==0&&!b.req||b.req){/* the player's own bill, or the legislative request of the player as Governor or President (sponsored by a legislative ally): both are the player's accomplishment */const x=bx(bv(b,P)),h=h0(),xr=!!b.req,spn=xr?nmOf(b.sp.id):"";G.trk=(G.trk||0)+1.5;(G.me.acc=G.me.acc||[]).push({q:G.n.q,t:b.t,iss:[...x.iss],ch:b.ch,...(xr?{ex:1,by:spn}:{})});const vm=voterMoodOf(P,f),vs1=voterSay(vm),bt=broadTax(P);pub("law",vm.w,(xr?`Your administration’s ${b.t} became law`:`Your ${b.t} became law`)+(vs1?": "+vs1:""));if((G.plat||[]).some(k=>x.iss.has(k)))pub("platform",1.2,`Your ${b.t} delivered on a platform promise`);if(bt>1)pub("tax",-Math.min(5,.9*(bt-1)),`Your ${b.t} raised taxes`);G.snap.push({q:G.n.q,t:b.t,iss:[...x.iss],u:h.u,pov:h.pov,h:h.h,nu:G.n.u,id:b.id,gs:grpLaw(x,xr),ie:f?null:indNow(),fi:f?null:fiNow(),hq:f?null:hhNow(),vy:((b.rcl&&b.rcl.y)||[]).filter(id=>id).slice(0,120),pt:f?null:trSlope(),o0:f?null:othersAvg(),bv:f?null:lgVals()});const first=!G.ms.some(x=>x.k=="law1");milestone("law1",xr?`Your first legislative request became law: ${b.t}`:`Your first bill became law: ${b.t}`);{const rcs=passVotes(b),allies=((b.rcl&&b.rcl.y)||[]).map(id=>who(id)).filter(m=>m&&!m.P&&m.rel>=5).slice(0,3).map(m=>m.nm),plat=[...x.iss].filter(k=>(G.plat||[]).includes(k)).map(k=>CATS[k]||k);
+// A new law hardly moves what the country thinks of a President: Gallup had Obama at 48% before the Affordable Care Act and 49% after, Biden at 42% and 43% around the
+// infrastructure law, Clinton at 44% and 47% around the 1993 budget (docs/research/presidential-approval.md). So a law counts a quarter as much as it does for a governor or a
+// member, before the doubling of all of a President's news (PRESW, office.js): an ordinary popular law is worth about 1.5 points, not 6.
+const PRESLAW=.25;
+function lawOf(b,ov){if(b.cos)wrLaw(b);const f=b.lvl=="F",P=b.fin,bill={...b,p:P};if(b.sp.id==0&&!b.req||b.req){/* the player's own bill, or the legislative request of the player as Governor or President (sponsored by a legislative ally): both are the player's accomplishment */const x=bx(bv(b,P)),h=h0(),xr=!!b.req,spn=xr?nmOf(b.sp.id):"";G.trk=(G.trk||0)+1.5;(G.me.acc=G.me.acc||[]).push({q:G.n.q,t:b.t,iss:[...x.iss],ch:b.ch,...(xr?{ex:1,by:spn}:{})});const vm=voterMoodOf(P,f),vs1=voterSay(vm),bt=broadTax(P);const lw=G.off===2?PRESLAW:1;pub("law",+(vm.w*lw).toFixed(2),(xr?`Your administration’s ${b.t} became law`:`Your ${b.t} became law`)+(vs1?": "+vs1:""));if((G.plat||[]).some(k=>x.iss.has(k)))pub("platform",+(1.2*lw).toFixed(2),`Your ${b.t} delivered on a platform promise`);if(bt>1)pub("tax",-Math.min(5,.9*(bt-1)),`Your ${b.t} raised taxes`);G.snap.push({q:G.n.q,t:b.t,iss:[...x.iss],u:h.u,pov:h.pov,h:h.h,nu:G.n.u,id:b.id,gs:grpLaw(x,xr),ie:f?null:indNow(),fi:f?null:fiNow(),hq:f?null:hhNow(),vy:((b.rcl&&b.rcl.y)||[]).filter(id=>id).slice(0,120),pt:f?null:trSlope(),o0:f?null:othersAvg(),bv:f?null:lgVals()});const first=!G.ms.some(x=>x.k=="law1");milestone("law1",xr?`Your first legislative request became law: ${b.t}`:`Your first bill became law: ${b.t}`);{const rcs=passVotes(b),allies=((b.rcl&&b.rcl.y)||[]).map(id=>who(id)).filter(m=>m&&!m.P&&m.rel>=5).slice(0,3).map(m=>m.nm),plat=[...x.iss].filter(k=>(G.plat||[]).includes(k)).map(k=>CATS[k]||k);
  moment("law"+b.id,first?"Your first law":ov?"Law over a veto":b.unsg==1?"Law without your signature":"Signed into law",b.t,[...(xr?[["Whose agenda:",`You asked for it as ${f?"President":"Governor"}; ${spn} carried it through the ${CHN[b.ch]} as sponsor. It counts as your accomplishment and as theirs.`]]:[]),["What it does:",provSent(P,f)],(()=>{const o=provSig(b.p),n=provSig(P);return o==n?null:[b.t0?"Its main point is gone:":"Changed from your draft:",b.t0?`you filed the “${b.t0}” to ${b.gl}. That was taken out before it passed.`:`the final text differs from what you introduced (${P.map(p=>D(p,h0(),f)).slice(0,3).join("; ")}). Check the Laws tab before assuming it does what you intended.`]})(),["What voters think:",vs1?capF(vs1)+".":"Most have no strong view of it yet, but they give you credit for getting something done."],rcs?["The vote:",rcs+(ov?" (veto overridden)":"")+"."]:null,["The road:",`${Math.max(1,G.n.q-(b.qn??G.n.q))} quarter${Math.max(1,G.n.q-(b.qn??G.n.q))==1?"":"s"} from filing to ${ov||b.unsg==1?"law":"signature"}${b.am?`, with ${b.am} amendment${b.am==1?"":"s"} along the way`:""}.${b.unsg==1?" You neither signed nor vetoed it before the deadline, so it became law without your signature.":""}`],typeof fbRow=="function"?fbRow(b):null,allies.length?["Who carried it with you:",allies.join(", ")+" will remember."]:null,plat.length?["A promise kept:",`You pledged action on ${plat.join(" and ")}. Voters will notice.`]:null,["What next:","Watch the Economy and Laws tabs: effects phase in as provisions take effect, and a court challenge is possible."]])}((b.rcl&&b.rcl.y)||[]).forEach(id=>{const m=who(id);if(m&&!m.P)remember(m,"help",3,`stood with you to pass ${b.t}`,b.id)})}
  if(ov&&b.sp.id==0)milestone("ovr",`Congress or the legislature overrode a veto on ${b.t}`);b.st="law";b.why=`Became law${ov?" over a veto":b.unsg==1?" without a signature":""}.`;
  log(b,b.ch,"law",ov?`Became law over the ${f?"President":"Governor"}’s veto.`:b.unsg==1?`Became law without the ${f?"President":"Governor"}’s signature.`:`Signed into law by the ${f?"President":"Governor"}.`);
@@ -573,14 +592,17 @@ function sessCfg(b){if(b.lvl=="F")return[8,0];const s=G.home;if(CARRY.has(s))ret
 // quarters until this bill's session ends (1 = this is the last quarter it can pass in); older saves without a filing quarter keep the nine-quarter rule
 function sessLeft(b){if(b.qn==null)return Math.max(1,9-(b.age||0));const[len,off]=sessCfg(b),q=G.n.q,end=x=>(Math.floor((x-off)/len)+1)*len+off;
  // the same rule sessEnded applies: a bill that moved in the last quarter outlives the boundary, and is lost once it has sat for two quarters
- if(sessEnded(b))return end(q)-q;return Math.max(1,Math.max(end(b.qn),(b.lm==null?b.qn:b.lm)+2,sessHd(b)?b.hd+1:0)-q)}
+ if(sessEnded(b))return end(q)-q;if(len==8)return end(b.qn)-q;return Math.max(1,Math.max(end(b.qn),(b.lm==null?b.qn:b.lm)+2,sessHd(b)?b.hd+1:0)-q)}
 // The last chance to say it: what a bill filed now has left of the session, for the final check before filing. Empty while more than two quarters remain.
-function sessLate(lvl){const[len,off]=sessCfg({lvl}),q=G.n.q,E=(Math.floor((q-off)/len)+1)*len+off,L=sessLeft({lvl,qn:q});return E-q>2?"":`This ${lvl=="F"?"Congress":"legislative session"} ends when ${qlab(E)} begins. A bill with no hearing set before ${qlab(q+L)} dies and must be filed again. Filed in ${qlab(E)}, it would have ${len===8?"two full years":"a full year"}.`}
-// A real floor schedule takes weeks, a game quarter takes a season, and bills move one stage per quarter. So the end-of-session rush is modelled directly: a bill that
-// advanced a stage in the last quarter is carried across the boundary (leaders finish what is moving); one that has sat for two quarters dies with the session.
-// Only bills that never reached a hearing are cut by the session clock: a strict clock on every stage cut laws from about 16% to 2% of bills in 12 scripted careers.
+function sessLate(lvl){const[len,off]=sessCfg({lvl}),q=G.n.q,E=(Math.floor((q-off)/len)+1)*len+off,L=sessLeft({lvl,qn:q});if(len==8&&E-q<=4)return`This ${lvl=="F"?"Congress":"legislature"} ends when ${qlab(E)} begins, and every bill that is not yet law dies then. A bill needs about a year to pass both chambers. Filed in ${qlab(E)}, it would have two full years.`;return E-q>2?"":`This ${lvl=="F"?"Congress":"legislative session"} ends when ${qlab(E)} begins. A bill with no hearing set before ${qlab(q+L)} dies and must be filed again. Filed in ${qlab(E)}, it would have ${len===8?"two full years":"a full year"}.`}
+// A two-year legislature (Congress, the carry-over states and the four that meet every second year) ends every bill that is not yet law. A session of one year is four quarters, too short for a game that moves a bill
+// one or two stages a quarter, so there only a bill that never had a hearing and has sat for two quarters dies. Pace, sources and measurements: docs/research/bill-pace.md.
 /* a hearing already set is kept: nobody is told to pick witnesses for a hearing the clock then cancels */const sessHd=b=>b.hd&&!b.hn&&b.hd>=G.n.q;
-function sessEnded(b){if(b.qn==null||sessHd(b))return false;const[len,off]=sessCfg(b);if(Math.floor((b.qn-off)/len)>=Math.floor((G.n.q-off)/len))return false;return G.n.q-(b.lm==null?b.qn:b.lm)>=2}
+function sessEnded(b){if(b.qn==null)return false;const[len,off]=sessCfg(b);if(Math.floor((b.qn-off)/len)>=Math.floor((G.n.q-off)/len))return false;if(len==8)return true;if(sessHd(b))return false;return G.n.q-(b.lm==null?b.qn:b.lm)>=2}
+// The last year of a two-year legislature: say when the clock stops, and what is still ahead of the bill.
+function sessNote(b){if(b.qn==null||sessCfg(b)[0]!=8||!["committee","calendar","conference"].includes(b.st))return"";const n=sessLeft(b);if(n>4)return"";const o=oth(b.org),f=b.lvl=="F";
+ const todo=n>1&&b.st!="conference"&&b.ch==b.org&&o&&members(o).length?` The ${CHN[o]} still has to act, and a bill people press for moves sooner.`:"";
+ return`${n==1?"This is the last quarter":`${n} quarters are left`}: ${f?"this Congress":"the legislature"} ends when ${qlab(G.n.q+n)} begins, and a bill that is not law by then starts again.${todo}`}
 function sessMark(b){const k=b.ch+"|"+b.st+"|"+Object.keys(b.pass||{}).length+"|"+(b.sched?1:0);if(b.ps==null){b.ps=k;return}if(b.ps!==k){b.ps=k;b.lm=G.n.q}}
 const sessName=b=>b.lvl=="F"?"Congress":"legislative session";
 // quarters until the bill dies if nothing changes: the session end for a bill that never got a hearing, the nine-quarter ceiling otherwise
@@ -588,17 +610,41 @@ const sessName=b=>b.lvl=="F"?"Congress":"legislative session";
 // A bill with its hearing still ahead, or heard this very quarter, is moving; it is looked at again next quarter.
 function dyingCheck(b){if(b.sp.id!=0||b.req||b.st!="committee"||b.dn||!(b.age>=2)||dieIn(b)>3||typeof dyingNote!="function")return;
  if(b.hn?b.hnq===G.n.q:b.hd)return;const C=cmte(b.ch,b.cm);dyingNote(b,who(C.chair),C)}
-const dieIn=b=>b.hn?Math.max(1,9-(b.age||0)):Math.min(sessLeft(b),Math.max(1,9-(b.age||0)));
+const dieIn=b=>b.hn&&(b.qn==null||sessCfg(b)[0]!=8)?Math.max(1,9-(b.age||0)):Math.min(sessLeft(b),Math.max(1,9-(b.age||0)));
+// how long a bill waiting for the floor has: nine quarters on the calendar, or the end of a two-year legislature if that is sooner
+const floorLeft=b=>Math.min(b.qn!=null&&sessCfg(b)[0]==8?sessLeft(b):9,Math.max(1,9-(b.cal||0)));
+// the same answer in every letter: "in about 5 quarters", "in 2 quarters, when the legislature ends" or "when this quarter ends"
+const dieSay=(b,n)=>{const two=sessCfg(b)[0]==8,end=b.qn!=null&&sessLeft(b)<=n&&(two||b.st=="committee"&&!b.hn),X=b.lvl=="F"?"this Congress":two?"the legislature":"the legislative session";return n<=1?`when this quarter ends${end?`, because ${X} ends too`:""}`:end?`in ${n} quarters, when ${X} ends`:`in about ${n} quarters`};
+// One letter for each of the player's own bills that is still open in the last two quarters of a two-year legislature, wherever it stands. A card that already gives the date is not said twice.
+function sessWarn(b){if(b.sp.id!==0||b.req||b.sw||b.qn==null||sessCfg(b)[0]!=8||!["committee","calendar","conference"].includes(b.st))return null;const n=sessLeft(b);if(n>2||n==2&&(G.inbox||[]).some(i=>i.bill===b.id&&i.st=="open"&&/^(ch|ci|cx|cc|fs)\d/.test(i.key||"")))return null;b.sw=1;
+ const c=CHN[b.ch],C=cmte(b.ch,b.cm),L=b.st=="committee"?who(C&&C.chair):b.st=="calendar"?who((G.ld[b.ch]||{}).lead):null,m=L&&!L.P?L:null,X=b.lvl=="F"?"This Congress":"The legislature",o=oth(b.org),
+  at=b.st=="conference"?"The two chambers have not settled their versions.":b.st=="calendar"?`It is waiting for a floor vote in the ${c}.`:`It is in the ${(C||{nm:"committee"}).nm} Committee of the ${c}${b.hn?"":b.hd?`, and its hearing is set for ${qlab(b.hd)}`:" and has had no hearing"}.`,two=b.st!="conference"&&b.ch==b.org&&o&&members(o).length?` The ${CHN[o]} has not acted on it either.`:"";
+ return post("chair",{key:"sw"+b.id,sub:"sesswarn",tag:"Your bill",...(m?{mid:m.id}:{}),bill:b.id,ch:b.ch,pri:2,dl:1,t:n==1?`“${b.t}” dies when this quarter ends`:`“${b.t}” has two quarters left`,
+  body:`${at}${two} ${X} ends when ${qlab(G.n.q+n)} begins, and every bill that is not yet law dies then. ${n==1?`Nothing more can happen to it before that. You can file it again in ${qlab(G.n.q+1)}, with two full years ahead of it.`:"What still has to happen must happen when this quarter ends."}`,
+  why:n==1?"A bill that dies this way is not a defeat: most bills in a legislature end like this, and the strong ones come back.":"In the last weeks leaders take up the bills people press for, first of all those that one chamber has already passed.",opts:[...(m&&n>1?[{id:"talk",l:`Meet ${m.nm}`}]:[]),{id:"ok",l:"Noted"}]})}
 // A hearing and the committee vote can fall in one quarter. The card that says "markup is next" is then about something already settled.
 function objPast(b){if(b.st=="committee"||b.sp.id!==0)return;for(const i of G.inbox||[])if(i.st==="open"&&i.key==="obj"+b.id){i.st="expired";i.end=G.n.q;i.res=b.st=="calendar"?"The committee has already reported the bill.":"The committee has already voted."}}
-function procTick(){G.slots={};G.cv=null; /* a meeting belongs to the quarter it was held in */
+// ---- how fast a bill moves (docs/research/bill-pace.md). A quarter is thirteen weeks: a bill the committee has just reported reaches the floor the same quarter when the leader wants it and there is floor time left (a bill of the player's only if they have pressed it; a bill a player President or governor asked for keeps its quarter on the calendar, because that is when they can count votes and lobby), and an executive
+// who is not the player acts on a bill as soon as it arrives. A close vote the player casts still gets its quarter of notice, and so does a veto of the player's own bill.
+function procSame(){for(let k=0;k<2;k++){
+  // The last quarter of a two-year legislature is a rush: a bill one chamber has passed can clear its remaining stages at once (Congress passed 44% to 61% of its laws in the last two months of recent terms).
+  for(const b of [...G.bills])if(lastQ(b)){if(b.st=="conference")conference(b);else if(b.st=="committee"&&b.pass[b.org]&&b.ch!=b.org)stepCommittee(b)}
+const L=G.bills.filter(b=>b.st=="calendar"&&!b.cal&&!b.fv&&!b.sched&&(b.req?lastQ(b):b.sp.id!=0||keenOK(b)||lastQ(b)));if(!L.length)continue;CHALL.forEach(ch=>schedule(ch,L));for(const b of L)if(b.st=="calendar"&&b.sched)floor(b)}
+ for(const b of [...G.bills])if(b.st=="exec"&&G.off!=(b.lvl=="F"?2:1)&&(b.sp.id!=0||b.req||!vetoes(exOf(b),b,bv(b,b.fin))))execStep(b)}
+// The end of a two-year legislature ends every bill that is not on the executive's desk. A one-year session is only four quarters here, so it ends the bills that were never heard.
+const sessOver=b=>b.st!="exec"&&sessEnded(b)&&(sessCfg(b)[0]==8||b.st=="committee"&&!b.hn);
+// the last quarter of the two-year legislature the bill was filed in
+function lastQ(b){if(b.qn==null)return false;const[len,off]=sessCfg(b);return len==8&&((G.n.q-off)%len+len)%len==len-1}
+const sessWhere=b=>{const c=CHN[b.ch];return b.st=="conference"?"the two chambers had not settled their versions":b.st=="calendar"?`it was waiting for a floor vote in the ${c}`:`it was in the ${(cmte(b.ch,b.cm)||{nm:"committee"}).nm} Committee of the ${c}${b.hn?"":" without a hearing"}`};
+function procTick(){G.slots={};G.fused={};G.cv=null; /* a meeting belongs to the quarter it was held in */
  // the floor managers work their chambers before the leaders count: a commitment won here is in the tally the leader reads
  for(const b of G.bills)if(b.st=="calendar"&&b.carry)carryWhip(b,b.ch);
  dischargeStep();
- CHALL.forEach(schedule);
- for(const b of [...G.bills]){sessMark(b);if(b.st=="committee"&&!b.hn&&sessEnded(b)){kill(b,b.ch,`The ${sessName(b)} ended with the bill still in the ${(cmte(b.ch,b.cm)||{nm:"committee"}).nm} Committee without a hearing; a bill that has not been heard when the session ends dies and must be filed again.`);continue}
+ CHALL.forEach(ch=>schedule(ch));
+ for(const b of [...G.bills]){sessMark(b);if(sessOver(b)){kill(b,b.ch,`The ${sessName(b)} ended before the bill became law: ${sessWhere(b)}. It must be filed again.`);continue}
   if(b.st=="committee"){b.age++;stepCommittee(b);dyingCheck(b);objPast(b)}else if(b.st=="calendar"){if(b.sched)floor(b);else if(b.fv&&b.fv>G.n.q){}else{b.cal++;if(b.cal==1||b.cal==5)log(b,b.ch,"calendar",`${b.fv?"Taken off the floor schedule":"Not scheduled"}: ${leaderWhy(b)}`);if(b.cal==1&&b.idle&&typeof calendarNote=="function")calendarNote(b);if(b.cal>8)kill(b,b.ch,`Never reached the floor: ${leaderWhy(b)}`)}}
   else if(b.st=="conference")conference(b);else if(b.st=="exec")execStep(b)}
+ procSame();for(const b of G.bills)sessWarn(b);delete G.fused;
  mergeTwins()
  pruneOtherStateLaws()
  const keep=[];for(const b of G.bills){if(b.st=="dead"||b.st=="law"){delete b.ver;G.done.unshift(b)}else keep.push(b)}G.bills=keep;for(const b of G.done.slice(60))G.arch.unshift(slimB(b));G.done=G.done.slice(0,60);if(G.arch.length>800)G.arch.length=800;
@@ -627,7 +673,7 @@ function billDup(ch,P,skip){return!!liveTwin(ch,P,skip)}
 // a sponsor whose bill failed remembers it (m.try): a few quarters later the same sponsor may bring back a narrower version, the way real members do, scaled down each time (at most three tries)
 // why a bill failed decides what its sponsor takes from it (BL-037): a bill that never got a hearing is not a bad bill, a few votes short is not a reason to shrink it, and a veto is about the executive, not the text
 function failCause(b,why){const w=String(why||"");
- if(/Stalled in the|Never reached the floor/.test(w))return{k:"stall"};
+ if(/Stalled in the|Never reached the floor|ended (before|with) the bill/.test(w))return{k:"stall"};
  if(/Committee (tied|voted)/.test(w))return{k:"cmte"};
  if(/cloture|filibuster/i.test(w))return{k:"cloture"};
  if(/Veto sustained/.test(w))return{k:"veto"};
@@ -655,7 +701,9 @@ function refiles(){const out=[];for(const ch of CHALL){const M=members(ch);for(c
    fileBill(nb,ch);buzz("refile",`${nm2(m)} brings back “${t.t}” ${R.say}${who2}${t.n>1?` (try ${t.n+1})`:""}.`,[m.id]);out.push(nb);break}}return out}
 // The House is four times the Senate's size; it files proportionately more. The queue cap only stops a runaway (and is
 // per chamber, so a full state calendar cannot starve Congress of new business).
-function lbills(){if(G.bills.length>96)return;refiles();const plan=[["SH",1],["SS",1],["USH",2],["USS",1]];
+// Members file more bills in the first year of a two-year legislature: 61% to 63% of the measures of the 116th, 117th and 118th Congress (Senate résumés of activity, docs/research/bill-pace.md).
+const FILEN=[2,1,1,1,1,1,1,0];function fileN(l){const[len,off]=sessCfg({lvl:l});return len==8?FILEN[((G.n.q-off)%8+8)%8]:1}
+function lbills(){if(G.bills.length>96)return;refiles();const plan=[["SH",fileN("S")],["SS",fileN("S")],["USH",2+(fileN("F")-1)],["USS",fileN("F")]];
  const per=c=>G.bills.filter(b=>(b.ch==c||b.org==c)&&b.st!='dead'&&b.st!='law').length;
  for(const[ch,k]of plan){const M=members(ch).filter(m=>!m.P);if(!M.length||per(ch)>26)continue;for(let i=0;i<k;i++){let r=rnd()*M.reduce((a,m)=>a+m.amb+.1,0),m=M[0];for(const x of M){r-=x.amb+.1;if(r<=0){m=x;break}}{const nb=npcBill(ch,m);if(!nb||billDup(ch,nb.p))continue;fileBill(nb,ch)}}}}
 // ---- player seats, introduction

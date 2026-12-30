@@ -10,6 +10,14 @@ Eight careers of 11 years: 172 of 245 laws (70%) were sued. Any law could be sue
 - Paying taxes is not enough to challenge federal spending, or a state tax credit. Constitution Annotated, taxpayer standing (*Massachusetts v. Mellon*, *Flast*, *DaimlerChrysler v. Cuno*): https://www.law.cornell.edu/constitution-conan/article-3/section-2/clause-1/standing-requirement-taxpayer-standing
 - States can sue over a federal executive money program that costs them something: six states did in *Biden v. Nebraska*. So a federal emergency-spending order is challenged by a state, not by a taxpayers' group.
 
+## Looser rules (opened 2026-12-30)
+Found by playing: builders sued over a rule that gives builders shorter reviews, and the Chamber of Commerce over easier export licenses. A looser rule that burdens none of the game's groups now has its own plaintiff.
+- Shorter environmental reviews: 21 state attorneys general sued on August 28, 2020 over the federal rule that narrowed reviews, a month after 20 environmental groups did. https://www.ogj.com/general-interest/article/14183728/21-state-attorneys-general-fight-revamp-of-nepa-environmental-regulations
+- Looser export rules: a coalition of 21 states, counting Washington, D.C., sued in January 2020 when some arms exports moved from the State Department to Commerce. https://www.wunc.org/post/attorneys-general-again-sue-trump-administration-block-3d-printed-guns
+- State environmental rules: Communities for a Better Environment and others sued the California Resources Agency over its review guidelines; the building industry's association joined the case separately (2002). https://leagle.com/decision/2002567126calrptr2d4411510 (only the opening of the opinion was readable)
+- Who may practice medicine: the Texas Medical Association sued a state board in 2008 over rules that let therapists diagnose, and lost in 2017. https://capitol.texas.gov/tlodocs/85R/analysis/html/HB02818E.htm
+- Simplifications: "Conservation League" and "State Medical Association" are made-up names for such groups. One state leads, where in life about twenty join. Export rules for drones and rockets borrow the arms-export example. No suit was looked for over newer designs of manufactured homes or Medicare video visits: they hurt nobody in the game, so nobody sues.
+
 ## How often, and how it ends
 - Of 260 important federal laws from 1949 to 2008, there were 122 constitutional challenges before the Supreme Court over the whole period and 51 invalidations. A wider set of more than 3,700 public laws had 42 reviewed. Hall and Ura, "Judicial Majoritarianism" (2015): https://jura.people.clemson.edu/papers/Hall%20and%20Ura%20(2015)%20JOP.pdf
 - Pennsylvania's Supreme Court decided 63 state constitutional challenges to legislation from 1996 to 2011: 40 upheld, 21 struck, 2 split. https://www.pacourts.us/Storage/media/pdfs/20210224/033056-constitutionalchallenges-001738.pdf

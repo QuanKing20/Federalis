@@ -15,7 +15,7 @@ for (const c of [["PA", "D", 11], ["GA", "R", 21]]) test(`a vote called settled 
    decisiveVote=function(M,b){const w=ZW[b.id];if(w){delete ZW[b.id];ZO.push({...w,y:M.filter(m=>!m.P&&m.v===1).length,need:Math.floor(M.length/2)+1})}return zd(M,b)}`);
   for (let q = 0; q < 30; q++) g.run(next); O.push(...J(g, "ZO")); }
   const S = O.filter(o => o.k !== "close"); assert.ok(O.length >= 4 && S.length >= 1, `${O.length} votes, ${S.length} settled`);
-  for (const o of O) { assert.equal(/^Close vote/.test(o.t), o.k === "close", o.t); assert.match(o.b, o.k === "close" ? /your vote decides it|a few members changing their minds would flip it/ : o.k === "pass" ? /likely to pass without you/ : /likely to fail whatever you do/); }
+  for (const o of O) { assert.equal(/^Close vote/.test(o.t), o.k === "close", o.t); assert.match(o.b, o.k === "close" ? /your vote decides it|a few members changing their minds (?:would|could) flip it/ : o.k === "pass" ? /likely to pass without you/ : /likely to fail whatever you do/); }
   // the player's vote could not have changed any roll call that was said to be settled, and it went the way that was said
   for (const o of S) { if (o.k === "pass") assert.ok(o.y >= o.need, JSON.stringify(o)); else assert.ok(o.y < o.need - 1, JSON.stringify(o)); }
 });

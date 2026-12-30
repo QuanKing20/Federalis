@@ -22,4 +22,4 @@ Read 2026-12-27. Status: sizes checked against the sources below; Ballotpedia's 
 ## Deliberate simplifications
 - One national number moves every race the same way, scaled by the office; real swings vary by state and by the presidential vote there.
 - Points of vote share are not seats; the seat-to-vote conversion in real legislatures is not modelled here.
-- In a presidential year the real swing can follow the presidential winner (coattails). The game does not model coattails; the result is neutral on average.
+- In a presidential year the real swing can follow the presidential winner (coattails). State legislatures do not follow it; Congress does since 2026-12-30 (`coattails.md`).
