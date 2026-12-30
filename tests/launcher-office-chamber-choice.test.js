@@ -72,23 +72,36 @@ run("the federal bench compares every judge at desktop zoom, including the open 
   });
   await p.getByRole("button",{name:"Federal courts",exact:true}).click();
   const cards=p.locator(".judicial-bench .jus");
-  assert.equal(await cards.count(),9);
-  assert.ok(await cards.locator(".bench-method").count()>0);
-  assert.equal(await cards.locator(".pf-plate").count(),0);
-  assert.equal(await p.locator(".jus:has(.jus-chief) .pf img").count(),1);
-  await cards.first().locator("summary").focus();
-  await p.keyboard.press("Enter");
-  for (const [width,height] of [[640,360],[720,450],[960,540],[1280,720],[1440,900]]) {
-    await p.setViewportSize({width,height});
-    const bad=await p.evaluate(async () => {
-      await document.fonts.ready;
-      return [...document.querySelectorAll(".judicial-bench .bench,.bench-method,.jus,.jus-more[open]>small")].filter(el=>
-        el.scrollWidth>el.clientWidth+1 && !el.classList.contains("jus") ||
-        el.classList.contains("bench-method") && el.scrollHeight>el.clientHeight+1 ||
-        el.getBoundingClientRect().right>innerWidth+1
-      ).map(el=>el.className);
-    });
-    assert.deepEqual(bad,[],"width "+width);
-    assert.equal(await p.locator(".jus-more[open]").count(),1);
+  // Verify the full day-one bench first. Exercise the shortage fallback separately
+  // by withholding one associate justice's image for a single render.
+  for(const missing of [false,true]){
+    if(missing){
+      await p.setViewportSize({width:640,height:360});
+      await p.evaluate(()=>{
+        const face=castFaceOf,id=benchOf("F")[1].id;
+        try{castFaceOf=person=>person===id?null:face(person);render()}finally{castFaceOf=face}
+      });
+    }
+    assert.equal(await cards.count(),9);
+    assert.equal(await cards.locator(".bench-method").count(),missing?1:0);
+    assert.equal(await cards.locator(".pf img").count(),missing?8:9);
+    await cards.locator(".pf img").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+    assert.equal(await cards.locator(".pf-plate").count(),0);
+    assert.equal(await p.locator(".jus:has(.jus-chief) .pf img").count(),1);
+    await cards.first().locator("summary").focus();
+    await p.keyboard.press("Enter");
+    for (const [width,height] of [[640,360],[720,450],[960,540],[1280,720],[1440,900]]) {
+      await p.setViewportSize({width,height});
+      const bad=await p.evaluate(async () => {
+        await document.fonts.ready;
+        return [...document.querySelectorAll(".judicial-bench .bench,.bench-method,.jus,.jus-more[open]>small")].filter(el=>
+          el.scrollWidth>el.clientWidth+1 && !el.classList.contains("jus") ||
+          el.classList.contains("bench-method") && el.scrollHeight>el.clientHeight+1 ||
+          el.getBoundingClientRect().right>innerWidth+1
+        ).map(el=>el.className);
+      });
+      assert.deepEqual(bad,[],"width "+width);
+      assert.equal(await p.locator(".jus-more[open]").count(),1);
+    }
   }
 });

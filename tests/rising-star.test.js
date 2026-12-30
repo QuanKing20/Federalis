@@ -38,7 +38,7 @@ test("bill requests are worded in more than one way, and a first missed platform
   const fs = require("fs"), path = require("path"), src = fs.readFileSync(path.join(__dirname, "..", "desktop-preview", "src", "office.js"), "utf8");
   assert.match(src, /wants your vote on “\$\{b\.t\}”/); assert.match(src, /is short of votes on/);
   const w = fs.readFileSync(path.join(__dirname, "..", "desktop-preview", "src", "world.js"), "utf8");
-  assert.match(w, /if\(run<2&&did\)return;/); // `did` counts this year's bills or requests (platformActions, tests/annual-platform.test.js)
+  assert.match(w, /if\(run<2&&mine\.length\)return;/);
 });
 test("the ending recalls what the player did and says it on the desk", () => {
   const g = setup(11, .3);

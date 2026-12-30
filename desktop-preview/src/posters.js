@@ -25,7 +25,10 @@ function ppPal(m){
 // The opening: gray until a party has been picked (ngPicked, menu.js), then the colors of the party.
 const ppNew=()=>!ngPicked()?"U":NG.pa==="I"?"N":NG.pa;
 // sz: from 600 on the picture is shown larger than it is, and the X version of the same colors keeps its edges sharp.
-const ppSrc=(f,p,sz)=>ppOn()?`assets/posters/${f}.svg#${PP_PAL[p]?p:"N"}${sz>=600?"X":""}`:`assets/portraits/${f}.webp`;
+const ppSrc=(f,p,sz)=>{
+ const root=/^bench[0-9]{4}[d-g]$/.test(f)?"assets/judges":"assets";
+ return ppOn()?`${root}/posters/${f}.svg#${PP_PAL[p]?p:"N"}${sz>=600?"X":""}`:`${root}/portraits/${f}.webp`;
+};
 const ppAttr=p=>ppOn()?`data-pp="${p}" `:"";
 // ---- step 1: the chosen face in all three colors. Looking only: the party is chosen in step 3.
 let PPV=null; // the color being looked at (null: the character's own)
