@@ -28,6 +28,7 @@ const stgDeskKind = x => { const t = x.tag; return /campaign/i.test(t) && !/endo
 const STG_JOBS = s => s.d && s.d.jobs ? `${s.d.jobs.toLocaleString("en-US")} jobs` : "A new plant";
 // The matter being read on the Office desk: who brings it, or a picture of what it is about. Shown where the window has room (stage.css).
 function stgDeskH(x) {
+  if (x.k[0] === "b") return ""; // a bill to sign has its own votes and choices, and needs the whole width
   if (x.k[0] === "s") { const s = G.sx.st.find(y => "s" + y.id === x.k); if (s && s.k === "site") return stgPrintH(x.t, STG_JOBS(s), "", "factory"); } // the decision is about the plant, not about the rival governor in it
   if (x.face && x.face !== G.me) return stgPosterH(x.face, [x.k[0] === "s" ? "" : jobSay(x.face)]); // in a story the person's part is told in the text
   return stgPrintH(x.t, x.tag, "", stgDeskKind(x));
@@ -46,7 +47,7 @@ function stgPeopleH(T) {
   const x = T.find(y => y.id === STGP) || T[0], m = x && who(x.id); if (!m || m.P) return "";
   const ch = chOf(m), ld = G.ld[ch] || {}, cm = (G.cm[ch] || []).find(c => c.chair === m.id), my = G.me.cit && !G.me.held, exec = G.off === 1 || G.off === 2, first = esc(m.nm.split(" ")[0]);
   const role = m.id === ld.lead ? LEADN[ch] || "Leader" : m.id === ld.min ? "Minority leader" : cm ? "Chairs " + cm.nm : ((G.cm[ch] || []).filter(c => (c.mem || []).includes(m.id)).map(c => c.nm)[0] || "");
-  const goal = m.obj && m.obj.t ? heT(m, m.obj.t.replace(/^(wants to|hopes to|is determined to)\s+/, "")) : "", rel = relLbl(m).replace(/\s*\(.*\)$/, "");
+  const goal = m.obj && m.obj.t ? heT(m, m.obj.t.replace(/^(wants to|hopes to|is determined to|is using the gavel to)\s+/, "")) : "", rel = relLbl(m).replace(/\s*\(.*\)$/, "");
   // a title inside a memory reads as a title: Voted for your “Safe Streets Act”.
   const quoted = t => { const b = [...G.bills, ...(G.done || [])].find(y => y.t && t.includes(" " + y.t)); return b ? t.replace(" " + b.t, " “" + b.t + "”").replace("”.", ".”") : t; };
   const say = x.q ? /^We should/.test(x.q) ? `<blockquote>“${esc(x.q)}”</blockquote>` : `<p class="bst-say">${esc(quoted(x.q))}</p>` : "";

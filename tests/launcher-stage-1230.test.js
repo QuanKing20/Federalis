@@ -59,3 +59,15 @@ test("the campaign letter, the poll bar and the next vote carry the figures of t
     assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("a first bill is named the way a legislature names one, and a second one gets a numeral", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30955, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 0, 1280, 720), t = x => p.evaluate(x => autoTitle(x), x);
+    assert.equal(await t("Give a tax credit of $200 to every veteran."), "Veterans Tax Credit Act"); assert.equal(await t("Create a $200 child tax credit."), "Child Tax Credit Act"); assert.equal(await t("Build 20,000 homes over 5 years at $200,000 each."), "Home Building Act");
+    assert.equal(await t("Grant $10 million to schools over 3 years."), "School Grants Act"); assert.equal(await t("Pay $500 a year to every veteran who served overseas"), "Pay $500 a year to every veteran who served overseas", "a narrower bill keeps its own words");
+    assert.equal(await p.evaluate(() => { G.bills.push({ id: 9e5, t: "Veterans Tax Credit Act", sp: { id: 0 }, st: "committee", p: [], ver: {} }); const s = autoTitle("Give a tax credit of $200 to every veteran."); G.bills.pop(); return s; }), "Veterans Tax Credit Act II");
+    // no starter bill is named with an order
+    const all = await p.evaluate(() => [...STARTERS, ...STARTERS_F, ...STARTERS2, ...STARTERS2_F].map(x => autoTitle(x[0]))); assert.deepEqual([...new Set(all.filter(x => !/ Act$/.test(x)))], []);
+  } finally { await b.close(); game.server.close(); }
+});

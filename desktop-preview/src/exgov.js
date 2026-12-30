@@ -73,7 +73,7 @@ function xgQueue(X) {
   if (X.em) out.push({ kind: "em", em: X.em, left: Math.max(0, X.em.q1 - G.n.q), w: -1 });
   return out.sort((a, b) => a.w - b.w);
 }
-const xgDue = left => (left <= 0 ? "This quarter" : left === 1 ? "By next quarter" : left + " quarters left");
+const xgDue = left => (left <= 1 ? "This quarter" : left + " quarters left");
 
 // ---------- shared pieces ----------
 // A builder that throws must never blank the screen or fail silently: the section says so, and the failure is counted.
@@ -164,7 +164,7 @@ function xgItem(X, r, compact) {
 }
 function xgRowH(X, r, compact) {
   if (r.kind === "item") return xgItem(X, r, compact);
-  if (r.kind === "bill") return compact ? xgBillRow(X, r.b) : `<li class="xg-q xg-bill">${xgSafe("The bill", () => signH(r.b))}</li>`;
+  if (r.kind === "bill") return compact ? xgBillRow(X, r.b) : `<li class="xg-q xg-bill">${stgPrintH(r.b.t, "On your desk", "")}${xgSafe("The bill", () => signH(r.b))}</li>`;
   if (r.kind === "cab" || r.kind === "court") { const T = officeExecTitle(r.kind); return `<li class="xg-q"><div class="xg-q-h"><div><small class="xg-tag">${T.tag}</small><b>${xgE(T.t)}</b></div><span class="xg-due">No deadline</span></div>${r.kind === "cab" ? xmCabPick(X) : xmCourtPick(X.l)}</li>`; }
   const e = r.em;
   return `<li class="xg-q hot"><div class="xg-q-h"><div><small class="xg-tag">Emergency</small><b>${xgE(e.k)}: emergency powers in force</b></div><span class="xg-due hot">Until ${qlab(e.q1)}</span></div><p>Orders issued under emergency powers end with the emergency unless the legislature extends it.</p></li>`;
@@ -217,7 +217,7 @@ function xgMatters(X) {
   const tabOf = r => { const M = meta(r), on = r === now; return `<button type="button" role="tab" class="xg-t${on ? " on" : ""}" data-k="${M.k}" aria-selected="${on}" tabindex="${on ? 0 : -1}" onclick="xgMat('${M.k}')" onkeydown="xgMatKey(event)"><span class="xg-r-f">${M.m ? portrait(M.m, 40) : `<i>${ic(!M.it ? "people" : M.it.sub === "bud" ? "laws" : "draft", 20)}</i>`}</span><span class="xg-t-t"><b>${xgE(M.t)}</b><small>${xgE(M.tag)}${M.it ? ` · <em${M.hot ? ' class="hot"' : ""}>${M.due}</em>` : ""}</small></span></button>`; };
   const stage = r => { const M = meta(r), it = M.it, kick = `${xgE(M.tag)} · ${M.due}`;
     if (r.kind === "cab") return xmCabPick(X);
-    const poster = M.m ? stgPosterH(M.m, [jobSay(M.m)]) : "";
+    const poster = M.m ? stgPosterH(M.m, [jobSay(M.m)]) : r.kind === "court" ? "" : stgPrintH(M.t, M.tag.split(" · ")[0], "", stgDeskKind({ tag: "executive", t: M.t }));
     if (xgOneWay(r)) { const [lead, more] = stgLead(it.body, 2); return stgH({ k: "item", scene: X.show === "F" ? "president-office" : "governor-office", poster, kick, h: xgE(it.t), say: `<p class="bst-lead">${xgE(lead)}</p>${more || it.why ? `<details class="bst-more"><summary>More on this</summary><p>${xgE([more, it.why].filter(Boolean).join(" "))}</p></details>` : ""}`,
       acts: it.opts.map((o, i) => ({ main: !i, t: xgE(o.l), on: it.sub === "bud" && o.id === "go" ? `xgBudgetGo(${it.id})` : `inboxAct(${it.id},'${o.id}')` })) }); }
     return stgH({ k: "item", poster, kick, h: xgE(M.t), say: `<div class="xg-r-b">${r.kind === "court" ? xmCourtPick(l) : it.sub === "bud" ? `<ol class="xg-plain">${xgItem(X, r, false)}</ol>` : itemH(it)}</div>` });

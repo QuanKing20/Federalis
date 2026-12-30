@@ -230,6 +230,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 @media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
   & .dk-staged{display:grid!important;grid-template-columns:230px minmax(0,1fr);column-gap:26px;align-content:start;padding:20px 22px 20px 20px!important}
   & .dk-staged>*{grid-column:2;min-width:0}
+  & .dk-staged:not(:has(>.bst-p)){display:block!important}
   & .dk-staged>.bst-p{display:block!important;grid-column:1;grid-row:1/span 30;align-self:start;margin:0!important;border:6px solid #fffaf0!important;background:#17375c!important;box-shadow:0 8px 20px #0005}
   & .dk-staged>.bst-p.p-R{background:#6f1c20!important}
   & .dk-staged>.bst-p.p-I{background:#4b2a55!important}
@@ -524,3 +525,30 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .lgx-swing button:nth-of-type(n+3),& .lgx-swing>span{display:none!important}
 }}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .lgx-count p{white-space:normal!important;overflow:visible!important}
+/* Fifth look: Executive has its place and its picture; one gold button in the Chamber. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:has(.lgx-swing button):is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) :is(.lgx-away .lgx-btn,.lgx-head-acts .lgx-btn,.lgx-head-acts button){background:#1d2b38!important;color:#fbf3e0!important;border:1px solid #5b7287!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .xg-bill>.bst-print{display:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .vs-verdict{margin-bottom:26px!important}
+  & .vs-side b{overflow-wrap:anywhere}
+}
+@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .xhero:not(.xm-chief){position:relative;overflow:hidden;min-height:112px!important;margin:-18px -20px 14px!important;padding:26px 20px!important;display:flex!important;align-items:center;background:none!important}
+  & .xhero:not(.xm-chief)>img.scene-paint{display:block!important;position:absolute!important;inset:0 0 0 auto!important;width:46%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:50% 45%!important;margin:0!important;opacity:1!important;visibility:visible!important;filter:none!important;z-index:0!important;transform:none!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
+  & .xhero:not(.xm-chief)>.ht{position:relative;z-index:1}
+  & .xg-bill{display:grid!important;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:stretch}
+  & .xg-bill>*{grid-column:2!important;grid-row:1!important}
+  & .xg-bill>.bst-print{grid-column:1!important;display:flex;flex-direction:column;border:6px solid #efe6d3;box-sizing:border-box;background:#17375c;max-width:none!important;width:100%!important;margin:0!important}
+  & .xg-bill>.bst-print .bst-pic{flex:1;min-height:0;position:relative}
+  & .xg-bill>.bst-print svg{position:absolute;inset:0;width:100%!important;height:100%!important}
+  & .xg-bill>.bst-print .bst-n{padding:10px 14px 12px}
+  & .xg-bill>.bst-print .bst-n b{display:block;font:500 22px/1.15 "Republic Serif",Georgia,serif!important;color:#fbf3e0!important}
+}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .cpf-now{display:none}
+}
+@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .cpf-now{display:flex;align-items:center;gap:22px;margin:26px 0 0}
+  & .cpf-now p{margin:0!important;font:italic 400 20px/1.4 "Republic Serif",Georgia,serif!important;color:#f3ead6!important;max-width:30em}
+  & .cpf-now button{flex:none;margin:0!important;padding:11px 20px!important;border:0!important;border-radius:7px!important;background:#ecc77c!important;color:#1d2530!important;font:600 16px/1.2 var(--sans)!important}
+}}
