@@ -782,6 +782,8 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .sty-steps li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 14px;margin:0!important;padding:9px 0!important;border:0!important;border-top:1px solid #ecc77c33!important;background:none!important;font:400 17px/1.45 var(--sans)!important;color:#f0e8d8!important}
   & .sty-steps li:first-child{border-top:0!important}
   & .sty-steps time{color:#ecc77c!important;font:600 15px/1.6 var(--sans)!important;white-space:nowrap}
+  & .sty-ip{display:block;width:100%;height:100%;overflow:hidden;border-radius:6px} & .sty-ip svg{display:block;width:100%!important;height:100%!important;object-fit:cover}
+  & .bst-story .opts:not(:has(.chx))>button{grid-column:auto!important}
   & .sty-to{margin:16px 0 0!important}
   & .sty-to .sty-desk{font:650 17px/1.25 var(--sans)!important;padding:12px 20px!important;min-height:46px!important;background:#ecc77c!important;color:#1c1509!important;border:1px solid #ecc77c!important;border-radius:8px!important;box-shadow:none!important}
   & .sty-to .sty-desk:hover{background:#ffdc95!important}
@@ -807,4 +809,12 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .rkv-a>.rk-phase{order:2!important}
   & .rkv-a>.rk-plans{order:1!important}
   & .rkv-a>.rk-plans~*{order:3}
+  & .career-brief-head{position:relative!important;padding-bottom:4px!important;margin-bottom:4px!important}
+  & .camp-brief{padding-top:6px!important}
+}}
+@media(max-height:660px) and (min-width:1100px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .el-vs .vs-face,& .el-vs .vs-face img{height:70px!important;min-height:0!important;max-height:70px!important}
+  & .el-vs .vs-face img{object-fit:cover!important;object-position:50% 26%!important}
+  & .el-vs .vs-mid{padding-top:6px!important}
+  & .cp-more:not([open]){position:absolute!important;right:0;top:4px}
 }}

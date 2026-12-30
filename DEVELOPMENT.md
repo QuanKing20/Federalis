@@ -119,6 +119,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Elections: in windows up to 780 px high the plans come before the calendar of the race; wide windows keep at least 12 px under a row of three or four plans. A closed filing year is said once.
 - History: no second "Your career" label; in short windows the approval line is in the first view.
 - People: chips in "Your circle" carry the first initial. The groups for and against a bill stand on the left of the signing card.
+- A second fresh review then found: Stories said a bill left alone "still needs your decision" while the desk said it becomes law (now `unsgLine` in both); year-old home news led the page (after half a year, newer news from elsewhere leads); stories without a painted person show a picture of the matter; bills coming to a vote stand first in the Chamber's list; the player's losing race is marked and dated in Office.
 - Tested by the last test of `tests/launcher-stage-1230.test.js`.
 
 ## ROUND TEN (12-30): one fact once
