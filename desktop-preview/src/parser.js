@@ -11,6 +11,10 @@ const incBarred=s=>!!s&&!s.$fed&&!!NOINC[s.id];
 const banWhy=(s,p)=>incBarred(s)&&(p.t=="tax"||p.t=="bracket")&&(p.k||"inc")=="inc"&&p.d>0?`the ${sn(s.id)} Constitution bars ${NOINC[s.id][1]} (${NOINC[s.id][0]}), and an ordinary law cannot override it`:null;
 // the same act as a legislature there could write it: the money comes from the sales tax instead
 const lawfulTax=(s,P)=>P.map(p=>banWhy(s,p)?{...p,t:"tax",k:"sal"}:p);
+// Nobody files a cut to a tax the state does not levy, and no cut goes below zero (the same rule vld gives the player in words).
+// noCut: every point of the bill is such a cut. liveCut: a cut stops at zero, and one with nothing to cut moves to the state's broad tax: income, else sales, else property.
+const deadCut=(s,p)=>p.t=="tax"&&p.d<0&&!(s.tx[p.k]>0),noCut=(s,P)=>P.length>0&&P.every(p=>deadCut(s,p));
+const liveCut=(s,P)=>P.map(p=>{if(p.t!="tax"||!(p.d<0))return p;const k=deadCut(s,p)?["inc","sal","prop"].find(z=>s.tx[z]>0):p.k;return k?{...p,k,d:Math.max(p.d,-s.tx[k])}:null}).filter(Boolean);
 const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,"twenty-five":25,"seventy-five":75};
 const NEG=/\b(do not|does not|did not|don't|doesn't|shall not|must not|should not|cannot|can't|never|no longer|not|without|except|unless|prohibit\w*|forbid\w*|forbidden|outlaw\w*|disallow\w*|halt|prevent\w*|moratorium|ban|bans|banned|stop)\b|\bno (?:new|more|further)\b/;
 const MONTHS="january february march april may june july august september october november december".split(" ");
