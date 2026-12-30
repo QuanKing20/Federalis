@@ -4,11 +4,12 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
 const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
+// A small, real bill: it used to copy the career's first bill, a cut to a corporate tax Ohio does not levy, which cost nothing.
 function setup() {
   const g = load();
   g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Mn QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
   g.run("elect=function(){}");
-  g.run(`(()=>{const c=pch(),src=G.bills.find(x=>x.p&&x.p.length&&x.lvl=="S"&&x.sp.id!=0&&!x.req);const b=mkB("Mn Act",JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);G.mnT=b.id;const C=cmte(b.ch,b.cm),ch=who(C.chair);ch.ideo=ch.p=="R"?5:-5;let n=0;for(const m of members(b.ch)){if(!m.P&&m.p==ch.p&&m.id!=ch.id&&n<5){m.ideo=b.i;m.loy=.4;n++}}})()`);
+  g.run(`(()=>{const c=pch(),P=[{t:"tax",k:"inc",d:-.1}];const b=mkB("Mn Act",P,{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);G.mnT=b.id;const C=cmte(b.ch,b.cm),ch=who(C.chair);ch.ideo=ch.p=="R"?5:-5;let n=0;for(const m of members(b.ch)){if(!m.P&&m.p==ch.p&&m.id!=ch.id&&n<5){m.ideo=b.i;m.loy=.4;n++}}})()`);
   return g;
 }
 const BILLQ = (g, e) => J(g, `(()=>{const b=G.bills.concat(G.done).find(x=>x.id==G.mnT);return ${e}})()`);
