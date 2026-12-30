@@ -86,9 +86,11 @@ function addTpl(i){if(!TPL[i])return;const box=$("tx");TXT=String(box?box.value:
 function dfSave(){dfSplit();const t=dfTitle()||autoTitle(TXT)||"Untitled draft";if(!String(TXT||"").trim()){msg="There is nothing to save yet.";return render()}
  G.drafts=G.drafts||[];let d=G.drafts.find(x=>x.id==DFID);if(!d){if(G.drafts.length>=20){msg="You can keep 20 saved drafts. Delete one first.";return render()}d={id:(G.dfi=(G.dfi||0)+1)};G.drafts.push(d);DFID=d.id}
  d.t=t;d.x=TXT;d.ch=ICH||"";d.q=G.n.q;msg=`Draft saved: ${t}.`;render()}
-function dfOpen(id){const d=(G.drafts||[]).find(x=>x.id==id);if(!d)return;TTL=d.t;TTLX=0;TXT=d.x;ICH=d.ch||"";DFID=d.id;DR=null;DRC=0;msg=`Opened the draft “${d.t}”. Analyze it before you introduce it.`;render()}
+// A redraw puts back what was typed in the field that has the keyboard. Let go of it before the desk shows another text.
+function dfLetGo(){const e=$("tx");if(e&&typeof document!="undefined"&&document.activeElement===e)e.blur()}
+function dfOpen(id){const d=(G.drafts||[]).find(x=>x.id==id);if(!d)return;TTL=d.t;TTLX=0;TXT=d.x;ICH=d.ch||"";DFID=d.id;DR=null;DRC=0;msg=`Opened the draft “${d.t}”. Analyze it before you introduce it.`;dfLetGo();render()}
 function dfDel(id){G.drafts=(G.drafts||[]).filter(x=>x.id!=id);if(DFID==id)DFID=0;render()}
-function dfNew(){TTL="";TTLX=0;TXT="";DR=null;DRC=0;DFID=0;render()}
+function dfNew(){TTL="";TTLX=0;TXT="";DR=null;DRC=0;DFID=0;dfLetGo();render();const t=$("tx");if(t){t.focus({preventScroll:true});t.scrollIntoView({block:"nearest"})}}
 function dfAccept(){if(DR&&DR.bad.length&&DR.P.length&&dfFresh()){DR.acc=1;render()}}
 function dfReview(){if(dfReady()){DRC=1;render();dfShow(".dfconf")}}
 function dfScratch(){const v=DR.fed?natView(G.S[G.home]):G.S[G.home],VER={};VER[DR.ch]=DR.P;return{id:DR.bid,p:DR.P,sp:{id:0,p:G.me.p},i:bi(DR.P),def:DR.fed?0:stat(G.S[G.home],DR.P)/rev(G.S[G.home]),ver:VER}}
