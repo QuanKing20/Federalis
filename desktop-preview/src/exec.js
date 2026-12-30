@@ -579,7 +579,7 @@ function agDone(l,k,since){const o=[],over=new Set([...(G.done||[]),...(G.arch||
   const it=(L.items||[]).map(i=>i.p).find(p=>p&&((p.k||p.area)===k&&["sp","grant","program"].includes(p.t)||k==="hou"&&p.t==="housing")&&!(p.d<0));if(!it)continue;
   const m=/^FY(\d+) Budget$/.exec(t),n=m&&it.t==="sp"?Math.round(it.d/Math.max(1,h0().b[k])*100):0;o.push(m?`the FY${m[1]} budget${n>0?` (up ${n}%)`:""}`:`“${t}”`)}
  return[...new Set(o)]}
-function adrKept(a){const l=a.l,k=a.k;return agDone(l,k,a.q).length>0||[...G.bills,...G.done].some(b=>b.req&&b.lvl==l&&(b.qn||0)>=a.q&&bx(b).iss.has(k))||(G.ex.ord||[]).some(o=>o.l==l&&!o.by&&o.q>=a.q&&ordHas(o,k))}
+function adrKept(a){const l=a.l,k=a.k;return agDone(l,k,a.q).length>0||[...G.bills,...G.done].some(b=>b.req&&b.lvl==l&&(b.qn||0)>=a.q&&bx(b).iss.has(k))||(G.ex.ord||[]).some(o=>o.l==l&&!o.by&&o.q>=a.q&&(ordHas(o,k)||o.kind=="rule"&&o.ag&&(agOf(l,o.ag)||{}).iss==k/* a rule of that department which you approved */))}
 function exAddress(){const E=G.ex,q=G.n.q,l=exLv();if(!l||q%4!=0||q<1||(E.adrQ||-9)==q)return;E.adrQ=q;
  const a=E.adr;if(a&&a.l==l&&q-a.q>=3){if(adrKept(a)){pub("promise",.5,`You made ${CATS[a.k]} your priority and acted on it`);digest(`You acted on your priority, ${CATS[a.k]}.`)}else{pub("promise",-.8,`You called ${CATS[a.k]} your priority and did nothing`);news(`${chN(l)} ${chief(l).nm} named ${CATS[a.k]} a priority and delivered nothing`,`A year after the annual address, the administration has sent no request and signed no order on ${CATS[a.k]}, critics say.`,undefined,chief(l))}E.adr=null}
  const ks=[...new Set([...(G.plat||[]),...Object.keys(CATS).sort((x,y)=>((G.sal||{})[y]||0)-((G.sal||{})[x]||0))])].filter(k=>CATS[k]).slice(0,3);
