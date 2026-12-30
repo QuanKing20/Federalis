@@ -184,7 +184,7 @@ STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislatur
   opts.push({id:"bill",l:`Send ${d.l==="F"?"Congress":"the legislature"} a bill on ${CATS[d.k]}`});
   if(H||S)opts.push({id:"meet",l:`Meet the leaders${H&&S?` (${H.nm} and ${S.nm})`:""} first (1 slot)`});
   opts.push({id:"pub",l:`Make ${CATS[d.k]} the theme of your next speeches (1 slot)`});opts.push({id:"ign",l:"Not now"});
-  return{t:s.t||`Your agenda: ${CATS[d.k]}`,body:s.why,why:"A bill you send is carried by a member of the legislature and still has to pass the committees and both chambers. Meeting the leaders first earns their regard before you ask. Speeches raise the issue but pass nothing.",dl:3,opts}},
+  return{t:s.t||`Your agenda: ${CATS[d.k]}`,body:s.why,why:`A bill you send is carried by a member of ${d.l==="F"?"Congress":"the legislature"} and still has to pass the committees and both chambers. Meeting the leaders first earns their regard before you ask. Speeches raise the issue but pass nothing.`,dl:3,opts}},
  act(s,oid){const d=s.d;if(!EXD()||EXL()!==d.l)return false;if(oid==="ign")return"You left the agenda for now.";
   if(oid==="bill"){d.res="bill";return sxDraft(`Increase ${CATS[d.k]} spending by 5%`)}
   if(!sxSlot())return false;
