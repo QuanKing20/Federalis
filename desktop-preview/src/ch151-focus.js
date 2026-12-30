@@ -264,6 +264,7 @@
     if (before && inRoom && Date.now() - roomSince > 500) before.room = "on";
     var drawerBefore = !!document.querySelector(".drawer");
     var r = baseRender.apply(this, arguments);
+    try { if (typeof stgMeetFit === "function") stgMeetFit(); } catch (e) {}
     if (!inRoom && document.querySelector(VIEW + " .meeting-room")) roomSince = Date.now();
     var drawerAfter = !!document.querySelector(".drawer");
     if (drawerBefore && !drawerAfter) {
@@ -293,6 +294,7 @@
   function fit() {
     fitRaf = 0;
     try { fitNow(); } catch (e) {}
+    try { if (typeof stgMeetFit === "function") stgMeetFit(); } catch (e) {}
   }
   function fitNow() {
     var r = document.documentElement, b = document.body;

@@ -54,7 +54,7 @@ test("no card about a bill stays open once the bill is law or dead", () => {
       if (q % 2 === 0) g.run('if(pch())fileBill(mkB("Act "+G.n.q,parse(["Spend $10 million on infrastructure.","Spend $12 million on housing.","Spend $9 million on education."][(G.n.q/2)%3],h0(),false).P,{id:0,p:G.me.p},h0(),G.bid++),pch(),false)');
       g.run("tick();if(G.en)G.en.seen=1;G.mm=[]");
       seen += +g.run("G.inbox.filter(i=>i.bill&&i.st=='open').length"); laws = Math.max(laws, +g.run("G.done.filter(b=>b.sp.id==0&&b.st=='law').length"));
-      assert.deepEqual(J(g, `G.inbox.filter(i=>i.st=="open"&&i.bill&&G.done.some(b=>b.id==i.bill)&&!["fail","bye","sign"].includes(i.k)).map(i=>i.k+": "+i.t)`), [], `${st}, quarter ${q}`);
+      assert.deepEqual(J(g, `G.inbox.filter(i=>i.st=="open"&&i.bill&&G.done.some(b=>b.id==i.bill)&&!["fail","bye","sign"].includes(i.k)&&i.opts.some(o=>o.id!="ok")/* a report such as "an ally brought you a vote" asks nothing and stays to be read */).map(i=>i.k+": "+i.t)`), [], `${st}, quarter ${q}`);
     }
   }
   assert.ok(laws > 0 && seen > 10, `${laws} laws, ${seen} cards`);
