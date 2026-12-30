@@ -177,7 +177,7 @@ STY.vpa={gap:99,title:s=>{const v=who(s.cast.v.id);return`Vice President ${v?v.n
    else end=`${v.nm} serves loyally and quietly.`;G.me.vpa={q:G.n.q,out:r>=6?"partner":r<=-4?"rival":"loyal"};sxEnd(s,end)}},
  ask(s){const d=s.d,v=who(d.vid);if(!v||G.off!==2)return null;const ar=POL[signature(v,1)[0]][1].toLowerCase();
   if(s.stg===0&&!d.w)return{t:`${v.nm} wants a role`,body:`${s.why} They have asked to lead the administration’s work on ${ar}.`,why:"A real portfolio makes a partner and a rival at once: credit follows the work. Ceremony keeps control and breeds resentment.",dl:3,opts:[{id:"port",l:`Give them the lead on ${ar} (1 slot)`},{id:"cer",l:"Keep them to ceremonies"},{id:"trips",l:"Send them abroad for a few months"}]};
-  if(s.stg===1&&!d.w2)return{t:`${v.nm}’s people are polling the next race`,body:`Reporters report that ${v.nm}’s advisers have tested their standing for the next presidential race.`,why:"Backing them early makes you a lame duck; refusing makes a rival. Silence lets the story grow.",dl:3,opts:[{id:"back",l:"Say you will support them"},{id:"say",l:"Say nothing"},{id:"rem",l:"Remind them who picks the ticket"}]};
+  if(s.stg===1&&!d.w2)return{t:`${v.nm}’s people are polling the next race`,body:`Reporters report that ${v.nm}’s advisers have tested their standing for the ${vpRace()} presidential race${(presTerms(G.me)||1)<2?", the first you could not run in yourself":", when you must leave office"}.`,why:"Backing them early makes you a lame duck; refusing makes a rival. Silence lets the story grow.",dl:3,opts:[{id:"back",l:"Say you will support them"},{id:"say",l:"Say nothing"},{id:"rem",l:"Remind them who picks the ticket"}]};
   return null},
  act(s,oid){const d=s.d,v=who(d.vid);
   if(s.stg===0){d.w=oid;if(oid==="port"){if(!sxSlot())return false;remember(v,"help",6,"you gave them a real portfolio",0);return`${v.nm} now leads the work; you share the credit and the blame.`}
@@ -185,6 +185,9 @@ STY.vpa={gap:99,title:s=>{const v=who(s.cast.v.id);return`Vice President ${v?v.n
   d.w2=oid;if(oid==="back"){remember(v,"help",6,"you said you would back them",0);pub("press",-.4,"You are seen as a lame duck");return"You said you would support them; reporters asked whether you were leaving."}
   if(oid==="rem"){remember(v,"slight",-5,"you reminded them who picks the ticket",0);return"They understood; their staff leaked that they did not like it."}return"You stayed silent and the story grew."},
  auto:s=>s.stg===0?(s.d.w="none","The decision was left to your staff."):(s.d.w2="none","You let the story run.")};
+
+// The race a Vice President is looking at: the next one when the President may not run again, otherwise the one after it.
+const vpRace=()=>{const y=Y0(),n=y%4===0&&G.n.q%4===3?y+4:y+(4-y%4)%4;return(presTerms(G.me)||1)<2?n+4:n};
 
 // ---- shared stories that vary with the player (used by stories.js)
 // The candid-interview quote follows the player's record instead of one fixed line; the role noun follows the office held.

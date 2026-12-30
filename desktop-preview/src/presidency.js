@@ -370,7 +370,7 @@ SXC.pns=["#7a8fb5","people","The White House"];
 // cabinet heads, by their own defense beliefs, and the Attorney General on the law), intelligence of uncertain quality that you can pay a quarter to re-check, a choice to consult Congress first, and a reveal three quarters later that says whether the briefing was right.
 // Sources opened 2026-12-28 (https://www.law.cornell.edu/uscode/text/50/1542, /1543, /1544): sec. 1542, the President "in every possible instance shall consult with Congress before introducing United States Armed Forces into hostilities" and regularly afterwards;
 // sec. 1543(a)(1), a written report to the Speaker and the President pro tempore within 48 hours; sec. 1544(b), forces to be terminated within sixty calendar days unless Congress has declared war, specifically authorized the use, or extended the period.
-// Simplifications: countries are not named; the game has no State or Defense department, so the advisers come from the Vice President and the departments that exist; consulting is one decision, not an ongoing duty; the 30-day withdrawal extension is folded into the quarter.
+// Simplifications: countries are not named; the game has no State or Defense department, so the advisers are the National Security Adviser, the Vice President, the Attorney General and the leaders of Congress; consulting is one decision, not an ongoing duty; the 30-day withdrawal extension is folded into the quarter.
 const PCV={border:["The ally will not wait for us, and the rival will learn that we blink. Move ships and aircraft now.","We have seen this kind of exchange before. An envoy and a quiet word to both sides will do more than a fleet."],
  cyber:["An attack on our grid cannot go unanswered. Respond in kind and say so in public.","Strike back and we may start a war we do not understand. Find them, fix the grid and press for sanctions."],
  oil:["Escort the tankers and reopen the route. Prices will not fall by themselves.","Warships near a closed route risk a bigger war. Get the producers and both sides talking, and let them reopen it."],
@@ -386,9 +386,10 @@ function pcRole(p){if(G.ex&&G.ex.nsa&&G.ex.nsa.id===p.id)return"National Securit
 function pcAdvisers(){const L=[],v=typeof vpOf==="function"?vpOf():null;if(v&&!v.P)L.push({p:v,role:"Vice President"});
  let nsa=pnsNow();if(!nsa&&G.ex&&EXL()==="F"){pnsMake();const C=pnsCands();if(C[0]){pnsSet(C[0],1);nsa=C[0]}}
  for(const a of ags("F")){const h=headOf(a);if(h&&!h.P)L.push({p:h,role:AGT.F[a.id],ag:a.id})}
- // Early in a term the cabinet may not be confirmed yet; the leaders of Congress then advise, as they do in practice.
- if(L.length<3)for(const ch of["USH","USS"]){const m=who((G.ld[ch]||{}).lead);if(m&&!m.P&&!L.some(x=>x.p.id===m.id))L.push({p:m,role:LEADN[ch]||"Congressional leader"})}
- const dv=x=>posOf(x.p)[POLX.defense]||0,S=L.slice().sort((a,b)=>dv(b)-dv(a)||a.p.id-b.p.id);
+ // Who belongs in the room: the Vice President sits on the National Security Council by law and the President may invite others (50 U.S.C. 3021(c), opened 2026-12-30). The game has no State or
+ // Defense department, so the second voice is the Vice President, the Attorney General or a leader of Congress, never the Secretary of Labor. Any secretary only when nobody else is there.
+ for(const ch of["USH","USS"]){const m=who((G.ld[ch]||{}).lead);if(m&&!m.P&&!L.some(x=>x.p.id===m.id))L.push({p:m,role:LEADN[ch]||"Congressional leader"})}
+ const room=L.filter(x=>!x.ag||x.ag==="jus"),dv=x=>posOf(x.p)[POLX.defense]||0,S=(room.length>1?room:L).slice().sort((a,b)=>dv(b)-dv(a)||a.p.id-b.p.id);
  if(nsa&&!nsa.P){ // the National Security Adviser is always one of the two voices, the other is the member of the circle furthest the other way
   const me={p:nsa,role:"National Security Adviser"},lean=PNL(nsa),hawkish=lean==="hawk"||lean==="pragmatist"&&hn(careerSalt()+nsa.id,G.n.q)<.5;
   if(S.length<1)return null;const opp=hawkish?S[S.length-1]:S[0];if(opp.p.id===nsa.id)return null;

@@ -326,7 +326,7 @@ test("a crisis with no adviser named gets one put forward by the staff, and the 
   const g = pres(33); g.run("G.ex.nsa=null"); g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s)})()`);
   assert.ok(json(g, "G.ex.nsa&&G.ex.nsa.auto===1"), "auto-appointed");
   const roles = json(g, "(()=>{const A=pcAdvisers();return[A.hawk.role,A.dove.role]})()"); assert.ok(roles.includes("National Security Adviser"));
-  const h = json(g, "(()=>{const a=ags('F').find(a=>a.id==='hhs');const h=a&&headOf(a);const A=pcAdvisers();return h?[A.hawk.p.id===h.id,A.dove.p.id===h.id]:[false,false]})()"); assert.deepEqual(h, [false, false]);
+  const h = json(g, "(()=>{const a=ags('F').find(a=>a.id==='hlt');const h=a&&headOf(a);const A=pcAdvisers();return h?[A.hawk.p.id===h.id,A.dove.p.id===h.id]:[false,false]})()"); assert.deepEqual(h, [false, false]);
 });
 test("a National Security Adviser from an old save is kept; the post is optional and costs no schedule slot", () => {
   const g = pres(); const cap = g.run("G.cap"); g.run("G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));STY.pns.mk()"); decide(g, "pns", "ign");

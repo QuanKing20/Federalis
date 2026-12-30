@@ -1,0 +1,27 @@
+"use strict";
+// A President's midterm: the night must say who holds Congress, and the counting notes must fit the order the areas really report in.
+const test = require("node:test"), assert = require("node:assert/strict"), { newGame } = require("./desktop-hourly-harness.js");
+function midterm(st, off, pt = "D") {
+  const g = newGame(st, pt, 12), go = n => g.run(`for(let i=0;i<20&&G.n.q<${n};i++){G.inbox=[];if(G.en)enClose();G.mm=[];tick(1)}`); g.run("render=function(){}");
+  if (off === 2) { go(12); g.run('G.off=2;syncSeat();setExec("pres",G.me)'); go(15); assert.equal(g.run("G.off"), 2); } else { if (off === 1) g.run('syncSeat();setExec("gov",G.me);G.off=1'); go(7); }
+  return JSON.parse(g.run('JSON.stringify({q:qlab(G.n.q),en:G.en&&{none:G.en.none,chs:G.en.chs,fr:(G.en.fr||[]).map(f=>f.note),bl:G.en.bl,ord:G.en.ord},mm:(G.mm||[]).filter(m=>/^chambers/.test(m.k)),s:Object.fromEntries(["USH","USS","SH","SS"].map(c=>[c,G.ld[c]&&{D:G.ld[c].seats.D,R:G.ld[c].seats.R,maj:G.ld[c].maj}]))})'));
+}
+const PN = p => p === "D" ? "Democrats" : "Republicans";
+test("the President's midterm says who holds the House and the Senate, with the seats", () => {
+  const r = midterm("PA", 2); assert.equal(r.q, "Q4 2030"); const t = r.en.chs; assert.equal(t.h, "The new Congress");
+  for (const [c, n] of [["USH", "U.S. House"], ["USS", "U.S. Senate"]]) { const s = r.s[c], o = s.maj === "D" ? "R" : "D"; assert.match(t.t, new RegExp(`${PN(s.maj)} (keep|take) the ${n.replace(/\./g, "\\.")}, ${s[s.maj]} to ${s[o]} \\(`)); }
+});
+test("where the home state elects no governor that year, the President still gets the result", () => {
+  const r = midterm("NC", 2); assert.ok(!r.en || r.en.none || r.en.chs); if (r.en && !r.en.none) return assert.ok(r.en.chs.t); assert.equal(r.mm.length, 1); assert.match(JSON.stringify(r.mm[0].lines), /U\.S\. House, \d+ to \d+/);
+});
+test("a governor hears about the state's own legislature", () => { const r = midterm("OH", 1), t = (r.en && r.en.chs) || (r.mm[0] && { h: r.mm[0].title, t: JSON.stringify(r.mm[0].lines) }); assert.equal(t.h, "The new legislature"); assert.match(t.t, /State Senate|House/); });
+test("the counting notes follow the order the areas report in", () => {
+  for (const st of ["PA", "OH", "GA", "TX", "MI"]) { const r = midterm(st, 0); if (!r.en || !r.en.ord || !r.en.fr.length) continue; const NM = { r: "Rural counties", s: "Suburban counties", u: "Big-city precincts" }, D = Object.fromEntries(r.en.bl.map(b => [b.k, b.D]));
+    if (r.en.bl.find(b => b.k === r.en.ord[0]).w > .13) assert.ok(r.en.fr[0].startsWith(NM[r.en.ord[0]] + " report first"), r.en.fr[0]);
+    for (const n of r.en.fr) for (const k in NM) if (n.startsWith(NM[k])) { if (/lean Dem/.test(n)) assert.ok(D[k] > 50); if (/lean Rep/.test(n)) assert.ok(D[k] < 50); if (/come in last/.test(n)) assert.equal(k, r.en.ord[2]); } }
+});
+test("a crisis abroad is not advised by the Secretary of Labor, and a Vice President looks at the race the President cannot run in", () => {
+  for (const sd of [12, 33, 41, 7]) { const g = newGame("PA", "D", sd); g.run('render=function(){};G.off=2;syncSeat();setExec("pres",G.me)'); const a = JSON.parse(g.run("(()=>{const A=pcAdvisers();return JSON.stringify(A&&[A.hawk.role,A.dove.role])})()"));
+    if (a) for (const x of a) assert.ok(/National Security Adviser|Vice President|Attorney General|Speaker|[Ll]eader/.test(x), x);
+    const y = g.run("Y0()"), n = g.run("G.me.pt=1;vpRace()"), m = g.run("G.me.pt=2;vpRace()"); assert.equal(n % 4, 0); assert.equal(n - m, 4); assert.ok(m >= y); }
+});
