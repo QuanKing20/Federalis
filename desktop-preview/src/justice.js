@@ -165,6 +165,12 @@ PARSERS.unshift(function justice(c,ctx){const{cur}=ctx,pol=/\b(police|policing|o
  if(cnt!=null&&!(cnt>0))return{why:"the number of officers, judges or beds must be above zero"};
  const k=reh?"rehab":prv?"prev":pol&&!crt?"police":crt&&!pol?"courts":pol?"police":null;if(!k)return null;if(!(ctx.hv||/\b(hire|recruit|train|staff)\b/.test(c)))return{why:"say whether to increase or cut funding"};
  const per=period(c);if(per.bad)return{why:per.bad};let d,nn;
- if(k=="police"&&cnt!=null&&/officers?/.test(n[3])){d=cnt*jxOfficer(cur)/pp;nn=Math.round(cnt)}else if(k=="courts"&&cnt!=null&&/judges?/.test(n[3])){d=cnt*8*jxOfficer(cur)/pp}
+ const officer=k=="police"&&cnt!=null&&/officers?/.test(n[3]),judge=k=="courts"&&cnt!=null&&/judges?/.test(n[3]);
+ if(officer||judge){
+  // Staffing appropriations and the advertised headcount must refer to the same whole people.
+  const decimals=(n[1].split(".")[1]||"").replace(/0+$/,""),staff=Number(n[1]+(n[2]?"e3":""));
+  if((n.index>0&&/[a-z0-9.+-]/i.test(c[n.index-1]))||decimals.length>(n[2]?3:0)||!Number.isSafeInteger(staff)||staff<1)return{why:"give a whole positive number of "+(officer?"police officers":"judges")};
+  d=staff*(officer?1:8)*jxOfficer(cur)/pp;if(officer)nn=staff
+ }
  else if(a!=null)d=a*per.m/pp;else{const pc=pctOf(c);if(!pc||!pc.rel||ctx.to)return{why:`say how much ${jusN[k]} funding changes, e.g. “by 10 percent” or “by $80 million a year”${k=="police"?", or how many officers to hire (“hire 2,000 officers”)":""}`};d=J.b[{police:"p",courts:"c",rehab:"r",prev:"v"}[k]]*pc.v/100}
  d=+(dn?-d:d).toFixed(3);if(!d)return{why:"amount is too small to matter"};const p={t:"jus",k,d};if(nn)p.n=dn?-nn:nn;return{P:[p],W:[]}});
