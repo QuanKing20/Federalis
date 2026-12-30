@@ -40,3 +40,22 @@ test("in the last quarter no hearing is promised that the clock would cancel", (
   const b = J(g, "{hd:b.hd||0,t:b.hist[b.hist.length-1].t}"); assert.equal(b.hd, 0); assert.match(b.t, /no room for a hearing before the legislative session ends/);
   assert.equal(g.run("sessLeft(b)"), 1); g.run("G.n.q=8;procTick()"); assert.match(g.run("G.done.find(x=>x.id==tid).why"), /ended before the bill became law: it was in the .+ Committee of the .+ without a hearing/);
 });
+test("in its last year, the player's bill says when time runs out and what is still ahead", () => {
+  const g = start("PA", "R", 501); g.run('var tid=G.bid++;fileBill(mkB("Bridge Act",parse("Spend $10 million on infrastructure.",h0(),false).P,{id:0,p:G.me.p},h0(),tid),pch(),false);var b=G.bills.find(b=>b.id==tid)');
+  const at = q => { g.run(`G.n.q=${q}`); return g.run("pathOf(b).L.join(' ')"); };
+  assert.doesNotMatch(at(3), /quarters are left/); assert.match(at(5), /3 quarters are left: the legislature ends when Q1 2029 begins, and a bill that is not law by then starts again\. The State Senate still has to act, and a bill people press for moves sooner/);
+  assert.match(at(7), /This is the last quarter: .+ still has to act\./); g.run('b.st="exec"'); assert.equal(g.run("sessNote(b)"), "");
+});
+test("no card about a bill stays open once the bill is law or dead", () => {
+  let laws = 0, seen = 0;
+  for (const [st, sd] of [["PA", 501], ["FL", 505], ["CA", 504]]) {
+    const g = start(st, st === "CA" ? "D" : "R", sd);
+    for (let q = 0; q < 9; q++) {
+      if (q % 2 === 0) g.run('if(pch())fileBill(mkB("Act "+G.n.q,parse(["Spend $10 million on infrastructure.","Spend $12 million on housing.","Spend $9 million on education."][(G.n.q/2)%3],h0(),false).P,{id:0,p:G.me.p},h0(),G.bid++),pch(),false)');
+      g.run("tick();if(G.en)G.en.seen=1;G.mm=[]");
+      seen += +g.run("G.inbox.filter(i=>i.bill&&i.st=='open').length"); laws = Math.max(laws, +g.run("G.done.filter(b=>b.sp.id==0&&b.st=='law').length"));
+      assert.deepEqual(J(g, `G.inbox.filter(i=>i.st=="open"&&i.bill&&G.done.some(b=>b.id==i.bill)&&!["fail","bye","sign"].includes(i.k)).map(i=>i.k+": "+i.t)`), [], `${st}, quarter ${q}`);
+    }
+  }
+  assert.ok(laws > 0 && seen > 10, `${laws} laws, ${seen} cards`);
+});
