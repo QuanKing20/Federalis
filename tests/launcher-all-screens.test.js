@@ -21,8 +21,8 @@ test("through the launcher, a career opens and all 15 screens load every file th
       await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach(i => i.loading = "eager"));
       // On a slow machine a picture may still be on its way: wait for every one to finish, then judge. One that never finishes, or finishes empty, still counts as broken.
       await page.waitForFunction(() => [...document.querySelectorAll("img")].every(i => !i.src || i.complete), null, { timeout: 15000 }).catch(() => {});
-      const broken = await page.evaluate(() => [...document.querySelectorAll("img")].filter(i => i.src && (!i.complete || !i.naturalWidth)).length + document.querySelectorAll(".portrait-error").length);
-      if (broken) bad.push(n + ": " + broken + " broken pictures or placeholders");
+      const broken = await page.evaluate(() => [...[...document.querySelectorAll("img")].filter(i => i.src && (!i.complete || !i.naturalWidth)).map(i => i.src.replace(/^.*?\/\/[^/]+/, "").slice(0, 90) + (i.complete ? " empty" : " unfinished")), ...[...document.querySelectorAll(".portrait-error")].map(e => "placeholder " + (e.getAttribute("aria-label") || e.textContent).slice(0, 60))]);
+      if (broken.length) bad.push(n + ": broken pictures or placeholders: " + broken.join(", "));
     }
     assert.deepEqual([...new Set(bad)], [], "files or scripts that failed");
   } finally { await browser.close(); await g.close(); }
