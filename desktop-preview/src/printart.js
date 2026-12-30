@@ -74,5 +74,7 @@ const PA_ART={
   +PA_R(92,74,26,26,0)+PA_R(95,77,20,20,2)+PA_L("M105 77v20M95 87h20",0,2)+PA_R(146,74,26,26,0)+PA_R(149,77,20,20,2)+PA_L("M159 77v20M149 87h20",0,2)+PA_R(123,82,18,42,0)+PA_R(126,85,12,16,2)+PA_C(137,107,1.5,3)
   +PA_R(76,100,112,4,1)+PA_N(4,i=>PA_R(78+i*35,100,4,26,1))+PA_R(76,122,112,5,0)+PA_P("M120 127h24l14 23h-52z",3)+PA_R(44,112,4,26,0)+PA_P("M36 112v-7q0-6 6-6h14v13z",0)+PA_R(54,95,2.5,9,3)
 };
+/* In a tall frame the sides of a print are cut off: long lettering is drawn small enough to stay whole. */
+const paTall=k=>paArt(k).replace(/font-size="([\d.]+)"([^>]*?)textLength="([\d.]+)"/g,(x,s,m,w)=>+w>112?`font-size="${(+s*112/w).toFixed(1)}"${m}textLength="112"`:x);
 const paArt=(k,label)=>PA_ART[k]?`<svg class="pa" viewBox="0 0 240 150" preserveAspectRatio="xMidYMin slice" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${PA_ART[k]()}</svg>`:"";
 const paVars=p=>(PP_PAL[p]||PP_U).map((c,i)=>`--t${i}:${c}`).join(";");

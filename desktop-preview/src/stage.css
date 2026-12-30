@@ -601,3 +601,39 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   &>.cp-why[open]>summary{margin-bottom:8px}
 }}
 @media(max-width:820px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bc:has(.wt) .path{min-height:142px}}
+/* The line above the title keeps its own row at every size (it used to be pulled beside the face and printed over long titles). */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .dk-staged:is(:has(>.it>.row>.pf>button),:has(>.office-story>.office-face)){&>.dk-kick{padding-left:0!important}&>:is(.it,.office-story){margin-top:0!important}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .pp-c :is(.pp-role,.pp-want){color:#3f3a2c!important}
+/* A floor vote: the count as one bar with the line to cross, two large answers, and the two quieter ones under them. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .dk-read .chx-ns{display:block!important;margin:14px 0 4px!important;
+  &>.chx-n{border:0!important;padding:0!important;margin:0 0 8px!important;gap:6px 34px!important;align-items:baseline}
+  &>.chx-n>div{flex-direction:row-reverse!important;align-items:baseline;gap:8px}
+  &>.chx-n>div:last-child{margin-left:auto}
+  &>.chx-n dt{font-size:16px!important}
+  &>.chx-n dd{font-size:30px!important}
+  &>.chx-n>div:nth-child(1) dd{color:#1c5e3c!important}
+  &>.chx-n>div:nth-child(2) dd{color:#8a2326!important}
+  &>.chx-bar{position:relative;display:flex;gap:2px;height:18px}
+  &>.chx-bar>i{display:block;min-width:0}
+  &>.chx-bar>.y{background:#2c7a51}
+  &>.chx-bar>.u{background:#c9b98f}
+  &>.chx-bar>.n{background:#a63a3c}
+  &>.chx-bar>b{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:#2a2218}
+  &>.chx-e{margin:12px 0 0!important}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .dk-read .it:has(.chx-ns) .chx-g>.chx:nth-child(n+3){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;
+  &>button{background:none!important;color:#2a2418!important;border:1px solid #8a7650!important;border-radius:6px!important;min-height:0!important;padding:8px 14px!important;box-shadow:none!important}
+}
+
+/* Slate under a face that stands for no party. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-p.p-N{background:#39414d!important}
+/* Stories: four answers stand two by two, so each Choose button is in the window. */
+@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-story .opts:has(>.chx:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* Elections at a large window: room for the timeline, one line on every button, and the buttons above the bar. */
+@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .el-vs+.el-hero+.rk-phase{grid-template-columns:minmax(0,1fr) 400px!important;margin:-140px auto 28px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .camp-plan:has(>.cp-art)>button{margin-left:-124px!important;width:calc(100% + 124px)!important;max-width:none!important;white-space:nowrap!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .camp-brief .cp-inst{margin:6px 0 8px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .camp-plan .cp-art{height:112px!important}
+}
+/* Both name plates keep the same height: the label stays on one line in a small window. */
+@media(max-width:1300px),(max-height:760px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .vs-c>small{font-size:13px!important;white-space:nowrap!important;letter-spacing:0!important}}
