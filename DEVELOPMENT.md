@@ -1,5 +1,5 @@
 ## 2026-12-30: time for a change
-One party used to win a third White House term 66% of the time (real: 2 of 10 since 1948). It now starts 3.5 points behind after two terms (`changeTerm`, contest.js), and wins 24%. `G.n.whn` counts the terms in a row; it is optional, so saves keep working. Sources and measurements: docs/research/time-for-change.md; `tools/qa/play/white-house.js` measures it again.
+One party used to win a third White House term 66% of the time (real: 2 of 10 since 1948). It now starts 3.5 points behind after two terms (`changeTerm`, contest.js), and wins 30% (30 of 100). `G.n.whn` counts the terms in a row; it is optional, so saves keep working. Sources and measurements: docs/research/time-for-change.md; `tools/qa/play/white-house.js` measures it again.
 
 ## 2026-12-30: cards about dead bills
 A vote, hearing or request card stayed open after its bill was set aside, and every answer failed. `deadCards` (congress.js) closes such cards with the reason, at no cost to anyone. Test: tests/dead-bill-cards.test.js.

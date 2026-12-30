@@ -14,11 +14,11 @@ A party that has won two or more terms running starts 3.5 points of the vote beh
 
 | | Real | Game before (14 careers) | Game at 3.5 (24 careers) |
 |---|---|---|---|
-| Party wins a third or later term | 2 of 10 (20%) | 66% | 28 of 116 (24%) |
-| Its average share | 49.1% | 51.9% | 47.2% |
-| First-term presidents re-elected | about 71% | 63% | 84 of 117 (71%) |
+| Party wins a third or later term | 2 of 10 (20%) | 66% | 30 of 100 (30%) |
+| Its average share | 49.1% | 51.9% | 47.5% |
+| First-term presidents re-elected | about 71% | 46 of 72 (63%) | 77 of 124 (62%) |
 
-At 3 points the party won 52% (14 careers), at 4 points 17% (24 careers).
+The real party won 2 of 10 by electoral votes and 3 of 9 by popular votes, so 30% lies between. In earlier trials, which also counted the opening Republicans as two terms, 3 points gave 52% (14 careers), 3.5 gave 24% and 4 gave 17% (24 careers each). First-term presidents came out at 71% in the last two trials and 62% in the final version: a sample of about 120 swings by about 4 points either way, and this rule does not aim at them.
 
 ## Simplifications
 - The study's figure of more than four points also holds the loss of an incumbent. The game already gives an incumbent points of their own, so this rule is smaller.
