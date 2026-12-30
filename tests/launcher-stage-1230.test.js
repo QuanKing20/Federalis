@@ -181,7 +181,7 @@ test("two bills to sign stand side by side with both answers in view, and no emp
     const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return { n: document.querySelectorAll(".xg-sheets>.xg-q").length, plates: [...document.querySelectorAll(".xg-sheets .bst-print")].filter(e => e.offsetWidth).length, ans: [...document.querySelectorAll(".xg-sheets button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar) }; });
     assert.ok(r.n >= 2, "this career has two bills to sign"); assert.equal(r.plates, 0); assert.ok(r.ans.length >= 4 && r.ans.slice(0, 4).every(Boolean), JSON.stringify(r));
     await p.setViewportSize({ width: 1138, height: 613 }); await go(p, "Executive");
-    assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true], "in a short window the first bill's answers are in view"); for (const t of await p.evaluate(() => [...document.querySelectorAll(".sgn-d li")].map(e => e.textContent))) assert.match(t, /^(The post of .+ is empty, so |.+[’]s? department (can carry it out\.$|will be slow and uneven; |is short of staff; ))/, t); assert.deepEqual(p.errs, []);
+    assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true], "in a short window the first bill's answers are in view"); for (const t of await p.evaluate(() => [...document.querySelectorAll(".sgn-d li")].map(e => e.textContent))) assert.match(t, /^(The post of .+ is empty, so |An acting .+ runs the department, which can carry it out\.$|.+[’]s? department (can carry it out\.$|will be slow and uneven; |is short of staff; ))/, t); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
 
@@ -380,5 +380,23 @@ test("Elections: a long verdict and its opened small print stay clear of the rac
       for (const open of [false, true]) { const r = await p.evaluate(async o => { const m = document.querySelector(".vs-mid"), d = m.querySelector(".vs-sure"); d.open = o; await new Promise(r => setTimeout(r, 200)); return [m.querySelector(".vs-verdict").textContent, Math.round(document.querySelector(".rk-phase").getBoundingClientRect().top - Math.max(...[...m.children].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().bottom)))]; }, open);
         assert.ok(r[0].length > 30, "a long verdict: " + r[0]); assert.ok(r[1] >= 8, `${w} ${open ? "open" : "closed"}: ${r[1]} px`); }
     }
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("one fact once: the Chamber's count, a story's deadline in Office, a race whose filing has closed, and how a nominee judges", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30987, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 12, 1138, 613); await go(p, "Legislature");
+    const c = await p.evaluate(() => { const bill = document.querySelector(".lgx-biz-row.shown"), L = document.querySelector(".lgx-count"), row = [...L.querySelectorAll("span")].map(e => Math.round(e.getBoundingClientRect().bottom)), yea = L.querySelector(".y b").textContent;
+      return { yea, seats: document.querySelector(".lgx-plan .hc").textContent, n: members(pch()).length, card: bill && bill.querySelector(".lgx-biz-proj").textContent, rows: new Set(row).size, wide: document.documentElement.scrollWidth <= innerWidth }; });
+    assert.equal(+c.seats, c.n, "the well of the chamber counts seats"); assert.ok(c.card !== null, "a bill is shown on the seats"); assert.equal(c.card.trim(), "", "its card does not repeat the count"); assert.equal(c.rows, 1, "the four figures stand on one line"); assert.ok(c.wide);
+    await go(p, "Office");
+    const list = await p.evaluate(() => dkQueue(officeWork()).filter(x => x.k[0] === "s").map(x => [x.due, sxStatus(G.sx.st.find(s => "s" + s.id === x.k)).left]));
+    assert.ok(list.length, "a story waits in Office"); for (const [due, left] of list) assert.equal(due, left <= 0 ? "this quarter" : left === 1 ? "by next quarter" : left + " quarters");
+    const q = await open(b, game, "office", 6, 1706, 919); await q.evaluate(() => { setExec("gov", G.me, "defeated"); G.me.tm = 1; G.off = 1; syncSeat(); G.camp = null; G.run = "none"; for (let i = 0; i < 8 && filingOpen(); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; QREP = null; }); await go(q, "Elections");
+    const r = await q.evaluate(() => { const e = document.querySelector(".cp-road"); return [filingOpen(), e.querySelectorAll("td .cp-past").length, e.querySelectorAll("td .cp-wait").length, e.innerText]; });
+    assert.equal(r[0], false); assert.ok(r[1] > 0, "a closed race has its own mark"); assert.equal(r[3].match(/has closed/g).length, 1); assert.equal(/Cannot run yet/.test(r[3]), r[2] > 0, "the key lists only marks on the chart");
+    const h = await q.evaluate(() => { const m = [{ me: "text" }, { me: "def" }].map((x, i) => Object.assign({}, members("SS")[i], { me: x.me, ph: 0, int: .9 })); const d = document.createElement("div"); d.innerHTML = nomineesH({ id: 1, t: "x" }, { l: "S", cands: m }); return d.innerText || d.textContent; });
+    assert.match(h, /exact words of a law/); assert.match(h, /choices to lawmakers/); assert.deepEqual([...p.errs, ...q.errs], []);
   } finally { await b.close(); game.server.close(); }
 });

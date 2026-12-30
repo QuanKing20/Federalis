@@ -51,7 +51,7 @@ function dkQueue(W){
   if(ord)q.push({k:"xo"/* never the key of the vacancy card: filling a seat must not turn that card into this one */,tag:"Optional",t:"Orders you may sign",due:"",h:ord,rawExec:5})}
  if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk,1),face:W.brk.k==="site"?null:dkWho(W.brk)});
  for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,tag:(it.tag||KIND[it.k])||"Note",t:it.t,due:left<=1?"this quarter":it.k==="camp"&&(it.sub==="season"||it.sub==="behind")?"":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
- for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",h:officeStoryRow(s,1),face:s.k==="site"?null:dkWho(s)});
+ for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:(l=>l==null?"":l<=0?"this quarter":l===1?"by next quarter":l+" quarters")(sxStatus(s).left),h:officeStoryRow(s,1),face:s.k==="site"?null:dkWho(s)});
  for(const b of W.sig)q.push({k:"b"+b.id,done:sigDone(b)?1:0,tag:sigDone(b)?(G.act["x"+b.id]===1?"You will sign it":"You will veto it"):"Signature",t:b.t,due:"",h:signH(b,signTalk(b)?`<p class="sgn-talk">${signTalk(b)}</p>`:"")});
  // most important first (deskRank in office.js): a bill waits for this quarter only, so it comes before a crisis that can still wait a quarter; the sort is stable, so equal ranks keep their order
  const rk=x=>x.rawExec?x.rawExec:x.k[0]=="s"&&W.brk&&x.k=="s"+W.brk.id?(isEmerg(W.brk)?(sxStatus(W.brk).left>0?190:999):85):x.done?3:x.k[0]=="b"?sigRank(G.bills.find(b=>"b"+b.id==x.k)):x.k[0]=="i"?(i=>(emergItem(i)?300:0)+deskRank(i))(W.inbox.find(i=>"i"+i.id==x.k)):x.k[0]=="s"?45:20;

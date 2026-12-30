@@ -77,6 +77,15 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Each is drawn by hand in flat shapes after a real place (`tools/scenes/draw.js`, `draw-rooms.js`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
 - **Economy** no longer says "the highest in 1 quarters" in the first year of figures.
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
+## ROUND TEN (12-30): one fact once
+
+- Chamber: the counts above the seats carry the seat colors and replace the key; the well shows the number of seats; the card of the bill on the seats does not repeat the count; headline and figures each fit one line at 1138x613.
+- Office lists a story's deadline (`sxStatus(s).left`), as Stories does. People: a member after one dealing "knows your work"; "closest" clashed with the warmest tie in the other chamber.
+- Elections: a race whose filing has closed has its own mark (`.cp-past`) and the key lists only what the chart shows; the road's title no longer repeats the player's own year; a long verdict stays clear of the race calendar.
+- Executive: a judicial nominee's card says how they judge (`METHW`) above the button. Signing: one sentence for an acting head who can carry the law out.
+- Stories: on a slow computer the lower answers appeared 66 px too low and moved up; the room kept for unread effects now fits the card (`.chx-r`, 84 px from 1300 px up).
+- Tests: the last two in tests/launcher-stage-1230.test.js. Fresh scores before these fixes: 3.0 to 3.5, docs in the project's round-ten-before folder; not scored again.
+
 ## ROUND NINE (12-30): Chamber, Laws, History, Stories
 - Chamber: the steps of a bill (Hearing to Signature) read as a line, not as buttons; "Draft another" is quiet while a bill of yours moves; the seat key names your seat where you sit; "Markup is next" is said once.
 - Laws: a bill whose hearing is over says so (it used to say it still had to be heard); one title with its sentence. History: "Your record", percent marks, a taller line, labels in fewer rows, promises below the portrait. Stories: the whole answer is the button, so its label is a small tag and five answers fit at 1706x919.
@@ -85,7 +94,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Kept on purpose: "Stay out of it" beside "If you give no answer" on Stories, and the card title repeated under its tab on Executive.
 - Reported on PR 1182 and checked here: the Nation headline ranked only four of its six measures (now every measure on which states differ); the Chamber at 640 px wide (200% zoom) squeezed its title and side column (now one column); a citizen was told to ask members for a meeting, which no citizen can do.
 - Stories, found by the reviewer: picking a story far down the list opened it above the window, out of sight, with the keyboard place lost (the page is filled a frame after render()). `showStory` waits for the story, brings it into view and focuses its headline; groups in the list no longer stand 280 px tall.
-- Tests: the last six in tests/launcher-stage-1230.test.js.
+- Tests: the six before the last two in tests/launcher-stage-1230.test.js.
 
 ## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
 
