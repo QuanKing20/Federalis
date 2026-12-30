@@ -149,3 +149,13 @@ test("small windows: no Economy figure is cut off, and the governor's portrait n
     assert.ok(f.gap >= 8, `${w}: heading clears the portrait by ${f.gap}`);
   }
 });
+test("Office with approval, warmest and coolest tie in the head: the name keeps its line at every size and nothing stands on a picture", { skip, timeout: 90000 }, async () => {
+  for (const [w, h] of [[1138, 613], [1280, 720], [1440, 900], [1706, 919]]) {
+    await career(); await p.setViewportSize({ width: w, height: h });
+    await p.evaluate(() => { G.apH = [45, 44]; const M = members("SH").filter(m => !m.P); M[0].rel = 100; M[0].nm = "Alexandra Fitzgerald"; M[1].rel = -100; M[1].nm = "John Williamson"; }); await go("Office");
+    const r = await p.evaluate(() => { const t = document.querySelector(".dk-hero .dk-id-t h2"), R = document.createRange(); R.selectNodeContents([...t.childNodes].find(x => /Dana/.test(x.textContent))); const b = R.getBoundingClientRect(), f = document.querySelector(".office-head-figs"), s = f.getBoundingClientRect(); return { n: f.children.length, lines: new Set([...R.getClientRects()].map(x => Math.round(x.top / 12))).size, hit: s.left < b.right - 1 && s.top < b.bottom - 1 && s.bottom > b.top + 1, head: document.querySelector(".dk-hero").getBoundingClientRect().height, bg: getComputedStyle(document.querySelector("#main-content")).backgroundImage }; });
+    if (process.env.SHOT) { await p.screenshot({ path: `/tmp/p4/f3-${w}.png` }); console.log(w, JSON.stringify(r)); continue; }
+    assert.equal(r.n, 3); assert.equal(r.lines, 1, `${w}: ${JSON.stringify(r)}`); assert.equal(r.hit, false); assert.ok(r.head <= 190, `${w}: head ${r.head}`); assert.equal(r.bg, "none");
+
+  }
+});
