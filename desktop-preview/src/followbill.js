@@ -51,7 +51,7 @@ function fbTick(){try{if(G.off<0||!G.bills)return;
   if(many){const o=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id);if(o){o.st="expired";o.end=G.n.q;o.res="This bill is now in the combined card."}continue}
   const stage=b.st+":"+b.ch,open=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id),opts=fbOpts(b,L);
   if(open){open.t=L.head;open.body=L.body;open.mid=L.mid;open.opts=opts;open.due=G.n.q+2;b.fbs=stage;continue}
-  if(G.inbox.some(i=>i.st==="open"&&i.k==="carry"&&i.bill===b.id)&&fbOpts(b,L).every(o=>o.id==="ok"||o.id==="talk"))continue; // who carries it is asked first, on a card that also names the chair; this card follows a quarter later
+  if(G.inbox.some(i=>i.st==="open"&&i.k==="carry"&&i.bill===b.id)&&fbOpts(b,L).every(o=>o.id==="ok"||o.id==="talk"||o.id==="signask"&&G.inbox.some(i=>i.st==="open"&&i.k==="vetow"&&i.bill===b.id)/* the veto warning already asks that */))continue; // who carries it is asked first, on a card that also names the chair; this card follows a quarter later
   if(b.fbs===stage)continue; // dealt with: it returns only when the bill reaches a new stage
   b.fbs=stage;
   post("chair",{key:"fb"+b.id,sub:"fb",tag:"Your bill",mid:L.mid||undefined,bill:b.id,ch:b.ch,pri:8,dl:3,t:L.head,body:L.body,

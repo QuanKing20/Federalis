@@ -22,7 +22,8 @@ async function game(browser, st, party, seed) {
   for (let i = 0; i < 12; i++) {
     if (await p.evaluate(() => !!(G.ex.bud && G.ex.bud.st === "draft"))) break;
     await advClick(p); await p.waitForTimeout(300);
-    for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(100); } else break; }
+    // close what the quarter opened: a second sheet can follow the first a moment later, so stop only after the page stayed clear twice
+    for (let k = 0, clear = 0; k < 24 && clear < 2; k++) { const c = p.locator("[role=dialog]").getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }).last(); if (await c.isVisible().catch(() => 0)) { clear = 0; await c.click({ timeout: 2000 }).catch(() => { }); } else clear++; await p.waitForTimeout(150); }
   }
   assert.ok(await p.evaluate(() => G.ex.bud && G.ex.bud.st === "draft"), "a budget must open");
   await p.evaluate(() => { XGV.open = { bud: true }; tab = "Executive"; render(); }); await p.waitForTimeout(300);
