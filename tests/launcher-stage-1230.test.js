@@ -388,7 +388,9 @@ test("Elections: a long verdict and its opened small print stay clear of the rac
 test("one fact once: the Chamber's count, a story's deadline in Office, a race whose filing has closed, and how a nominee judges", async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30987, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
-    const p = await open(b, game, "office", 12, 1138, 613); await go(p, "Legislature");
+    const p = await open(b, game, "office", 8, 1138, 613);
+    // the first quarter with a bill up for a vote here and a story waiting in Office
+    for (let i = 0; i < 16; i++) { await go(p, "Legislature"); if (await p.evaluate(() => !!document.querySelector(".lgx-count") && !!document.querySelector(".lgx-biz-row.shown") && dkQueue(officeWork()).some(x => x.k[0] === "s"))) break; await p.evaluate(() => { if (G.en) enClose(); G.mm = []; tick(1); G.mm = []; QREP = null; }); }
     const c = await p.evaluate(() => { const bill = document.querySelector(".lgx-biz-row.shown"), L = document.querySelector(".lgx-count"), row = [...L.querySelectorAll("span")].map(e => Math.round(e.getBoundingClientRect().bottom)), yea = L.querySelector(".y b").textContent;
       return { yea, seats: document.querySelector(".lgx-plan .hc").textContent, n: members(pch()).length, card: bill && bill.querySelector(".lgx-biz-proj").textContent, rows: new Set(row).size, wide: document.documentElement.scrollWidth <= innerWidth }; });
     assert.equal(+c.seats, c.n, "the well of the chamber counts seats"); assert.ok(c.card !== null, "a bill is shown on the seats"); assert.equal(c.card.trim(), "", "its card does not repeat the count"); assert.equal(c.rows, 1, "the four figures stand on one line"); assert.ok(c.wide);
