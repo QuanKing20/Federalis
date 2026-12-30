@@ -3970,7 +3970,7 @@
   "src/ch149-interface-refinement.css": "96ec174e9544be7eceb4945c8877967c76389ab0689c4d9d57bac35df8a3f2fa",
   "src/ch149-interface-refinement.js": "8ddf720b14935bc8568557868b243adc27f7fd5de9133a5128df15a0ae88659b",
   "src/ch151-focus.css": "eadd399cee3cea4076949e8c960aee4b9e0210ac2120a77cfda272140cb5c2d3",
-  "src/ch151-focus.js": "31f8ae7c932955f798d0fdf94998bb5c321843ffaa54fd1069ae5a513378e04e",
+  "src/ch151-focus.js": "51c15f1b7bdeff898932b963c0fdb02060612509f7b14ebe3507d3b27f1df540",
   "src/ch152-desktop-density.css": "4f30fd171c941d7dedbe25af7a4403b5fd06a896619dc70f698f0b466a5c603e",
   "src/ch56.css": "3c0c3d49cb1253a45cdef626907a213d7a17e3e94d6183ce5e59bdf6fab8329b",
   "src/ch61-r1.css": "60fb2b4859fc12881872d908c16fcb7c8c26764dabc99dfcc3104ed94690cc68",
@@ -4009,7 +4009,7 @@
   "src/chamber-ch63.css": "d0572618ef0551e83f309982ba77aa9c8b20aae515b1401d9db382a091ee4f36",
   "src/chamber-ch63.js": "9eb752796ba36e5decfe7871d44ea4f61bfcba412ff66146920f461273880d50",
   "src/chamber-ch67.css": "63223a8184225951ba5b0ffc37d9e2c6aeadce2078153787b8dd0246835daed2",
-  "src/chamber-ch67.js": "3fdbc4a41c758d405663639a97e2ad5dccbc2bd98d53f2c8172ea04ae70918de",
+  "src/chamber-ch67.js": "411f704a48784cdd57af0608332c2dd0d3c8236a57a69c98da7f38309456ef4b",
   "src/chamber-ch70.css": "427a665b7b0f0871d7078ba0630896dedfff9560b520c6a7479d812fbe29905a",
   "src/chamber-ch70.js": "861f33af4abe624b4db8377a77ddbe7fb9f401126ded6001a0a97d8f6cc37a8f",
   "src/chamber-ch73.css": "c06b635f3ccee4e5fb40b87f38004eab3247e0278d66a98fade80447bedf4eb6",
@@ -4156,6 +4156,6 @@
   "src/voices.js": "fd2c8b292d3cef5d94a97b4f214be4185c1db716512515ae3eaf4fe7c95aa7aa",
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "2347dc86418efd6bf9f423b2b276a6561f15bfdf9f1715904471b623acb40d18",
-  "src/stage.js": "e5b65ed9aec89b4eca958dc527f6c3721b921a6692b3db4608aa2e42e40a80dc",
-  "src/stage.css": "046a81024a61820638c5179feffdc77834e926ab53bd6357497fde51668cfe54"
+  "src/stage.js": "5c81a4472e627396a45d3f8737467fc8488d884d21bc35f5d83212db356e1a55",
+  "src/stage.css": "0bf11e94053f3a4f66a84eade8360011b39981990c6149563f6b283a1cac13d1"
 }

@@ -112,6 +112,8 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - President's primary: the race calendar lay over "How sure is this?"; the "Raise money" card's second column ran off the card. The cost is now one line under the gain.
 - Answers with the keyboard: `chxFill` keeps the focused answer where it is while the cards above fill in (a slow computer pushed it under the top bar; the online run found it).
 - Office in small windows: Sign and Veto follow the votes, and under 900 px the open matter comes before the list of what waits (no sideways list: `launcher-fit-1229` forbids cut cards).
+- Stories: the rule that says a sentence once also emptied "More on this"; it now leaves that part alone, and `stgLead` no longer ends a sentence at "Gov.". Two advisers stand side by side (`.sty-says`); what the law says is folded under the answers (`.sty-law`).
+- Private meeting: `stgMeetFit` (stage.js) measures the room the answers leave and gives it to the reply; the fixed limits in ui4.css only hold until it has run.
 - Tests: `launcher-buttons-free-1230` asks, for four kinds of player at five sizes, what lies at the middle of every button in the first view of every page. Pictures and Playwright's own click both miss a covered button (its click scrolls first), so use `mouse.click` at the place.
 
 **SECOND FULL CHECK OF THE STAGE PAGES (12-30).**
