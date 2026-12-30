@@ -20,5 +20,9 @@ test("other states' laws change a tax they levy, and the lawbook names that tax"
   for (const x of r) for (const [k, d, rate] of x.p) assert.ok(rate > 0 && rate + d >= -1e-9, JSON.stringify(x));
   const T = st => r.find(x => x.st === st && x.t === "Taxpayer Relief Act"); assert.equal(T("TX").x, "cuts the sales tax"); assert.equal(T("NH").x, "cuts the property tax"); assert.equal(T("OH").x, "cuts the income tax");
   const F = (st, t) => r.find(x => x.st === st && x.t === t).x; assert.equal(F("NH", "Fair Share Revenue Act"), "raises the property tax"); assert.equal(F("OR", "Public Investment Act"), "funds roads and transit with a small income-tax increase"); assert.equal(F("OH", "Public Investment Act"), "funds roads and transit with a small sales-tax increase");
+  // a change that moves to another tax raises or gives up about the same money, to the nearest 0.05 point
+  const c = JSON.parse(g.run(`JSON.stringify(["NH","TX","OR","OH"].flatMap(st=>["inc","sal","corp"].flatMap(k=>[-.5,-1,.25,.4].map(d=>{const [q]=liveCut(G.S[st],lawfulTax(G.S[st],[{t:"tax",k,d}]));return[st,k,d,q.k,q.d,d*RF[k],q.d*RF[q.k],RF[q.k]]}))))`));
+  for (const [st, k, d, k2, d2, m, m2, per] of c) assert.ok(k === k2 ? d === d2 : Math.sign(m) === Math.sign(m2) && Math.abs(m - m2) <= per * 0.05 + 1e-9, JSON.stringify([st, k, d, k2, d2]));
+  assert.ok(c.some(x => x[1] !== x[3]));
   assert.equal(r.filter(x => x.t === "Taxpayer Relief Act").length, 50); assert.ok(r.filter(x => x.t === "Taxpayer Relief Act").every(x => x.p.length === 1));
 });

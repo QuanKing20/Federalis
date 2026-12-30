@@ -24,7 +24,7 @@ Tennessee's text was read in the resolution that proposed it. Its adoption is fr
 - The last state to adopt a general sales tax was Vermont, in 1969; Alaska, Delaware, Montana, New Hampshire and Oregon have none (https://taxfoundation.org/data/all/state/when-did-your-state-adopt-its-sales-tax/).
 - The last broad income tax was Connecticut's, in 1991 (https://en.wikipedia.org/wiki/State_income_tax; a secondary source).
 - Washington signed a 9.9% tax on household income above $1 million in March 2026, from January 1, 2028; a lawsuit was filed (same page, and search reports of the suit; the outcome was not found). The game does not model it.
-- So routine bills by other members, and laws in other states, only change a tax the state already levies: income first, then sales, then property (`noCut`, `liveCut`). A cut stops at zero. The player may still write a new tax where the constitution allows one. Test: tests/no-empty-tax-cuts.test.js.
+- So routine bills by other members, and laws in other states, only change a tax the state already levies: income first, then sales, then property (`noCut`, `liveCut`). A cut stops at zero. A change that moves to another tax is resized to raise about the same money (`swapTax`, using the game's own yield per point, `RF`). The player may still write a new tax where the constitution allows one. Test: tests/no-empty-tax-cuts.test.js.
 
 ## Simplifications
 - Other members never propose a brand-new state tax, because the game has no separate debate for so rare a step.
