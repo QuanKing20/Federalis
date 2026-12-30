@@ -117,7 +117,10 @@ function sxShownOptions(it){if(it.k!=="sx")return it.opts;const s=G.sx.st.find(x
 function sxDo(sid,oid,stage,due,askId,actor){return sxRng(()=>sxDo0(sid,oid,stage,due,askId,actor))}
 function sxDo0(sid,oid,expectedStage,expectedDue,expectedId,actor){const s=G.sx.st.find(x=>x.id==sid);
  if(!s||!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q||(expectedStage!=null&&s.stg!==expectedStage)||(expectedDue!=null&&s.due!==expectedDue)||(expectedId!=null&&s.askId!==expectedId))return"";
- const T=STY[s.k],a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);if(!o||o.lock){msg=o&&o.lock?"Not available: "+o.lock:"";render();return""}
+ const T=STY[s.k],a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
+ // Something else can settle the matter, or replace a choice, while the card lies on the desk: say so instead of leaving a button that does nothing.
+ if(!o){const it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i));if(!a||!a.opts.some(x=>!x.lock&&x.id!="ign")){sxRetire(s,"This was settled before you answered.");s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==sid)G.sx.halt=null;msg="This was settled before you answered."}else{if(it){it.opts=sxReceiptOptions(a);it.body=a.body}msg="That choice is no longer open. These are the choices now."}render();return""}
+ if(o.lock){msg="Not available: "+o.lock;render();return""}
  if(actor!=null&&actor!==o.actor){msg="The project team changed. Review who will do the work and choose again.";render();return""}
  const stage=s.stg,promptId=s.askId,it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i)),res=sxResolveChoice(s,T,oid);if(res===false)return"";s.used=s.used||{};s.used[stage+":"+oid]=1;s.act.push({q:G.n.q,d:dt(),t:o.l,r:res||"",stage,id:oid});if(!s.open){const h=G.sx.hist.find(x=>x.id===s.id);if(h)h.you=s.act.length}if(s.stg===stage&&s.askId===promptId)s.acted=1;sxLog(s,`You: ${o.l}${res?" — "+res:""}`,1);if(G.off<0&&typeof runFresh=="function")runFresh();
  // a decision stays open until you say you are done or the deadline passes, so you can do several things in one quarter

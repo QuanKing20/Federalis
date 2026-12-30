@@ -24,3 +24,14 @@ test("a decision that came with the office leaves the desk on election night; on
     g.run('STY.spe.mk();for(const s of sxOpen())if(s.k=="spe")sxAsk(s);closeOfficeItems()'); assert.equal(g.run('G.inbox.filter(i=>i.k=="sx"&&i.st=="open"&&/Special election/.test(i.t)).length'), 1, "a run for an open seat stays on the desk"); }
   assert.ok(n >= 2, "decisions were waiting: " + n);
 });
+test("the answer that sends a bill opens the drafting desk with it, for a President and a governor", () => {
+  for (const [k, off, l] of [["pres", 2, "F"], ["gov", 1, "S"]]) { const g = newGame("PA", "R", 74); g.run(`render=function(){};setExec("${k}",G.me,"defeated");G.me.tm=1;G.off=${off};syncSeat();exStale();officeStaffing();tab="Office"`);
+    g.run(`(()=>{const s=sxMake("pag",G.home,{},{k:"inf",l:"${l}",res:0},"You promised roads.",{});sxAsk(s)})()`); const id = g.run('(G.inbox.find(i=>i.k=="sx"&&i.st=="open"&&/Your agenda in/.test(i.t))||{}).id'); assert.ok(id, k + ": the card is on the desk");
+    g.run(`inboxAct(${id},"bill")`); assert.equal(g.run("tab"), "Draft", k); assert.match(g.run("TXT"), /Increase infrastructure spending by 5%/); }
+});
+test("a choice that is gone, or a matter already settled, says so instead of doing nothing", () => {
+  const g = newGame("PA", "R", 75); g.run('render=function(){};setExec("pres",G.me,"defeated");G.me.tm=1;G.off=2;syncSeat();exStale();officeStaffing();(()=>{const s=sxMake("pag",G.home,{},{k:"inf",l:"F",res:0},"You promised roads.",{});sxAsk(s)})()');
+  g.run('globalThis.IT=G.inbox.find(i=>/Your agenda in/.test(i.t));globalThis.A0=STY.pag.ask;STY.pag.ask=s=>{const a=A0(s);a.opts=a.opts.filter(o=>o.id!="pub");return a};msg="";inboxAct(IT.id,"pub")');
+  assert.match(g.run("msg"), /no longer open/); assert.equal(g.run("IT.st"), "open"); assert.equal(g.run('IT.opts.some(o=>o.id=="pub")'), false);
+  g.run('STY.pag.ask=()=>null;inboxAct(IT.id,"meet")'); assert.equal(g.run("IT.st+IT.res"), "doneThis was settled before you answered.");
+});
