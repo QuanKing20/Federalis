@@ -123,6 +123,10 @@ const log=(b,ch,ev,t)=>{b.hist.push({q:dt(),ch,ev,t});if(b.sp.id==0&&!b.req&&!["
 function fileBill(b,ch,req){b.org=b.ch=ch;b.lvl=FEDQ(ch)?"F":"S";b.st="committee";b.cm=commOf(b);b.age=0;b.hn=0;b.pass={};b.ver={};b.hist=[];b.rc=[];b.cal=0;b.cf=0;b.req=req?1:0;b.q0=dt();b.qn=G.n.q;b.p.forEach(p=>p.o=1);b.cmt={};b.am=0;b.att=b.sp.id==0&&!req?.55:1;
  const ld=G.ld[ch],C=cmte(ch,b.cm);b.fast=b.sp.id==C.chair||b.sp.id==ld.lead||req?1:0;
  log(b,ch,"intro",`Introduced in the ${CHN[ch]} by ${nmOf(b.sp.id)} (${b.sp.p})${req?`, at the request of the ${FEDQ(ch)?"President":"Governor"}`:""}; ${FEDQ(ch)?"referred":"read the first time (by title) and referred"} to the ${C.nm} Committee.`);G.bills.push(b);return b}
+// A bill that dies takes its open questions with it: a vote that will not be held, a hearing, a colleague's or a group's request about it. The card closes with the reason, and nobody holds the silence against the player.
+const BILLASK=i=>["vote","floor","hear","obj","grp"].includes(i.k)||i.k==="ask"&&i.sub==="trade";
+function deadCards(){for(const i of G.inbox)if(i.st==="open"&&i.bill&&BILLASK(i)&&!G.bills.some(b=>b.id==i.bill)){const b=G.done.find(b=>b.id==i.bill);if(!b)continue;i.st="done";i.res=b.st==="law"?`${b.t} is already law, so there is nothing left to answer.`:`${b.t} is no longer before the chamber, so ${i.k==="vote"||i.k==="floor"?"the vote will not be held":"there is nothing left to answer"}. ${b.why||""}`.trim();
+ if(i.k==="vote")digest(`The vote on ${b.t} will not be held. ${b.why||""}`.trim(),b.id)}}
 function kill(b,ch,why){if(b.cred&&typeof mfDead=="function")mfDead(b);b.st="dead";b.why=why;b.end=G.n.q;log(b,ch,"dead",why);if(b.cos)wrFail(b);if(b.sp.id&&!b.req&&!/lost its sponsor/.test(why))learnFrom(b);if(b.sp.id==0)news(`${b.t} dies in the ${CHN[ch]}`,why);
  if(b.sp.id==0&&!b.req&&!/lost its sponsor/.test(why)){G.trk=(G.trk||0)-.6;pub("fail",-.5,`Your ${b.t} failed in the ${CHN[ch]}`);post("fail",{key:"f"+b.id,bill:b.id,t:`“${b.t}” failed`,body:why+(typeof fbEnd=="function"?fbEnd(b,ch):""),why:"A failed bill can be reintroduced with what you learned: the hearing record, the objections and any deals carry over as lessons, not votes. Allies remember who kept fighting.",dl:3,opts:[{id:"refile",l:"Reintroduce it (1 slot)"},{id:"ok",l:"Move on"}]})}}
 // ROLL CALLS (docs/research/legislative-procedure.md). Each member is recorded as Yea (1), Nay (0), Present (2) or Not Voting (3).
@@ -598,6 +602,7 @@ function procTick(){G.slots={};G.cv=null; /* a meeting belongs to the quarter it
  mergeTwins()
  pruneOtherStateLaws()
  const keep=[];for(const b of G.bills){if(b.st=="dead"||b.st=="law"){delete b.ver;G.done.unshift(b)}else keep.push(b)}G.bills=keep;for(const b of G.done.slice(60))G.arch.unshift(slimB(b));G.done=G.done.slice(0,60);if(G.arch.length>800)G.arch.length=800;
+ deadCards();
  voidDeals();
  for(const k in G.act){const id=+k.slice(1);if(!G.bills.some(b=>b.id==id))delete G.act[k]}}
 const slimB=b=>({id:b.id,t:b.t,sp:b.sp,st:b.st,why:b.why,q0:b.q0,lvl:b.lvl,org:b.org,hist:b.sp.id==0?b.hist:b.hist.filter(e=>/passage|law|veto|override|dead/.test(e.ev)),hr:b.sp.id==0?b.hr:undefined,p:b.p,rc:[],slim:1});

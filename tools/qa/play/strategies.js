@@ -105,7 +105,8 @@ const STRATEGIES = {
   statesman: { label: "Statesman: experienced (age 45) in a competitive seat; campaigns when an election is near, meets swing members and chairs, trades and compromises to pass bills, builds ballot access and runs when the game itself rates the run 'Competitive'", controlled: false, start: "office", se: "comp", age: 45,
     quarter(b, i) {
       b.answerInbox(it => pickOpt(it, AFFIRM)); b.answerStories(storyPick(SXPRI));
-      const s = b.state(), CAMPAIGN = `(()=>{let n=0;for(const f of [()=>fund(),()=>adBuy("rec",1),()=>fieldBuy(1),()=>outreach(),()=>prepDebate()]){if(G.cap<1||n>=3)break;try{f();n++}catch(e){throw e}}})()`;
+      const s = b.state(), CAMPAIGN = `(()=>{let n=0;for(const f of [()=>prepDebate(),()=>typeof volunteerDrive=="function"&&volunteerDrive(),()=>outreach(),()=>typeof localPress=="function"&&localPress(),()=>fund(),()=>adBuy("rec",1),()=>fieldBuy(1)]){if(G.cap<1||n>=3)break;const c=G.cap;f();if(G.cap<c)n++}})()`;
+      // The older root game has no volunteer drive or press round. Only a move that used a slot counts: until 2026-12-30 a refused ad (too little money) counted too, so this strategy hardly campaigned.
       // 1. an election this year comes first: money, name recognition, field work, debate preparation
       if (s.camp && s.ph !== "prim" || s.camp && s.q % 4 >= 2) b.call("campaign", CAMPAIGN);
       // 2. legislate: keep two bills alive and work the gatekeepers and swing members

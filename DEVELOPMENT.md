@@ -1,3 +1,12 @@
+## 2026-12-30: time for a change
+One party used to win a third White House term 68% of the time (real: 2 of 10 since 1948). It now starts 3.5 points behind after two terms (`changeTerm`, contest.js), and wins 30% (30 of 100). `G.n.whn` counts the terms in a row; it is optional, so saves keep working. Sources and measurements: docs/research/time-for-change.md; `tools/qa/play/white-house.js` measures it again.
+
+## 2026-12-30: cards about dead bills
+A vote, hearing or request card stayed open after its bill was set aside, and every answer failed. `deadCards` (congress.js) closes such cards with the reason, at no cost to anyone. Test: tests/dead-bill-cards.test.js.
+
+## 2026-12-30: no bills on taxes a state does not have
+Members and other states used to cut, or casually create, a tax their state does not levy (a Texas income tax cut, a New Hampshire sales tax inside a road bill). They now change a tax that exists. Sources: docs/research/income-tax-bans.md. A change moved to another tax raises about the same money (`swapTax`). Compared over 16 careers of 20 years on each side (30 for the cut rule alone): jobs, poverty, homes and state reserves stay within chance; no errors and no negative rates.
+
 ## 2026-12-29: crime, courts, prisons and homes (`claude/project-thread-8il2eh`, PR 1171)
 Eighteen laws were passed in matched copies of a state. Sources, figures and simplifications: docs/research/law-effects.md.
 - Crime followed unemployment about ten times too strongly, so any costly law looked like a crime wave (`JUN`, justice.js). Police now move violent and property crime by the measured amounts (`JPOE`).

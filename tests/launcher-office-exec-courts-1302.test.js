@@ -9,7 +9,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function open(b, game, start, q, w = 1280, h = 720, sd = 5) {
   const p = await b.newPage({ viewport: { width: w, height: h } }); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
   await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(400);
-  await p.evaluate(([start, q, sd]) => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start }); G.intro = 0; for (let i = 0; i < q; i++) { if (G.en) enClose(); tick(1); } G.mm = []; msg = ""; }, [start, q, sd]);
+  await p.evaluate(([start, q, sd]) => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start }); G.intro = 0; for (let i = 0; i < q; i++) { if (G.en) enClose(); tick(1); } /* the first matter must be a question: a notice has one button */ G.inbox = G.inbox.filter(i => i.k === "sx" || (i.opts || []).length > 1); G.mm = []; msg = ""; }, [start, q, sd]);
   return p;
 }
 const go = (p, t) => p.evaluate(t => { tab = t; render(); scrollTo(0, 0); const m = document.querySelector("main.view"); if (m) m.scrollTop = 0; }, t);

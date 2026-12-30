@@ -11,7 +11,7 @@ async function play(w, h, fn) {
   try {
     const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage(); p.on("pageerror", e => errors.push(e.message));
     await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined", null, { timeout: 30000 }); await p.waitForTimeout(600);
-    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "R", sd: 3, ix: 40, se: "safe", nm: "Dana Reyes", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 3; i++) { tick(); if (G.en) G.en.seen = 1; QREP = null; G.mm = []; } tab = "Office"; msg = ""; render(); });
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "R", sd: 3, ix: 40, se: "safe", nm: "Dana Reyes", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 3; i++) { tick(); if (G.en) G.en.seen = 1; QREP = null; G.mm = []; } /* a notice with one button has no answers to compare */ G.inbox = G.inbox.filter(i => i.k === "sx" || (i.opts || []).length > 1); tab = "Office"; msg = ""; render(); });
     await fn(p); assert.deepEqual(errors, []);
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
 }

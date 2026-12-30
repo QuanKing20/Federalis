@@ -8,7 +8,7 @@ const world = (st, sd) => { const g = previewLoader()(); g.run(`newGame({st:"${s
 
 test("loyal members break with their party far less often than independent ones, and the total stays in the real range", () => {
   const sum = { lo: [0, 0], hi: [0, 0], D: [0, 0], R: [0, 0] };
-  for (const [st, sd] of [["OH", 21], ["TX", 22], ["WA", 23]]) {
+  for (const [st, sd] of [["OH", 21], ["TX", 22], ["WA", 23], ["GA", 24], ["PA", 25], ["CA", 26]]) {
     const g = world(st, sd);
     g.run(`globalThis.UN={lo:[0,0],hi:[0,0],D:[0,0],R:[0,0]};const ru0=relUpdate;relUpdate=function(M,b,yes){const c={D:[0,0],R:[0,0]};M.forEach(m=>{if(m.v<2&&c[m.p])c[m.p][m.v]++});const s=p=>c[p][1]>c[p][0]?1:0;
       if(b.sp.id&&!b.req&&s("D")!==s("R"))for(const m of M){if(m.P||m.v>1||!c[m.p])continue;const k=m.v===s(m.p)?0:1;UN[m.p][k]++;if(m.loy>=.8)UN.hi[k]++;else if(m.loy<.2)UN.lo[k]++}return ru0.apply(this,arguments)}`);
@@ -36,7 +36,7 @@ test("the pull is a named reason, follows the leader's stated side, and never to
 
 test("people who keep their word neither sell a vote nor buy one; dealmakers trade the most", () => {
   const n = { dealer: 0 }; let word = 0, kSold = 0, kBought = 0;
-  for (const [st, sd] of [["OH", 21], ["TX", 22], ["WA", 23]]) {
+  for (const [st, sd] of [["OH", 21], ["TX", 22], ["WA", 23], ["GA", 24], ["PA", 25], ["CA", 26]]) {
     const g = world(st, sd);
     g.run(`globalThis.TD=[];globalThis.WD=0;const fo0=favOwed,gw0=gaveWord;favOwed=function(b,sp,c){TD.push([chType(sp),chType(c)]);return fo0.apply(this,arguments)};gaveWord=function(b,sp,c){WD++;return gw0.apply(this,arguments)}`);
     for (let q = 0; q < 32; q++) g.run("try{if(G.en)enClose()}catch(e){}tick(1)");

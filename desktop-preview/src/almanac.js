@@ -109,7 +109,9 @@ function alWant(m,s,st){const pos=posOf(m),sig=signature(m,3),mood=alMood(m,st),
 // same governor do not print the same line; no random draw and nothing saved.
 function lawHeadline(me,t,n){return[`${me}: ${t}`,`${me} enacts ${t}`,`${t} becomes law in ${me}`,`New law in ${me}: ${t}`][(n||0)%4]}
 // an act that would raise a barred income tax is written against the sales tax there, and its description says so
-const alLawful=(T,s)=>T&&T.p(s).some(p=>banWhy(s,p))?{...T,p:z=>lawfulTax(z,T.p(z)),x:T.x.replace("income tax","sales tax")}:T;
+// and a change to a tax the state does not levy is written against one it does (liveCut), with the same words
+const alLawful=(T,s)=>{if(!T)return T;if(T.p(s).some(p=>banWhy(s,p)))T={...T,p:(f=>z=>lawfulTax(z,f(z)))(T.p),x:T.x.replace("income tax","sales tax")};
+ if(!T.p(s).some(p=>p.t=="tax"))return T;const f=T.p,d=f(s).find(p=>p.t=="tax"&&!(s.tx[p.k]>0)),to=d&&liveCut(s,[d])[0];return{...T,p:z=>liveCut(z,f(z)),x:to?T.x.replace(/(income|sales)([ -])tax/,({inc:"income",sal:"sales",prop:"property"})[to.k]+"$2tax"):T.x}};
 function alAgenda(st,m,s){const A=alInit(),L=alLeg(st,1),sp=who(L.sp),div=L.p!=m.p,pty=L.p=="D"?"Democratic":"Republican",me=sn(st);
  // in divided government the opposing Speaker often moves a bill of their own that the governor must sign, veto or live with
  const own=div&&sp&&hn(m.id,G.n.q+9)<.5,pr=own?sp:m,W=alWant(pr,s,st),key=W.key,side=W.side,a=W.a;

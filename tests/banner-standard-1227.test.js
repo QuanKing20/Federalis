@@ -33,7 +33,8 @@ test("Office: the room is the page background, decisions are papers, figures are
   const [b, p] = await go("Office");
   try {
     // figures show only what has moved or who stands out, so this career gets one warm tie
-    await p.evaluate(() => { members("SH").find(m => !m.P).rel = 20; render(); }); await p.waitForTimeout(800);
+    // (with two figures in the header the painting stands aside: window-fit.css), so the change in approval is left out
+    await p.evaluate(() => { G.apH = []; members("SH").find(m => !m.P).rel = 20; render(); }); await p.waitForTimeout(800);
     const r = await p.evaluate(() => {
       const v = document.querySelector("main.view[data-screen=Office]"), cs = getComputedStyle(v), it = document.querySelector(".office-desk .it"), ics = getComputedStyle(it), f = [...document.querySelectorAll(".office-head-figs dd")], m = document.querySelector(".dist-map svg"), fig = document.querySelector(".office-head-figs");
       return { bgImg: cs.backgroundImage, att: cs.backgroundAttachment, paper: ics.backgroundImage, ink: ics.color, nf: f.length, fs: f.length ? parseFloat(getComputedStyle(f[0]).fontSize) : 0, mapW: m ? m.getBoundingClientRect().width : 0, labels: [...document.querySelectorAll(".office-head-figs dt")].map(e => e.textContent), repeats: /job approval|campaign funds|budget/i.test(fig ? fig.textContent : "") && !/since last quarter/i.test(fig.textContent) };
