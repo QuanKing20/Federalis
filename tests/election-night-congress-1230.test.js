@@ -16,13 +16,14 @@ test("where the home state elects no governor that year, the President still get
 });
 test("a governor hears about the state's own legislature", () => { const r = midterm("OH", 1), t = (r.en && r.en.chs) || (r.mm[0] && { h: r.mm[0].title, t: JSON.stringify(r.mm[0].lines) }); assert.equal(t.h, "The new legislature"); assert.match(t.t, /State Senate|House/); });
 test("the counting notes follow the order the areas report in", () => {
-  for (const st of ["PA", "OH", "GA", "TX", "MI"]) { const r = midterm(st, 0); if (!r.en || !r.en.ord || !r.en.fr.length) continue; const NM = { r: "Rural counties", s: "Suburban counties", u: "Big-city precincts" }, D = Object.fromEntries(r.en.bl.map(b => [b.k, b.D]));
+  let nights = 0; for (const st of ["VT", "NH", "GA", "TX", "MI"]) { const r = midterm(st, 1, "D"); if (!r.en || !r.en.ord || !r.en.fr.length) continue; nights++; const NM = { r: "Rural counties", s: "Suburban counties", u: "Big-city precincts" }, D = Object.fromEntries(r.en.bl.map(b => [b.k, b.D]));
     if (r.en.bl.find(b => b.k === r.en.ord[0]).w > .13) assert.ok(r.en.fr[0].startsWith(NM[r.en.ord[0]] + " report first"), r.en.fr[0]);
     for (const n of r.en.fr) for (const k in NM) if (n.startsWith(NM[k])) { if (/lean Dem/.test(n)) assert.ok(D[k] > 50); if (/lean Rep/.test(n)) assert.ok(D[k] < 50); if (/come in last/.test(n)) assert.equal(k, r.en.ord[2]); } }
+  assert.ok(nights >= 1, "a night that counts by area was read: " + nights);
 });
 test("a crisis abroad is not advised by the Secretary of Labor, and a Vice President looks at the race the President cannot run in", () => {
   for (const sd of [12, 33, 41, 7]) { const g = newGame("PA", "D", sd); g.run('render=function(){};G.off=2;syncSeat();setExec("pres",G.me)'); const a = JSON.parse(g.run("(()=>{const A=pcAdvisers();return JSON.stringify(A&&[A.hawk.role,A.dove.role])})()"));
-    if (a) for (const x of a) assert.ok(/National Security Adviser|Vice President|Attorney General|Speaker|[Ll]eader/.test(x), x);
+    assert.ok(a, "a crisis has advisers"); for (const x of a) assert.ok(/National Security Adviser|Vice President|Attorney General|Speaker|[Ll]eader/.test(x), x);
     const y = g.run("Y0()"), n = g.run("G.me.pt=1;vpRace()"), m = g.run("G.me.pt=2;vpRace()"); assert.equal(n % 4, 0); assert.equal(n - m, 4); assert.ok(m >= y); }
 });
 test("the gold nominee for the Supreme Court is the one the staff would send", () => {

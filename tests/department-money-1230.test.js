@@ -15,9 +15,12 @@ test("departments do not all climb to a near-perfect score", { timeout: 300000 }
   assert.ok(sum / n > 55 && sum / n < 82, "average " + sum / n); assert.ok(hi / n < .15, hi + " of " + n + " at 90 or more");
 });
 test("the budget desk says whose votes are missing and names the step that wins the most, and changes nothing", () => {
-  const g = newGame("OH", "D", 12); g.run('render=function(){};G.off=2;syncSeat();setExec("pres",G.me);G.cap=9;for(let i=0;i<4&&!(G.ex.bud&&G.ex.bud.l==="F");i++){G.mm=[];if(G.en)enClose();tick(1)}');
-  const r = JSON.parse(g.run('(()=>{bTally();const k=JSON.stringify(G.ex.bud);const w=["USH","USS"].map(c=>({c,p:bParty(c,members(c).filter(m=>!m.P)),b:bBest(c,members(c).filter(m=>!m.P)),own:members(c).filter(m=>m.p===G.me.p).length}));return JSON.stringify({same:k===JSON.stringify(G.ex.bud),w,CATS})})()'));
-  assert.equal(r.same, true);
-  for (const x of r.w) { assert.ok(x.p.includes(`has ${x.own} seats`), x.p); const m = x.b.match(/now: (more|less) for (.+) \((\d+) vote/); 
-    if (m) { const k = Object.keys(r.CATS).find(k => r.CATS[k] === m[2]); assert.equal(g.run(`(()=>{const M=members("${x.c}").filter(m=>!m.P),y=()=>M.filter(m=>bsup(m,G.ex.bud.req,"F").x>0).length,a=y();G.ex.bud.req.${k}+=${m[1] === "more" ? 1 : -1};const b=y();G.ex.bud.req.${k}-=${m[1] === "more" ? 1 : -1};return b-a})()`), +m[3]); } }
+  let named = 0; for (const [st, pt, sd] of [["OH", "D", 12], ["PA", "D", 12], ["GA", "R", 5], ["TX", "D", 4], ["MI", "R", 9]]) {
+    const g = newGame(st, pt, sd); g.run('render=function(){};G.off=2;syncSeat();setExec("pres",G.me);G.cap=9;for(let i=0;i<4&&!(G.ex.bud&&G.ex.bud.l==="F");i++){G.mm=[];if(G.en)enClose();tick(1)}');
+    const r = JSON.parse(g.run('(()=>{bTally();const k=JSON.stringify(G.ex.bud);const w=["USH","USS"].map(c=>({c,p:bParty(c,members(c).filter(m=>!m.P)),b:bBest(c,members(c).filter(m=>!m.P)),own:members(c).filter(m=>m.p===G.me.p).length}));return JSON.stringify({same:k===JSON.stringify(G.ex.bud),w,CATS})})()'));
+    assert.equal(r.same, true);
+    for (const x of r.w) { assert.ok(x.p.includes(`has ${x.own} seats`), x.p); const m = x.b.match(/now: (more|less) for (.+) \((\d+) vote/); assert.ok(m || /No single step wins a vote there now/.test(x.b), x.b); if (!m) continue; named++;
+      const k = Object.keys(r.CATS).find(k => r.CATS[k] === m[2]), d = m[1] === "more" ? 1 : -1; assert.equal(g.run(`(()=>{const M=members("${x.c}").filter(m=>!m.P),y=()=>M.filter(m=>bsup(m,G.ex.bud.req,"F").x>0).length,a=y();G.ex.bud.req.${k}+=${d};const b=y();G.ex.bud.req.${k}-=${d};return b-a})()`), +m[3]); }
+  }
+  assert.ok(named >= 3, "a step was named and checked in several chambers: " + named);
 });

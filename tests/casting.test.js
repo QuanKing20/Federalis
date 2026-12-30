@@ -395,7 +395,7 @@ test("opening reserves exclude the player's own portrait even when it is not in 
     assert.ok(stock.total>=stock.reserve-1,JSON.stringify({st,stock}));
     // Leaders, chairs and ranking members always get a painting, and their split between men and women is not even. A half may fall under 100
     // only through them: then nobody who is merely seated may hold a painting from that half. (Found when committees got their real sizes: 102 and 99.)
-    stock.actual.forEach((n,i)=>assert.ok(n>=100||(n>=98&&stock.seated[i]===0),JSON.stringify({st,i,stock})));
+    stock.actual.forEach((n,i)=>assert.ok(n>=100||(n>=99&&stock.seated[i]===0),JSON.stringify({st,i,stock})));
   }
 });
 
