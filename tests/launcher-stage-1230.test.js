@@ -115,3 +115,14 @@ test("the first answers and every plan button are above the bottom bar at 1706x9
     p = await open(b, game, "office", 3, 1138, 613); await go(p, "Elections"); const c = await p.evaluate(() => [...document.querySelectorAll(".vs-c")].map(x => { const r = x.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })); assert.equal(c.length, 2); assert.deepEqual(c[0], c[1], "both name plates are the same size"); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("a law says what it comes to for one household, by plain multiplication, and never for money that was not added", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30959, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 14, 1706, 919), before = await p.evaluate(() => { const L = h0().laws.find(l => l.items.length === 1) || h0().laws[0]; L.items = [{ st: "active", p: { t: "tax", k: "prop", d: -.15 }, out: {}, rt: {} }, { st: "active", p: { t: "sp", k: "inf", d: 11 }, out: {}, rt: { boundedDelta: 0 } }]; window.LAWT = L.title.replace(/^\[Federal\]\s*/, ""); return JSON.stringify(G); });
+    await p.evaluate(() => { tab = "Laws"; render(); }); await p.waitForTimeout(300);
+    const t = await p.evaluate(() => [...document.querySelectorAll(".ch67-row")].find(r => r.textContent.includes(LAWT)).querySelector(".ch67-felt").textContent);
+    assert.equal(t, "$450 less tax a year on a home taxed at $300,000; money for infrastructure was already at its ceiling, so that part added nothing"); assert.equal(await p.evaluate(() => JSON.stringify(G)), before, "drawing changes nothing");
+    const n = await p.evaluate(() => { const box = document.querySelector(".ch67-reg").getBoundingClientRect(); return [...document.querySelectorAll(".ch67-felt")].filter(e => e.getBoundingClientRect().right > box.right).length; }); assert.equal(n, 0); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});

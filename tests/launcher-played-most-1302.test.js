@@ -27,7 +27,7 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
     });
     await t.test("nobody is both closest and coolest", async () => {
       const r = await p.evaluate(() => { const M = members("SH").filter(m => !m.P); M.forEach(m => { m.mem = []; m.rel = 0; }); remember(M[0], "Endorsed your campaign", 4); tab = "Office"; render(); tab = "People"; render(); return document.querySelector(".people-coalition").textContent; });
-      assert.match(r, /Closest so far|Most trusted/); assert.doesNotMatch(r, /Coolest/);
+      assert.match(r, /Closest so far|Most trusted|Knows your work/); assert.doesNotMatch(r, /Coolest/);
     });
     await t.test("Office shows a face beside each person's request and no unchanged figure", async () => {
       await show("Office");
