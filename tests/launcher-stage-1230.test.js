@@ -224,7 +224,7 @@ test("Executive at 778x745: the cabinet choice uses the whole panel with three c
 test("Office with bills to sign: Sign and Veto begin in view at 1138x613 and 778x745, in a narrow window the open matter comes before the list, no card is cut, and picking the last one shows it", async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30966, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
-    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1138, 613); await Q.career(p, "governor"); await Q.adv(p, 8); await p.evaluate(() => { G.mm = []; });
+    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1138, 613); await Q.career(p, "governor"); for (let k = 0; k < 20 && await p.evaluate(() => G.bills.filter(b => b.st === "exec" && b.lvl !== "F").length) < 1; k++) await Q.adv(p, 1); await p.evaluate(() => { G.mm = []; });
     for (const [w, h] of [[1138, 613], [778, 745]]) {
       await p.setViewportSize({ width: w, height: h }); await go(p, "Office");
       const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top, m = document.querySelector("#main-content"); return { over: m.scrollWidth - m.clientWidth, y: [...document.querySelectorAll(".dk-read .sgn-c button")].map(e => Math.round(bar - e.getBoundingClientRect().top)) }; });
