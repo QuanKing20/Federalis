@@ -55,7 +55,7 @@ test("the campaign letter, the poll bar and the next vote carry the figures of t
     const p = await open(b, game, "office", 5, 1706, 919); await go(p, "Office");
     assert.match(await p.locator(".it-facts").first().textContent(), /Latest poll.*Campaign fund.*Election/s);
     await go(p, "Elections"); const bar = await p.evaluate(() => [...document.querySelectorAll(".vs-three>i")].map(e => parseFloat(e.style.width))); assert.equal(bar.length, 3); assert.ok(Math.abs(bar[0] + bar[1] + bar[2] - 100) < .3, "you, undecided and them make 100: " + bar); assert.match(await p.locator(".el-vs").innerText(), new RegExp(`${Math.round(bar[1])}% undecided`));
-    assert.equal(await p.evaluate(() => stgYou("You never answered their request (Silas Ibarra wants your endorsement)", "Silas")), "You never answered Silas’s request"); assert.equal(await p.evaluate(() => stgYou("you campaigned with them.", "Lois")), "You campaigned with Lois");
+    assert.equal(await p.evaluate(() => stgMem({ nm: "Silas Ibarra" }, { t: "you never answered their request (Silas Ibarra wants your endorsement)" })), "You never answered Silas’s request"); assert.equal(await p.evaluate(() => stgMem({ nm: "Lois Park" }, { t: "you campaigned with them." })), "You campaigned with Lois");
     await untilVote(p); await go(p, "Legislature"); const v = await p.evaluate(() => ({ head: document.querySelector(".lgx-next").parentElement.textContent, y: +document.querySelector(".lgx-count .y b").textContent, need: +document.querySelectorAll(".lgx-count>span b")[3].textContent }));
     if (v.y < v.need) assert.match(v.head, new RegExp(`is ${v.need - v.y} votes? short`)); else assert.match(v.head, /has the votes today/);
     assert.deepEqual(p.errs, []);
@@ -115,5 +115,72 @@ test("the first answers and every plan button are above the bottom bar at 1706x9
     assert.ok(e.btn.length >= 3 && e.btn.every(([y, h]) => y <= top && h < 30), "plan buttons on one line above " + top + ": " + JSON.stringify(e.btn));
     assert.ok(e.li.length >= 3 && e.li.every((x, i) => !i || x[0] - e.li[i - 1][1] >= 8), "the dates stand apart: " + JSON.stringify(e.li)); await p.context().close();
     p = await open(b, game, "office", 3, 1138, 613); await go(p, "Elections"); const c = await p.evaluate(() => [...document.querySelectorAll(".vs-c")].map(x => { const r = x.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })); assert.equal(c.length, 2); assert.deepEqual(c[0], c[1], "both name plates are the same size"); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("a law says what it comes to for one household, by plain multiplication, and never for money that was not added", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30959, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 14, 1706, 919), before = await p.evaluate(() => { const L = h0().laws.find(l => l.items.length === 1) || h0().laws[0]; L.items = [{ st: "active", p: { t: "tax", k: "prop", d: -.15 }, out: {}, rt: {} }, { st: "active", p: { t: "sp", k: "inf", d: 11 }, out: {}, rt: { boundedDelta: 0 } }]; window.LAWT = L.title.replace(/^\[Federal\]\s*/, ""); return JSON.stringify(G); });
+    await p.evaluate(() => { tab = "Laws"; render(); }); await p.waitForTimeout(300);
+    const t = await p.evaluate(() => [...document.querySelectorAll(".ch67-row")].find(r => r.textContent.includes(LAWT)).querySelector(".ch67-felt").textContent);
+    assert.equal(t, "$450 less tax a year on a home taxed at $300,000; money for infrastructure was already at its ceiling, so that part added nothing"); assert.equal(await p.evaluate(() => JSON.stringify(G)), before, "drawing changes nothing");
+    const n = await p.evaluate(() => { const box = document.querySelector(".ch67-reg").getBoundingClientRect(); return [...document.querySelectorAll(".ch67-felt")].filter(e => e.getBoundingClientRect().right > box.right).length; }); assert.equal(n, 0); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+// Reviewer's list, 2026-12-30.
+test("a face on an Executive tab never covers the title beside it, and the open matter is named", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30960, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1138, 613); await Q.career(p, "governor"); await Q.adv(p, 8);
+    // two matters brought by real people, so that both tabs carry a face
+    await p.evaluate(() => { const ids = [...Array(9000).keys()].filter(i => i && who(i)).slice(0, 2), L = officeWork().inbox.filter(i => i.k === "exec" && !i.bill && i.opts && i.opts.length > 1).slice(0, 2); L.forEach((it, i) => { it.mid = ids[i]; it.t = "Investigation into Kofi Ulrich"; }); });
+    for (const [w, h] of [[1138, 613], [1280, 720], [778, 745], [840, 745], [960, 600], [1706, 919]]) {
+      await p.setViewportSize({ width: w, height: h }); await go(p, "Executive");
+      const r = await p.evaluate(() => ({ name: document.querySelector('.xg-now[role="tabpanel"]').getAttribute("aria-label"), on: document.querySelector(".xg-t.on b").textContent, tabs: [...document.querySelectorAll(".xg-t")].map(t => { const f = t.querySelector(".xg-r-f"), right = Math.max(...[f, ...f.querySelectorAll("*")].map(e => e.getBoundingClientRect().right)); return { face: !!f.querySelector("img,.pt,.pf-plate,svg:not(.ic)"), gap: t.querySelector(".xg-t-t").getBoundingClientRect().left - right }; }) }));
+      assert.equal(r.name, r.on); assert.ok(r.tabs.some(t => t.face), w + ": a face is on a tab " + JSON.stringify(r.tabs)); assert.ok(r.tabs.length >= 2 && r.tabs.every(t => t.gap >= 4), w + "x" + h + ": " + JSON.stringify(r.tabs)); }
+    assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("History out of office stays off the poster, a struck-down law is not called one that could be lost, and bill cards fit a narrow Chamber", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30961, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 30, 1706, 919);
+    for (const back of [26, 24, 20]) { await p.evaluate(back => { G.off = -1; G.run = "none"; G.ms = [{ q: qlab(G.n.q - back), t: "Left office at the end of your term" }]; }, back); await go(p, "History");
+      const r = await p.evaluate(() => { const box = document.querySelector(".cpr-poster").getBoundingClientRect(); return { right: box.right, texts: [...document.querySelectorAll(".cpr-mk b,.cpr-mk .cpr-t")].map(e => { const g = document.createRange(); g.selectNodeContents(e); return [e.textContent, g.getBoundingClientRect().left]; }) }; });
+      assert.ok(r.texts.some(t => /^Left office/.test(t[0]))); assert.ok(r.texts.every(t => t[1] > r.right + 4), back + ": " + JSON.stringify(r)); }
+    await p.context().close();
+    const q = await open(b, game, "office", 2, 778, 745); await q.evaluate(() => { TTL = "Veterans, Farmers and Small Business Property Tax Relief and Accountability Act of 2027"; TXT = "Give a tax credit of $200 to every veteran."; an(); intro(); G.mm = []; }); await go(q, "Legislature");
+    const w = await q.evaluate(() => { const m = document.querySelector("#main-content"); return [m.scrollWidth, m.clientWidth, document.querySelectorAll(".lgx-own .stg span").length]; }); assert.ok(w[2] >= 4, "the bill card is shown"); assert.ok(w[0] <= w[1] + 1, JSON.stringify(w));
+    await q.context().close();
+    const l = await open(b, game, "office", 14, 1706, 919); const nm = await l.evaluate(() => { const L = h0().laws[h0().laws.length - 1]; h0().laws.splice(0, h0().laws.length, L); L.by = 9; L.sp = 9; const it = L.items[0]; L.items = [it]; it.blk = [{ c: 77, m: "void" }]; it.st = "void"; L.st = "struck"; window.LL = L; return L.title; });
+    await go(l, "Laws"); const k = await l.evaluate(() => { const L = LL; return document.querySelector(".bst").textContent; }); assert.match(k, /A court struck this down/); assert.doesNotMatch(k, /could still strike/);
+    assert.deepEqual([...q.errs, ...p.errs, ...l.errs], []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("choosing a National Security Adviser: three people to choose from, no poster of anyone, no radio studio, every button above the bar; People shows its answers in the same window", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30962, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1138, 613); await Q.career(p, "president"); await Q.adv(p, 3);
+    await p.evaluate(() => { G.ex.nsa = null; G.sx.st = G.sx.st.filter(s => s.k !== "pns"); const s = STY.pns.mk(); SXV = s.id; sxAsk(s); G.mm = []; }); await go(p, "Stories");
+    const r = await p.evaluate(() => { const c = document.querySelector('.ch67-card[data-sk="pns"]'), B = [...c.querySelectorAll("button")].filter(x => /^Appoint/.test(x.textContent.trim())); return { posters: c.querySelectorAll(".bst>.bst-p").length, art: c.querySelector(".bst-art").getAttribute("src"), low: B.map(x => x.getBoundingClientRect().bottom), bar: document.querySelector("footer.foot, .foot").getBoundingClientRect().top }; });
+    assert.equal(r.posters, 0); assert.match(r.art, /president-office/); assert.equal(r.low.length, 3); assert.ok(r.low.every(y => y <= r.bar), JSON.stringify(r)); assert.deepEqual(p.errs, []); await p.context().close();
+    const m = await open(b, game, "office", 0, 1138, 613); await Q.career(m, "legislator"); await m.evaluate(() => { TTL = ""; TXT = "Give a tax credit of $200 to every veteran."; an(); intro(); }); await Q.adv(m, 12); await m.evaluate(() => { G.mm = []; }); await go(m, "People");
+    const c = await m.evaluate(() => { const T = [...document.querySelectorAll(".cp-tie")].filter(e => e.offsetWidth), bar = document.querySelector("footer.foot, .foot").getBoundingClientRect().top; return { rows: new Set(T.map(e => e.offsetTop)).size, n: T.length, act: [...document.querySelectorAll(".bst .bst-c button b, .bst button b")].filter(e => e.getBoundingClientRect().bottom <= bar).length }; });
+    assert.ok(c.n >= 2 && c.rows === 1, JSON.stringify(c)); assert.ok(c.act >= 1, "an answer is in view: " + JSON.stringify(c)); assert.deepEqual(m.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("two bills to sign stand side by side with both answers in view, and no empty panel beside them", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30963, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1706, 919); await Q.career(p, "governor"); await Q.adv(p, 8); await p.evaluate(() => { G.mm = []; }); await go(p, "Executive");
+    const r = await p.evaluate(() => { const bar = document.querySelector("footer.foot, .foot").getBoundingClientRect().top; return { n: document.querySelectorAll(".xg-sheets>.xg-q").length, plates: [...document.querySelectorAll(".xg-sheets .bst-print")].filter(e => e.offsetWidth).length, ans: [...document.querySelectorAll(".xg-sheets button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar) }; });
+    assert.ok(r.n >= 2, "this career has two bills to sign"); assert.equal(r.plates, 0); assert.ok(r.ans.length >= 4 && r.ans.slice(0, 4).every(Boolean), JSON.stringify(r));
+    await p.setViewportSize({ width: 1138, height: 613 }); await go(p, "Executive");
+    assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("footer.foot, .foot").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true], "in a short window the first bill's answers are in view"); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });

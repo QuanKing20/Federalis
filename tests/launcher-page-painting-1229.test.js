@@ -15,12 +15,16 @@ nodeTest("every main page has its picture at the top right, between a quarter an
         PRO = null; tab = t; render(); await new Promise(z => setTimeout(z, 350));
         const c = getComputedStyle(document.querySelector("main.view")), split = s => s.split(/,(?![^(]*\))/).map(x => x.trim()), L = []; let d = 0, cur = "";
         for (const ch of c.backgroundImage) { if (ch === "(") d++; if (ch === ")") d--; if (ch === "," && !d) { L.push(cur.trim()); cur = ""; } else cur += ch; } L.push(cur.trim());
-        const i = L.findIndex(x => /scenes\//.test(x)); if (i < 0) { const s = document.querySelector("#main-content .bst .bst-art, #main-content .bst .bst-pic"), q = s && s.getBoundingClientRect(); if (q && q.width) return { t, width: innerWidth * .4, need: innerWidth }; /* its picture stands behind the subject of the page (stage.js) */ return { t, none: 1 }; }
+        const i = L.findIndex(x => /scenes\//.test(x)); if (i < 0) { const B = document.querySelector("#main-content .bst"), box = e => { const q = e.getBoundingClientRect(); return { left: Math.round(q.left), top: Math.round(q.top), width: Math.round(q.width), height: Math.round(q.height), loaded: e.tagName !== "IMG" || (e.complete && e.naturalWidth > 0) }; }; if (B) { for (const im of B.querySelectorAll("img")) await im.decode().catch(() => 0); return { t, stage: box(B), main: Math.round(document.querySelector("main.view").getBoundingClientRect().width), art: [...B.querySelectorAll(".bst-art")].map(box), people: [...B.querySelectorAll(".bst-pic")].map(box) }; } return { t, none: 1 }; }
         const S = split(c.backgroundSize), size = S[i % S.length], img = new Image(); img.src = /url\("([^"]+)"\)/.exec(L[i])[1]; await img.decode();
         const [w, h = "auto"] = size.split(" "), ratio = img.naturalWidth / img.naturalHeight, px = (v, whole) => v.endsWith("%") ? parseFloat(v) / 100 * whole : parseFloat(v);
         const width = size === "cover" ? 1e9 : w !== "auto" ? px(w, innerWidth) : h !== "auto" ? px(h, innerHeight) * ratio : img.naturalWidth;
         return { t, size, width: Math.round(width), need: Math.round(document.querySelector("main.view").getBoundingClientRect().width) };
       }, t);
+      if (r.stage) { // these pages open on a stage (stage.js): the picture fills the panel behind one large person, or three large people stand on it
+        const S = r.stage, inside = q => q.loaded && q.left >= S.left && q.top >= S.top && q.left + q.width <= S.left + S.width && q.top + q.height <= S.top + S.height;
+        const art = r.art.length === 1 && r.art[0].loaded && r.art[0].left === S.left && r.art[0].top === S.top && r.art[0].width === S.width && r.art[0].height === S.height, big = r.people.length && r.people.every(q => inside(q) && q.width >= (r.art.length ? 260 : 180) && q.height > q.width);
+        if (S.width < r.main * .9 || S.top > 220 || !big || !(art || (!r.art.length && r.people.length === 3))) short.push(r); continue; }
       if (r.none || r.width < r.need * .25 || r.width > r.need * .6) short.push(r);
     }
     assert.deepEqual(short, []);
