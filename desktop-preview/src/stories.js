@@ -403,16 +403,16 @@ STY.con={gap:3,title:s=>{const a=s.cast.a,d=a&&AGD.find(x=>x[0]==a.id),nm=sxWho(
 // Persistent state lives in G.me.oo {org: volunteer/party organization, gnd/end: stock waiting for the next campaign, roles, adv: advocacy coalition, brd: board seat, proj: finished projects}
 const OOG={edu:"tea",hlt:"hos",wel:"sen",hou:"ten",inf:"cha"},OUTK=["out","spe"],oo=()=>G.me.oo||(G.me.oo={org:0,gnd:0,end:0,roles:[],proj:0,adv:null,brd:null});
 // push a gain into the live campaign if one exists; otherwise bank it for the next one (nid/fav live on the person between campaigns)
-function ooC(k,v){const C=G.camp,me=G.me,o=oo();if(k=="nid"&&v>0){const cur=C&&!C.dead?cs(C,me).nid:(me.nid!=null?me.nid:fame());v*=cl((100-cur)/75,.1,1.2)}if(C&&!C.dead){const s=cs(C,me);s[k]=k=="end"?Math.min(3,s[k]+v):cl(s[k]+v,k=="fav"?-60:0,k=="fav"?60:100)}else if(k=="nid")me.nid=cl((me.nid||fame())+v,3,98);else if(k=="fav")me.fav=cl((me.fav||0)+v,-60,60);else o[k]=(o[k]||0)+v}
+function ooC(k,v){const C=G.camp,me=G.me,o=oo();if(k=="nid"&&v>0){const cur=C&&!C.dead?cs(C,me).nid:pwNid();v*=cl((100-cur)/75,.1,1.2)}if(C&&!C.dead){const s=cs(C,me);s[k]=k=="end"?Math.min(3,s[k]+v):cl(s[k]+v,k=="fav"?-60:0,k=="fav"?60:100)}else if(k=="nid"){const hk=homeKnown();me.nid=cl((me.nid||fame())+v,3,98);if(hk>0&&v>0){me.hk.v=cl(hk+v,0,97);me.hk.q=G.n.q}}else if(k=="fav")me.fav=cl((me.fav||0)+v,-60,60);else o[k]=(o[k]||0)+v}
 // Recurring out-of-office work pays less when it is repeated at once: a committee that saw you last quarter has less to learn from seeing you again. Returns the share of the full effect.
 // A plan for the year is steady work by design and counts in full every quarter: it used to be paid as a repeat, at 45%, without saying so.
 function ooRec(k){const o=oo(),L=o.last||(o.last={}),d=L[k]==null?9:G.n.q-L[k],pl=G.sx&&sxOpen().some(x=>x.k=="out"&&x.plan==k);L[k]=G.n.q;return pl||d>=4?1:d>=2?.7:.45}
 // Colleagues who remember your work out of office endorse you when you run again: one point of endorsement for every five who back you, up to one and a half.
 function ooEndorse(){const m=G.me;if(!m||!m.oo||!(m.oo.eps||m.lost))return 0;return Math.min(1.5,ooStand().al*.2)}
 function ooOrg(v){const o=oo();o.org=cl(o.org+v,0,40);ooC("gnd",v)}
-function ooStand(){const me=G.me,o=oo(),own=CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p),al=own.filter(m=>m.rel>=8).length;let poll="";
+function ooStand(wide){const me=G.me,o=oo(),own=CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p),al=own.filter(m=>m.rel>=8).length;let poll="";
  try{const C=G.camp;if(C&&!C.dead&&inRace(C)){const x=pollAsMe(C),mine=C.ind?100*x.V[C.ind===me?"I":me.p]:me.p=="D"?x.sh:100-x.sh;poll=` A poll today would put you at ${Math.round(mine)}% in the race for ${C.k=="gov"?"governor":C.k=="pres"?"president":"the "+kn(contestOffice(C))}.`}}catch(e){}
- return{al,own,txt:`Where you stand: about ${Math.round(me.nid!=null?me.nid:fame())}% of voters know your name, ${al} party colleague${al==1?"":"s"} back you, your volunteer organization is ${o.org<3?"almost nothing":o.org<9?"small":o.org<18?"solid":"formidable"}${o.roles.length?`, you are ${o.roles.map(r=>r=="chair"?"county party chair":r).join(" and ")}`:""}${o.adv?`, you work with the ${GNAME(o.adv.g)}`:""}${o.brd?`, you sit on the ${AGT[o.brd.l][o.brd.ag]} board`:""}.${poll}`}}
+ return{al,own,txt:`Where you stand: about ${Math.round(wide?(me.nid!=null?me.nid:fame()):pwNid())}% of voters know your name, ${al} party colleague${al==1?"":"s"} back you, your volunteer organization is ${o.org<3?"almost nothing":o.org<9?"small":o.org<18?"solid":"formidable"}${o.roles.length?`, you are ${o.roles.map(r=>r=="chair"?"county party chair":r).join(" and ")}`:""}${o.adv?`, you work with the ${GNAME(o.adv.g)}`:""}${o.brd?`, you sit on the ${AGT[o.brd.l][o.brd.ag]} board`:""}.${poll}`}}
 // ---- the rival out of office: the person who beat you stays a character. Their real record, their seat and your standing with them drive the options.
 // me.nem = {id, q, k} is set when a race is lost (career.js); it is optional, so old saves simply have no rival until the next loss.
 // Each rival action is a row in RVA ({l: label, lock: reason or "", act: (s,m,o,f) => text}), so a personality can later change what a rival allows or how they answer.
@@ -493,7 +493,7 @@ const OOYR={door:"Knock doors in your district",meet:"Host house meetings on you
 // What one quarter of each job brings. The action (STY.out.act) and the card's yearly figure (ooYearSay) read the same numbers.
 const OOW={paper:{nid:()=>2.6,fav:.9},door:{nid:org=>1.6+Math.min(1.6,org*.07),org:1.2},meet:{nid:()=>1.4,fav:.8,org:.8,grp:2.5},party:{org:2.5,help:2.5},camp:{org:1,help:4,who:3,till:10},fund:{}};
 // What a year of one job adds up to if nothing else is done, in the units the top bar shows. Pure.
-function ooYear(id){const me=G.me,w=OOW[id]||{},st=ooStand();let nid=me.nid!=null?me.nid:fame(),org=oo().org;const n0=nid,o0=org;
+function ooYear(id){const me=G.me,w=OOW[id]||{},st=ooStand();let nid=pwNid(),org=oo().org;const n0=nid,o0=org;
  for(let i=0;i<4;i++){org=cl(org*.94+(w.org||0),0,40);if(w.nid)nid=cl(nid+w.nid(org)*cl((100-nid)/75,.1,1.2),3,98)}
  const p=cl(.45+.02*o0+.04*st.al+.002*n0,.2,.9),cash=4*(p*(2+o0*.18+st.al*.5+n0*.05)+(1-p));return{n0,nid,o0,org,al:st.al,cash}}
 const ooRd=v=>Math.round(v);
@@ -515,7 +515,7 @@ function ooNews(s){const a=s.now,b=ooNow();s.now=b;if(!a)return"";const r=nemOf(
  return b.lost>a.lost?"You lost another race.":b.gone&&b.gone!==a.gone&&r?`${r.m.nm}, who beat you, has left that seat.`:a.brd&&!b.brd?"Your term on the agency board is over.":a.adv&&!b.adv?"Your two years with the coalition are over.":a.prj&&!b.prj?"Your community project has ended.":""}
 function ooLoud(s,why){sxRetire(s,"Your plan for the year is being made again.");s.loud=1;s.nw=why||"";delete s.plan;delete s.mute;s.pend=0}
 // The few choices that fit where the player is now come first; the rest are folded. Locked ones are never among them. Pure.
-function ooFour(opts){const o=oo(),me=G.me,nid=me.nid!=null?me.nid:fame(),al=ooStand().al,W={chair:4,adv:3,door:nid<30?3.6:2,party:o.org<8?3.5:1.2,paper:nid<35?3.1:1,camp:al<5?2.7:1.1,fund:G.cash<10?2.6:.6,brd:2.6,meet:2,rv_press:rvOnBallot()?3.2:.7,rv_meet:rvOnBallot()?2.4:.9,crew:1.8};let rc=0,pj=0;
+function ooFour(opts){const o=oo(),me=G.me,nid=pwNid(),al=ooStand().al,W={chair:4,adv:3,door:nid<30?3.6:2,party:o.org<8?3.5:1.2,paper:nid<35?3.1:1,camp:al<5?2.7:1.1,fund:G.cash<10?2.6:.6,brd:2.6,meet:2,rv_press:rvOnBallot()?3.2:.7,rv_meet:rvOnBallot()?2.4:.9,crew:1.8};let rc=0,pj=0;
  return new Set(opts.filter(x=>!x.lock&&!["ign","replan"].includes(x.id)).map(x=>[x.id,W[x.id]!=null?W[x.id]:/^rc\d/.test(x.id)?rc++?0:2.5:/^proj/.test(x.id)?pj++?0:1.7:.3]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]))}
 let OOMORE=false;let OODESK=false; // whether the player has the quiet desk folded open; a view setting, never saved
 // No card: the desk is open in the file for this quarter, and nothing waits on it.
@@ -605,7 +605,7 @@ function speFinish(s,m){const d=s.d,C=G.camp,me=G.me;if(!C||!C.sp||C.dead)return
 function spePoll(s){const d=s.d,me=G.me;if(d.run!=1||!d.opp||!speMember(s))return null;const x=speCalc(s,d.opp,0),mine=me.p=="D"?x.sh:100-x.sh,n=400,moe=Math.round(196*Math.sqrt(.25/n)*10)/10,
  und=3+Math.max(0,s.t0+2-G.n.q)*3,sam=(hn(s.t0*3+7,G.n.q+11)-.5)*1.4*moe,sh=cl(mine+sam,5,95);
  return{you:Math.round(sh*(100-und))/100,opp:Math.round((100-sh)*(100-und))/100,und,moe,n}}
-const spePollTxt=s=>{let p=s.d.hq&&G.camp&&G.camp.sp&&typeof pwPub=="function"?pwPub(G.camp):null;if(p)p={n:p.n,moe:p.moe,you:p.you,opp:p.opp,und:p.und};else p=s.d.hq?null:spePoll(s);if(s.d.hq&&!p)return"No poll has been published yet. ";return p?`Poll of ${p.n} likely voters, ±${p.moe} points: you ${p.you}%, ${s.d.opp.nm} ${p.opp}%, ${p.und}% undecided.${Math.abs(p.you-p.opp)<=2*p.moe?` The margin of error on a lead is about ±${(2*p.moe).toFixed(1)} points, so either of you could be ahead.`:` Your lead is outside the margin of error on a lead (about ±${(2*p.moe).toFixed(1)} points), but about one poll in twenty misses by more.`}`:""};
+const spePollTxt=s=>{let p=s.d.hq&&G.camp&&G.camp.sp&&typeof pwPub=="function"?pwPub(G.camp):null;if(p)p={n:p.n,moe:p.moe,you:p.you,opp:p.opp,und:p.und};else p=s.d.hq?null:spePoll(s);if(s.d.hq&&!p)return"No poll has been published yet. ";return p?`Poll of ${p.n} likely voters, ±${p.moe} points: you ${p.you}%, ${s.d.opp.nm} ${p.opp}%, ${p.und}% undecided.${Math.abs(p.you-p.opp)<=2*p.moe?` The margin of error on a lead is about ±${(2*p.moe).toFixed(1)} points, so either of you could be ahead.`:` ${p.you>p.opp?"Your":"Their"} lead is outside the margin of error on a lead (about ±${(2*p.moe).toFixed(1)} points), but about one poll in twenty misses by more.`}`:""};
 STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a vacant seat"),
  scan(){if(G.off>=0||G.n.q<4||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
  mk(){const M=members("SH").filter(m=>!m.P);if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
@@ -632,7 +632,7 @@ STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).n
    {id:"ad",l:`Buy local ads for ${mny(4)} (1 slot)`,rep:1,lock:sxLock((d.ad||0)<4&&G.cash>=4,(d.ad||0)>=4?"the district is saturated":"not enough campaign money")},
    {id:"en",l:"Ask party leaders to endorse you (1 slot)",lock:sxLock(!d.enAsked,"already asked")},{id:"ign",l:"Leave it for now"}]}}
   if(!m||d.run||G.off>=0||s.stg>0)return null;
-  return{t:`Special election: ${m.nm}’s seat`,body:`${s.why}\n${ooStand().txt}`,why:"Special elections reward organization, party standing and reputation; ideology and money matter less. If your party is the underdog here it can still happen, but the electorate is who it is.",dl:cl(s.t0+1-G.n.q,0,2),opts:[
+  return{t:`Special election: ${m.nm}’s seat`,body:`${s.why}\n${ooStand(1).txt.replace("voters know","voters there know")}`,why:"Special elections reward organization, party standing and reputation; ideology and money matter less. If your party is the underdog here it can still happen, but the electorate is who it is.",dl:cl(s.t0+1-G.n.q,0,2),opts:[
    {id:"run",l:"Seek your party’s nomination and run (1 slot)",lock:eligP("seat")||null},
    {id:"back",l:"Help whoever your party nominates instead (1 slot)",lock:sxLock(d.bk==0,"already done")},{id:"ign",l:"Stay out of it"}]}},
  act(s,oid){const d=s.d,m=speMember(s);if(!m)return false;const me=G.me,o=oo();

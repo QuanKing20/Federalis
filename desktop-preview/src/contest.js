@@ -79,6 +79,10 @@ function csNew(C,c){const inc=C.seat===c;const z=csNew0(C,c);if(typeof rvPressed
 const seatKnown=c=>42+(c.hi||0)*16+(c.yrs||0)*1.5;
 // The player's figure in their own district, or 0 without a district seat. G.me.nid stays the wider figure that a run for another office starts from.
 const ownKnown=()=>G.off===0||G.off===3||G.off===4?cl(seatKnown(G.me)+5,4,97):0;
+// A district does not forget its former member the day the seat is lost: what it knew fades by 2% a quarter, about half in eight and a half years (docs/research/incumbents.md).
+// Kept while the player holds the seat (homeKeep, each quarter) and used only for the same district; a wider race still starts from G.me.nid.
+const HOMEFADE=.98,homeKeep=()=>{if(ownKnown()>0)G.me.hk={k:pwKey(),st:G.home,v:pwNid(),q:G.n.q}};
+const homeKnown=k=>{const h=G.me.hk;return h&&G.off<0&&h.st===G.home&&(!k||k===h.k||k==="seat")?cl(h.v*Math.pow(HOMEFADE,Math.max(0,G.n.q-h.q)),0,97):0};
 function csNew0(C,c,mean){const inc=C.seat===c,rnd_=mean?()=>.5:rnd,gs_=mean?()=>0:gs;return{nid:cl(Math.max(seatKnown(c)-(inc?0:32)+(c.P?(G.me.nid||0)*.5:0)+rnd_()*10,inc&&!c.P&&contestOffice(C)=="uss"?SENFLOOR+hn(c.id||0,C.yr+3)*14:0),4,97),fav:Math.round(gs_()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd_()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[contestOffice(C)]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:C.depth===1&&!c.P?openStyle(c,inc):c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
 // Old saves could contain an independent entrant with no stock. Repair once during
 // career loading on a contest-local seeded stream, preserving the career's RNG.

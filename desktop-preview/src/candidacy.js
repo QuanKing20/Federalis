@@ -111,7 +111,7 @@ function viab(k){if(k=="seat"&&G.off<0&&G.me.cit&&!G.me.held){const o=oo(),al=oo
   // A defeated or retired member is not a newcomer. Voters and party leaders weigh what the record built: recognition that survived the
   // loss, years served, colleagues who still back the member, a record of keeping promises (word() counts only the last six years, so it
   // heals), and money in hand. Each item is capped at its need, and the weakest one limits the score, like every other rung.
-  const al=ooStand().al,nid=Math.round(G.me.nid!=null?G.me.nid:fame()),wd=Math.round(word()*100),
+  const al=ooStand().al,nid=Math.round(pwNidFor("seat")),wd=Math.round(word()*100),
    it=[{t:"Name recognition (% of voters)",have:nid,need:30},{t:"Years of public service",have:Math.round(G.yrs),need:4},{t:"Party colleagues who back you",have:al,need:3},{t:"Record of keeping your word (%)",have:wd,need:50},{t:"Campaign funds (thousands of dollars)",have:Math.round(G.cr),need:10}],
    fr=it.map(i=>Math.min(1,i.have/i.need)),avg=fr.reduce((a,b)=>a+b,0)/fr.length,s=Math.min(avg,Math.min(...fr)+.5);
   return{s,lbl:s>=.9?"Strong comeback":s>=.65?"Credible comeback":s>=.4?"Underdog":"Long shot",items:it.map((i,x)=>({...i,fr:fr[x]}))}}
@@ -189,7 +189,7 @@ function primFore(k,nx){try{const me=G.me;if(me.aff==="I"||!["ush","uss","gov","
   std=(i,x)=>({id:-900-i,p:me.p,ideo:-sg*(.22+.5*Math.min(1,Math.abs(dl)/45)),amb:.5,loy:.5,rsk:.5,cash:35,hi:0,yrs:Math.round(ql*ql*7),birthYear:careerYear()-50,...x}),
   R=k==="ush"?(runs?[]:[std(0,{amb:.9,cash:80,hi:1}),std(1,{})]):k==="uss"?[std(0,{})]:hopefuls(k,me.p,k==="pres"?5:3,false).filter(x=>x!==me&&x!==inc).slice(0,k==="pres"?4:2);if(!R.length)return null;
  const C={k,yr:nx,st:G.home,ch:{ush:"USH",uss:"USS",gov:"GOV",pres:"PRES"}[k],dl,seat:null,hop:{D:[],R:[]},nom:{D:null,R:null},ind:null,ph:"prim",cs:{},sa:{},log:[],abs:0,rev:0,hid:{sd:0}};C.hop[me.p]=[me,...R];
- if(k==="ush"&&inc&&inc!==homeHD())C.away=1;R.forEach(r=>C.cs[r.id]=csNew0(C,r,1));const s=C.cs[me.id]=csNew0(C,me,1);s.nid=cl((me.nid||fame())*natKnown(k)*(C.away?AWAYNID:1),4,97);s.fav=cl(me.fav||0,-60,60);
+ if(k==="ush"&&inc&&inc!==homeHD())C.away=1;R.forEach(r=>C.cs[r.id]=csNew0(C,r,1));const s=C.cs[me.id]=csNew0(C,me,1);s.nid=cl(Math.max((me.nid||fame())*natKnown(k)*(C.away?AWAYNID:1),C.away||C.sp?0:homeKnown(k)),4,97);s.fav=cl(me.fav||0,-60,60);
  if(me.oo){s.gnd=cl(s.gnd+(me.oo.gnd||0),0,100);s.end=Math.min(3,(me.oo.end||0)+ooEndorse())}
  const sum=c=>Object.values(pTerms(C,c,me.p)).reduce((a,b)=>a+b,0),share=()=>{const e=C.hop[me.p].map(c=>Math.exp(sum(c)/1.5));return Math.round(100*e[0]/e.reduce((a,b)=>a+b,0))},you=share(),
   lead=R.slice().sort((a,b)=>sum(b)-sum(a))[0],left=Math.max(0,(nx-2027)*4+(k==="pres"?1:priQ(G.home,nx))-G.n.q),does=[],keep=s.end,real=k==="gov"||k==="pres",rat=cs(C,lead).cash/Math.max(.01,G.cash),rich=G.cash<1?"You have almost none, and your strongest rival would start with plenty.":rat>=1.5?`Your strongest rival would start with about ${rat>=20?"far more than you have":rat<1.75?"one and a half times what you have":(Math.round(rat)===2?"twice":Math.round(rat)+" times")+" what you have"}.`.replace("about far","far"):rat>.7?"Your strongest rival would start with about as much as you have.":"You already have more than your strongest rival would start with.";

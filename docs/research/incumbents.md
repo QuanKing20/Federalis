@@ -52,4 +52,13 @@ The rule (`seatKnown`, `ownKnown` in contest.js): a sitting state or U.S. House 
 
 Measured on 160 careers (seeds 500-579 and 600-679, even districts, first re-election): with a real campaign 108 wins (68%), before 102 (64%); goal about 65%. With no campaign at all 68 wins (43%), before 54 (34%).
 
-Simplifications: New York senators have large districts and staffs, and no independent poll of a state House district was found, so the lower chamber's figure is an estimate. A member who loses the seat goes back to the wider figure at once, though real voters would remember them for a while.
+Simplifications: New York senators have large districts and staffs, and no independent poll of a state House district was found, so the lower chamber's figure is an estimate.
+
+## A district remembers its former member (2026-12-30)
+The fault, seen by playing: a first-term Texas member known to 47% of the district lost, and one quarter later the game said 9% knew the name.
+
+Opened 2026-12-30: https://www.inquirer.com/philly/news/local/20130821_Voters_remember_Margolies__poll_shows.html. Marjorie Margolies lost a U.S. House seat in 1994. In August 2013, "62 percent of likely 2014 Democratic primary voters in the district recognized Margolies" (422 registered Democrats, Global Strategy Group, paid for by the candidate). The pollster: "Many times when I've worked with former members of Congress, their name ID tends to go down over time."
+
+The rule (`homeKeep`, `homeKnown` in contest.js): what the district knew on the last day in office fades by 2% a quarter, about half in eight and a half years. It counts only in the same district (or for the state legislative seat inside it), not in a special election elsewhere, another U.S. House district, another state or a statewide race. Work at home while out of office adds to it.
+
+Simplifications: the speed is an estimate, faster than the one real case found (62% after 19 years, among voters of the former member's own party, for a well-known person). Computer rivals who once held a seat do not get the same memory. Being known is not being liked: the record and the defeat still count separately.

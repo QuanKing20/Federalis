@@ -31,3 +31,14 @@ test("a vote promised after you had chosen another way replaces the choice, says
     ballots(members(b.ch),bv(b,b.ver&&b.ver[b.ch]||b.p),b);return {was,now:G.act["v"+b.id]??null,res:a.res,card:G.inbox.find(i=>i.key==="v2"+b.id).body,mine:members(b.ch).find(m=>m.P).v}})()`);
   assert.equal(r.was, 2); assert.equal(r.now, null); assert.match(r.res, /This replaces your earlier choice to vote Present\./); assert.match(r.card, /You promised .* your Yea on it/); assert.equal(r.mine, 1);
 });
+test("a district remembers its former member for years, and only that district does (docs/research/incumbents.md)", () => {
+  const g = start(); g.run("G.me.nid=9;tick()"); const at = g.run("pwNid()"); assert.ok(at > 40, "known in office: " + at);
+  g.run("homeKeep();G.off=-1;G.camp=null;G.me.nid=9"); const q0 = g.run("pwNid()"); assert.ok(q0 > at - 2, "the day after: " + q0);
+  g.run("G.n.q+=34"); const later = g.run("pwNid()"); assert.ok(later > at * .45 && later < at * .55, "after 8.5 years: " + later);
+  assert.equal(g.run('pwNidFor("gov")'), 9); g.run("G.n.q-=34;ooC('nid',5)"); assert.ok(g.run("pwNid()") > q0 + 1, "work at home adds to it");
+  g.run('G.home="VA"'); assert.ok(g.run("pwNid()") < 20, "another state");
+});
+test("trailing by forty points is not called your lead", () => {
+  const g = start(), f = (y, o) => g.run(`(()=>{const k=spePoll;spePoll=()=>({n:400,moe:4.9,you:${y},opp:${o},und:19});try{return spePollTxt({d:{opp:{nm:"Chris Wozniak"}}})}finally{spePoll=k}})()`);
+  assert.match(f(20, 60), /Their lead is outside/); assert.match(f(60, 20), /Your lead is outside/);
+});
