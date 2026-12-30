@@ -250,7 +250,7 @@ test("a word from a trusted colleague and going public both resolve with a state
   }
 });
 test("a bill with the votes that the leader will not schedule offers to press for it, and pressing costs a slot and counts as pressed", () => {
-  const g = setup(0, 39);
+  const g = setup(0, 41);
   g.run("tick()");
   const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.sched=0;b.idle=1;b.cal=Math.max(b.cal||0,1);G.cap=3;fbTick();const c=G.inbox.find(i=>i.sub=="fbstall"&&i.bill==b.id);return c&&{id:c.id,opts:c.opts.map(o=>o.id),st:b.st}})()`);
   assert.ok(r, "the stall card appears");
@@ -346,7 +346,7 @@ test("objections and the executive's price stand alone: the Following card and t
   assert.ok(!open.some(k => /^fb\d|^wh/.test(k)), JSON.stringify(open));
 });
 test("the player sees every card about their bill in the other chamber on the desk, not only in the inbox data", () => {
-  const g = setup(0, 39);
+  const g = setup(0, 41);
   g.run("fbTick()");
   turnAgainst(g, 8);
   g.run("tick()");
