@@ -24,7 +24,7 @@
   const cat = s => s.k === "out" && G.me.cit && !G.me.held ? "Getting started" : (SXC[s.k] || SXC.gen)[2];
   // the room behind a story is the kind of room it happens in; the radio studio stands only behind an interview
   const STAGE_ROOM = { int: "news-room", crt: "judicial-chamber", frc: "president-office", fed: "national-atlas", con: "citizen-office", site: "economic-office", clo: "economic-office", hou: "economic-office", agf: "economic-office", chr: "campaign-hq", ele: "campaign-hq", spe: "campaign-hq", out: "campaign-hq", rvl: "legislative-office", ald: "legislative-office", gen: "archives" };
-  const where = s => s.k === "out" && G.me.cit && !G.me.held ? "Your district" : (s.k === "frc" || (["pgv", "pcl", "pcn", "pag", "pcb", "pvs", "pnf", "pns"].includes(s.k) && G.off === 2)) ? "National" : s.d && s.d.l === "F" ? "National" : s.sc === G.home ? ([2, 4, 5].includes(G.off) ? "Your home state" : "Your state") : sn(s.sc);
+  const where = s => s.k === "out" && G.me.cit && !G.me.held ? "Your district" : s.k === "vpa" && G.off === 2 ? "The White House" : (s.k === "frc" || (["pgv", "pcl", "pcn", "pag", "pcb", "pvs", "pnf", "pns"].includes(s.k) && G.off === 2)) ? "National" : s.d && s.d.l === "F" ? "National" : s.sc === G.home ? ([2, 4, 5].includes(G.off) ? "Your home state" : "Your state") : sn(s.sc);
   const dueTxt = st => st.k !== "decide" ? "" : st.left <= 0 ? "Decide this quarter" : st.left === 1 ? "Decide by next quarter" : "Decide within " + st.left + " quarters";
   // A file saved before its story kept a headline still gets the one its kind gives it.
   const tt = s => s.t || (typeof STY === "object" && STY[s.k] && STY[s.k].title ? STY[s.k].title(s) : "") || "";
@@ -128,6 +128,18 @@
     box.addEventListener("click", e => { const b = e.target.closest("[data-to]"); if (b) { tab = b.dataset.to; render(); } });
     return box;
   }
+  /* A story picked from the list opens above it. The page is filled in a frame or two after render(), so this waits for the story itself, brings it into view and puts the keyboard on its headline. A player who scrolls or presses something meanwhile is left alone. */
+  let showing = 0;
+  function showStory(id) {
+    const me = ++showing, t0 = performance.now(), moved = () => { if (me === showing) showing++; }, EV = ["wheel", "touchstart", "pointerdown", "keydown"]; let seen = 0;
+    EV.forEach(e => window.addEventListener(e, moved, { once: true, passive: true, capture: true }));
+    const done = () => EV.forEach(e => window.removeEventListener(e, moved, { capture: true }));
+    const look = () => { if (me !== showing || tab !== "Stories") return done();
+      const c = document.querySelector(`main.view .sty-pane [data-sid="${id}"]`), h = c && c.querySelector("h3");
+      if (h && h.offsetWidth) { const m = (typeof appMain === "function" && appMain() || document.documentElement).getBoundingClientRect(), r = h.getBoundingClientRect(), top = Math.max(0, m.top); if (r.top < top || r.bottom > Math.min(m.bottom, innerHeight) - 80) bringIn(c.closest(".sty-pane")); if (document.activeElement !== h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (++seen > 8) return done(); } /* a few frames more: the page can still be drawn again */
+      if (performance.now() - t0 < 4000) requestAnimationFrame(look); else done(); };
+    requestAnimationFrame(look);
+  }
   function storiesB(main, orig) {
     const g = groups(), ws = el("div", "ch67-ws ch67-sb sty"), all = [...g.decide, ...g.wait, ...g.read, ...g.els, ...g.closed];
     if (pickQ !== G.n.q) { pickQ = G.n.q; if (SXV != null && SXV === lastSx && !all.some(s => s.id === SXV && s.open)) SXV = null; } // a closed story left open last quarter gives way; one just opened from the report or History stays
@@ -140,8 +152,8 @@
     const say = s => { const st = sxStatus(s); if (pet0(s)) return grRowSay(); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? "To read" : where(s); };
     const row = s => { const on = sel && sel.id === s.id, m = lead(s) || (["out", "gre", "spe", "chr"].includes(s.k) ? G.me : null), bi = ic((SXC[s.k] || SXC.gen)[1], 22), b = el("button", "sty-row" + (on ? " on" : "") + (sxStatus(s).k === "decide" ? " due" : "")); b.type = "button"; b.dataset.file = s.id; if (on) b.setAttribute("aria-current", "true");
       b.innerHTML = `<span class="sty-ic" style="--k:${kc(s)}">${m ? portrait(m, 48) : bi}</span><span><small>${E(cat(s))}</small><b>${E(tt(s))}</b><em>${E(say(s))}</em></span>`;
-      b.addEventListener("click", () => { SXV = s.id; render(); const c = document.querySelector(".sty-pane"); if (c && c.getBoundingClientRect().top < 60 && typeof bringIn === "function") bringIn(c); const r = document.querySelector(`.sty-row[data-file="${s.id}"]`); if (r) r.focus({ preventScroll: true }); }); return b; };
-    const sect = (t, arr, fold) => { if (!arr.length) return; const box = el(fold ? "details" : "div", "sty-sec"); if (fold && sel && arr.includes(sel)) box.open = true; box.append(el(fold ? "summary" : "h3", "", `${E(t)} <i>${arr.length}</i>`));
+      b.addEventListener("click", () => { SXV = s.id; render(); showStory(s.id); }); return b; };
+    const sect = (t, arr, fold) => { if (!arr.length) return; const n = arr.filter(s => !(sel && sel.id === s.id)).length; /* the story that stands open above is not listed a second time */ const box = el(fold ? "details" : "div", "sty-sec"); if (fold && sel && arr.includes(sel)) box.open = true; if (!n) box.classList.add("sty-open1"); box.append(el(fold ? "summary" : "h3", "", `${E(t)} <i>${n}</i>`));
       const done = new Set(); for (const s of arr) { if (done.has(s)) continue; const like = arr.filter(x => x.k === s.k).sort((a, b) => b.t0 - a.t0 || b.id - a.id), many = !fold && like.length > 2 && s.sc !== G.home ? like : [s]; many.forEach(x => done.add(x)); box.append(row(many[0]));
         if (many.length > 1) { const d = el("details", "ch67-same"); d.open = many.slice(1).includes(sel); d.append(el("summary", "", `${many.length - 1} more like it: ${E(many.slice(1).map(x => sn(x.sc)).join(", "))}`)); many.slice(1).forEach(x => d.append(row(x))); box.append(d); } } // three or more of one kind: the newest in full, the rest folded by state
       list.append(box); };
@@ -320,10 +332,10 @@
     if (top) L.splice(0, L.length, ...L.filter(b => b.sp && b.sp.id === 0)); if (!L.length) return null;
     const lead = !top && L.find(b => b.sp && b.sp.id === 0); if (lead) L.splice(L.indexOf(lead), 1); if (!L.length) return null; /* the player's own bill stands on the stage above */
     const row = b => { const sp = b.sp && b.sp.id === 0 ? G.me : b.sp && b.sp.id ? who(b.sp.id) : null, at = Math.min(names.length - 1, one && lwStep(b) === 3 ? 2 : lwStep(b));
-      const next = b.st === "exec" ? (G.off === 1 || G.off === 2 ? "Waiting for your signature" : `The ${f ? "President" : "governor"} signs or vetoes it next`) : b.st === "conference" ? "The two chambers are settling one text" : b.st === "calendar" ? `The ${CHN[b.ch] || "chamber"} votes on it next` : `A ${CHN[b.ch] || ""} committee has to hear it`;
+      const next = b.st === "exec" ? (G.off === 1 || G.off === 2 ? "Waiting for your signature" : `The ${f ? "President" : "governor"} signs or vetoes it next`) : b.st === "conference" ? "The two chambers are settling one text" : b.st === "calendar" ? `The ${CHN[b.ch] || "chamber"} votes on it next` : b.hn ? `The ${CHN[b.ch] || ""} committee has held its hearing and votes on it next` : `A ${CHN[b.ch] || ""} committee has to hear it`;
       return `<li class="law-pending-row lw-row"><span class="lw-face">${sp ? portrait(sp, 48) : ic("laws", 22)}</span><span class="lw-b"><b>${E(b.t)}</b><small>${b.sp && b.sp.id === 0 ? "Your bill" : sp ? E(sp.nm) + " (" + E(sp.p) + ")" : "From the leadership"}. ${E(next)}.</small></span><span class="lw-track" role="img" aria-label="Step ${at + 1} of ${names.length}: ${E(names[at])}">${names.map((n, i) => `<i class="${i < at ? "done" : i === at ? "at" : ""}"><u></u>${E(n)}</i>`).join("")}</span><button class="s" aria-label="Open ${E(b.t)}" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></li>`; };
     if (top) { const b = L[0], at = Math.min(names.length - 1, one && lwStep(b) === 3 ? 2 : lwStep(b)), t = el("template"), chn = CHN[b.ch] || "chamber";
-      const say = b.st === "exec" ? `It passed. The ${f ? "President" : "governor"} signs or vetoes it next.` : b.st === "conference" ? "The two chambers passed different versions and are settling one text." : b.st === "calendar" ? `The committee sent it on. The ${chn} votes on it next.` : lwStep(b) === 2 ? `It passed its first chamber. A ${chn} committee has to hear it next.` : `A ${chn} committee has to hear it before anything else happens.`;
+      const say = b.st === "exec" ? `It passed. The ${f ? "President" : "governor"} signs or vetoes it next.` : b.st === "conference" ? "The two chambers passed different versions and are settling one text." : b.st === "calendar" ? `The committee sent it on. The ${chn} votes on it next.` : b.hn ? `The ${chn} committee has held its hearing. It votes on the bill next.` : lwStep(b) === 2 ? `It passed its first chamber. A ${chn} committee has to hear it next.` : `A ${chn} committee has to hear it before anything else happens.`;
       t.innerHTML = stgH({ k: "law", scene: "law-library", poster: stgPrintH(b.t, "Your bill", b.st === "exec" ? `On the ${f ? "President" : "governor"}’s desk` : `Now in the ${chn}`), kick: "Closest to carrying your name", h: E(b.t),
         say: `<p class="bst-lead">${E(say)}</p><ol class="bst-steps" aria-label="Step ${at + 1} of ${names.length}: ${E(names[at])}">${names.map((n, i) => `<li class="${i < at ? "done" : i === at ? "at" : ""}">${E(n)}</li>`).join("")}</ol>`,
         acts: [{ main: 1, t: "Work on this bill", n: "See who would vote for it and who to talk to.", on: `tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()` }, { t: "Write another bill", n: "Nothing stops you from having two before the chamber.", on: "tab='Draft';render()" }] }); return t.content.firstElementChild; }

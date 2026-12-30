@@ -51,7 +51,7 @@ test("Stories: the first answers show at 1280x720, boxes are no taller than thei
 });
 
 test("People: a role stays inside its pill for both chambers of Congress, whose committees carry long real names", async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30907, desktop: true }); await game.listen();
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30980, desktop: true }); await game.listen();
   const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     for (const [w, h] of [[1138, 613], [1280, 720], [778, 745], [1440, 900]]) {

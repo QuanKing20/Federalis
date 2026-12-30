@@ -50,7 +50,7 @@ function dkQueue(W){
   N.forEach((x,i)=>{const xt=officeExecTitle(x.k);q.push({k:i?"x"+x.k:"x",tag:xt.tag,t:xt.t,due:"",hi:1,h:officeExecDeskH0(x.k),rawExec:xt.court?108:90})});
   if(ord)q.push({k:"xo"/* never the key of the vacancy card: filling a seat must not turn that card into this one */,tag:"Optional",t:"Orders you may sign",due:"",h:ord,rawExec:5})}
  if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk,1),face:W.brk.k==="site"?null:dkWho(W.brk)});
- for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,tag:(it.tag||KIND[it.k])||"Note",t:it.t,due:left<=1?"this quarter":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
+ for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,tag:(it.tag||KIND[it.k])||"Note",t:it.t,due:left<=1?"this quarter":it.k==="camp"&&(it.sub==="season"||it.sub==="behind")?"":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
  for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",h:officeStoryRow(s,1),face:s.k==="site"?null:dkWho(s)});
  for(const b of W.sig)q.push({k:"b"+b.id,done:sigDone(b)?1:0,tag:sigDone(b)?(G.act["x"+b.id]===1?"You will sign it":"You will veto it"):"Signature",t:b.t,due:"",h:signH(b,signTalk(b)?`<p class="sgn-talk">${signTalk(b)}</p>`:"")});
  // most important first (deskRank in office.js): a bill waits for this quarter only, so it comes before a crisis that can still wait a quarter; the sort is stable, so equal ranks keep their order
@@ -128,7 +128,7 @@ function dkA(W){
  const short=DKSHORT=!!cur&&Q.length>4&&!/class="chx/.test(cur.h),brief=`<div class="dk-brief${short?"":" dk-wide"}"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}${G.off>=0?dkLineH():""}</div>`;
  return`${dkIdentity()}
  <div class="dk-triage"><nav class="dk-list" aria-label="Waiting on you"><h3>Waiting on you <b>${dkNeed(Q)}</b></h3>${list?`<ul>${list}</ul>`:`<p class="m">Nothing needs a decision this quarter. Routine business runs itself.</p>`}<h3>Next on the calendar</h3>${dkAhead()}${officeRecentH()}</nav>
-  <div class="dk-main">${read}${Q.length?`<details class="dk-more"${short?" open":""}><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No ${G.off===1||G.off===2?"request":"bill"} of yours is moving.</p>`}${dkOthers(W,2)}${short&&(G.off===1||G.off===2)?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}${short?brief:""}</div>${short?"":brief}</div>`}
+  <div class="dk-main">${read}${Q.length?`<details class="dk-more"${short?" open":""}><summary>Your work in motion</summary>${dkBillRows(3)||(W.other.length?"":`<p class="m">No ${G.off===1||G.off===2?"request":"bill"} of yours is moving.</p>`)}${dkOthers(W,2)}${short&&(G.off===1||G.off===2)?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}${short?brief:""}</div>${short?"":brief}</div>`}
 
 // The sheet and the board: every matter is one line, and the one being decided is open on paper, as on the triage desk.
 function dkStack(Q){

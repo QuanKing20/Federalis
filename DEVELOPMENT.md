@@ -105,6 +105,16 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Each is drawn by hand in flat shapes after a real place (`tools/scenes/draw.js`, `draw-rooms.js`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
 - **Economy** no longer says "the highest in 1 quarters" in the first year of figures.
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
+## ROUND NINE (12-30): Chamber, Laws, History, Stories
+- Chamber: the steps of a bill (Hearing to Signature) read as a line, not as buttons; "Draft another" is quiet while a bill of yours moves; the seat key names your seat where you sit; "Markup is next" is said once.
+- Laws: a bill whose hearing is over says so (it used to say it still had to be heard); one title with its sentence. History: "Your record", percent marks, a taller line, labels in fewer rows, promises below the portrait. Stories: the whole answer is the button, so its label is a small tag and five answers fit at 1706x919.
+- Elections: once filing has closed it says so, instead of "One office is open to you". The veto button no longer repeats the vote count beside it.
+- After a fresh reviewer (Laws, Elections 3.5; President's Office 2.9): the "you trail" card shows figures like the election-year card (`seasonNowH` takes both) and campaign cards no longer print the card's own expiry as "2 quarters left"; the open story is not listed under itself; the Chamber says when even every undecided vote would not pass a bill; the empty "nothing is moving" line is gone when files follow; a Vice President's story is placed in the White House; tabs stand clear of the picture at 1138x613.
+- Kept on purpose: "Stay out of it" beside "If you give no answer" on Stories, and the card title repeated under its tab on Executive.
+- Reported on PR 1182 and checked here: the Nation headline ranked only four of its six measures (now every measure on which states differ); the Chamber at 640 px wide (200% zoom) squeezed its title and side column (now one column); a citizen was told to ask members for a meeting, which no citizen can do.
+- Stories, found by the reviewer: picking a story far down the list opened it above the window, out of sight, with the keyboard place lost (the page is filled a frame after render()). `showStory` waits for the story, brings it into view and focuses its headline; groups in the list no longer stand 280 px tall.
+- Tests: the last six in tests/launcher-stage-1230.test.js.
+
 ## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
 
 - People: `showFile` in ch80.js is the one place that brings an opened file into view. Rows, cards, leaders, the ledger and "Read ...'s file" all end there; `goBack` puts what was pressed back at the height on the screen where it was pressed. Rows far down get their true height only when seen, so compare places on the screen, not scroll numbers.

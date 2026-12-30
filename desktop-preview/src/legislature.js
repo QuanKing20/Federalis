@@ -111,7 +111,7 @@ const LGX = (() => {
   const membershipLine = st => {
     if (st.my && st.my !== st.ch) return "You serve in the " + CHN[st.my] + ", so here you can watch but not vote.";
     if (G.off === 1 || G.off === 2) return "As " + (G.off === 2 ? "President" : "Governor") + ", you sign or veto what both chambers pass. " + (() => { const n = (G.bills || []).filter(b => b.st === "exec" && (b.lvl === "F" ? 2 : 1) === G.off).length; return n ? (n === 1 ? "One bill is" : n + " bills are") + " waiting for you below." : "No bill is waiting for you now."; })();
-    return "You hold no seat here, but you can open any member’s page and ask for a meeting.";
+    return "Anyone may watch. You hold no seat here, so you cannot vote or file a bill, but you can open any member’s page, read their record and practice writing a bill.";
   };
   const votingText = (y, n, p, nv) => `${y} Yea, ${n} Nay` + (p ? `, ${p} Present` : "") + (nv ? `, ${nv} Not Voting` : "");
 
@@ -173,7 +173,7 @@ const LGX = (() => {
   function legend(st, mode, b) {
     if (b) return `<i class="lgx-sw ok"></i>Likely Yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely Nay`;
     if (mode === "trust") return `<i class="lgx-sw ok"></i>Trusts you <i class="lgx-sw un"></i>Neutral <i class="lgx-sw no"></i>Distrusts you`;
-    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>`;
+    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>${G.me && chOf(G.me) === st.ch ? ` <i class="lgx-sw lgx-you"></i>your seat` : ""}`;
   }
 
   function filterSelect(st, mode) {
@@ -210,7 +210,7 @@ const LGX = (() => {
   // The whole chamber, not the committee, because every seat on the plan is colored.
   function countLine(b, ch) {
     const p = projected(Object.assign({}, b, { st: "calendar" }), ch), gate = ch === "USS" && !b.clo, short = p.need - p.y;
-    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed to pass</span><p>${short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
+    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed to pass</span><p>${short > p.u ? p.u ? `Even all ${p.u} undecided would not pass it.` : "" : short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
   }
   // The question of the day in one line, from the same count as the seats.
   function headlineOf(b, ch) {
@@ -420,7 +420,7 @@ const LGX = (() => {
     if (!st.mine) return "";
     const mine = ownBills(st);
     const open = G.foc && mine.some(b => b.id === G.foc), gone = awayBills(st);
-    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts">${variant === "A" ? "" : `<span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>`}${mine.length || gone.length ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</div></header>`;
+    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts">${variant === "A" ? "" : `<span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>`}${mine.length || gone.length ? `<button type="button" class="lgx-btn${mine.length ? " lgx-quiet" : ""}" onclick="tab='Draft';render()">${mine.length ? "Draft another" : "Draft a bill"}</button>` : ""}</div></header>`;
     if (!mine.length && gone.length) return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-empty">${awayBillsH(gone)}</div></section>`;
     if (!mine.length) return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-empty"><p>No bill of yours is before the ${E(CHN[st.ch])} yet. Write a proposal, check what it costs, then file it.</p><button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button></div></section>`;
     return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-cards">${mine.map(b => `<article class="lgx-bill-card${open && G.foc === b.id ? " focused" : ""}" id="lgx-bill-${b.id}" data-bill="${b.id}">${bCard(b)}${billPathH(b)}</article>`).join("")}</div>${gone.length ? `<div class="lgx-empty">${awayBillsH(gone)}</div>` : ""}</section>`;

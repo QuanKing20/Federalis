@@ -32,7 +32,7 @@ test("the hearing is told as it happened, and no one is reminded of deals they n
   w.run(`fileBill(mkB("T",parse("Increase school funding by 5 percent.",h0()).P,{id:0,p:G.me.p},h0(),G.bid++),"SH",false)`);
   assert.match(told('["lbo"]'), /you chose/); assert.match(told("[]"), /staff chose/);
   w.run(`{const b=${b};b.hn=1;b.hd=0}`); const path = () => w.run(`JSON.stringify(pathOf(${b}))`);
-  assert.match(path(), /Markup is next/); assert.doesNotMatch(path(), /deals/);
+  assert.match(path(), /votes to leave the committee|undecided members come along/); assert.doesNotMatch(path(), /deals/);
   w.run(`mkDeal({k:"vote",by:"them",mid:members("SH").find(m=>!m.P).id,bill:${b}.id,t:"T"})`); assert.match(path(), /Keep the deals you made/);
   assert.equal(w.run('advQ({t:"The view on “X Act”"})'), "“The view on ‘X Act’”");
 });
