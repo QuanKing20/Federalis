@@ -1,3 +1,6 @@
+## 2026-12-30: no bills on taxes a state does not have
+Members and other states used to cut, or casually create, a tax their state does not levy (a Texas income tax cut, a New Hampshire sales tax inside a road bill). They now change a tax that exists. Sources: docs/research/income-tax-bans.md. The cut rule was compared over 30 careers of 20 years on each side: jobs, poverty, homes and debt unchanged.
+
 ## 2026-12-29: crime, courts, prisons and homes (`claude/project-thread-8il2eh`, PR 1171)
 Eighteen laws were passed in matched copies of a state. Sources, figures and simplifications: docs/research/law-effects.md.
 - Crime followed unemployment about ten times too strongly, so any costly law looked like a crime wave (`JUN`, justice.js). Police now move violent and property crime by the measured amounts (`JPOE`).
