@@ -1,0 +1,41 @@
+"use strict";
+// Third round of the weakest screens, 2026-12-30: Courts, Drafting, a citizen's Office, a President's Office, checked in the real launcher; and the one interest group with a plural name.
+const { test, before, after } = require("node:test"), assert = require("node:assert/strict");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+const { openLauncher } = require("./helpers/launcher"), L = require("../tools/qa/screens/lib.js"), skip = chromium ? false : "playwright is not installed";
+let g, b, p;
+before(async () => { if (skip) return; g = await openLauncher(); b = await chromium.launch(); p = await (await b.newContext({ viewport: { width: 1706, height: 919 } })).newPage(); await p.goto(g.url); await p.waitForTimeout(1200); });
+after(async () => { if (b) await b.close(); if (g) await g.close(); });
+const career = (o = {}) => p.evaluate(o => { newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "office", ...o }); G.intro = 0; MN.on = 0; G.mm = []; }, o);
+const go = async t => { await p.evaluate(t => { tab = t; G.mm = []; QREP = null; render(); }, t); await p.waitForTimeout(500); };
+test("a President's gold Nominate button is the likeliest confirmation among sound candidates, and only one is gold", { skip, timeout: 60000 }, async () => {
+  let gold = 0;
+  for (const role of ["president", "governor"]) for (const turn of [0, 1]) {
+    if (!turn) await L.career(p, role); else await p.evaluate(() => { const x = document.querySelector(".office-choice button"); x.click(); G.mm = []; }); await go("Office");
+    const r = await p.evaluate(() => { const rows = [...document.querySelectorAll(".office-choice")], id = rows.length && +/xNom\((\d+)/.exec(rows[0].querySelector("button").getAttribute("onclick"))[1], n = G.ex.nom.find(x => x.id === id); return n && rows.length ? { c: n.cands.map((m, i) => ({ y: n.proj[i].y - n.proj[i].n, ok: n.proj[i].ok && !n.proj[i].tie, sound: m.int >= .4 && m.cmp >= .45 })), g: rows.map(e => getComputedStyle(e.querySelector("button")).backgroundColor === "rgb(240, 198, 116)") } : null; });
+    assert.ok(r, "a post to fill for the " + role); const S = r.c.filter(x => x.ok && x.sound), i = r.g.indexOf(true);
+    assert.equal(r.g.filter(Boolean).length, S.length ? 1 : 0); if (S.length) { gold++; assert.equal(r.c[i].y, Math.max(...S.map(x => x.y))); assert.ok(r.c[i].sound); }
+  }
+  assert.ok(gold >= 2, "the button was gold in " + gold + " of 4 posts");
+});
+test("a citizen's Office measures the signatures and does not show two empty meters", { skip, timeout: 60000 }, async () => {
+  await career({ start: "citizen" }); await go("Office");
+  const look = () => p.evaluate(() => { const s = document.querySelector(".office-sig"), i = s && s.querySelector("i"); return { share: s && i.getBoundingClientRect().width / s.clientWidth, net: [...document.querySelectorAll(".office-rail section")].find(e => /Grassroots network/.test(e.textContent)).textContent, meters: document.querySelectorAll(".office-rail .pwr").length }; });
+  const a = await look(); assert.equal(a.share, 0); assert.equal(a.meters, 0); assert.match(a.net, /No volunteers and no party allies yet/);
+  await p.evaluate(() => balDrive("seat")); await go("Office"); const n = await p.evaluate(() => { const r = balRoute("seat"); return r.have / r.b.sig; });
+  const c = await look(); if (n < 1) assert.ok(n > 0 && Math.abs(c.share - n) < .03, JSON.stringify([n, c])); else assert.equal(c.share, null);
+  await p.evaluate(() => { oo().org = 5; render(); }); assert.equal((await look()).meters, 2);
+});
+test("Courts: each judge's way of reading a law is on the card, an empty docket is said once, and the cards end level", { skip, timeout: 60000 }, async () => {
+  await career(); await go("Courts");
+  const r = await p.evaluate(() => ({ how: [...document.querySelectorAll(".jus-how")].filter(e => e.getClientRects().length).map(e => e.textContent), want: benchOf(CTV).filter(Boolean).map(m => METHW[m.me]), dock: !!document.querySelector(".court-docket").getClientRects().length, top: [...document.querySelectorAll(".jus-more")].map(e => Math.round(e.getBoundingClientRect().top)) }));
+  assert.ok(r.how.length >= 5); assert.deepEqual(r.how.sort(), r.want.sort()); assert.equal(r.dock, false); assert.ok(Math.max(...r.top) - Math.min(...r.top) <= 1, "Background lines are level: " + r.top);
+});
+test("Drafting: the bill's own sheet, its text included, starts in the first window", { skip, timeout: 60000 }, async () => {
+  for (const [w, h] of [[1706, 919], [1440, 900]]) { await p.setViewportSize({ width: w, height: h }); await career(); await go("Draft");
+    const r = await p.evaluate(() => ({ n: document.querySelectorAll(".dfstart-card").length, t: document.querySelector(".draft-editor textarea").getBoundingClientRect().top })); assert.equal(r.n, 3); assert.ok(r.t < h - 150, `${w}: text starts at ${r.t}`); }
+});
+test("the Realtors & Builders are plural in every letter; the other groups are one body", { skip, timeout: 60000 }, async () => {
+  const r = await p.evaluate(() => GROUPS.map(x => { const out = []; for (let id = 1; id < 12; id++) out.push(grpBody(x[0], x[1], { id, t: "Test Act" }, { gs: { [x[0]]: 1 }, bad: {} })); return { nm: x[1], s: [...new Set(out)] }; }));
+  assert.ok(r.every(x => x.s.length === 3)); for (const x of r) { const t = x.s.join(" "); if (x.nm === "Realtors & Builders") assert.doesNotMatch(t, /Builders (is|wants)|\bit\b (points|will)|\b[Ii]ts\b/); else assert.doesNotMatch(t, /(Union|Federation|Commerce|Association|Alliance) (are|want) /); }
+});

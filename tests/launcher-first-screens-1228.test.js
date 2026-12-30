@@ -378,7 +378,7 @@ for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is o
     await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); tab = "Courts"; PRO = null; render(); }); await p.waitForTimeout(800);
     const a = await geo();
     assert.ok(a.bh <= 640, "the bench is compact: " + a.bh); assert.ok(a.im.length >= 5 && a.im.every(w => w >= 78 && w <= 172), "poster paintings 78-172px: " + a.im); /* the whole executive bench is available before the first case */ assert.ok(await p.evaluate(() => { const J = [...document.querySelectorAll(".judicial-bench .jus")]; return J.length >= 5 && !J.some(j => j.querySelector(".pf-plate")); }), "no judge is shown by initials"); assert.ok(a.seats >= 5, "how each justice was seated is still there"); assert.ok(a.cols >= 2, "judges sit in columns");
-    assert.equal(a.hasCases, false); assert.ok(a.bt < a.dt, "with no case pending the bench stays first");
+    assert.equal(a.hasCases, false); assert.ok(a.dt === 0 || a.bt < a.dt, "with no case pending the docket is not shown, or the bench stays first"); assert.ok(await p.evaluate(() => /No law is being challenged now/.test(document.querySelector("#main-content").innerText)), "the page still says that nothing is before the court");
     await p.evaluate(() => { ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); render(); }); await p.waitForTimeout(600);
     await p.evaluate(() => { pid75Sync("test"); render(); }); await p.waitForTimeout(500);
     const c = await geo(); assert.ok(c.im.length >= 5 && c.im.every(w => w >= 78 && w <= 172), "with a case of the player's pending every judge is painted: " + c.im);

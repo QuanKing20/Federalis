@@ -565,12 +565,14 @@ function officeExecDeskH0(kind){
  const pick=deskPick(l,kind),vac=kind==="cab"?cabOpen(l):[];
  if(pick){
   const jd=!!pick.jud,tot=(members(confirmationCh(l))||[]).length,need=Math.floor(tot/2)+1,
+   // The gold button is the likeliest confirmation among candidates with a clean enough record, as on the Executive page.
+   best=(pick.proj||[]).reduce((b,r,i)=>{const m=pick.cands[i];return r&&m&&r.ok&&!r.tie&&m.int>=.4&&m.cmp>=.45&&(b<0||r.y-r.n>pick.proj[b].y-pick.proj[b].n)?i:b},-1),
    rows=pick.cands.map((m,i)=>{let o=null;try{o=(pick.proj||[])[i]||cfV(m,l,jd)}catch(e){}
    const line=jd?`${jobSay(m).replace(/^./,c=>c.toUpperCase())} · ${ph(m.ph)} · ${METH[m.me]}`:`${jobSay(m).replace(/^./,c=>c.toUpperCase())} · ${m.yrs} years in public life · ${m.cmp>.68?"highly capable":m.cmp<.45?"thin résumé":"capable"} · ${m.int>.65?"clean record":m.int<.4?"ethics questions":"ordinary record"}`;
    // Whose agenda this would be is the decision itself, so the sheet names it from the
    // nominee's own beliefs rather than leaving the player to guess.
    const al=Math.abs(m.ideo-G.me.ideo)<.28?"politically close to you":(m.ideo>0)!==(G.me.ideo>0)?"from the other party’s wing":m.ideo>G.me.ideo?"to your right":"to your left";
-   return`<div class="office-choice">${portrait(m,40)}<div><b>${esc(m.nm)}</b> ${PB(m.p)}<br><small class="m">${esc(line)} · ${esc(al)}</small><br><small class="${o&&o.ok?"up":"dn"}">${o?`${upN(l)} outlook: ${esc(o.y)}–${esc(o.n)}, ${o.tie?"the Vice President can break the tie":o.ok?"likely confirmed":"likely rejected"}`:"No projection"}</small></div><button class="s" onclick="xNom(${pick.id},${i})">Nominate</button></div>`}).join("");
+   return`<div class="office-choice">${portrait(m,40)}<div><b>${esc(m.nm)}</b> ${PB(m.p)}<br><small class="m">${esc(line)} · ${esc(al)}</small><br><small class="${o&&o.ok?"up":"dn"}">${o?`${upN(l)} outlook: ${esc(o.y)}–${esc(o.n)}, ${o.tie?"the Vice President can break the tie":o.ok?"likely confirmed":"likely rejected"}`:"No projection"}</small></div><button class="${i===best?"office-best":"s"}" onclick="xNom(${pick.id},${i})"${i===best?' data-t="Likeliest to be confirmed among those with a sound résumé and no ethics questions. It is not a recommendation."':""}>Nominate</button></div>`}).join("");
   return`<section class="c office-desk office-decide" aria-label="A nomination awaiting your choice"><header class="office-sec-head"><div><small class="command-kicker">Executive desk</small><h2>${jd?`A seat on the ${CTN(l)} is yours to fill`:`Name your ${AGT[l][pick.ag]}`}</h2><p class="office-desk-note">${vac.length>1?`First of ${vac.length} empty posts; the next follows when you choose. `:""}The ${upN(l)} has ${tot} members and it takes ${need} votes to confirm. Outlook is today’s arithmetic, not a promise.</p></div><span class="office-count" role="img" aria-label="${vac.length>1?`1 of ${vac.length} empty posts`:"1 decision waiting"}">${vac.length>1?`1 of ${vac.length}`:1}</span></header>${rows}<p class="m office-work-foot">A defeat here costs a quarter and some standing, ${jd?"and the seat stays empty until someone is confirmed.":"and the post stays with an acting head until someone is confirmed."}</p></section>`;
  }
  const jv=kind==="court"?courtOpen(l):[];
@@ -708,10 +710,10 @@ function citSteps(){const v=viab("seat"),pl=(G.plat||[]).length>=1,base=v.s>=.65
 // One panel carries the briefing and the path: a single set of tasks, not two competing lists.
 function citizenBriefH(){
  const yr=NEXTY(),a=avail("seat",yr),lg=legal("seat"),ba=balRoute("seat"),C=G.camp,active=C&&!C.dead&&inRace(C),onDesk=!active&&a.ok&&filingOpen()&&!ba.ok&&!!ba.b.sig&&officeWork().other.some(s=>s.k==="grd");/* the desk above already leads with the petition */
- const tasks=[],add=(label,detail,action,disabled=false)=>tasks.push({label,detail,action,disabled});
+ const tasks=[],add=(label,detail,action,disabled=false,share=null)=>tasks.push({label,detail,action,disabled,share});
  if(active)add("Open campaign headquarters","Your filed campaign has its own strategy, budget and opponents.","jumpCamp()");
  else if(a.ok&&filingOpen()){
-  if(!ba.ok&&ba.b.sig&&!onDesk)add("Collect ballot signatures",`You have ${ba.have||0} of the ${ba.b.sig} you need. Going door to door takes one schedule slot.`,"balDrive('seat')",G.cap<1);
+  if(!ba.ok&&ba.b.sig&&!onDesk)add("Collect ballot signatures",`You have ${ba.have||0} of the ${ba.b.sig} you need. Going door to door takes one schedule slot.`,"balDrive('seat')",G.cap<1,(ba.have||0)/ba.b.sig);
   if(!ba.ok&&ba.b.fee)add("Raise campaign funds","The filing fee is "+balMon(ba.b.fee)+". Fundraising takes one schedule slot.","fund()",G.cap<1);
   if(lg.ok)add("Review your candidacy","You qualify to file. Review the office and consequences before declaring.","CD.sel='seat';CD.ask=null;tab='Elections';render()");
   else if(ba.ok)add("Review eligibility",lg.bar||"Review the requirements for this office.","CD.sel='seat';CD.ask=null;tab='Elections';render()");
@@ -722,8 +724,8 @@ function citizenBriefH(){
   add(ny&&ny>yr?"Plan for the "+ny+" election":"Plan the next election",a.ok?"The filing window has closed. Build your reputation for the next cycle.":a.why,"CD.sel='seat';CD.ask=null;tab='Elections';render()");
  }
  if(!onDesk&&!tasks.some(x=>x.label==="Build local relationships"))/* the desk above already offers that story */add("Build local relationships","Choose a community project, meet voters or work with local organizations.","tab='Stories';render()");
- const rows=tasks.map((task,i)=>`<div class="office-task"><button type="button" class="${i||onDesk?"s":"office-career-action"}" onclick="${task.action}" ${task.disabled?'disabled title="No schedule slots remain this quarter."':""} aria-describedby="office-task-${i}">${esc(task.label)}</button><p id="office-task-${i}">${esc(task.detail)}${task.disabled?" No schedule slots remain this quarter.":""}</p></div>`).join("");
- return`<section class="c office-path"><header class="office-sec-head"><div><small class="command-kicker">Career briefing</small><h2>Your path to the ballot</h2><p class="office-path-sub">${esc(sn(G.home))} · ${esc(officeFor("seat").t)}</p></div></header>
+ const rows=tasks.map((task,i)=>`<div class="office-task"><button type="button" class="${i||onDesk?"s":"office-career-action"}" onclick="${task.action}" ${task.disabled?'disabled title="No schedule slots remain this quarter."':""} aria-describedby="office-task-${i}">${esc(task.label)}</button><p id="office-task-${i}">${esc(task.detail)}${task.disabled?" No schedule slots remain this quarter.":""}${task.share==null?"":`<span class="office-sig" role="img" aria-label="${Math.min(100,Math.round(task.share*100))}% of the signatures"><i style="width:${Math.min(100,task.share*100)}%"></i></span>`}</p></div>`).join("");
+ return`<section class="c office-path"><header class="office-sec-head"><div><h2>Your path to the ballot</h2><p class="office-path-sub">${esc(sn(G.home))} · ${esc(officeFor("seat").t)}</p></div></header>
   <div class="office-path-tasks">${rows}</div>
   <details class="office-path-steps"${onDesk?" open":""}><summary>Steps to the ballot</summary>${citSteps()}</details>
  </section>`}
@@ -740,7 +742,7 @@ function vCit(){const me=G.me,h=h0(),d=me.dst,dk=d?DK.find(x=>x.k==d.ar)||DK[1]:
    ${(l=>l===0?"":`<p>${l==null||l<0?"Filing for "+yr+" has closed, so the time now goes into standing.":"Nobody wins on name alone: the quarters before the filing deadline are for earning standing."}</p>`)(filingLeft())}</div></div>
   ${G.intro?"":agendaH()}
  </div><aside class="office-rail">
-  <section class="c"><h3>Grassroots network</h3>${citMeters()}<p class="m">You earn both in the field. Money cannot buy them.</p></section>
+  <section class="c"><h3>Grassroots network</h3>${oo().org<.5&&!ooStand().al?`<p class="m">No volunteers and no party allies yet. You earn both in the field: knock on doors, help with a project, back your party’s candidates. Money cannot buy them.</p>`:citMeters()+`<p class="m">You earn both in the field. Money cannot buy them.</p>`}</section>
   ${officePlatformH()}
   ${officePressH()}${crewH()}
  </aside></div>`}
