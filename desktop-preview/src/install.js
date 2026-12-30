@@ -3,6 +3,13 @@
   const base = Preview.base, keys = Object.keys(base), enhanced = Object.fromEntries(keys.map(k => [k, window[k]]));
   const LG = { original: 0, M1: 1, M2: 2, A: 3, B: 4 };
   const LG_VALUE = ["original", "M1", "M2", "A", "B"];
+  // Only a deliberate Settings choice persists. An explicit design URL takes priority.
+  const savedChamberKey = "chamberPreference";
+  try {
+    const search = new URLSearchParams(location.search);
+    const preferred = comparisonStorage.getItem(savedChamberKey);
+    if (!["look","leg","legislature"].some(key => search.has(key)) && LG_VALUE.includes(preferred)) Preview.legislature = preferred;
+  } catch (_) {}
   const dialog = document.createElement("dialog");
   dialog.id = "designs"; dialog.setAttribute("aria-labelledby", "designTitle");
   // Every choice in plain words: [value, name, what you will see]. The order of the fields is Preview.fields.
@@ -51,7 +58,10 @@
     if (!document.querySelector(".night[role=dialog]")) document.querySelector(".looks,.op-switch button:last-child,.baseline-look")?.focus({ preventScroll: true });
   };
   document.addEventListener("change", e => {
-    if (e.target && e.target.id === "leg-layout") Preview.legislature = LG_VALUE[Number(e.target.value)] || "original";
+    if (e.target && e.target.id === "leg-layout") {
+      Preview.legislature = LG_VALUE[Number(e.target.value)] || "original";
+      try { comparisonStorage.setItem(savedChamberKey, Preview.legislature); } catch (_) {}
+    }
   }, true);
   document.addEventListener("click", e => {
     if (e.target && e.target.closest && e.target.closest(".lgx-recovery button")) Preview.legislature = "original";

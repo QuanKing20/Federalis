@@ -22,7 +22,7 @@ nodeTest("writing a bill, an empty lawbook, and joining or leaving a race", { sk
     });
     await t.test("an empty lawbook names the right government and puts the useful button first", async () => {
       const read = () => p.evaluate(async () => { tab = "Laws"; render(); await new Promise(r => setTimeout(r, 120)); const e = document.querySelector(".ch67-empty2"), pn = document.querySelector(".law-pending h3"); return { t: e.innerText, first: e.querySelector(".ch67-actions button").textContent.trim(), pend: pn ? pn.innerText : "" }; });
-      await start(p, "office"); let r = await read(); assert.match(r.t, /Ohio/i); assert.equal(r.first, "Draft a bill"); assert.doesNotMatch(r.t, /Congress/);
+      await start(p, "office"); let r = await read(); assert.match(r.t, /Ohio/i); assert.equal(r.first, "Write my own bill"); assert.equal(await p.evaluate(() => document.querySelectorAll(".lw-card").length), 3, "three first bills to start from"); await p.locator(".lw-card").first().click(); assert.ok(await p.evaluate(() => tab === "Draft" && TXT.length > 10), "a card opens Drafting with its text"); await read(); assert.doesNotMatch(r.t, /Congress/);
       assert.ok(await p.evaluate(() => !!document.querySelector(".ch67-ws .law-baseline")), "the state's current rules are listed");
       await start(p, "citizen"); r = await read(); assert.equal(r.first, "Practice writing a bill");
       await p.evaluate(() => { G.off = 2; }); r = await read(); assert.match(r.t, /United States/i); assert.match(r.t, /Congress/); assert.doesNotMatch(r.t + r.pend, /legislature/); assert.equal(r.first, "See the bills"); assert.match(await p.evaluate(() => document.querySelector(".ch67-ws .law-baseline").innerText), /Two thirds of each chamber/);

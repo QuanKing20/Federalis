@@ -54,3 +54,13 @@ for (const [w, h] of [[1706, 919], [1440, 900], [1038, 993], [778, 745]]) test(`
   const bad = await p.evaluate(() => { const out = []; for (const t of GT) { gGo(t.id, 0); document.querySelectorAll("#gb details").forEach(d => d.open = true); const b = $("gb"); if (b.scrollWidth > b.clientWidth + 1) out.push(t.id + " +" + (b.scrollWidth - b.clientWidth)); } return out; });
   assert.deepEqual(bad, []); await p.close();
 });
+test("a search with no match clears the old page and its highlights, and offers a way on", async () => {
+  const p = await open(true, { width: 1440, height: 900 }); await p.evaluate(() => openGuide("welcome", 0));
+  const see = () => p.evaluate(() => ({ h: document.querySelector("#gb h2").textContent, marks: document.querySelectorAll(".gdw mark").length, on: document.querySelectorAll(".gdw .gi.on").length, found: document.querySelectorAll("#gb .g-found").length, list: $("gl").innerText, q: $("gq").value, tags: document.querySelectorAll("#gb .gph i").length }));
+  await p.fill("#gq", "veto"); const a = await see(); assert.ok(a.marks > 0 && a.on === 1, "a match is highlighted: " + JSON.stringify(a));
+  await p.fill("#gq", "veto<i>zz"); const b = await see();
+  assert.match(b.h, /No page about “veto<i>zz”/); assert.equal(b.tags, 0, "typed text is never markup"); assert.deepEqual([b.marks, b.on, b.found], [0, 0, 0]); assert.match(b.list, /No topic matches/);
+  await p.click("#gb [data-ask=ask-law]"); const c = await see(); assert.equal(c.h, await p.evaluate(() => GT.find(t => t.id === "ask-law").t)); assert.equal(c.q, ""); assert.doesNotMatch(c.list, /No topic matches/);
+  await p.fill("#gq", "zzzz"); await p.fill("#gq", ""); const d = await see(); assert.doesNotMatch(d.h, /No page about/); assert.equal(d.marks, 0);
+  await p.fill("#gq", "budget"); const e1 = await see(); await p.fill("#gq", "vote"); const e2 = await see(); assert.ok(e1.marks && e2.marks); assert.deepEqual(p.errs, []); await p.close();
+});

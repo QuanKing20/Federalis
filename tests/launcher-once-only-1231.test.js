@@ -25,7 +25,7 @@ nodeTest("launcher: each page says a thing once, and a lost election has one ans
     for (const w of ["Manufacturing", "Construction"]) assert.equal((ec.match(new RegExp("^" + w + "\\b", "gm")) || []).length, 1, w + " is listed once on Economy");
     assert.equal(await p.evaluate(() => document.querySelectorAll(".ec-jobs .ec-tb tbody tr").length > 5 && document.querySelectorAll(".ec-house .ec-tb tbody tr").length > 2), true, "industries and households each have one table");
     await show("Executive");
-    const ex = await p.evaluate(() => { const b = [...document.querySelectorAll("#main-content .graphics-cabinet tbody tr")].map(e => ({ n: [...e.querySelectorAll("button")].map(b => b.textContent.trim()).find(x => / /.test(x)), y: e.getBoundingClientRect().bottom })), t = document.querySelector("#main-content").innerText; return b.map(x => [x.n, t.split(x.n).length - 1, x.y]); });
+    const ex = await p.evaluate(() => { const b = [...document.querySelectorAll("#main-content .graphics-cabinet .xm-card[data-ag]")].map(e => ({ n: [...e.querySelectorAll("button")].map(b => b.textContent.trim()).find(x => / /.test(x)), y: e.getBoundingClientRect().bottom })), t = document.querySelector("#main-content").innerText; return b.map(x => [x.n, t.split(x.n).length - 1, x.y]); });
     assert.equal(ex.length, 7); for (const [n, c, y] of ex) { assert.equal(c, 1, n + " appears once"); assert.ok(y <= 860, n + " is on the first screen: " + y); }
     await show("History");
     const hi = await p.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect().top; return { nav: y(".history-report>.subnav"), chart: y(".history-report>.cp-record"), charts: document.querySelectorAll("#main-content .cp-record").length }; });

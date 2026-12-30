@@ -24,7 +24,7 @@ test("People: header count and results count agree and exclude the player", asyn
       return { head: head && head.textContent, line: line && +line[1], seats, all };
     });
     assert.ok(r.head, "header summary exists");
-    assert.equal(r.head.trim(), r.seats + " colleagues", "header counts colleagues without the player");
+    assert.equal(r.head.trim(), r.seats + " colleagues and you", "header counts colleagues without the player");
     assert.equal(r.line, r.seats, "results line agrees with the header");
     assert.equal(r.all, r.seats + 1, "the player is in the chamber list, so the exclusion is real");
   } finally { await browser.close(); }
@@ -69,14 +69,14 @@ test("Report screens: painted page, short title strip, and Courts shows every ju
     assert.equal(over, 0, "a portrait never covers the judge's name");
   } finally { await browser.close(); }
 });
-test("Executive: the governor has a portrait beside the name, zero counters fold to one line, all departments sit above the fold", async () => {
+test("Executive: the governor has a portrait beside the name, no line of zeros, all departments sit above the fold", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
     await p.evaluate(() => { tab = "Executive"; render(); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".graphics-cabinet table.xg-tbl tbody tr")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
+    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".graphics-cabinet .xm-card[data-ag]")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
     assert.ok(r.fw >= 88, "the governor's portrait shows: " + r.fw);
-    assert.ok(r.quiet && r.qh <= 50, "all-zero record is one line: " + r.qh);
+    assert.equal(r.quiet, null, "nothing on the page counts zeros");
     assert.equal(r.n, 7);
     assert.ok(r.bottom <= 850, "all seven departments are above the fold: " + r.bottom);
   } finally { await browser.close(); }
@@ -178,8 +178,8 @@ test("Office: approval is a number, ties carry a face, career strip and rail sha
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
-    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Office"; render(); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => { const q = s => document.querySelector(s), b = e => e && e.getBoundingClientRect(); const figs = [...document.querySelectorAll(".office-head-figs .ohf")].map(e => e.textContent); return { figs, steady: /Steady/.test(document.querySelector(".office-head-figs").textContent), faces: document.querySelectorAll(".ohf-person .ohf-face .pt, .ohf-person .ohf-face svg, .ohf-person .ohf-face img").length, persons: document.querySelectorAll(".ohf-person").length, cl: b(q(".cp-career")).left, cr: b(q(".cp-career")).right, dl: b(q(".office-deskcol")) && b(q(".office-deskcol")).left, rr: b(q("aside.office-rail")) && b(q("aside.office-rail")).right }; });
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); G.ms = [{ q: "Q2 2027", t: "Passed a first law" }]; /* a newcomer with nothing behind them has no career strip */ tab = "Office"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const q = s => document.querySelector(s), b = e => e && e.getBoundingClientRect(); const figs = [...document.querySelectorAll(".office-head-figs .ohf")].map(e => e.textContent); return { figs, steady: /Steady/.test((document.querySelector(".office-head-figs") || { textContent: "" }).textContent) /* a header with nothing changed shows no figures */, faces: document.querySelectorAll(".ohf-person .ohf-face .pt, .ohf-person .ohf-face svg, .ohf-person .ohf-face img").length, persons: document.querySelectorAll(".ohf-person").length, cl: b(q(".cp-career")).left, cr: b(q(".cp-career")).right, dl: b(q(".office-deskcol")) && b(q(".office-deskcol")).left, rr: b(q("aside.office-rail")) && b(q("aside.office-rail")).right }; });
     assert.equal(r.steady, false, "no bare 'Steady' word");
     assert.equal(r.faces, r.persons, "every tie has a face " + JSON.stringify(r));
     assert.ok(r.dl !== null && r.rr !== null, "desk and rail exist " + JSON.stringify(r));

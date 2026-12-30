@@ -38,11 +38,12 @@ test("the federal budget panel says so when nothing is requested", () => {
   assert.match(u, /these requests change federal grants/, "a real request still gets the full explanation");
 });
 
-test("a cabinet vacancy shows one candidate and folds the rest", () => {
-  const src = fs.readFileSync(path.join(ROOT, "src/exgov.js"), "utf8");
-  assert.match(src, /xg-cands/);
-  assert.match(src, /xg-more/);
-  assert.match(src, /xgNomH\(r\.n, X\.l, true\)/);
+test("empty cabinet posts are one row that shows the names for one post at a time", () => {
+  const run = career("OH", 21, 0);
+  run(`setExec("gov",G.me,"defeated");G.me.tm=1;G.off=1;syncSeat();exStale();officeStaffing();tick(1);G.en=null;G.mm=[]`);
+  assert.ok(run("cabOpen('S').length") >= 2, "several posts are empty");
+  const html = run("(()=>{const X=xgCtx('S','S');return xmCabPick(X)})()");
+  assert.equal((html.match(/<h4>/g) || []).length, 1, "one post is open"); assert.equal((html.match(/onclick="xmPick\(/g) || []).length, run("cabOpen('S').length"), "a button for every empty post");
 });
 
 test("the state budget panel does not print a zero change", () => {
@@ -52,10 +53,11 @@ test("the state budget panel does not print a zero change", () => {
   assert.match(src, /The state’s side: nothing is requested yet/);
 });
 
-test("the first-in-line card names the vice president or lieutenant governor and stays in the main column", () => {
-  const src = fs.readFileSync(path.join(ROOT, "src/exgov.js"), "utf8");
-  assert.match(src, /xgSuccH/);
-  assert.match(src, /aria-labelledby="xga-s"/, "without a label the office-graphics pass moves it into the side rail");
+test("the first-in-line card names the vice president or lieutenant governor and leads the cabinet", () => {
+  const run = career("OH", 5, 2);
+  run(`setExec("gov",G.me,"defeated");G.me.tm=1;G.off=1;syncSeat();exStale();officeStaffing()`);
+  const html = run("xgCabTable(xgCtx('S','S'))"), first = html.indexOf("xm-card");
+  assert.ok(first > 0 && html.indexOf("xm-next") - first < 12, "the first card is the next in line"); assert.match(html, /<h4>Lieutenant Governor<\/h4>/); assert.match(html, /First in line to the governorship/);
 });
 
 test("a removal from office has its own big-moment mood and ceremony scene", () => {
@@ -82,7 +84,9 @@ test("a sitting governor or president opens the Elections brief on their own off
   run(`G.run="none";G.off=2;CD.sel=null;cdView()`);
   assert.equal(run(`CD.sel`), "pres");
   run(`G.off=1;CD.sel=null;cdView()`);
-  assert.equal(run(`CD.sel`), "gov");
+  // the governor's own office, unless it is not on the next ballot: then the first office the player could run for in that cycle
+  assert.equal(run(`avail("gov",NEXTY()).ok||CD.sel!=="gov"&&avail(CD.sel,NEXTY()).ok&&legal(CD.sel).ok?1:0`), 1);
+  run(`globalThis.y0=G.n.q;while(!avail("gov",NEXTY()).ok&&G.n.q<16)G.n.q++;CD.sel=null;cdView()`); assert.equal(run(`CD.sel`), "gov"); run("G.n.q=y0");
   run(`G.off=0;CD.sel=null;cdView()`);
   assert.equal(run(`CD.sel`), "seat");
 });

@@ -11,7 +11,7 @@
   // An explicit CH57 layout (?ch57=A|B|C) owns the People tab; the desk yields instead of fighting it for the same DOM.
   if (params.get("ch57") || params.get("ch53")) { html.dataset.ch80Yield = "ch57"; return; }
   html.dataset.ch80 = "1";
-  const S = { grp: { k: "all", id: null }, hist: "all", refocus: null, scrollY: null, sig: "" };
+  const S = { grp: { k: "all", id: null }, hist: "all", flt: false, refocus: null, scrollY: null, sig: "", all: "" };
   let raf = 0;
   const safe = s => esc(s == null ? "" : s);
   const party = m => m && m.aff === "I" ? "I" : (m && m.p === "R" ? "R" : "D");
@@ -41,10 +41,10 @@
   // Relationship: written by what actually happened, never by a flat number alone.
   function relCell(m) {
     const n = history(m), r = Number(m.rel || 0), tr = personTrust(m), w = Math.min(50, Math.abs(r) / 2);
-    if (!n && !m.rv) { const met = typeof chTagH === "function" ? chTagH(m) : ""; return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>${met || (typeof relMet === "function" && relMet(m)) ? "You have met" : "No dealings yet"}</span>${met}</span>`; }
-    const lab = m.rv ? "Rival" : tr === "friendly" ? "Friendly" : tr === "wary" ? "Wary" : "Neutral";
+    if (!n && !m.rv) { const met = typeof chTagH === "function" ? chTagH(m) : ""; return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>${met || (typeof relMet === "function" && relMet(m)) ? "You have met" : `<span aria-label="No dealings yet" title="No dealings yet">–</span>`}</span>${met}</span>`; }
+    const lab = m.rv ? "Rival" : tr === "friendly" ? "Friendly" : tr === "wary" ? "Wary" : ({ cordial: "Cordial", "cool toward you": "Cool" })[relLbl(m)] || "Neutral";
     const fill = r >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b> ${r > 0 ? "+" : ""}${r}<small> · ${n} on record</small></span>${typeof chTagH === "function" ? chTagH(m) : ""}</span>`;
+    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b>${r ? ` ${r > 0 ? "+" : ""}${r}` : ""}<br><small class="nw">${n} dealing${n === 1 ? "" : "s"}</small></span>${typeof chTagH === "function" ? chTagH(m) : ""}</span>`;
   }
   function results() {
     const r = peopleResults(), ch = r.ch, q = String(PQ || "").trim().toLowerCase();
@@ -58,7 +58,7 @@
     else if (g.k === "cau") { const c = (G.cau || []).find(x => String(x.id) === String(g.id)); const s = new Set(c ? c.mem : []); L = L.filter(m => s.has(m.id)); }
     else if (g.k === "fac") L = L.filter(m => facKey(m) === String(g.id));
     else if (g.k === "lead") L = L.filter(m => roleOf(m, ch));
-    const ld = G.ld[ch] || {}, rk = m => { const o = roleOf(m, ch); return o ? (o.k === "lead" ? 3 : o.k === "min" ? 2 : 1) : 0; };
+    const ld = G.ld[ch] || {}, rk = m => { const o = roleOf(m, ch); return o ? (o.k === "lead" ? 3 : o.k === "min" ? 2 : 1 - Math.max(0, (G.cm[ch] || []).findIndex(c => c.chair == m.id)) / 100) : 0; };
     const cmp = PSORT === "trust" ? (a, b) => (b.rel || 0) - (a.rel || 0)
       : PSORT === "cool" ? (a, b) => (a.rel || 0) - (b.rel || 0)
       : PSORT === "recent" ? (a, b) => lastQ(b) - lastQ(a) || Math.abs(b.rel || 0) - Math.abs(a.rel || 0)
@@ -68,19 +68,32 @@
     return { r, ch, all: r.chamber, L: L.slice().sort(cmp), ld };
   }
   const filtersOn = () => (PQ || "").trim() || PPF !== "all" || PRF !== "all" || S.hist !== "all" || S.grp.k !== "all";
+  /* A long chamber (435 names) shows its first 60 rows and one button for the rest; a search, a filter or a
+     sort looks through everyone, and the open person's row is always among the rows on the page. */
+  const CAP = 60, capKey = d => JSON.stringify([d.ch, PQ, PPF, PRF, S.hist, S.grp]);
+  const capN = (d, sel) => { const n = d.L.length; if (n <= CAP + 15 || S.all === capKey(d)) return n; const i = sel == null ? -1 : d.L.findIndex(m => m.id === sel); return Math.max(CAP, i + 1); };
   function sigOf(d, sel) {
     // Use the selected person, not the transient drawer location: update() moves the drawer out of #app,
     // so a location flag made the next tick see a new signature and rebuild the roster a second time.
-    return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m) + (m.mt || (m.chk ? "k" : ""))).join(","), sel != null ? 1 : 0]);
+    return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, S.all === capKey(d), sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m) + (m.mt || (m.chk ? "k" : ""))).join(","), sel != null ? 1 : 0]);
+  }
+  // where the player and this member stand closest, or, when nothing is shared, where they stand furthest apart (positions both hold in public; reads only)
+  const near = []; // the subjects of the last three rows
+  const brief = t => String(t).replace("energy and the environment", "energy"); // the list has a narrow column; the file says it in full
+  function ground(m) {
+    if (typeof chShared !== "function") return "";
+    const c = typeof PCSAY !== "undefined" && PCSAY[m.id]; if (c) { if (!c[0]) near.push(c[1]), near.splice(0, near.length - 3); return `<i class="g-${c[0] ? "n" : "y"}"></i>${c[0] ? "Differ" : "Agree"} on ${safe(brief(c[1]))}`; } // the card above names this subject: say the same here
+    try { const a = /agree on (.+?)\. /.exec(chShared(m, 0, new Set(near))); const stale = a && near.includes(a[1]); if (a && !stale) { near.push(a[1]); near.splice(0, near.length - 3); return `<i class="g-y"></i>Agree on ${safe(brief(a[1]))}`; } const b = /furthest apart on (.+?)\. /.exec(chShared(m, 1)); /* where the only shared cause was just named three times, the quarrel says more */ if (!b && a) return `<i class="g-y"></i>Agree on ${safe(brief(a[1]))}`; return b ? `<i class="g-n"></i>Differ on ${safe(brief(b[1]))}` : ""; } catch (e) { return ""; }
   }
   function rowHtml(m, ch, sel, i) {
-    const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
+    const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m); if (!i) near.length = 0;
+    const line = lvCardH(m, { row: 1 }), short = String(line).replace(/<[^>]+>/g, "").trim(), inCell = short && short.length <= 30;
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
-      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")} · ${servedSay(m)}</small></span>` +
+      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${m.st && /^US/.test(ch) ? `<span class="r80-stc"><abbr aria-label="${safe(typeof sn === "function" ? sn(m.st) : m.st)}">${safe(m.st)}</abbr> · </span>` : ""}${safe(jobRow(m) || "Public life")}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
-      `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}">${safe(ro.t)}</em>` : `<span class="r80-dim">${st.length ? st.length + " committee" + (st.length === 1 ? "" : "s") : "No committee seat"}</span>`}</span>` +
-      `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +
-      `${relCell(m)}${lvCardH(m, { row: 1 })}</button></li>`;
+      `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
+      `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m)).replace(/ (Democrats|Republicans)$/, (x, w) => `<span class="fw"> ${w}</span><span class="fwl"> ${w[0]}</span>`)}</span>` +
+      `${relCell(m)}<span class="r80-gnd">${inCell ? `<i class="g-y g-mem"></i>${safe(short.replace(/\.$/, ""))}` : ground(m)}</span>${inCell ? "" : line}</button></li>`;
   }
   const cnt = list => { const c = { D: 0, R: 0, I: 0 }; list.forEach(m => c[party(m)]++); return c; };
   function splitBar(c) { const n = (c.D + c.R + c.I) || 1; return `<span class="r80-split" role="img" aria-label="Democratic ${c.D}, Republican ${c.R}, Independent ${c.I}"><i class="d" style="width:${c.D / n * 100}%"></i><i class="i" style="width:${c.I / n * 100}%"></i><i class="r" style="width:${c.R / n * 100}%"></i></span>`; }
@@ -92,14 +105,16 @@
       // the two leaders and the chairs are pictured in the band above the list; the rail repeats them only when the band has no pictures
       (document.querySelector("header.scene .people-strip") ? "" : person(ld.lead, LEADN[ch] || "Leader") + person(ld.min, "Minority leader")) +
       `<button type="button" class="r80-grp${g.k === "lead" ? " on" : ""}" data-r80-grp="lead" aria-pressed="${g.k === "lead"}"><span>All leaders and chairs</span><b>${all.filter(m => roleOf(m, ch)).length}</b></button></section>`;
+    // every committee the same size: the number is said once
+    const even = cats.length > 1 && cats.every(c => (c.mem || []).length === (cats[0].mem || []).length);
     h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${cats.length}</small></h3>` + (cats.length ? cats.map(c => {
       const ch0 = who(c.chair), on = g.k === "cm" && String(g.id) === String(c.id), mine = (c.mem || []).includes(0);
-      return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cm" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${mine ? ' <em class="r80-you">your seat</em>' : ""}<small>${ch0 ? "Chair " + safe(ch0.nm) : "No chair"}</small></span><b>${(c.mem || []).length}</b></button>`;
+      return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cm" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${mine ? ' <em class="r80-you">your seat</em>' : ""}<small>${ch0 ? "Chair " + safe(ch0.nm) : "No chair"}</small></span>${even ? "" : `<b>${(c.mem || []).length}</b>`}</button>`;
     }).join("") : `<p class="r80-note">This chamber has no standing committees.</p>`) + `</section>`;
     const facs = new Map(); all.forEach(m => { const k = facKey(m); const e = facs.get(k) || { k, n: facName(m), c: 0 }; e.c++; facs.set(k, e); });
     h += `<section class="r80-sec" aria-label="Wings and factions"><h3 class="r80-h">Wings <small>${facs.size}</small></h3>` + [...facs.values()].sort((a, b) => b.c - a.c).map(f => { const on = g.k === "fac" && g.id === f.k; return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="fac" data-gid="${safe(f.k)}" aria-pressed="${on}"><span>${safe(f.n)}</span><b>${f.c}</b></button>`; }).join("") + `</section>`;
     const caus = G.cau || [];
-    h += `<section class="r80-sec" aria-label="Caucuses"><h3 class="r80-h">Caucuses <small>${caus.length}</small></h3>` + (caus.length ? caus.map(c => { const on = g.k === "cau" && String(g.id) === String(c.id); return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cau" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${c.bip ? "<small>Bipartisan</small>" : ""}</span><b>${(c.mem || []).length}</b></button>`; }).join("") : `<p class="r80-note">No caucuses have formed yet. They appear as members share concerns.</p>`) + `</section>`;
+    if (caus.length) h += `<section class="r80-sec" aria-label="Caucuses"><h3 class="r80-h">Caucuses <small>${caus.length}</small></h3>` + (caus.length ? caus.map(c => { const on = g.k === "cau" && String(g.id) === String(c.id); return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cau" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${c.bip ? "<small>Bipartisan</small>" : ""}</span><b>${(c.mem || []).length}</b></button>`; }).join("") : `<p class="r80-note">No caucuses have formed yet. They appear as members share concerns.</p>`) + `</section>`;
     return h;
   }
   // Honest empty states, each says why the list is empty and what to do.
@@ -115,10 +130,21 @@
     if (S.hist === "rec" && !why.slice(1).length) return `<div class="r80-empty" data-r80-empty="norecord"><b>Nobody has a record with you yet</b><p>Relationships start blank. A bill, a promise or a favor puts a colleague on the record.</p><button type="button" class="s" data-r80-clear>Show everyone</button></div>`;
     return `<div class="r80-empty" data-r80-empty="filters"><b>Nobody matches</b><p>Filters in force: ${why.join(", ") || "none"}. Out of ${d.all.length} members.</p><button type="button" class="s" data-r80-clear>Clear filters</button></div>`;
   }
+  function attachGlance(slot, dr, m, ch) {
+    const gl = slot.querySelector(".r80-glance");
+    if (gl) gl.remove();
+    // Keep committee assignments available when the selected profile tab changes.
+    if (dr.querySelector('[data-slot="personality"]')) dr.insertAdjacentHTML("beforebegin", glanceHtml(m, ch, true));
+    else {
+      const idn = dr.querySelector(".profile-identity");
+      if (idn) idn.insertAdjacentHTML("afterend", glanceHtml(m, ch, false));
+      else dr.insertAdjacentHTML("afterbegin", glanceHtml(m, ch, false));
+    }
+  }
   function glanceHtml(m, ch, slim) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), mem = (m.mem || []).filter(real).slice(-1)[0];
     // The new dossier already shows age, standing, wing, relationship and dealings; only the committees are not in it, so it keeps that one row.
-    if (slim) return st.length ? `<div class="r80-glance r80-slim" data-r80-glance="${m.id}"><div class="r80-g-row"><span class="r80-g-k">Committees</span><span>${st.map(s => `<em class="r80-pill">${safe(s)}</em>`).join("")}</span></div></div>` : "";
+    if (slim) return st.length ? `<details class="r80-glance r80-slim" data-r80-glance="${m.id}"><summary>Committees (${st.length})</summary><div class="r80-assignments">${st.map(s => `<em class="r80-pill">${safe(s)}</em>`).join("")}</div></details>` : `<div class="r80-glance r80-slim" data-r80-glance="${m.id}">Committees · No current assignments</div>`;
     return `<div class="r80-glance" data-r80-glance="${m.id}"><div class="r80-g-row"><span class="r80-g-k">Age</span><span>${ageOf(m)} · Born ${careerYear()-ageOf(m)}${m.rising&&ageOf(m)<35?" · Rising star":""}</span></div><div class="r80-g-row"><span class="r80-g-k">Standing</span><span>${ro ? `<em class="r80-badge r80-b-${ro.k}">${safe(ro.t)}</em>` : "Rank-and-file member"} · ${servedSay(m)}</span></div>` +
       `<div class="r80-g-row"><span class="r80-g-k">Wing</span><span>${safe(facName(m))}</span></div>` +
       `<div class="r80-g-row"><span class="r80-g-k">Committees</span><span>${st.length ? st.map(s => `<em class="r80-pill">${safe(s)}</em>`).join("") : '<span class="r80-dim">None</span>'}</span></div>` +
@@ -135,17 +161,28 @@
     const ws = el("div", "r80-ws");
     const bar = el("div", "r80-bar");
     const tabs = dir.querySelector(".people-tabs"), filt = dir.querySelector(".people-filters");
-    if (tabs) bar.append(tabs); if (filt) bar.append(filt);
+    const nx = el("div", "r80-next"); nx.dataset.r80Dyn = "next"; // the two first steps share the row of the chamber tabs, so the list starts higher
+    const fb = el("button", "s r80-flt"); fb.textContent = "Filters"; fb.type = "button"; fb.addEventListener("click", () => { S.flt = !S.flt; fltOn(ws); }); // on a short window the second row opens on request, so the list starts higher
+    const hd = document.querySelector("#main-content header.scene"); // the first steps stand in the page title, where every window has room for both
+    for (const o of document.querySelectorAll(".r80-next")) o.remove();
+    if (hd) {
+      // Place the visible first steps before the alternate directory's
+      // leadership strip in reading order. The grid sets the visual position.
+      const band=hd.querySelector(":scope > .people-band");
+      hd.insertBefore(nx,band);
+    }
+    if (tabs) { bar.append(tabs); if (!hd) tabs.append(nx); tabs.append(fb); } else if (!hd) bar.append(nx); if (filt) bar.append(filt);
     const ex = el("div", "r80-extra");
-    ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Dealings</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
+    ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Your history</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
     bar.append(ex);
     const sel = bar.querySelector("#people-sort");
     if (sel && !sel.querySelector('option[value="cool"]')) { for (const [v, t] of [["cool", "Coolest first"], ["recent", "Most recent dealing"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.append(o); } }
     const grid = el("div", "r80-grid");
     grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><p class="r80-status" id="r80-status" role="status"></p><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
     const layout = dir.querySelector(".people-layout"), side = layout && layout.children[1];
+    const start = el("section", "r80-start"), co = dir.querySelector(".people-coalition"), coH = dir.querySelector(".pc-h"); start.setAttribute("aria-label", "People to start with"); if (co) start.append(...(coH ? [coH] : []), co);
     const ledger = el("section", "r80-ledger"); ledger.setAttribute("aria-label", "Relationship ledger"); if (side) ledger.append(side);
-    ws.append(bar, grid, ledger); dir.append(ws); dir.dataset.r80Mounted = "1"; ws.dataset.r80Fresh = "1";
+    ws.append(...(co ? [start] : []), bar, grid, ledger); dir.append(ws); dir.dataset.r80Mounted = "1"; ws.dataset.r80Fresh = "1";
     /* The production Clear filters button sits in the bar and calls render() inline, which rebuilds the whole
        screen, the hidden legacy card grid and all 435 rows. Clear the same filters in place and refill the
        roster over the next frames, as a sort or filter change already does. Runs in capture so the inline
@@ -198,6 +235,7 @@
       if (g) { const k = g.dataset.r80Grp, id = g.dataset.gid == null ? null : g.dataset.gid; S.grp = (S.grp.k === k && String(S.grp.id) === String(id)) || (k === "lead" && S.grp.k === "lead") ? { k: "all", id: null } : { k, id }; return tick(true); }
       const h = e.target.closest && e.target.closest("[data-r80-hist]"); if (h) { S.hist = h.dataset.r80Hist; return tick(true); }
       if (e.target.closest && e.target.closest("[data-r80-clear]")) { clearDesk(ws); const f = results().L[0]; S.refocus = f ? f.id : null; tick(true); return; }
+      if (e.target.closest && e.target.closest("[data-r80-all]")) { const d = results(), nxt = d.L[capN(d, null)]; S.all = capKey(d); S.refocus = nxt ? nxt.id : null; return tick(true); }
       const c = e.target.closest && e.target.closest("[data-r80-col]");
       if (c) { PSORT = c.dataset.r80Col; const s = ws.querySelector("#people-sort"); if (s) s.value = PSORT; return tick(true); }
     });
@@ -209,14 +247,17 @@
     });
     return ws;
   }
-  const COLS = [["name", "Name"], ["", "Party"], ["role", "Standing"], ["", "Wing"], ["trust", "Relationship"]];
+  const COLS = [["name", "Name"], ["", "Party"], ["role", "Role"], ["", "Wing"], ["trust", "Relationship"], ["", "You and them"]];
   /* Interactive rebuilds (filter, sort, clear, search result) on a long roster show the first rows
      at once and append the rest over the next frames, so the click paints before the whole list is
      built. A fresh mount still renders in one pass (the off-screen skip in ch80.css handles it). */
   const FIRST_ROWS = 40, NEXT_ROWS = 200;
   let fillSeq = 0, fillRaf = 0, fillTimer = 0;
   function stopFill() { fillSeq++; if (fillRaf) cancelAnimationFrame(fillRaf); fillRaf = 0; clearTimeout(fillTimer); fillTimer = 0; }
+  // the row stays open while something in it is chosen
+  function fltOn(ws) { const bar = ws.querySelector(".r80-bar"), b = bar && bar.querySelector(".r80-flt"); if (!b) return; const on = S.flt || PPF !== "all" || PRF !== "all" || PSORT !== "role" || S.hist !== "all"; bar.classList.toggle("flt-on", on); b.setAttribute("aria-expanded", String(on)); }
   function update(dir, ws) {
+    fltOn(ws);
     const d = results(), sel = typeof PRO !== "undefined" && PRO != null && who(PRO) && !who(PRO).P ? PRO : null;
     // Use the selected person, not the transient drawer location: update() moves the drawer out of #app,
     // so a location flag made the next tick see a new signature and rebuild the roster a second time.
@@ -228,10 +269,17 @@
     // Only rewrite a region when its markup actually changed: on a long roster every DOM write
     // costs a style/layout pass, so a filter or sort must not rebuild the rail or dossier needlessly.
     const cache = ws._r80Cache || (ws._r80Cache = {});
-    const set = (k, v) => { const n = ws.querySelector(`[data-r80-dyn="${k}"]`); if (n && cache[k] !== v) { n.innerHTML = v; cache[k] = v; } return n; };
+    const set = (k, v) => { const n = ws.querySelector(`[data-r80-dyn="${k}"]`) || (k === "next" ? document.querySelector('[data-r80-dyn="next"]') : null); if (n && cache[k] !== v) { n.innerHTML = v; cache[k] = v; } return n; };
     // the band above the list belongs to the chamber that is open, also after a tab switch that keeps the page
     const band = document.querySelector("header.scene > .people-band"); if (band && band.dataset.band !== d.ch && typeof peopleBandH === "function") { const h = peopleBandH(d.ch); if (h) band.outerHTML = h; }
     set("rail", railHtml(d));
+    // what to do here: open a file, and the two first people worth it
+    const mine = chOf(G.me) === d.ch, met = d.all.filter(m => history(m) > 0 || m.rv).length >= 4 || PSORT === "trust" || S.hist === "rec", lead = who(d.ld.lead), cands = mine && !(G.me.al && G.me.al.mt) && typeof mtCands === "function" && G.n.q - (((G.me.al || {}).mq) == null ? -9 : G.me.al.mq) >= 4 ? mtCands() : [];
+    ws.dataset.norel = String(!met);
+    const why = G.off === 1 || G.off === 2 ? "The chairs decide if your requests are heard." : G.me.cit && !G.me.held ? "Allies in your own party make you a stronger candidate." : "Open a row to read a file or ask to meet.";
+    // a private citizen begins with their own side: that party's leader, whichever chair they hold
+    const first = G.me.cit && !G.me.held ? [lead, who(d.ld.min)].find(m => m && !m.P && m.p === G.me.p) || lead : lead;
+    set("next", `<span>${why}</span>` + (first && !first.P && !history(first) ? `<button type="button" class="s" onclick="S80open(${first.id})">${first === lead ? "Start with the " + safe(String(LEADN[d.ch] || "leader").replace(/^Majority Leader$/, "majority leader")) : "Your party’s leader"}</button>` : "") + (G.off === 1 || G.off === 2 ? `<button type="button" class="s" onclick="tab='Executive';render()">See your cabinet</button>` : "") + (G.me.cit && !G.me.held && typeof bringIn === "function" ? `<button type="button" class="s" onclick="bringIn(document.querySelector('.r80-ledger'))">Groups to win over</button>` : "") + (cands.length ? `<button type="button" class="s" onclick="document.getElementById('wr-card').scrollIntoView({block:'center'})">Find a mentor</button>` : ""));
     const c = cnt(d.L);
     set("dist", `<small>Showing</small>${splitBar(c)}<small>${c.D} D · ${c.R} R${c.I ? " · " + c.I + " I" : ""}</small>`);
     ws.querySelectorAll("[data-r80-hist]").forEach(b => { const v = String(b.dataset.r80Hist === S.hist); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); });
@@ -242,7 +290,7 @@
     const st = ws.querySelector("#r80-status"), stTxt = `${d.L.length} of ${d.all.length} ${chOf(G.me) === d.ch ? "colleagues" : "members"}${filtersOn() ? " match" : ""} · ${(CHN[d.ch] || "")}`;
     if (st.textContent !== stTxt) st.textContent = stTxt;
     const cols = ws.querySelector(".r80-cols");
-    if (!cols.children.length) cols.innerHTML = COLS.map(([k, t]) => k ? `<button type="button" data-r80-col="${k}" class="${PSORT === k ? "on" : ""}" aria-pressed="${PSORT === k}">${t}</button>` : `<span>${t}</span>`).join("");
+    if (!cols.children.length) cols.innerHTML = COLS.map(([k, t]) => k ? `<button type="button" data-r80-col="${k}" class="${PSORT === k ? "on" : ""}" aria-pressed="${PSORT === k}">${t}<i class="r80-dir" aria-hidden="true"></i></button>` : `<span>${t}</span>`).join("");
     else COLS.forEach(([k], idx) => { if (!k) return; const b = cols.children[idx]; const on = PSORT === k; if (b.className !== (on ? "on" : "")) b.className = on ? "on" : ""; if (b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", String(on)); });
     const rows = ws.querySelector('[data-r80-dyn="rows"]');
     const focusRow = b => { ws.querySelectorAll(".r80-row").forEach(r => r.tabIndex = -1); b.tabIndex = 0; b.focus({ preventScroll: true }); };
@@ -251,11 +299,13 @@
     const setFast = on => { if (on) { if (rows.dataset.r80Fast !== "1") rows.dataset.r80Fast = "1"; } else if (rows.dataset.r80Fast) delete rows.dataset.r80Fast; };
     stopFill(); const tok = fillSeq;
     let pendingFocus = null;
+    const shown = d.L.slice(0, capN(d, sel)), rest = d.L.length - shown.length;
+    const moreH = rest ? `<li class="r80-more"><button type="button" data-r80-all>Show the other ${rest}</button><small>Or search by name above.</small></li>` : "";
     if (!d.L.length) { setFast(false); rows.innerHTML = `<li>${emptyHtml(d)}</li>`; }
-    else if (fresh) { setFast(false); rows.innerHTML = d.L.map((m, i) => rowHtml(m, d.ch, sel, i)).join(""); }
+    else if (fresh) { setFast(false); rows.innerHTML = shown.map((m, i) => rowHtml(m, d.ch, sel, i)).join("") + moreH; }
     else {
-      const L = d.L, make = (from, to) => { let h = ""; for (let i = from; i < to; i++) h += rowHtml(L[i], d.ch, sel, i); return h; };
-      if (L.length <= FIRST_ROWS) { setFast(false); rows.innerHTML = make(0, L.length); }
+      const L = shown, make = (from, to) => { let h = ""; for (let i = from; i < to; i++) h += rowHtml(L[i], d.ch, sel, i); return h; };
+      if (L.length <= FIRST_ROWS) { setFast(false); rows.innerHTML = make(0, L.length) + moreH; }
       else {
         setFast(true);
         rows.innerHTML = make(0, FIRST_ROWS);
@@ -269,7 +319,7 @@
           next = end;
           if (pendingFocus) { const f = rows.querySelector(pendingFocus); if (f) { focusRow(f); pendingFocus = null; } }
           if (next < L.length) fillRaf = requestAnimationFrame(later);
-          else setFast(false);
+          else { setFast(false); if (moreH) rows.insertAdjacentHTML("beforeend", moreH); }
         };
         fillRaf = requestAnimationFrame(later);
       }
@@ -290,7 +340,7 @@
         if (ext) { slot.append(ext); dr = slot.querySelector(".drawer"); }
         if (dr) {
           dr.hidden = false; dr.setAttribute("role", "region"); dr.removeAttribute("aria-modal"); dr.setAttribute("aria-label", "Pinned dossier: " + sm.nm);
-          let gl = slot.querySelector(".r80-glance"); if (gl) gl.remove(); const idn = dr.querySelector(".profile-identity"); if (idn) idn.insertAdjacentHTML("afterend", glanceHtml(sm, d.ch, !!dr.querySelector('[data-slot="personality"]'))); else dr.insertAdjacentHTML("afterbegin", glanceHtml(sm, d.ch, !!dr.querySelector('[data-slot="personality"]')));
+          attachGlance(slot, dr, sm, d.ch);
         }
       }
       if (dr) {
@@ -302,6 +352,8 @@
         slot.dataset.mode = "empty"; delete slot.dataset.r80Sel;
       }
     } else {
+      const gl=slot.querySelector(":scope > .r80-glance");
+      if(gl)gl.remove();
       if (dr) { dr.classList.remove("drawer"); dr.classList.add("r80-drawer-parked"); dr.hidden = true; }
       if (hint) hint.hidden = false;
       slot.dataset.mode = "empty"; delete slot.dataset.r80Sel;
@@ -345,6 +397,8 @@
     PRO = null;
     // Attribute-only changes: hide and park the drawer, show the hint, so no childList observer runs.
     dr.classList.remove("drawer"); dr.classList.add("r80-drawer-parked"); dr.hidden = true;
+    const gl = slot.querySelector(":scope > .r80-glance");
+    if (gl) gl.hidden = true;
     hint.hidden = false;
     delete slot.dataset.r80Sel; slot.dataset.mode = "empty";
     const d = results();
@@ -371,11 +425,11 @@
     if (rb) { rb.classList.add("on"); rb.setAttribute("aria-pressed", "true"); }
     const tpl = document.createElement("template");
     tpl.innerHTML = `<div class="drawer" role="region" aria-label="Pinned dossier: ${safe(m.nm)}"><button type="button" class="x" aria-label="Close">×</button>${proH(m)}</div>`;
-    const dr = tpl.content.firstElementChild, idn = dr.querySelector(".profile-identity");
-    /* the dossier already states age, wing, committees (Career), standing and the last dealing once; a second table repeated them */ void idn;
+    const dr = tpl.content.firstElementChild;
     const old = slot.querySelector(".drawer, .r80-drawer-parked"); if (old) old.remove();
     PRO = id2; HLP = 0; MNU = 0;
     hint.hidden = true; slot.append(dr);
+    attachGlance(slot, dr, m, d.ch);
     slot.dataset.mode = "drawer"; slot.dataset.r80Sel = String(id2);
     // Beside the list the file sticks under the top bar (ui4.css), so the player keeps their place. It scrolls the page only when the file
     // starts too low to be read in a low window, or, in one column, when it is anywhere out of view.

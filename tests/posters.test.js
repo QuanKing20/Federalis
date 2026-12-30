@@ -102,10 +102,22 @@ test("everything beside the wall is about the face being pointed at, and pointin
 });
 
 test("the thirteen come off the reserve, so ordinary colleagues in a new career are painted as often as before", () => {
-  const run = career("pilot3009"), n = "members('SH').filter(m=>!m.P&&G.cast.f[m.id]).length", now = run(n);
-  assert.equal(run("castReserve()"), 202); assert.equal(run("castKeep()"), 8);
-  const old = wiz(); old("var set=[...PF_OUT];PF_OUT.clear();ngPid('pilot3009');NG.nm='Dana Reyes';NG.pa='D';wzBegin()"); assert.equal(now, old(n), "the same number as with every painting in use");
-  run("delete G.cast.out"); assert.equal(run("castReserve()"), 215); assert.equal(run("castKeep()"), 6, "a career from before keeps its limit");
+  // The wizard and newGame both seed from Date.now when no seed is entered.
+  // Sample it once per pair so the control has the same members and offices.
+  const n = "members('SH').filter(m=>!m.P&&G.cast.f[m.id]).length";
+  for (const time of [Date.now(), 5, 338]) {
+    function start(retire) {
+      const run = wiz();
+      run(`Date.now=()=>${time};startFresh();MN.on=1;${retire ? "" : "PF_OUT.clear();"}ngPid('pilot3009');NG.nm='Dana Reyes';NG.pa='D';wzBegin()`);
+      return run;
+    }
+    const run = start(true), old = start(false);
+    assert.equal(run("castReserve()"), 202); assert.equal(run("castKeep()"), 8);
+    const roster = "members('SH').map(m=>[m.id,m.nm,m.p])";
+    assert.deepEqual(J(run, roster), J(old, roster), "compare the same chamber");
+    assert.equal(run(n), old(n), "the same number as with every painting in use, clock " + time);
+    run("delete G.cast.out"); assert.equal(run("castReserve()"), 215); assert.equal(run("castKeep()"), 6, "a career from before keeps its limit");
+  }
 });
 
 test("the election-night panel grows with its contents, and its top can always be reached", () => {

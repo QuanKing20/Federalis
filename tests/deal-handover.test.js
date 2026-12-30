@@ -27,12 +27,12 @@ test("the option is offered only when handing over would make the chair hear the
     if(V(m,bv(b,P))<=.3)return {skip:2};
     G.met={};G.cap=9;m.rel=0;G.cv=null;talk(m.id,b.id);
     const offered=!!G.cv&&G.cv.opts.some(o=>o.id=="handover");
-    const label=offered?G.cv.opts.find(o=>o.id=="handover").l:"";
+    const label=offered?(o=>o.l+" | "+o.n)(G.cv.opts.find(o=>o.id=="handover")):"";
     if(offered)cvAct("handover");
     return {offered,label,sp:b.sp.id==m.id,spp:b.sp.p==m.p,cos0:(b.cos||[]).includes(0),hs:b.hs,hist:b.hist.some(h=>/now the sponsor and you remain a co-sponsor/.test(h.t||h.x||JSON.stringify(h))),bottled:bottled(b)}})()`); }
   assert.ok(!r.skip, "scenario: a chair who refuses only because of the sponsor's party");
   assert.equal(r.offered, true);
-  assert.match(r.label, /credit becomes/);
+  assert.match(r.label, /^Ask .+ to sponsor it \| Then Chair .+ will hear it\. You stay a co-sponsor; the new sponsor gets the credit\.$/);
   assert.equal(r.sp, true);
   assert.equal(r.cos0, true);
   assert.equal(r.hist, true);

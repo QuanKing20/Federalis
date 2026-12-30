@@ -4,7 +4,7 @@
 const { runtime, ROOT } = require("../../tests/lib/desktop-runtime.js"), FLAGS = require("./flags.js");
 function career({ st, seed, pt, mode, quarters }) {
   const run = runtime(ROOT, FLAGS); if (process.env.CAST) run(process.env.CAST); const J = s => JSON.parse(run(`JSON.stringify(${s})`)), first = {}, last = {}, seatOnly = new Set();
-  const o = { st, seed, pt, mode, reused: 0, missing: [], shared: [], changed: [], early: [], late: 0, promoted: 0, met: 0, metPlain: 0, letters: 0, maxDealt: 0, minAvail: 1e9, seatPlain: 0, errors: 0 };
+  const o = { st, seed, pt, mode, reused: 0, missing: [], frontMissing: [], shared: [], changed: [], early: [], late: 0, promoted: 0, met: 0, metPlain: 0, letters: 0, maxDealt: 0, minAvail: 1e9, seatPlain: 0, errors: 0 };
   run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt, sd: seed, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];globalThis.__me=G.leg.find(m=>m.P);globalThis.__er=0`);
   if (mode === "cong") run(`G.USH[0]=__me;G.off=4;pid75Sync("scan")`);
   for (let i = 0; i <= quarters; i++) {
@@ -16,8 +16,12 @@ function career({ st, seed, pt, mode, quarters }) {
       const r = mode === "free" ? null : J(`(()=>{const ch=pch(),b=ch&&G.bills.find(x=>x.ch===ch&&!x.req);if(!b)return null;const m=members(ch).find(x=>!x.P&&G.cast.f[x.id]==null&&!(x.rv&&x.rel<-30));if(!m)return null;G.cap=4;G.cv=null;talk(m.id,b.id);return G.cv?{ok:G.cast.f[m.id]!=null}:null})()`);
       if (r) { o.met++; if (!r.ok) o.metPlain++; }
     }
-    const s = J(`({q:G.n.q,f:G.cast.f,K:[...castKnown()],seat:[...CHALL.flatMap(c=>members(c)),...Object.values(G.pool||{}).filter(m=>m.now)].map(m=>m.id),avail:castAvail(),mail:G.inbox.filter(i=>i.st==="open"&&castReal(i.mid)).map(i=>i.mid)})`), by = {};
+    const s = J(`({q:G.n.q,f:G.cast.f,K:[...castKnown()],
+      // Read the offices directly, independently of castKnown or castFront.
+      front:[...new Set([...CHALL.flatMap(ch=>[G.ld[ch]?.lead,G.ld[ch]?.min,...(G.cm[ch]||[]).map(c=>c.chair)]),ltOf()?.id,vpOf()?.id].filter(id=>id>0&&who(id)&&!who(id).P))],
+      seat:[...CHALL.flatMap(c=>members(c)),...Object.values(G.pool||{}).filter(m=>m.now)].map(m=>m.id),avail:castAvail(),mail:G.inbox.filter(i=>i.st==="open"&&castReal(i.mid)).map(i=>i.mid)})`), by = {};
     const here = new Set([...s.K.map(k => k[0]), ...s.seat]); let dealt = 0; o.minAvail = Math.min(o.minAvail, s.avail);
+    for (const id of s.front) if (!s.f[id]) o.frontMissing.push([s.q, id]);
     for (const id of s.mail) { o.letters++; if (!s.f[id]) o.missing.push([s.q, id, "letter"]); }
     for (const [id, t] of s.K) {
       if (t === "fill") { if (s.f[id]) seatOnly.add(id); else o.seatPlain++; continue; }
@@ -45,7 +49,7 @@ if (require.main === module) {
   const T = {}; let n = 0, bad = 0;
   for (const st of arg("states", "OH,TX").split(",")) for (const seed of seeds) for (const pt of arg("parties", "D,R").split(",")) for (const mode of arg("modes", "free,keep,cong").split(",")) {
     const o = career({ st, seed, pt, mode, quarters: +arg("quarters", 48) }); n++;
-    const b = o.missing.length + o.shared.length + o.changed.length + o.early.length + o.metPlain;
+    const b = o.missing.length + o.frontMissing.length + o.shared.length + o.changed.length + o.early.length + o.metPlain;
     if (b || o.errors) { bad++; console.log("PROBLEM", JSON.stringify({ ...o, missing: o.missing.slice(0, 5), missingN: o.missing.length, pinMissing: o.missing.filter(x => x[2] === "pin").length, changed: o.changed.slice(0, 3), early: o.early.slice(0, 3), shared: o.shared.slice(0, 3) })); }
     for (const k of ["met", "letters", "promoted", "late", "seatPlain"]) T[k] = (T[k] || 0) + o[k];
     T.minAvail = Math.min(T.minAvail ?? 1e9, o.minAvail); T.maxDealt = Math.max(T.maxDealt || 0, o.maxDealt);

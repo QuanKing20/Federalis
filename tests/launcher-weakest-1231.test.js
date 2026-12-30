@@ -16,7 +16,8 @@ test("empty history, the race's forces, the filing sheet and Settings", { timeou
       await show("History");
       const day = await p.evaluate(() => { const v = [...document.querySelectorAll('main.view .c, main.view .ch70-empty')].filter(e => e.offsetParent); return { t: document.querySelector("main.view").innerText, empties: document.querySelectorAll(".ch70-empty").length, zeros: v.filter(e => /laws enacted|No roll calls yet|Milestones and career moves/i.test(e.innerText)).length }; });
       assert.equal(day.empties, 1); assert.equal(day.zeros, 0, "no box of zeros"); assert.doesNotMatch(day.t, /0 years in public life/);
-      for (const w of ["Milestones", "Laws", "Promises", "Key votes", "Draft a bill", "Open the Chamber", "Open Laws", "Meet colleagues"]) assert.ok(day.t.includes(w), w);
+      for (const w of ["Milestones", "Laws", "Promises", "Key votes", "Draft a bill", "Open the Chamber", "Open Elections", "Meet colleagues", "The road ahead"]) assert.ok(day.t.includes(w), w);
+      const where = await p.evaluate(() => [...document.querySelectorAll(".hs-card")].map((x, i) => { tab = "History"; render(); document.querySelectorAll(".hs-card")[i].click(); return tab; })); assert.deepEqual(where, ["Draft", "Legislature", "People", "Elections"], "each card opens its own page"); await show("History");
       await p.evaluate(() => { G.ms.unshift({ q: qlab(G.n.q), t: "Won the state legislative race" }); }); await show("History");
       const after = await p.evaluate(() => document.querySelector("main.view").innerText);
       assert.match(after, /laws enacted/i); assert.match(after, /Career record/i); assert.doesNotMatch(after, /Your record starts with your first act/);

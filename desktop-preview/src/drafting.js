@@ -152,7 +152,7 @@ function rD(){const fresh=dfFresh();
 // so it can be shown on the drafting desk without changing the game.
 function dfGate(b,ch){try{const C=cmte(ch,commOf(b)),chair=C?who(C.chair):null,M=C?C.mem.map(who).filter(m=>m&&!m.P):[];if(!C||!chair||!M.length)return null;
  const need=Math.floor(M.length/2)+1,bb=bv(b,(b.ver&&b.ver[ch])||b.p),{yf:y,u}=cntN(M,b,(b.ver&&b.ver[ch])||b.p),ok=chair.P?true:chairOK(chair,b,0);
- return{nm:C.nm,chair,y,u,need,tot:M.length,ok:!!ok,opp:chair.p!=G.me.p}}catch(e){return null}}
+ const me=C.mem.includes(0)?1:0;/* your own vote counts, as it does on the bill's page */return{nm:C.nm,chair,y:y+me,u,need:Math.floor((M.length+me)/2)+1,tot:M.length+me,ok:!!ok,opp:chair.p!=G.me.p}}catch(e){return null}}
 function dfGateH(b,ch){const g=ch==null?null:dfGate(b,ch);if(!g)return"";
  return`<div class="n"><b>The committee gate</b> <small>(${esc(g.nm)} Committee)</small><br>It goes first to the ${esc(g.nm)} Committee, chaired by <b>${esc(g.chair.nm)}</b> (${g.chair.p}). ${g.ok?"The chair would schedule a hearing today.":`The chair would <b>not</b> schedule a hearing today${g.opp?"; the gavel is held by the other party":""}. A meeting with the chair, or enough visible support that the bill is hard to ignore, is what changes that.`} Of its ${g.tot} members, ${g.y} lean Yea and ${g.u} ${g.u==1?"is":"are"} undecided (${g.need} needed to report it to the floor). <small class="m">This is the count today; members move as they hear testimony, meet you, and see the final text.</small></div>`}
 // The filing sheet: the bill as it will be entered, where it goes first, what it costs and how that committee counts today. Pure reading of the draft.
@@ -163,7 +163,7 @@ function dfFileH(b){const{P}=DR,net=DR.net||0,own=DR.title,t=own||autoTitle(DR.t
  ${g?`<div class="dff-c">${portrait(g.chair,92)}<div><h4>First stop: the ${esc(g.nm)} Committee</h4>${o?`<p class="${o.ok?"":"dff-bad"}">${esc(o.line)}</p>`:""}
  <div class="dff-bar" role="img" aria-label="${g.y} of ${g.tot} committee members lean Yea, ${g.u} undecided, ${g.need} needed"><i class="y" style="width:${pc(g.y)}%"></i><i class="u" style="width:${pc(g.u)}%"></i><u style="left:${pc(g.need)}%"></u></div>
  <p><b>${g.y} of ${g.tot}</b> lean Yea, ${g.u} undecided. It needs ${g.need} to reach the floor. Members move as they hear testimony, meet you and see the final text.</p>${g.ok?"":`<p class="dff-bad">The chair would not schedule a hearing today${g.opp?"; the gavel is held by the other party":""}. A meeting with the chair, or enough visible support that the bill is hard to ignore, is what changes that.</p>`}</div></div>`:o?`<p class="${o.ok?"":"dff-bad"}">${esc(o.line)}</p>`:""}
- <p class="dff-go"><button class="big" onclick="intro()">File this bill</button> <button class="s" onclick="DRC=0;render()">Return to editing</button><small>Once filed, the title and text are the record.</small></p></div>`}
+ ${(t=>t?`<p class="dff-late"><b>Late in the session.</b> ${esc(t)}</p>`:"")(sessLate(DR.fed?"F":"S"))}<p class="dff-go"><button class="big" onclick="intro()">File this bill</button> <button class="s" onclick="DRC=0;render()">Return to editing</button><small>Once filed, the title and text are the record.</small></p></div>`}
 function rDside(){const{P}=DR,h=G.S[G.home],me=G.me,mem=introOpts().length>0,fed=DR.fed,v=fed?natView(h):h,VER={};VER[DR.ch]=P;
  const b={id:DR.bid,p:P,sp:{id:0,p:me.p},i:bi(P),def:fed?0:stat(h,P)/rev(h),ver:VER},
   hist=[...G.done,...(G.arch||[])].filter(x=>x.p&&x.p.some(p=>P.some(q=>q.t==p.t))).slice(0,4);

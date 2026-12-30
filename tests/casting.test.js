@@ -115,7 +115,7 @@ test("the nameplate shows party, chamber and seat at card size and initials alon
   assert.match(small, /pf-plate-xs/);
 });
 test("casting spreads general appearances: the important people do not look alike as a group", () => {
-  for (const [st, seed] of [["GA", 2], ["GA", 7], ["TX", 7], ["CA", 7]]) {
+  for (const [st, seed] of [["GA", 2], ["GA", 7], ["TX", 7], ["CA", 7], ["GA", 20], ["TX", 3]]) {
     const run = game(seed, 0, FLAGS, st);
     const r = J(run, `(()=>{const c={};let n=0;for(const [id,t] of castKnown()){if(t==="fill")continue;const e=pfPick(who(id));if(!e)continue;n++;const k=castType(e);c[k]=(c[k]||0)+1}return{n,top:Math.max(...Object.values(c))}})()`);
     assert.ok(r.n >= 25, "enough important people to compare: " + r.n);
@@ -199,16 +199,16 @@ test("when the library runs low the paper prints without a photograph and the fa
 });
 test("men's and women's paintings are counted apart, so one running out stops only the photographs that would use it", () => {
   const run = game(2, 2);
-  const r = J(run, `(()=>{const q=G.n.q,free=g=>PFL.filter(e=>e.g===g&&!PF_OUT.has(e.i)&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]),M=members("USH").filter(x=>!x.P&&G.cast.f[x.id]==null),w=M.find(x=>lookOf(x).g===0),n=M.find(x=>lookOf(x).g===2);
+  const r = J(run, `(()=>{const q=G.n.q,free=g=>PFL.filter(e=>e.g===g&&e.i!==castPlayerFace()&&!PF_OUT.has(e.i)&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]),M=members("USH").filter(x=>!x.P&&G.cast.f[x.id]==null),w=M.find(x=>lookOf(x).g===0),n=M.find(x=>lookOf(x).g===2);
    const before=[castFree(0,999)===free(0).length,castFree(2,999)===free(2).length];for(const e of free(0).slice(20))G.cast.rel[e.i]=[q,0,60,-1];
    return{before,left:castFree(0,999),woman:castPrints(w.id),man:castPrints(n.id),total:castAvail()>=CAST.PRESS}})()`);
   assert.deepEqual(r, { before: [true, true], left: 20, woman: false, man: true, total: true });
 });
-test("somebody out of office is owed no paintings of committee chairs they do not work with, and keeps the ones already seen", () => {
+test("somebody out of office still sees every committee chair, and the faces already seen stay", () => {
   const run = game(2, 2);
   const r = J(run, `(()=>{const ids=G.cm[pch()].map(c=>c.chair).filter(id=>id>0),face=id=>G.cast.f[id],was=ids.map(face),K=castKnown(),inn=ids.filter(id=>K.get(id)==="act").length;G.off=-1;const k=castKnown(),
    only=ids.filter(id=>{const m=who(id);return!castRecent(m,G.n.q)&&!m.rv&&Math.abs(relPeek(m))<40&&!pfProminent().includes(id)&&G.met[id]!==G.n.q}),left=only.filter(id=>k.has(id)).length;castSync("test");return{inn,only:only.length,left,same:JSON.stringify(was)===JSON.stringify(ids.map(face))}})()`);
-  assert.ok(r.inn > 0 && r.only > 0, JSON.stringify(r)); assert.equal(r.left, 0); assert.equal(r.same, true);
+  assert.ok(r.inn > 0 && r.only > 0, JSON.stringify(r)); assert.equal(r.left, r.only); assert.equal(r.same, true);
 });
 test("the 15 years do not run while the first owner holds a post, and start again when they leave it", () => {
   const r = J(game(4, 1), `(()=>{const m=members("USS").find(x=>!x.P&&G.cast.f[x.id]==null),f=PFL.find(e=>!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]&&e.i!==castPlayerFace()).i,q0=G.n.q,out=[];const age=n=>{G.n.q=n;castSync("test");return n-castGone(f)};
@@ -233,4 +233,176 @@ test("department heads keep faces after other strangers stop getting them", () =
   const id = J(run, "(()=>{const a=G.ex.ag.S.find(a=>castReal(a.head)),id=a.head;delete G.cast.f[id];who(id).mem=[];return id})()");
   assert.equal(run(`castKnown().get(${id})`), "act", "a department head, fifty paintings left"); run('pid75Sync("quarter")'); assert.ok(run(`!!castFaceOf(${id})`), "and gets one");
   assert.equal(J(run, `(()=>{const m=members("USS").find(m=>!m.P&&m.st!==G.home&&!castFaceOf(m.id)&&!castKnown().has(m.id));m.nk={k:"back",q:0,h:"x"};return castKnown().has(m.id)})()`), false, "a stranger with a new nickname waits");
+});
+
+test("leaders, committee chairs in every chamber and the two people next in line always have a painting of their own", () => {
+  for (const [sd, off] of [[2, 0], [5, 2], [21, 1], [9, -1]]) { const run = game(sd, 0, FLAGS, "OH"); if (off) run(off > 0 ? `setExec("${off === 1 ? "gov" : "pres"}",G.me,"defeated");G.off=${off};castSync("test")` : `G.off=-1;castSync("test")`);
+    for (let y = 0; y < 3; y++) { if (y) run("for(let i=0;i<4;i++){G.en=null;tick(1)}");
+      const r = J(run, `(()=>{const ids=new Set(castFront());for(const ch of CHALL){const L=G.ld[ch];if(L)[L.lead,L.min].forEach(x=>ids.add(x))}ids.delete(0);const L=[...ids].filter(id=>who(id)&&!who(id).P),f=L.map(id=>G.cast.f[id]);return{n:L.length,no:L.filter(id=>!G.cast.f[id]),own:new Set(f).size}})()`);
+      assert.ok(r.n >= 24, "chairs were found: " + r.n); assert.deepEqual(r.no, [], `seed ${sd}, office ${off}, year ${y}`); assert.equal(r.own, r.n, "nobody shares a face"); } }
+});
+test("even a chair cannot take anyone’s face early when the stock runs out", () => {
+  const run = game(2, 0), r = J(run, `(()=>{const q=G.n.q=40,ch=G.cm.USS.map(c=>c.chair).filter(castReal),id=ch.find(x=>lookOf(who(x)).g===0)||ch[0],g=lookOf(who(id)).g||0,L=PFL.filter(e=>(e.g||0)===g&&!castHold().has(e.i)&&!PF_OUT.has(e.i)&&e.i!==castPlayerFace()).map(e=>e.i);
+    const mk=(i,n,ago,mem,pin)=>{G.pool[n]={id:n,nm:"Old "+n,p:"D",ideo:0,mem:mem?[{q:1,k:"help",w:20}]:[],age:80,out:{q:q-ago,how:"retired"}};G.cast.rel[i]=[q-ago,1,60,n];if(pin)G.cast.pin[n]=1};
+    L.forEach((i,k)=>k===0?mk(i,70000,19):k===1?mk(i,70001,30,1):k===2?mk(i,70002,30,0,1):k===3?mk(i,70003,24):k===4?mk(i,70004,28):mk(i,70100+k,2));
+    const free=G.cast.f[id];delete G.cast.f[id];delete G.cast.old[id];G.cast.f={...G.cast.f};mk(free,79999,12);castSync("test");return{got:G.cast.f[id],candidates:L.length}})()`);
+  assert.ok(r.candidates > 4); assert.equal(r.got, undefined);
+});
+test("the state and federal benches have distinct permanent portraits before a first case in every starting role", () => {
+  for (const [st, pt, start, sd] of [["OH","D","citizen",4],["TX","R","organizer",43],["MI","D","office",9]]) {
+    const run = runtime(ROOT, FLAGS);
+    run(`render=()=>{};startFresh();newGame(${JSON.stringify({st,pt,start,sd,nm:"Dana Whitfield",age:40,se:"comp"})})`);
+    const before = J(run, '[G.ct.sc.S,G.ct.sc.F].map(ids=>ids.map(id=>[id,G.cast.f[id],G.cast.pin[id]]))');
+    assert.ok(before.every(row => row.length >= 5), start);
+    const all = before.flat();
+    assert.ok(all.every(([id,f,pin])=>id && f && pin), JSON.stringify(before));
+    assert.equal(new Set(all.map(a=>a[1])).size, all.length);
+    run('castSync("test")');
+    assert.deepEqual(J(run,'[G.ct.sc.S,G.ct.sc.F].map(ids=>ids.map(id=>[id,G.cast.f[id],G.cast.pin[id]]))'),before);
+  }
+});
+
+test("a player's case restores a previously incomplete bench permanently without changing a saved face", () => {
+  const run = game(4, 0);
+  // Reproduce a prior preview with an unassigned associate justice.
+  run('(()=>{const id=G.ct.sc.S.filter(castReal)[1];delete G.cast.f[id];delete G.cast.pin[id]})()');
+  const r = J(run, `(()=>{const ids=G.ct.sc.S.filter(castReal),id=ids.find(i=>!G.cast.f[i]),before=ids.map(i=>G.cast.f[i]);
+    G.ct.cs.push({id:8001,lv:"S",st:"trial",own:1});castSync("test");
+    const faces=ids.map(i=>G.cast.f[i]);G.ct.cs.pop();castSync("test");
+    return {id,faces,held:ids.map(i=>G.cast.f[i]),pinned:ids.every(i=>G.cast.pin[i]),same:before.every((f,i)=>!f||f===faces[i])}})()`);
+  assert.ok(r.id && r.pinned && r.same); assert.ok(r.faces.every(Boolean));
+  assert.equal(new Set(r.faces).size,r.faces.length); assert.deepEqual(r.held,r.faces);
+});
+
+
+test("a governor in distant news gets a face on the first call, and a home matter always counts", () => {
+  const run = game(5, 0);
+  const r = J(run, `(()=>{
+   render=()=>{};G.cap=4;
+   const [a,b]=Object.keys(G.sx.gv).filter(st=>st!==G.home&&!G.cast.f[G.sx.gv[st]]&&who(G.sx.gv[st])?.gv);
+   const story=(st,sc)=>({id:G.sx.sid++,sc,open:1,cast:{g:{k:"p",id:G.sx.gv[st]}},act:[],log:[]});
+   const away=story(a,a),home=story(b,G.home),id=away.cast.g.id;
+   for(const e of PFL)if(!castHold().has(e.i)&&castFree(e.g,999)>60)G.cast.rel[e.i]=[0,0,60,-1];
+   G.sx.st.push(away,home);pid75Sync("test");
+   const distant=!!G.cast.f[id],local=!!G.cast.f[home.cast.g.id];
+   sxOther(away.id,"call");const face=G.cast.f[id];pid75Sync("test");
+   return {distant,local,called:!!away.oth,painted:!!face,same:G.cast.f[id]===face,known:castKnown().get(id)};
+  })()`);
+  assert.deepEqual(r, { distant: false, local: true, called: true, painted: true, same: true, known: "act" });
+});
+
+test("over 24 years every leader and committee chair keeps a painting, though nobody's is reused before 15 years", { timeout: 200000 }, () => {
+  const run = runtime(ROOT, FLAGS); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st: "FL", pt: "R", sd: 10, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];globalThis.__me=G.leg.find(m=>m.P)||G.me;G.USH[0]=__me;G.off=4;pid75Sync("scan")`);
+  assert.equal(run("CAST.GAP"), 60); let seen = 0; const none = [];
+  for (let i = 1; i <= 96; i++) {
+    run(`if(!G.USH.includes(__me)){retire(G.USH[0],"left");G.USH[0]=__me}G.off=4;G.mm=[];if(G.en)enClose();G.inbox=G.inbox.filter(i=>i.q>=G.n.q);tick(1)`);
+    const r = J(run, `(()=>{const T=new Set([...castFront(),...G.ct.sc.S,...G.ct.sc.F]);for(const ch of CHALL){const L=G.ld[ch];if(L)[L.lead,L.min].forEach(x=>T.add(x))}T.delete(0);return[...T].filter(id=>who(id)&&!who(id).P).map(id=>[id,!!G.cast.f[id]])})()`);
+    seen += r.length; for (const [id, f] of r) if (!f) none.push([i, id]);
+  }
+  assert.ok(seen > 3000, "leaders looked at: " + seen); assert.deepEqual(none, []);
+});
+test("judicial portraits are age-limited, pinned, reversible across saves and never in the creator", () => {
+  const run=game(20,0,FLAGS,"GA");
+  const ids=J(run, '[...G.ct.sc.S,...G.ct.sc.F].filter(id=>courtPortraits.has(G.cast.f[id]))');
+  assert.ok(ids.length>0);
+  assert.equal(run("PFL.some(e=>courtPortraits.has(e.i))"),false);
+  const before=J(run,'G.cast.f');
+  const save=run("saveText()");
+  const second=game(3,0);
+  assert.ok(second("loadText("+JSON.stringify(save)+")"));
+  assert.deepEqual(J(second,"G.cast.f"),before);
+  for(const id of ids){
+    const f=before[id];
+    assert.equal(second("pfFile(who("+id+")).slice(0,-1)"),f);
+    assert.ok(run("ageFor(who("+id+"))>=45"));
+    assert.ok(run("pfCompatible(lookOf(who("+id+")),courtPortraits.get('"+f+"'))"));
+  }
+  const d=J(run,`(()=>{const id=${ids[0]},m=who(id),saved=m.agx;
+   const held=new Map(),c={old:{},f:{},rel:{},pin:{[id]:1}};
+   try{
+     m.agx=44;castBench(c,[[id,"pin"]],held);const young=c.f[id];
+     m.agx=45;castBench(c,[[id,"pin"]],held);const face=c.f[id];delete c.f[id];
+     castBench(c,[[id,"pin"]],new Map([...courtPortraits].map(([k])=>[k,-1])));
+     return [young,face,c.f[id],[45,54,55,64,65,74,75,96].map(age=>pfBand(age,courtPortraits.get(face)))];
+   }finally{m.agx=saved}
+  })()`);
+  assert.equal(d[0],null); assert.ok(d[1]);assert.equal(d[2],null);
+  assert.deepEqual(d[3],["d","d","e","e","f","f","g","g"]);
+  run("G.ct.sc.S=[];G.ct.sc.F=[];castSync('test')");
+  for(const id of ids)assert.equal(run("G.cast.f["+id+"]"),before[id]);
+});
+test("every senior court portrait has its approved source bytes and matching poster palettes", () => {
+  const sha = require("node:crypto"), sources = require("../tools/casting/judges.json");
+  const dir = path.join(ROOT,"assets","judges");
+  const list = fs.readdirSync(path.join(dir,"portraits")).sort();
+  const names = J(game(4,0), "[...courtPortraits.keys()]");
+  assert.equal(names.length,17);
+  assert.deepEqual(list,names.flatMap(id=>[..."defg"].map(c=>id+c+".webp")).sort());
+  assert.deepEqual(fs.readdirSync(path.join(dir,"posters")).sort(),list.map(f=>f.replace(".webp",".svg")));
+  const template=fs.readFileSync(path.join(ROOT,"assets","posters","studio0020d.svg"),"utf8");
+  const palettes=s=>[...s.matchAll(/tableValues="[^"]+"/g)].map(m=>m[0]);
+  assert.ok(palettes(template).length>=18);
+  assert.equal(Object.keys(sources).length,list.length);
+  const unique = new Set();
+  for(const file of list){
+    const found=/^bench1(123|181|190|296)([d-g])/.exec(file);
+    const original=found?"cast"+found[1]+"-"+[42,57,72,85]["defg".indexOf(found[2])]+".webp":file.replace("bench","studio");
+    const source=Object.keys(sources).find(k=>k.endsWith("/"+original));
+    const bytes=fs.readFileSync(path.join(dir,"portraits",file));
+    const hash=sha.createHash("sha256").update(bytes).digest("hex");
+    assert.equal(hash,sources[source],file);
+    unique.add(hash);
+    const svg=fs.readFileSync(path.join(dir,"posters",file.replace(".webp",".svg")),"utf8");
+    assert.deepEqual(palettes(svg),palettes(template));
+    assert.ok(svg.includes("data:image/webp;base64,"+bytes.toString("base64")+'"'));
+  }
+  assert.equal(unique.size,list.length);
+});
+
+test("retired judicial faces stay with saved owners and never enter new assignments", () => {
+  const run = game(20, 0, FLAGS, "GA");
+  const retired = ["bench0016", "bench0030"];
+  const faces = J(run, "G.cast.f");
+  for (const f of retired) assert.ok(!Object.values(faces).includes(f));
+  // Recreate the previous preview with these two portraits already assigned.
+  run("courtRetired.clear(); G.cast=castFresh(); castSync('test')");
+  const old = J(run, "G.cast.f");
+  const saved = run("saveText()");
+  const restored = game(3, 0);
+  assert.ok(restored("loadText("+JSON.stringify(saved)+")"));
+  assert.deepEqual(J(restored, "G.cast.f"), old);
+  for (const f of retired) {
+    const id = Object.keys(old).find(id => old[id] === f);
+    assert.ok(id && faces[id] && faces[id] !== f);
+    assert.equal(restored("pfFile(who("+id+")).slice(0,-1)"), f);
+  }
+});
+
+test("opening reserves exclude the player's own portrait even when it is not in the NPC map", () => {
+  for (const [st,sd] of [["GA",20],["TX",3],["OH",5],["OH",4]]) {
+    const run=game(sd,0,FLAGS,st);
+    const stock=J(run,`(()=>{
+      const held=new Set([...Object.values(G.cast.f),castPlayerFace()]);
+      const usable=PFL.filter(e=>!held.has(e.i)&&!PF_OUT.has(e.i)&&!G.cast.rel[e.i]);
+      return {actual:[0,2].map(g=>usable.filter(e=>e.g===g).length),
+        counted:[0,2].map(g=>castFree(g,999)),total:castAvail(),reserve:castReserve()};
+    })()`);
+    assert.deepEqual(stock.counted,stock.actual,st);
+    assert.equal(stock.reserve,202);
+    assert.ok(stock.total>=stock.reserve-1,JSON.stringify({st,stock}));
+    assert.ok(Math.min(...stock.actual)>=100,JSON.stringify({st,stock}));
+  }
+});
+
+test("a missing painted or poster frame retries with the replacement crop",()=>{
+  const run=game(4,0);
+  for(const src of ["assets/judges/portraits/bench0041f.webp","assets/judges/posters/bench0041f.svg#R"]){
+    const result=J(run,`(()=>{
+      const img={parentNode:1,dataset:{},src:${JSON.stringify(src)},getAttribute(k){return k==="width"?"118":this.src},
+        style:{setProperty(k,v){this[k]=v}}};
+      pfRecover(img);
+      return [img.src,img.style["object-view-box"]];
+    })()`);
+    assert.deepEqual(result,[src.replace("41f","41e"),"inset(2% 9.5% 17% 9.5%)"]);
+  }
 });

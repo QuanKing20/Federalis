@@ -68,6 +68,6 @@ test("a sitting governor's next chance is their own seat, not a lower race in th
   run("G.off=1;G.home='OH';refreshDist&&refreshDist()");
   const head = /<h2 id="cp-road-t">([^<]*)</.exec(run("cpRoadH()"));
   assert.ok(head, "the road ahead draws for a governor");
-  assert.match(head[1], /^Your seat is next on the ballot in 20\d\d$|Governor|President/, head[1]);
+  assert.match(head[1], /^Every race ahead of you; yours is in 20\d\d$|Governor|President/, head[1]);
   assert.doesNotMatch(head[1], /State legislative seat/);
 });

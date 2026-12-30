@@ -23,8 +23,8 @@ test("a 19-year-old can begin in office in Ohio but starts as a citizen in Kentu
 
 test("a career begun before the state ages were corrected never bars a player who could run the day before", () => {
   start("KY"); run("G.off=-1;G.me.age0=22"); assert.equal(run('eligP("seat")'), "you must be 24 to run for legislative seat", "a new career follows Kentucky's 24");
-  assert.equal(run('legal("seat").items[0].need'), "24"); assert.doesNotMatch(run("OFC.seat.law"), /earlier rule/);
-  run("G.cal=2"); assert.doesNotMatch(String(run('eligP("seat")')), /must be/, "22 was old enough when this career began"); assert.equal(run('legal("seat").items[0].need'), "21");
+  assert.equal(run('(/asks for (\\d+)/.exec(legal("seat").items[0].t)||[])[1]'), "24"); assert.doesNotMatch(run("OFC.seat.law"), /earlier rule/);
+  run("G.cal=2"); assert.doesNotMatch(String(run('eligP("seat")')), /must be/, "22 was old enough when this career began"); assert.equal(run('(/asks for (\\d+)/.exec(legal("seat").items[0].t)||[])[1]'), "21");
   assert.equal(run('eligP("ss")'), "you must be 25 to run for " + run('kn("ss")')); assert.match(run("OFC.seat.law"), /Kentucky law: minimum age 24;.*You may run at 21/);
   run("G.me.age0=20"); assert.match(String(run('eligP("seat")')), /must be 21/, "the earlier rule still holds");
   run('G.cal=undefined;G.me.age0=26'); assert.doesNotMatch(String(run('eligP("ss")')), /must be/, "careers with no calendar mark too");
@@ -95,7 +95,7 @@ test("a runoff is told as a runoff, to the leader and to the second candidate", 
     const t = seen(), won = pr.win === id; at ? second++ : lead++;
     assert.match(t, /Nobody won a majority on the first ballot/); assert.match(t, /Mississippi law sent the top two to a runoff/);
     assert.match(t, at ? /You came second on the first ballot/ : /You led the first ballot/); assert.match(t, won ? /You won the Republican runoff/ : /Lost the runoff/);
-    run("G.camp.log=G.camp.log.map(e=>({...e}))"); assert.match(run("qrCamp({q:0})"), won ? /^You win the Republican nomination in a runoff/ : /^You lose the Republican runoff/, "the quarter report leads with it");
+    run("G.camp.log=G.camp.log.map(e=>({...e}))"); assert.match(run("qrCamp({q:0})"), won ? /^You won the Republican nomination in a runoff/ : /^You lost the Republican runoff/, "the quarter report leads with it");
   }
   assert.ok(lead >= 3 && second >= 1, `both seats were tried: leader ${lead}, second ${second}`);
 });

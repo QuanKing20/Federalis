@@ -29,7 +29,8 @@ nodeTest("the National Security Adviser's candidates can be read on Stories and 
     }), "the story came up");
     for (const page of ["Stories", "Office"]) {
       await p.evaluate(t => { tab = t; QREP = null; render(); }, page); await p.waitForTimeout(900);
-      const boxes = await p.evaluate(() => [...document.querySelectorAll("main .pp :is(.pp-n,.pp-role,.pp-want)")].map((e, i) => { e.dataset.qa = i; return { i, c: getComputedStyle(e).color, t: e.textContent.slice(0, 30) }; }));
+      if (page === "Stories") { await p.locator("main .sty-here > summary").click(); await p.waitForTimeout(400); } // the answers are under "Or answer here"
+      const boxes = await p.evaluate(() => (document.querySelectorAll("[data-qa]").forEach(e => delete e.dataset.qa), [...document.querySelectorAll("main .pp :is(.pp-n,.pp-role,.pp-want)")].filter(e => e.checkVisibility() && e.offsetHeight > 0 /* a closed fold shows nothing to read */).map((e, i) => { e.dataset.qa = i; return { i, c: getComputedStyle(e).color, t: e.textContent.slice(0, 30) }; })));
       assert.ok(boxes.length >= 6, page + ": the cards are shown, " + boxes.length);
       await p.addStyleTag({ content: "main .pp [data-qa],main .pp [data-qa] *{-webkit-text-fill-color:transparent!important}" });
       for (const b of boxes.slice(0, 6)) {

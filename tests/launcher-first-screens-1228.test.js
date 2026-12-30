@@ -62,10 +62,13 @@ test("launcher: layout pickers are not on the page, Stories counts and Chamber c
 test("launcher Elections: campaign headquarters hero with portrait, name recognition and funds", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(700);
-    const r = await p.evaluate(() => { const h = document.querySelector(".el-hero"), f = h && h.querySelector(".elh-face"); return { has: !!h, face: f && f.getBoundingClientRect().width, top: h && h.getBoundingClientRect().top, figs: h ? [...h.querySelectorAll(".elh-fig small")].map(x => x.textContent) : [], nid: h && /\d+%/.test(h.textContent) }; });
-    assert.ok(r.has && r.face >= 80 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition"), JSON.stringify(r.figs)); assert.ok(r.nid);
+    // with an opponent the head-to-head opens the page and shows the player's portrait; without one the hero does
+    const r = await p.evaluate(() => { const h = [...document.querySelectorAll("#main-content :is(.el-hero,.el-vs)")].find(e => e.offsetHeight > 0), f = h && h.querySelector("img.pt"); return { has: !!h, face: f && f.getBoundingClientRect().width, top: h && h.getBoundingClientRect().top  }; });
+    assert.ok(r.has && r.face >= 80 && r.top < 200, JSON.stringify(r));
     // Money is one press away in a race (the sum stands in the top bar); without a race the head itself gives it.
-    const g = await p.evaluate(() => ({ live: !!G.camp, go: [...document.querySelectorAll(".el-hero button")].map(b => b.textContent).join(), txt: document.querySelector(".el-hero").innerText })); if (g.live) assert.match(g.go, /Raise money/); else assert.match(g.txt, /campaign funds/i); assert.match(await p.evaluate(() => document.body.innerText), /Campaign funds/i);
+    const see = () => p.evaluate(() => document.querySelector("#main-content").innerText);
+    assert.match(await see(), (await p.evaluate(() => !!G.camp)) ? /Raise money/ : /campaign funds/i); assert.match(await p.evaluate(() => document.body.innerText), /Campaign funds/i);
+    await p.evaluate(() => document.querySelectorAll("#main-content details").forEach(d => { d.open = true; })); assert.match(await see(), /\d+% of voters know your name/); // under "Why"
   });
 });
 // The president's desk is opened on the cabinet choice, whose candidates carry party badges; which crisis tops the desk otherwise varies with the simulation.
@@ -142,8 +145,8 @@ test("launcher: dead people are marked on their story's face; Elections headquar
     const found = await p.evaluate(() => { for (let i = 0; i < 12; i++) { const s = G.sx.st.find(x => Object.values(x.cast || {}).some(c => c.k == "p" && who(c.id))); if (s) { const c = Object.values(s.cast).find(c => c.k == "p" && who(c.id)); who(c.id).out = { how: "died", q: G.n.q }; return true; } tick(1); } return false; });
     assert.ok(found, "a story with a person turned up");
     await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(800);
-    const d = await p.evaluate(() => { const f = document.querySelector(".ch67-face.dead"); return f ? f.textContent.trim() : "none"; });
-    assert.equal(d, "Died");
+    const d = await p.evaluate(() => { return [...document.querySelectorAll(".ch67-face.dead")].map(f => f.textContent.trim()).join("|"); });
+    assert.match(d, /Died/);
     await p.evaluate(() => { G.run = "none"; tab = "Elections"; render(); }); await p.waitForTimeout(700);
     const h = await p.evaluate(() => document.querySelector(".el-hero .elh-t") ? document.querySelector(".el-hero .elh-t").textContent : "none");
     assert.ok(/No campaign declared|You hold no office/.test(h) && !/legislative seat\./.test(h), h);
@@ -168,6 +171,8 @@ test("launcher first year: History shows your portrait milestone on the chart; E
   await withGame(1440, 900, async p => {
     await newCareer(p);
     await p.evaluate(() => { tab = "History"; render(); }); await p.waitForTimeout(800);
+    assert.ok(await p.evaluate(() => { const c = document.querySelector(".cp-first"); return !!c && !!c.querySelector("img,svg") && /The road ahead/.test(c.textContent) && !document.querySelector(".cpr-plot"); }), "the first weeks show your face and the road ahead, not a line of one point");
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { if (G.en) enClose(); tick(1); } G.mm = []; QREP = null; tab = "History"; render(); }); await p.waitForTimeout(800);
     const h = await p.evaluate(() => { const m = document.querySelector(".cpr-plot .cpr-mk"); return m ? { face: !!m.querySelector(".cpr-face svg,.cpr-face img"), t: m.textContent } : null; });
     assert.ok(h && h.face && /Your record begins|Won|Took/.test(h.t), JSON.stringify(h));
     await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(800);
@@ -236,7 +241,7 @@ for (const kind of ["home", "other", "closed"]) test("launcher: the report's Ope
     const sid = await p.evaluate(kind => { const st = G.sx.st.filter(s => s.sc === G.home); const s = st[st.length - 1]; if (kind === "other") s.sc = G.home === "OH" ? "CA" : "OH"; if (kind === "closed") { s.open = false; s.end = G.n.q; } QREP.ev = [{ sid: s.id, t: s.t || "x", x: "", id: null, w: 1 }]; render(); return s.id; }, kind);
     await p.locator(".qr-open").first().click(); await p.waitForTimeout(500);
     const r = await p.evaluate(sid => { const c = document.querySelector('main.view [data-sid="' + sid + '"]'); if (!c) return { found: false }; const b = c.getBoundingClientRect(); return { found: true, top: b.top, bottom: b.bottom, h: innerHeight, sel: SXV, hit: c.classList.contains("qr-hit") || !!c.closest(".qr-hit") }; }, sid);
-    assert.ok(r.found, "card for story " + sid + " is on the page"); assert.ok(r.top >= 0 && r.top < r.h - 40, "visible " + JSON.stringify(r));
+    assert.ok(r.found, "card for story " + sid + " is on the page: " + await p.evaluate(() => tab + " " + SXV + " " + typeof SXV + " " + [...document.querySelectorAll("[data-sid]")].map(e => e.dataset.sid) + " " + JSON.stringify(G.sx.st.map(s => [s.id, s.open, s.end])) + (document.querySelector(".qr") ? " report still open" : ""))); assert.ok(r.top >= 0 && r.top < r.h - 40, "visible " + JSON.stringify(r));
   });
 });
 test("launcher Elections: 'Look at another office' opens a readable panel (no text squeezed to zero width)", async () => {
@@ -339,16 +344,20 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
   await withGame(W, 900, async p => {
     await newCareer(p);
     await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(1500);
-    const r = await p.evaluate(() => { const ps = [...document.querySelectorAll(".people-strip .ps img")].map(i => Math.round(i.getBoundingClientRect().width)), rs = document.querySelector(".r80-main, .r80-grid"), sc = document.querySelector('main.view[data-screen="People"] header.scene').getBoundingClientRect(); return { ps, scene: Math.round(sc.height), roster: Math.round(rs.getBoundingClientRect().top) }; });
-    assert.ok(r.ps.length >= 3 && r.ps.every(w => w >= 48), "leaders show their paintings: " + r.ps); assert.ok(r.scene <= 230, "top band is compact: " + r.scene); assert.ok(r.roster <= 480, "the list starts high: " + r.roster);
+    const r = await p.evaluate(() => { const ps = [...document.querySelectorAll(".r80-row")].slice(0, 6).map(i => { const e = i.querySelector("img"); return e ? Math.round(e.getBoundingClientRect().width) : 0; }), strip = document.querySelector(".people-strip").getBoundingClientRect().width, rs = document.querySelector(".r80-main, .r80-grid"), sc = document.querySelector('main.view[data-screen="People"] header.scene').getBoundingClientRect(); return { ps, strip, scene: Math.round(sc.height), roster: Math.round(rs.getBoundingClientRect().top) }; });
+    assert.ok(r.ps.length === 6 && r.ps.every(w => w >= 40), "the leaders open the list with their paintings: " + r.ps); assert.equal(r.strip, 0, "the same leaders are not shown a second time above it"); assert.ok(r.scene <= 120, "top band is compact: " + r.scene); assert.ok(r.roster <= 480, "the list starts high: " + r.roster);
     const ink = () => p.evaluate(() => { const e = document.querySelector(".people-strip .ps b"), c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return Math.min(c[0], c[1], c[2]); });
+    await p.setViewportSize({ width: 860, height: 900 }); await p.waitForTimeout(500); // a narrow window keeps the row of leaders, because its list starts lower
+    assert.ok(await p.evaluate(() => document.querySelector(".people-strip .ps img").getBoundingClientRect().width) >= 44, "leaders are painted in a narrow window");
+    assert.equal(await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps small")].every(s => s.clientHeight > 0 && s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off");
     assert.ok(await ink() >= 200, "leader name readable at rest");
     await p.hover(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on hover");
     await p.mouse.move(2, 2); await p.focus(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on keyboard focus");
+    await p.setViewportSize({ width: W, height: 900 }); await p.waitForTimeout(500);
     const id = await p.evaluate(() => members(pch()).filter(x => !x.P)[3].id); await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
     const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity"), W = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), B = [c.querySelector(".profile-portrait").getBoundingClientRect()]; while (W.nextNode()) if (W.currentNode.data.trim()) { const g = document.createRange(); g.selectNodeContents(W.currentNode); B.push(...g.getClientRects()); } const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: B.some(c => !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom)) }; });
     assert.equal(h.born, false, "age only, no birth year"); assert.equal(h.startDot, false); assert.equal(await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer").getBoundingClientRect(), x = document.querySelector(".r80-doss .drawer .x").getBoundingClientRect(); return x.left >= d.left && x.right <= d.right + 1 && x.top >= d.top && x.bottom <= d.bottom; }), true, "the close button sits inside the pane");
-    assert.equal(await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps small")].every(s => s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off"); assert.equal(h.overlap, false, "the close button covers neither the portrait nor any words of the header card");
+    assert.equal(h.overlap, false, "the close button covers neither the portrait nor any words of the header card");
     assert.doesNotMatch(await p.evaluate(() => document.querySelector(".r80-doss .pro-style").textContent), /record is below/, "the line says something true about the dealings");
   });
 });
@@ -367,10 +376,11 @@ for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is o
     const geo = async () => p.evaluate(() => { const b = document.querySelector(".judicial-bench"), d = document.querySelector(".court-docket"), im = [...b.querySelectorAll(".jus .pf img, .jus .pf .pt")].map(i => Math.round(i.getBoundingClientRect().width)), seats = [...b.querySelectorAll(".jus-more")].length, br = b.getBoundingClientRect(), dr = d.getBoundingClientRect(); return { bh: Math.round(br.height), bt: Math.round(br.top), dt: Math.round(dr.top), im, seats, hasCases: d.classList.contains("has-cases"), cols: getComputedStyle(b.querySelector(".bench")).gridTemplateColumns.split(" ").length }; });
     await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); tab = "Courts"; PRO = null; render(); }); await p.waitForTimeout(800);
     const a = await geo();
-    assert.ok(a.bh <= 640, "the bench is compact: " + a.bh); assert.ok(a.im.length >= 5 && a.im.every(w => w >= 78 && w <= 172), "poster paintings 78-172px: " + a.im); assert.ok(a.seats >= 5, "how each justice was seated is still there"); assert.ok(a.cols >= 2, "judges sit in columns");
+    assert.ok(a.bh <= 640, "the bench is compact: " + a.bh); assert.ok(a.im.length >= 5 && a.im.every(w => w >= 78 && w <= 172), "poster paintings 78-172px: " + a.im); /* the whole executive bench is available before the first case */ assert.ok(await p.evaluate(() => { const J = [...document.querySelectorAll(".judicial-bench .jus")]; return J.length >= 5 && !J.some(j => j.querySelector(".pf-plate")); }), "no judge is shown by initials"); assert.ok(a.seats >= 5, "how each justice was seated is still there"); assert.ok(a.cols >= 2, "judges sit in columns");
     assert.equal(a.hasCases, false); assert.ok(a.bt < a.dt, "with no case pending the bench stays first");
     await p.evaluate(() => { ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); render(); }); await p.waitForTimeout(600);
-    const c = await geo();
+    await p.evaluate(() => { pid75Sync("test"); render(); }); await p.waitForTimeout(500);
+    const c = await geo(); assert.ok(c.im.length >= 5 && c.im.every(w => w >= 78 && w <= 172), "with a case of the player's pending every judge is painted: " + c.im);
     assert.equal(c.hasCases, true); assert.ok(c.dt < c.bt, "with a case pending the docket comes first: " + JSON.stringify(c));
     await p.evaluate(() => { const B = benchOf("S").filter(Boolean); G.ct.cs.push({ id: 9001, lv: "S", st: "closed", own: 1, nm: "Test v. State", sub: "Fast-track permits", claim: "fed", q: G.n.q, provs: [], hist: [{ tier: 2, k: "Supreme Court ruling", inv: [], vt: [{ d: "x", y: 1, n: 1, j: [{ id: B[0].id, inv: true }, { id: B[1].id, inv: false }] }, { d: "y", y: 2, n: 0, j: [{ id: B[0].id, inv: false }, { id: B[1].id, inv: false }] }] }] }); window.__J = [B[0].id, B[1].id, B[2].id]; render(); }); await p.waitForTimeout(500);
     const rec = await p.evaluate(() => __J.map(id => { const j = document.querySelector(`.judicial-bench .jus [onclick="openPro(${id})"]`).closest(".jus"); return (j.querySelector(".jus-rec") || {}).textContent || ""; }));
@@ -437,7 +447,7 @@ test("launcher: after a defeat the office closes its letters at once and the des
     const r = await p.evaluate(() => { G.inbox.push({ id: G.iid++, k: "con", q: G.n.q, due: G.n.q + 3, st: "open", t: "Letter from Test", body: "x" }); G.off = -1; G.bud = 0; closeOfficeItems(); QREP = null; tab = "Office"; render(); const open = G.inbox.filter(i => i.k === "con" && i.st === "open").length; return { open, txt: document.body.innerText }; });
     assert.equal(r.open, 0, "a letter to a seat the player no longer holds is closed immediately");
     assert.match(r.txt, /You are out of office\./); assert.match(r.txt, /Plan your comeback/); assert.ok(!/Open the Chamber/.test(r.txt), "no chamber shortcut without a seat");
-    assert.match(r.txt, /of voters know your name/i); assert.ok(!/your first quarters/i.test(r.txt), "not labelled as a first quarter");
+    assert.match(r.txt, /name recognition/i, "how many voters know the name stands in the top bar"); assert.ok(!/your first quarters/i.test(r.txt), "not labelled as a first quarter");
   });
 });
 test("launcher: after a real defeat the desk says who won, by how much and what the player leaves behind; popups use the game's own faces; the signed bill lists every provision", async () => {
@@ -637,8 +647,8 @@ test("launcher: the 'not saved' warning is visible on every page, Stories and La
 test("launcher Stories: deadline, choices and slots stay three separate boxes at 150% scaling", async () => {
   await withGame(960, 600, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(600);
-    const r = await p.evaluate(() => { const c = document.querySelector("#main-content .ch67-ws"); const d = document.createElement("div"); d.className = "dec"; d.innerHTML = '<div class="sx-decision-status"><span><small>Deadline</small><strong>Q2 2035</strong></span><span><small>Available choices</small><strong>11 of 14</strong></span><span><small>Schedule slots</small><strong>4</strong></span></div>'; c.append(d); const s = d.firstChild, k = [...s.children].map(e => e.getBoundingClientRect()); return { disp: getComputedStyle(s).display, w: k.map(q => Math.round(q.width)), stacked: [...s.children].every(e => e.children[1].getBoundingClientRect().top >= e.children[0].getBoundingClientRect().bottom - 1) }; });
-    assert.equal(r.disp, "grid"); assert.ok(r.stacked && Math.min(...r.w) > 100, JSON.stringify(r));
+    const r = await p.evaluate(() => { const c = document.querySelector("#main-content .ch67-ws"); const d = document.createElement("div"); d.className = "dec"; d.innerHTML = '<div class="sx-decision-status"><span><small>Deadline</small><strong>Q2 2035</strong></span><span><small>Available choices</small><strong>11 of 14</strong></span><span><small>Schedule slots</small><strong>4</strong></span></div>'; c.append(d); const s = d.firstChild, k = [...s.children].map(e => e.getBoundingClientRect()); return { disp: getComputedStyle(s).display, w: k.map(q => Math.round(q.width)), apart: k.every((q, i) => !i || q.left >= k[i - 1].right - 1), stacked: [...s.children].every(e => e.children[1].getBoundingClientRect().top >= e.children[0].getBoundingClientRect().bottom - 1) }; });
+    assert.ok(r.disp === "grid" && r.apart, "side by side, none over another: " + JSON.stringify(r)); assert.ok(r.stacked && Math.min(...r.w) > 100, JSON.stringify(r));
   });
 });
 

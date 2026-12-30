@@ -35,5 +35,5 @@ test("asking the price offers a scale-back amendment instead of saying nothing c
   const r = J(g, `(()=>{${MW}b.ch=pch();G.cap=9;G.inbox=[];if(!vetoes(x,b,bv(b,P)))return{skip:1};b.ver[b.ch]=P.map(p=>({...p}));signAsk(b.id);const it=G.inbox.find(i=>i.k=="sign"&&i.bill==b.id);return {offer:!!it,labels:it?it.alts.map(a=>a.l):[]}})()`);
   assert.ok(!r.skip, "scenario: the Republican governor would veto a wage rise");
   assert.equal(r.offer, true);
-  assert.ok(r.labels.some(l => /Reduce|pilot/.test(l)), JSON.stringify(r.labels));
+  assert.ok(r.labels.some(l => /^Cut |pilot/.test(l)), JSON.stringify(r.labels));
 });

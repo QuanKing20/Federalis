@@ -21,11 +21,11 @@ test("offices pay their holders the sourced figures", () => {
 test("the Office screen states the pay for offices that have a sourced figure and says nothing for the others", () => {
   const us = game("OH", 4);
   assert.match(us("payTxt(4)"), /^Pay of the office: \$174,000 a year \(Members of Congress\)\.$/);
-  assert.match(us("officeStaffH()"), /<p class="m office-pay">Pay of the office: \$174,000 a year/);
+  assert.match(us("officeStaffH()"), /Your own pay<\/small>.{0,80}\$174,000 a year \(Members of Congress\)/);
   const gov = game("TX", 1);
-  assert.match(gov("officeStaffH()"), /Pay of the office: \$153,750 a year \(the governor of /);
-  assert.match(game("OH", 0)("officeStaffH()"), /Pay of the office: \$71,098 a year \(Ohio legislators\)/);
-  assert.doesNotMatch(game("WY", 0)("officeStaffH()"), /Pay of the office/, "Wyoming pays by the day: no invented annual figure");
+  assert.match(gov("officeStaffH()"), /Your own pay<\/small>.{0,80}\$153,750 a year \(the governor of /);
+  assert.match(game("OH", 0)("officeStaffH()"), /Your own pay<\/small>.{0,80}\$71,098 a year \(Ohio legislators\)/);
+  assert.doesNotMatch(game("WY", 0)("officeStaffH()"), /Your own pay/, "Wyoming pays by the day: no invented annual figure");
 });
 test("wording: New Hampshire says its $100 once, and New Mexico does not show a $0 salary", () => {
   assert.equal(game("NH", 0)("payTxt(0)"), "Pay of the office: $100 a year (New Hampshire legislators).");

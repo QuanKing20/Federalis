@@ -24,7 +24,7 @@ const fbNm=(m,ch)=>(["SS","USS"].includes(ch)?"Sen. ":"Rep. ")+m.nm;
 const fbNews=b=>{if(!b.lda)return true;const A=fbAnswer(b);return !!A&&b.lda!=A.k+(A.n||"")};
 function fbLead(b,L){if(b.lda&&b.ch!=b.org){const A=fbAnswer(b);if(A&&A.k=="no")return"they are against the bill and told you so.";if(A&&A.n>0)return`they told you it needs ${A.n} more of their own caucus, and will call it up when it has them.`}
  const sc=b.sc||{},ym=sc.ym||0,pct=Math.round(ym*100);
- return(b.idle?"nobody has pressed for it lately, so it sits behind the leader’s own priorities.":ym<.05?`nobody in the leader’s caucus backs it yet${b.sp.p!=G.ld[b.ch].maj?", and you are in the minority party":""}.`:`${pct} percent of the leader’s caucus back it, which is not yet enough for the leader to risk floor time.`)}
+ return(b.idle?"nobody has pressed for it lately, so it sits behind the leader’s own priorities.":b.fv&&b.fv>G.n.q?"the vote is set for next quarter.":b.cal<1?"the bill has only just reached the calendar.":pct>=50?`${pct} percent of the leader’s caucus back it, but other bills came first. Ask for a date.`:ym<.05?`nobody in the leader’s caucus backs it yet${b.sp.p!=G.ld[b.ch].maj?", and you are in the minority party":""}.`:`${pct} percent of the leader’s caucus back it, which is not yet enough for the leader to risk floor time.`)}
 function fbLine(b){const o=b.ch,C=cmte(o,b.cm),chair=C&&who(C.chair),car=b.carry&&who(b.carry),first=CHN[b.org],second=CHN[b.ch],votes=fbVotes(b),
  came=`“${b.t}” passed the ${first}${votes?", "+votes:""}.`,carry=car?`${fbNm(car,o)} (${car.p}) is carrying it.${car.P||b.st!="committee"?"":[chDealSay(car),chShared(car)].filter(Boolean).map(t=>" "+t).join("")}`:"Nobody in the other chamber has taken it up yet.";
  if(b.st=="committee"){const ok=chair&&!chair.P&&chairOK(chair,b,0);
@@ -51,6 +51,7 @@ function fbTick(){try{if(G.off<0||!G.bills)return;
   if(many){const o=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id);if(o){o.st="expired";o.end=G.n.q;o.res="This bill is now in the combined card."}continue}
   const stage=b.st+":"+b.ch,open=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id),opts=fbOpts(b,L);
   if(open){open.t=L.head;open.body=L.body;open.mid=L.mid;open.opts=opts;open.due=G.n.q+2;b.fbs=stage;continue}
+  if(G.inbox.some(i=>i.st==="open"&&i.k==="carry"&&i.bill===b.id)&&fbOpts(b,L).every(o=>o.id==="ok"||o.id==="talk"))continue; // who carries it is asked first, on a card that also names the chair; this card follows a quarter later
   if(b.fbs===stage)continue; // dealt with: it returns only when the bill reaches a new stage
   b.fbs=stage;
   post("chair",{key:"fb"+b.id,sub:"fb",tag:"Your bill",mid:L.mid||undefined,bill:b.id,ch:b.ch,pri:8,dl:3,t:L.head,body:L.body,

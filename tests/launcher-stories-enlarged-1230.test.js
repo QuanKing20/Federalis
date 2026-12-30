@@ -14,7 +14,7 @@ test("in a small window or on an enlarged screen the first choice of a waiting s
         MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
         for (let i = 0; i < 6; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } G.mm = [];
         const wait = () => new Promise(r => setTimeout(r, 400)); tab = "Stories"; render(); scrollTo(0, 0); await wait();
-        const c = document.querySelector(".ch67-card.decide .dec .opts button").getBoundingClientRect(), bar = [...document.querySelectorAll("button")].find(b => /Advance a quarter/.test(b.innerText)).getBoundingClientRect();
+        const c = document.querySelector(".ch67-card.decide .sty-go, .ch67-card.decide .dec .opts button").getBoundingClientRect(), bar = [...document.querySelectorAll("button")].find(b => /Advance a quarter/.test(b.innerText)).getBoundingClientRect();
         tab = "Draft"; render(); await wait();
         return { bottom: c.bottom, bar: bar.top, wide: document.documentElement.scrollWidth <= innerWidth, tops: [...document.querySelectorAll(".dfx-tray button")].map(x => Math.round(x.getBoundingClientRect().top)) };
       });
@@ -23,4 +23,38 @@ test("in a small window or on an enlarged screen the first choice of a waiting s
       await p.close();
     }
   } finally { await b.close(); game.server.close(); }
+});
+
+test("answer on your desk opens the selected story before the first office visit of the quarter", async () => {
+  const g = await require("./helpers/launcher.js").openLauncher(), b = await chromium.launch();
+  try {
+    for (const [width, height] of [[960, 600], [640, 360], [1280, 720]]) {
+      const p = await b.newPage({ viewport: { width, height } });
+      const errors = [];
+      p.on("pageerror", e => errors.push(e.message));
+      await p.goto(g.url);
+      await p.waitForFunction(() => typeof newGame === "function" && SB.ready);
+      await p.evaluate(() => {
+        MN.on=0; startFresh();
+        newGame({st:"OH",pt:"D",sd:5,ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});
+        G.intro=0;
+        for(let i=0;i<6;i++){if(G.en)enClose();G.inbox=[];tick(1)}
+        G.mm=[];tab="Stories";render();
+      });
+      await p.evaluate(() => document.fonts.ready);
+      const go=p.locator(".ch67-card.decide .sty-go");
+      const choices=await p.locator(".ch67-card.decide .opts button[onclick^=sxDo]").evaluateAll(B=>B.map(x=>x.getAttribute("onclick")));
+      assert.ok(choices.length>=2, "the story has real alternatives");
+      if(width>=960)assert.ok((await go.boundingBox()).y+(await go.boundingBox()).height<=(await p.locator(".cmd").first().boundingBox()).y);
+      await go.focus();await p.keyboard.press("Enter");
+      await p.waitForFunction(()=>document.activeElement?.matches(".dk-read .opts button"));
+      const result=await p.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();
+        return {tab,answer:e.getAttribute("onclick"),all:[...document.querySelectorAll(".dk-read .opts button[onclick^=sxDo]")].map(x=>x.getAttribute("onclick")),
+          unobscured: e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) && r.top>=0 && r.bottom<=innerHeight};
+      });
+      assert.equal(result.tab,"Office");assert.deepEqual(result.all,choices);
+      assert.ok(choices.includes(result.answer) && result.unobscured,JSON.stringify(result));assert.deepEqual(errors,[]);
+      await p.close();
+    }
+  }finally{await b.close();await g.close()}
 });
