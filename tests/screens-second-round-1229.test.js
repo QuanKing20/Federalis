@@ -121,3 +121,31 @@ test("first pages open with something to do: a checked bill, three people, the w
   await go("Stories"); assert.equal(await p.locator(".sty-first h3").textContent(), "Start with these three people"); assert.equal(await p.locator(".sty-meet button").count(), 3);
   await go("Elections"); assert.equal(await p.evaluate(() => { const h = document.querySelector(".rkv > .el-hero"); return h ? getComputedStyle(h).backdropFilter : "none"; }), "none", "the drawing behind the head is not blurred");
 });
+test("a picture is shown whole or not at all: none behind the welcome or a race under way, and no figure stands on it", { skip, timeout: 90000 }, async () => {
+  const bg = () => p.evaluate(() => getComputedStyle(document.querySelector("#main-content")).backgroundImage);
+  for (const [w, h] of [[1706, 919], [1138, 613]]) {
+    await career(); await p.setViewportSize({ width: w, height: h });
+    await go("Office"); assert.match(await bg(), /scenes\//);
+    await p.evaluate(() => { G.intro = 1; render(); }); assert.ok(await p.locator(".arrival").count()); assert.equal(await bg(), "none");
+    await p.evaluate(() => { G.intro = 0; for (let i = 0; i < 3; i++) { tick(); G.mm = []; if (G.en) enClose(); } QREP = null; tab = "Office"; render(); });
+    const f = await p.evaluate(() => { const m = document.querySelector("#main-content"), e = document.querySelector(".office-head-figs"), c = getComputedStyle(m); return e && { right: e.getBoundingClientRect().right, art: m.getBoundingClientRect().right - parseFloat(c.backgroundSize.split(",").pop()) * .6 }; });
+    assert.ok(f, "this career has a figure in the head"); assert.ok(f.right <= f.art + 12, JSON.stringify(f));
+    await p.evaluate(() => { CD.sel = "seat"; CD.ask = "seat"; cdFile("seat"); G.mm = []; tab = "Elections"; render(); }); assert.ok(await p.locator(".el-vs").count()); assert.equal(await bg(), "none");
+  }
+});
+test("the first bill fits a promise when its chances are about as good, and its drawing fits the bill", { skip, timeout: 60000 }, async () => {
+  await career(); const r = await p.evaluate(() => { const out = {}; for (const k of [[], ["edu"], ["inf"], ["hlt"]]) { G.plat = k; out[k.join() || "none"] = starterIdeas()[0]; } return out; });
+  assert.equal(r.inf.cat, "inf"); assert.equal(r.inf.promised, true); assert.equal(r.none.promised, false);
+  for (const k of ["edu", "hlt"]) assert.ok(r[k].cat === k || r[k].p - .35 > 0, k + " gives way only to a bill with clearly better chances");
+});
+test("small windows: no Economy figure is cut off, and the governor's portrait never covers the Executive heading", { skip, timeout: 120000 }, async () => {
+  for (const [w, h] of [[1138, 613], [1280, 720], [1024, 768], [960, 700], [778, 745]]) {
+    await career(); await p.setViewportSize({ width: w, height: h });
+    await p.evaluate(() => { ESUA = G; ESUB = "st"; }); await go("Economy");
+    for (const i of [0, 3]) { await p.locator(".cp-tile").nth(i).click(); await p.waitForTimeout(200);
+      const r = await p.evaluate(() => { const T = [...document.querySelectorAll(".cp-tile")]; return { n: T.length, cut: T.map(t => { const b = t.querySelector("b"), g = document.createRange(); g.selectNodeContents(b); return Math.round(g.getBoundingClientRect().right - t.getBoundingClientRect().right + 4); }).filter(x => x > 0), wrap: [...document.querySelectorAll(".ev-r em")].filter(e => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).length }; });
+      assert.equal(r.n, 4); assert.deepEqual(r.cut, [], `${w}: figures inside their cards`); assert.equal(r.wrap, 0, `${w}: chart values fit`); }
+    await go("Executive"); const f = await p.evaluate(() => { const a = document.querySelector(".xhero-face").getBoundingClientRect(); return { gap: Math.min(...[...document.querySelectorAll(".xhero h2,.xhero .xm-role")].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().left; })) - a.right }; });
+    assert.ok(f.gap >= 8, `${w}: heading clears the portrait by ${f.gap}`);
+  }
+});

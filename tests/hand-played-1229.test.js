@@ -23,7 +23,7 @@ test("a member who agreed to a vote is not pressed for by name again: the next s
 });
 test("hiring is not the bright button when the budget cannot carry another salary", () => {
   const g = game(), h = () => g.run(`(dkPowers().filter(p=>/Hire/.test(p.t||p.l||""))).map(dkPowerBtn).join("")`);
-  g.run("G.stf=0"); assert.match(h(), /class=""/); g.run("G.stf=1"); assert.match(h(), /class="s"/); assert.match(h(), /would pass the \$30k/);
+  g.run("G.stf=0"); assert.match(h(), /class="s"/, "before the first bill only that bill is bright"); g.run("G.me.laws=1"); assert.match(h(), /class=""/); g.run("G.stf=1"); assert.match(h(), /class="s"/); assert.match(h(), /would pass the \$30k/);
 });
 test("leaving the witnesses to the staff is not told as nobody chosen", () => {
   const g = game(); g.run(FILE + `;bl.hd=G.n.q+1;bl.hn=0`); const h = () => g.run("String(statusOf(bl))"); assert.match(h(), /0 of 3 witnesses/); g.run("bl.wst=1"); assert.match(h(), /staff will choose/);

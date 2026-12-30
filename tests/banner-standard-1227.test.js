@@ -69,7 +69,8 @@ test("Elections, Chamber, Drafting, Laws and People use their scene painting at 
     const bad = [];
     for (const t of ["Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(700);
-      const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment }; });
+      const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment, race: !!document.querySelector(".el-vs") }; });
+      if (t === "Elections" && r.race) { if (r.img !== "none") bad.push("a race under way starts at the top, so no strip of a picture shows behind it"); continue; }
       if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "scroll") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);
     }
     assert.deepEqual(bad, [], bad.join("; "));

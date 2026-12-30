@@ -24,13 +24,13 @@ const starterMine=f=>[...(G.bills||[]),...(G.done||[]),...(G.arch||[])].filter(b
 const starterLive=f=>(G.bills||[]).filter(b=>b&&b.sp&&b.sp.id==0&&!b.req&&b.st!="dead"&&b.st!="law"&&!!FEDQ(b.org||b.ch)===f).length;
 function starterOpen(){if(typeof G==="undefined"||!G||!G.me||G.off<0)return false;const o=introOpts();if(!o.length)return false;const f=!!FEDQ(o[0]);
  return !(G.fl>0)&&!(starterLive(f)&&starterMine(f).length<2)}
-function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],fed=!!FEDQ(ch),mine=starterMine(fed),key=[mine.length,fed,G.n.q,G.home,ch,G.me.p,G.me.id,(G.me.pos||[]).join()].join("|");if(STC&&STC.k===key)return STC.v;
+function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],fed=!!FEDQ(ch),mine=starterMine(fed),key=[mine.length,fed,G.n.q,G.home,ch,G.me.p,G.me.id,(G.me.pos||[]).join(),(G.plat||[]).join()].join("|");if(STC&&STC.k===key)return STC.v;
  const h=G.S[G.home],pri=((typeof DK!=="undefined"&&DK.find(x=>x.k==(G.me.dst&&G.me.dst.ar)))||{}).pri||[],ideo=G.me.pos?posIdeo(G.me.pos):(G.me.p=="D"?-.5:G.me.p=="R"?.5:0),side=ideo<0?-1:1,out=[];
  for(const[text,area,cat]of(fed?STARTERS_F:STARTERS).concat(mine.length?fed?STARTERS2_F:STARTERS2:[])){let r;try{r=parse(text,h,fed)}catch(e){continue}if(!r.P.length||r.bad.length)continue;
   const P=r.P;if(mine.some(b=>provNear(b.p||[],P))||mine.length&&liveTwin(ch,P))continue; // not a bill the player has already filed, nor one a colleague has moving
   const i=bi(P),b={id:G.bid,p:P,sp:{id:0,p:G.me.p},i,def:fed?0:stat(h,P)/rev(h),ver:{}},w=whip(b,ch),co=chairOutlook(P,ch,autoTitle(text));if(!co||!w.tot)continue;
-  const against=Math.abs(ideo)>.12&&Math.abs(i)>.25&&Math.sign(i)!==side,near=cat&&pri.includes(cat),sh=w.yy/w.tot;
-  out.push({text,area,cat,yy:w.yy,tot:w.tot,i,p:co.p,c:co.c||null,near:!!near,against,score:1.2*co.p+sh+(near?.25:0)-(against?.5:0)})}
+  const against=Math.abs(ideo)>.12&&Math.abs(i)>.25&&Math.sign(i)!==side,near=cat&&pri.includes(cat),promised=!!cat&&(G.plat||[]).includes(cat),sh=w.yy/w.tot;
+  out.push({text,area,cat,yy:w.yy,tot:w.tot,i,p:co.p,c:co.c||null,near:!!near,promised,against,score:1.2*co.p+sh+(near?.25:0)+(promised?.25:0)/* an issue the player promised to act on, when its chances are about as good */-(against?.5:0)})}
  out.sort((a,b)=>b.score-a.score||(a.text<b.text?-1:1));const pick=[],used=new Set();
  for(const x of out){if(pick.length>=3)break;if(used.has(x.area))continue;used.add(x.area);pick.push(x)}
  STC={k:key,v:pick};return pick}

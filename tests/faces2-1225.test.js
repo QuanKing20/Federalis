@@ -28,7 +28,7 @@ test("the value map colours every state from the model's own number and reading 
   const run = game(5, 6);
   const before = run("JSON.stringify(G)").length;
   const out = JSON.parse(run(`JSON.stringify({u:cpValMapH(k=>G.S[k].u,v=>v.toFixed(1)+"%","u","Unemployment rate by state.").length,e:cpValMapH(k=>G.S[k].en&&G.S[k].en.p,v=>v.toFixed(1),"e","Price.").length,
-    lo:(()=>{const h=cpValMapH(k=>G.S[k].u,v=>v.toFixed(1)+"%","u","cap");const f=h.match(/fill="rgb\\([^)]*\\)"/g)||[];return new Set(f).size})(),
+    lo:(()=>{const h=cpValMapH(k=>G.S[k].u,v=>v.toFixed(1)+"%","u","cap");const f=h.match(/fill="(?!#223140)[^"]*"/g)||[];return new Set(f).size})(),
     econ:cpEconH().includes("cp-valmap"),energy:cpEnergyH().includes("cp-valmap"),bad:cpValMapH(k=>NaN,v=>v,"x","y")})`));
   assert.ok(out.u > 1000 && out.e > 1000);
   assert.ok(out.lo > 10, "states differ in colour because their numbers differ");

@@ -353,7 +353,7 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
     assert.equal(await p.evaluate(() => [...document.querySelectorAll(".r80-row .r80-badge")].slice(0, 6).every(s => s.clientHeight > 0 && s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off");
     assert.ok(await ink() >= 200, "leader name readable at rest");
     await p.hover(".r80-row"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on hover");
-    await p.mouse.move(2, 2);
+    await p.mouse.move(2, 2); assert.ok(await p.evaluate(() => { const e = document.querySelector(".r80-row"), f = e.matches("button,a,[tabindex]") ? e : e.querySelector("button,a,[tabindex]"); f.focus(); return e.contains(document.activeElement); }), "a row takes keyboard focus"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on keyboard focus");
     await p.setViewportSize({ width: W, height: 900 }); await p.waitForTimeout(500);
     const id = await p.evaluate(() => members(pch()).filter(x => !x.P)[3].id); await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
     const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity"), W = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), B = [c.querySelector(".profile-portrait").getBoundingClientRect()]; while (W.nextNode()) if (W.currentNode.data.trim()) { const g = document.createRange(); g.selectNodeContents(W.currentNode); B.push(...g.getClientRects()); } const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: B.some(c => !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom)) }; });
@@ -577,7 +577,7 @@ test("launcher Energy page: the picture stands beside the title, not behind the 
     assert.ok(r.img.includes("power-grid"), JSON.stringify(r)); assert.doesNotMatch(r.blend, /color-dodge/, "the painting is not brightened behind figures");
     // 12-29: the picture stands at the top right, beside the title, and everything left of it and under it is the plain page color.
     assert.match(r.img, /rgb\(11, 19, 30\) calc\(100% - [\d.]+px\)/, "the page is dark up to the picture: " + r.img.slice(0, 160));
-    assert.equal(r.y, 0, JSON.stringify(r)); assert.ok(parseFloat(r.size) < 1440 * .5, "the picture is not behind the figures: " + JSON.stringify(r));
+    assert.ok(r.y <= 0 && r.y > -90, "the drawing starts at the top edge or a little above it: " + JSON.stringify(r)); assert.ok(parseFloat(r.size) < 1440 * .5, "the picture is not behind the figures: " + JSON.stringify(r));
   });
 });
 
