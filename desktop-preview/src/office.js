@@ -867,7 +867,7 @@ function pledgesDue(){
   const xl=exLv();
   const qualifies=b=>(b.sp.id==0&&!b.req||b.req&&xl&&b.lvl==xl)&&(b.qn||0)>=d.q-1&&(b.hist||[]).some(e=>
    ["markup","passage","law"].includes(e.ev)&&pledgeEventInWindow(d,e)&&
-   !(e.ev==="markup"&&/ refused to hold a markup\.$/.test(e.t||""))&&
+   !(e.ev==="markup"&&/ (?:refused to hold a markup|put the markup off to next quarter)\.$/.test(e.t||""))&&
    (e.ev==="law"&&Array.isArray(b.fin)?b.fin:b.p||[]).some(p=>pledgeIssue(d.iss,p)));
   const hit=G.bills.some(qualifies)||G.done.some(qualifies)||plActed(d);
   const c=G.con.find(x=>x.id==d.cid);if(hit){closeDeal(d,true);if(c){c.mood+=1.5;delete c.let;delete c.lt}}else if(G.n.q>=d.due){closeDeal(d,false,xl&&!d.law?"no order, budget increase or request on the issue came in time":"no bill on the issue reached markup in time");if(c){c.mood-=2;c.let=1;delete c.lt}}}
