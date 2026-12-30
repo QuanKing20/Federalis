@@ -297,16 +297,16 @@ const LGX = (() => {
         <p class="lgx-comp-leg"><span>D ${d} · R ${r}${o ? " · other " + o : ""}</span><span>${mem.length} members</span></p>
         <div class="lgx-chair">${chairFace}<span>Chair ${chairName}${chairMeta}</span></div>
         ${you ? `<span class="lgx-badge ok">${youChair ? "You chair this committee" : "You sit on this committee"}</span>` : ""}
-        ${mem.length && mem.length <= 40 ? `<details class="lgx-member-list"><summary>Members (${mem.length})</summary><p>${mem.map(m => E(m.nm) + " (" + E(m.p) + ")").join(" · ")}</p></details>` : ""}
+        ${mem.length ? `<details class="lgx-member-list"><summary>Members (${mem.length})</summary><p>${mem.map(m => E(m.nm + " (" + m.p + ")").replace(/ /g, "&nbsp;")).join(", ")}</p></details>` : ""}
       </article>`;
     }).join("");
-    const big = list.some(c => (c.mem || []).length > 40);
+    const big = isFedCh(st.ch);
     const req = st.mine ? `<div class="lgx-seat-req"><label class="lgx-pick"><span>The committee you want</span><select aria-label="Committee seat preference 1" onchange="setPcm(0,this.value)"><option value=""${(G.pcm || [])[0] ? "" : " selected"}>Choose a committee</option>${COMS.map(c => `<option value="${c[0]}"${(G.pcm || [])[0] === c[0] ? " selected" : ""}>${E(cmName(c[0], st.ch))}</option>`).join("")}</select></label><label class="lgx-pick"><span>Second choice</span><select aria-label="Committee seat preference 2" onchange="setPcm(1,this.value)"><option value=""${(G.pcm || [])[1] ? "" : " selected"}>No second choice</option>${COMS.map(c => `<option value="${c[0]}"${(G.pcm || [])[1] === c[0] ? " selected" : ""}>${E(cmName(c[0], st.ch))}</option>`).join("")}</select></label></div>` : "";
     const myLine = st.mine ? `<p class="lgx-sub">${myCs.length ? `Your committees: ${myCs.map(c => E(c.nm) + (c.chair === 0 ? " (chair)" : "")).join(", ")}.` : "You hold no committee seat yet. Requests below are weighed with seniority and party quotas."}</p>` : "";
     return `<section class="lgx-panel lgx-committees" aria-label="Committees">
       <header class="lgx-panel-head"><div><h2>Committees of the ${E(CHN[st.ch])}</h2>${myLine}</div></header>
       <div class="lgx-comm-grid">${cards || `<p class="lgx-note">No committees are organized in this chamber.</p>`}</div>
-      ${big ? `<p class="lgx-note">The game groups the work of Congress into six large committees. Click a seat above to read about any member.</p>` : ""}
+      ${big ? `<p class="lgx-note">The game shows six of the committees here, each as large as the real one. The other members sit on committees it does not show.</p>` : ""}
       ${req}
     </section>`;
   }

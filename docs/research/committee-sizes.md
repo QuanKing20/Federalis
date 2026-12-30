@@ -39,6 +39,7 @@ The larger party holds its share of the chamber and always at least one seat mor
 - In the 119th House the majority holds more than its share on some committees (Ways and Means 58% with 51% of the House). The game keeps the plain share; the figures above are sizes only.
 - Congress keeps its 119th sizes in later years; real sizes change a little with each Congress.
 - The game has six committees, so in Congress and in large state houses many members are on none of them. They sit on committees the game does not show. The player always has a seat.
+- Whoever leads a committee stays on it when committees are formed again, so a smaller committee does not unseat its chair.
 - A running career changes to the new sizes the next time its committees are formed.
 
 ## Measured

@@ -18,3 +18,7 @@ test("the majority always has more than half of a committee, and the player alwa
    if(g.run("pch()")===c){assert.ok(L.some(x=>x.me),`${st}: the player sits somewhere`);
     g.run("setPcm(0,'hou')");assert.ok(all(g,c).find(x=>x.id==="hou").me,"a request is granted")}}}
  const g=newGame("OH","D",5);assert.equal(g.run("cmMaj(20,.505)"),11)});
+test("forming committees again keeps every chair, and every committee can be read by name",()=>{
+ const g=newGame("PA","R",5);g.run("for(let i=0;i<5;i++)tick()");
+ const c=()=>g.run("JSON.stringify(CHALL.map(c=>G.cm[c].map(C=>[C.chair,C.rank])))"),a=c();g.run("CHALL.forEach(organize)");assert.equal(c(),a);
+ const h=g.run("LGX.render('A')"),m=/Members \((\d+)\)/g;assert.ok([...h.matchAll(m)].length>=6,"a member list on every committee")});

@@ -110,7 +110,7 @@ function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[
  /* new games only (G.lsn): a new chair doesn't share a surname with a floor leader or another chair of the chamber, which reads as a bug; whoever holds a chair keeps it */
  const sit=new Set((G.cm[ch]||[]).flatMap(C=>[C.chair,C.rank])),fam=new Set(G.lsn?M.filter(m=>m.id==ldr||m.id==G.ld[ch].min||sit.has(m.id)).map(surOf):[]);const aff0=(m,id,ci)=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)-2.5*(m.bot||0),
   mine=M.find(m=>m.P),own=mine&&!pc.length?COMS.map(([id],ci)=>[id,aff0(mine,id,ci)]).sort((a,b)=>b[1]-a[1])[0][0]:""; /* a player who asked for nothing still gets the committee that suits them best: every member serves somewhere */
- G.cm[ch]=COMS.map(([id,nm],ci)=>{const size=cmSize(ch,id,M.length),mq=cmMaj(size,ms),aff=m=>aff0(m,id,ci)+(m.P&&(pc.includes(id)||own===id)?20:0),
+ G.cm[ch]=COMS.map(([id,nm],ci)=>{const size=cmSize(ch,id,M.length),mq=cmMaj(size,ms),now=(G.cm[ch]||[]).find(C=>C.id===id),lead=now?[now.chair,now.rank]:[],aff=m=>aff0(m,id,ci)+(m.P&&(pc.includes(id)||own===id)?20:lead.includes(m.id)?10:0), /* whoever leads the committee stays on it */
    top=(p,n)=>M.filter(m=>m.p==p).sort((a,b)=>aff(b)-aff(a)||a.id-b.id).slice(0,n);
   const a=top(maj,mq),b=top(mn,size-mq),sen=(l,u,p)=>{const s=l.slice().sort((x,y)=>y.yrs+.5*y.amb-x.yrs-.5*x.amb||x.id-y.id);return s.find(m=>!u.has(m.id)&&(!G.lsn||m.P||sit.has(m.id)||!fam.has(surOf(m))))||(G.lsn?swapIn(l,top(p,M.length).find(m=>!m.P&&!l.includes(m)&&!u.has(m.id)&&!fam.has(surOf(m)))):0)||s.find(m=>!u.has(m.id))||s[0]};
   const ch0=sen(a,used.c,maj);if(ch0){used.c.add(ch0.id);fam.add(surOf(ch0))}const rk=sen(b,used.r,mn);if(rk){used.r.add(rk.id);fam.add(surOf(rk))}
