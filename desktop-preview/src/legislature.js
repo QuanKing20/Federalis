@@ -169,7 +169,7 @@ const LGX = (() => {
   }
 
   function legend(st, mode, b) {
-    if (b) return `<i class="lgx-sw ok"></i>Likely yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely nay`;
+    if (b) return `<i class="lgx-sw ok"></i>Likely Yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely Nay`;
     if (mode === "trust") return `<i class="lgx-sw ok"></i>Trusts you <i class="lgx-sw un"></i>Neutral <i class="lgx-sw no"></i>Distrusts you`;
     return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>`;
   }
@@ -219,8 +219,8 @@ const LGX = (() => {
   function swingRow(b, st) {
     if (b.st !== "calendar") return "";
     const x = bv(b, b.ver[st.ch] || b.p), seen = m => { try { return pfOn() && !!pfPick(m); } catch (e) { return false; } };
-    const L = members(st.ch).filter(m => !m.P).map(m => [m, Math.abs(V(m, x))]).filter(z => z[1] <= .12).sort((p, q) => seen(q[0]) - seen(p[0]) || p[1] - q[1] || p[0].id - q[0].id).slice(0, 3);
-    return L.length ? `<div class="lgx-swing"><b>Undecided</b>${L.map(([m]) => `<button type="button" onclick="openPro(${m.id})" aria-label="Meet ${E(m.nm)}, undecided on ${E(b.t)}">${portrait(m, 48)}<span>${E(m.nm)}<small>${m.aff === "I" ? "Independent" : m.p === "D" ? "Democrat" : "Republican"} · Meet</small></span></button>`).join("")}</div>` : "";
+    const all = members(st.ch).filter(m => !m.P).map(m => [m, Math.abs(V(m, x))]).filter(z => z[1] <= .12), more = all.length - 3, L = all.sort((p, q) => seen(q[0]) - seen(p[0]) || p[1] - q[1] || p[0].id - q[0].id).slice(0, 3);
+    return L.length ? `<div class="lgx-swing"><b>Undecided</b>${L.map(([m]) => `<button type="button" onclick="openPro(${m.id})" aria-label="Meet ${E(m.nm)}, undecided on ${E(b.t)}">${portrait(m, 48)}<span>${E(m.nm)}<small>${m.aff === "I" ? "Independent" : m.p === "D" ? "Democrat" : "Republican"} · Meet</small></span></button>`).join("")}${more > 0 ? `<span>and ${more} more</span>` : ""}</div>` : "";
   }
   function seatingPanel(st, mode, b) {
     return `<section class="lgx-panel lgx-seating" aria-labelledby="lgx-seating-title">

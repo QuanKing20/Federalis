@@ -443,19 +443,29 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .cpr-poster,& .cpr-poster *{text-decoration:none!important}
 }
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
-  & .ch67-reg-head{grid-template-columns:62px minmax(0,2fr) 64px 62px minmax(118px,1.1fr)!important}
-  & .ch67-reg-head>:first-child{grid-column:1/3}
-  & .ch67-row{grid-template-columns:50px minmax(0,2fr) 64px 62px minmax(118px,1.1fr)!important;gap:12px!important;align-items:center!important;padding:9px 12px!important}
-  & .ch67-row .ch67-t{font:600 17px/1.25 "Republic Serif",Georgia,serif!important;color:#fbf3e0!important}
-  & .ch67-row .ch67-gist{font:400 14px/1.35 var(--sans)!important}
-  & .ch67-art{display:block;width:50px;height:50px;border:2px solid #efe6d3;box-sizing:border-box;overflow:hidden;line-height:0}
+  & .ch67-la-body{grid-template-columns:minmax(0,1fr)!important}
+  & .ch67-reg-head{display:none!important}
+  & .ch67-row{display:grid!important;grid-template-columns:84px minmax(0,1fr) 84px 76px minmax(150px,auto) 64px!important;gap:20px!important;align-items:center!important;padding:12px 18px 12px 12px!important}
+  & .ch67-row::after{content:"Read \203A";justify-self:end;font:600 15px/1 var(--sans);color:#ecc77c}
+  & .ch67-row.on::after{content:"Close"}
+  & .ch67-row .ch67-t{font:500 22px/1.2 "Republic Serif",Georgia,serif!important;color:#fbf3e0!important}
+  & .ch67-row .ch67-t small{font-size:15px!important}
+  & .ch67-row .ch67-gist{margin-top:4px;font:400 16px/1.4 var(--sans)!important;color:#dfe5ea!important}
+  & .ch67-row>span:not(.ch67-t){font:400 15.5px/1.3 var(--sans)!important;color:#dfe5ea!important}
+  & .ch67-art{display:block;width:84px;height:84px;border:4px solid #efe6d3;box-sizing:border-box;overflow:hidden;line-height:0}
   & .ch67-art svg{width:100%!important;height:100%!important;display:block}
 }
-@media(max-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
-  & .ch67-reg-head{grid-template-columns:minmax(0,2fr) 64px 62px minmax(100px,1.1fr)!important}
-  & .ch67-reg-head>:first-child{grid-column:auto}
-  & .ch67-row{grid-template-columns:minmax(0,2fr) 64px 62px minmax(100px,1.1fr)!important;gap:8px!important}
-  & .ch67-art{display:none}
+@media(max-width:1300px),(max-height:760px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .ch67-row{grid-template-columns:56px minmax(0,1fr) 62px 56px minmax(96px,auto) 48px!important;gap:12px!important;padding:8px 12px 8px 8px!important}
+  & .ch67-art{width:56px;height:56px;border-width:3px}
+  & .ch67-row .ch67-t{font-size:17.5px!important}
+  & .ch67-row .ch67-gist{font-size:14px!important}
+  & .ch67-row>span:not(.ch67-t){font-size:13.5px!important}
+}}
+@media(max-width:860px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .ch67-row{grid-template-columns:56px minmax(0,1fr) minmax(90px,auto)!important}
+  & .ch67-row>span:nth-of-type(2),& .ch67-row>span:nth-of-type(3){display:none!important}
+  & .ch67-row::after{display:none}
 }}
 /* The first day at the desk: the first bill on paper, as every later letter. */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .dk-first{
@@ -472,3 +482,45 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .dk-rest button b{color:#1d2530!important}
   & .dk-rest button small{color:#4d4938!important}
 }
+/* Fourth look. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .bst:is(.bst,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-c{max-width:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .bst-story .opts>.chx :is(.chx-w0,li,.chx-aim){font-size:15.5px!important;line-height:1.42!important}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .cpf-face{display:block!important;padding:0!important;text-align:left}
+  & .cpf-face>.cpr-plate{aspect-ratio:auto!important;box-sizing:border-box!important}
+  & .cpf-face,& .cpf-face *{text-decoration:none!important}
+  & .cpf-ic{display:none}
+}
+@media(min-width:1301px) and (min-height:761px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .cpf-road li{padding-top:66px!important}
+  & .cpf-road li::before{top:24px!important}
+  & .cpf-road li:last-child::before{display:none!important}
+  & .cpf-road li::after{display:none!important}
+  & .cpf-ic{display:grid;place-items:center;position:absolute;left:0;top:0;width:50px;height:50px;border-radius:50%;box-sizing:border-box;border:3px solid #5f7488;background:#0f1a25;color:#c9d2db;z-index:1}
+  & li.done .cpf-ic{background:#ecc77c;border-color:#ecc77c;color:#1d2530}
+  & li.now .cpf-ic{border-color:#ecc77c;color:#ecc77c;box-shadow:0 0 0 5px #ecc77c44}
+  & .cp-record:has(>.cpr-poster) .cpr-plot{--ph:120px!important}
+}}
+@media(min-width:1400px) and (min-height:800px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .dk-hero{
+  & .dk-face{display:none!important}
+  &>.dk-id-t{grid-column:1/3!important}
+  & .office-head-figs dt:is(dt,#_){max-width:none!important;white-space:nowrap!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important}
+  & h2{font-size:26px!important}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .lgx-seating svg.hemi{max-height:calc(100vh - 500px)!important}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .lgx-swing>span{font:400 15px/1.3 var(--sans);color:#dfe5ea}
+@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .office-head-figs dt:is(dt,#_)::first-letter{text-transform:uppercase}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .vs-verdict{margin-bottom:20px!important}
+  & .vs-three .vs-rest{justify-content:flex-end!important}
+  & .vs-three .vs-rest em{padding:0 10px 0 0!important}
+}
+@media(max-width:1300px),(max-height:760px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .lgx-swing{flex-wrap:nowrap}
+  & .lgx-swing button:nth-of-type(n+3),& .lgx-swing>span{display:none!important}
+}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .lgx-count p{white-space:normal!important;overflow:visible!important}
