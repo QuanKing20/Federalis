@@ -147,6 +147,8 @@
       list.append(box); };
     sect("Need your answer", g.decide); sect("Open to you", g.read.filter(s => sxStatus(s).a || pet0(s))); sect("Going on now", [...g.wait, ...g.read.filter(s => !sxStatus(s).a && !pet0(s))]); sect("Elsewhere", g.els); sect("Recently closed", g.closed, 1);
     if (all.length < 2) list.hidden = true; // nothing else to choose
+    // the other stories stand below the open one, so the top of the page says so and leads there
+    { const more = all.filter(s => s !== sel && s.open).length; if (more && sel) { const b = el("button", "lnk sty-below", `${more} more ${more === 1 ? "story" : "stories"} below`); b.type = "button"; b.addEventListener("click", () => { list.scrollIntoView({ block: "start" }); const r = list.querySelector(".sty-row:not(.on)"); if (r) r.focus({ preventScroll: true }); }); (ws.querySelector(".ch67-bar>*") || ws.querySelector(".ch67-bar")).append(b); } }
     if (all.length <= 3 && list.children.length === 1) ws.classList.add("sty-few"); // two or three stories stand in a row above the page, so no empty column is left beside a long story
     if (!all.length) list.append(el("p", "m", "No story has opened yet."));
     const agenda = el("section", "sty-pane"); agenda.setAttribute("aria-label", "The story");

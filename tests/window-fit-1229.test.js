@@ -6,21 +6,25 @@ const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not
 const { openLauncher } = require("./helpers/launcher");
 const game = (p, start) => p.evaluate(start => { newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start }); G.intro = 0; MN.on = 0; G.mm = []; QREP = null; }, start);
 const show = async (p, t) => { await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(800); };
-test("People at 778x745 shows four names or more, the filters open on request, and no text is cut", async () => {
+test("People at 778x745 opens on one person with an answer in view, and the list shows four names or more when it is reached, the filters open on request, and no text is cut", async () => {
   const g = await openLauncher(), b = await chromium.launch();
   try {
     const p = await (await b.newContext({ viewport: { width: 778, height: 745 } })).newPage(); await p.goto(g.url); await p.waitForTimeout(1200); await game(p, "office"); await show(p, "People");
     const look = () => p.evaluate(() => { const bar = document.querySelector(".qbar,.command-bar,.statusbar,#next"), end = innerHeight - 50, R = [...document.querySelectorAll(".r80-row")].filter(r => r.getBoundingClientRect().bottom <= end); return { rows: R.length, cut: R.filter(r => { const e = r.querySelector(".r80-gnd"); return e && e.scrollWidth > e.clientWidth + 1; }).length, filters: !!document.querySelector(".people-filters").offsetHeight }; });
+    assert.ok(await p.evaluate(() => [...document.querySelectorAll(".bst .bst-c button")].filter(e => e.getBoundingClientRect().bottom <= document.querySelector("#bar").getBoundingClientRect().top).length >= 1), "an answer about the first person is in view");
+    await p.evaluate(() => document.querySelector(".r80-flt").closest(".r80-bar").scrollIntoView({ block: "start" })); await p.waitForTimeout(300);
     const a = await look(); assert.ok(a.rows >= 4, "names in view: " + a.rows); assert.equal(a.cut, 0); assert.equal(a.filters, false);
     await p.locator(".r80-flt").click(); await p.waitForTimeout(200); assert.equal((await look()).filters, true, "the filters are one click away");
   } finally { await b.close(); await g.close(); }
 });
-test("Stories at 778x745: a citizen's second story and the first choices are in view together", async () => {
+test("Stories at 778x745: the first choices are in view, and one press leads from the top to a citizen's second story", async () => {
   const g = await openLauncher(), b = await chromium.launch();
   try {
     const p = await (await b.newContext({ viewport: { width: 778, height: 745 } })).newPage(); await p.goto(g.url); await p.waitForTimeout(1200); await game(p, "citizen"); await show(p, "Stories");
     const r = await p.evaluate(() => { const end = innerHeight - 50, y = e => Math.round(e.getBoundingClientRect().bottom); return { rows: [...document.querySelectorAll(".sty-row")].map(y), title: y(document.querySelector(".ox-fit>.chx .chx-t,.ox-fit>.chx button")), top: Math.round(document.querySelector(".ox-fit>.chx").getBoundingClientRect().top), end }; });
-    assert.ok(r.rows.length >= 2, "two stories wait"); assert.ok(r.rows.every(v => v < r.end), JSON.stringify(r)); assert.ok(r.top + 60 < r.end, "the first choices have begun: " + JSON.stringify(r));
+    assert.ok(r.rows.length >= 2, "two stories wait"); assert.ok(r.top + 60 < r.end, "the first choices have begun: " + JSON.stringify(r));
+    const link = p.locator(".sty-below"); assert.equal(await link.textContent(), "1 more story below"); assert.ok(await link.evaluate(e => e.getBoundingClientRect().bottom < 260), "said at the top"); await link.click(); await p.waitForTimeout(400);
+    assert.ok(await p.evaluate(() => { const q = document.querySelectorAll(".sty-row")[1].getBoundingClientRect(); return q.top > 0 && q.bottom <= document.querySelector("#bar").getBoundingClientRect().top; }), "the second story is in view");
     await p.locator(".sty-row").nth(1).click(); await p.waitForTimeout(600);
     assert.equal(await p.evaluate(() => document.querySelectorAll(".sty-row")[1].classList.contains("on")), true, "the second story opens");
   } finally { await b.close(); await g.close(); }
