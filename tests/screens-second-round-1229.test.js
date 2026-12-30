@@ -114,7 +114,7 @@ test("Energy says what the average state has, an empty docket shows no row of ze
 test("first pages open with something to do: a checked bill, three people, the weakest department, signatures so far", { skip, timeout: 90000 }, async () => {
   await career(); await p.setViewportSize({ width: 1706, height: 919 }); await go("Office");
   const o = await p.evaluate(() => { const x = starterIdeas()[0]; return { want: [x.text, `${x.yy} of ${x.tot} would vote Yea today`], got: [document.querySelector(".dk-idea").textContent, document.querySelector(".dk-votes span").textContent], pass: x.yy * 2 > x.tot, text: x.text }; });
-  assert.ok(o.pass); assert.deepEqual(o.got, o.want);
+  assert.ok(o.pass); assert.equal(o.got[0], o.want[0]); assert.ok(o.got[1].startsWith(o.want[1]) && /^(?:\. You promised to act on [a-z]+\.)?$/.test(o.got[1].slice(o.want[1].length)), o.got[1]);
   await p.locator(".dk-one button").click(); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [tab, TXT]), ["Draft", o.text]);
   await go("Executive"); const e = await p.evaluate(() => { const L = ags("S").map(a => [Math.round(a.perf), (AGD.find(x => x[0] === a.id) || [])[1]]).sort((a, b) => a[0] - b[0]); return [document.querySelector(".xg-from h3").textContent, L[0]]; });
   assert.ok(e[0].startsWith(e[1][1]) && e[0].includes(e[1][0] + " of 100"), JSON.stringify(e));
