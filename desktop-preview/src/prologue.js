@@ -58,7 +58,7 @@ const prHolds=(pw,n,L)=>{const of=`about <b>${n} of ${SIZES[NG.st][0]}</b>`;retu
 const prSplit=L=>{const ln=+(RAW.split(",").map(a=>a.split(":")).find(a=>a[0]===NG.st)||[])[2];return L&&NG.st!=="NE"&&L[1]>L[2]&&Math.abs(ln)>=1&&(ln>0?"D":"R")!==L[0]?prChip(`The state votes ${ln>0?"Democratic":"Republican"} for president`):""};
 function prEffects(i){
  if(i===0)return["Your look",["Only your picture. It never changes a vote.","It ages with you for the whole career."].map(t=>prChip(t))];
- if(i===1)return["When you may run",[["State House",...ngSeatAges()],["U.S. House",MINAGE.ush],["U.S. Senate",MINAGE.uss],["President",MINAGE.pres]].map(([n,a,z])=>prChip(z>a&&NG.age<z?`${n} <b>at ${a} to ${z}, by state</b>`:`${n} <b>${prAt(a)}</b>`))];
+ if(i===1)return["When you may run",[[loHouse(NG.st),...ngSeatAges()],["U.S. House",MINAGE.ush],["U.S. Senate",MINAGE.uss],["President",MINAGE.pres]].map(([n,a,z])=>prChip(z>a&&NG.age<z?`${n} <b>at ${a} to ${z}, by state</b>`:`${n} <b>${prAt(a)}</b>`))];
  if(i===2&&!ngPicked())return["What your party changes",["Who you sit with","Who opposes you","The color of your poster"].map(t=>prChip(t))];
  if(i===2){const pp=effP(),sg=pp==="D"?-1:1,brk=NG.pa==="I"?[]:POL.map((a,k)=>[a[1],NG.pos[k]*sg]).filter(x=>x[1]<=-1.5).map(x=>x[0].toLowerCase());
   return["What your beliefs change",[prChip(wzJoin(pp,ixOf(NG.pos))),...prGw(brk.length?0:3,grpOf(NG.pos)),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(pzPol(brk.slice(0,2).join(", ")))}</b>${brk.length>2?` and ${brk.length-2} more`:""}`):""]]}

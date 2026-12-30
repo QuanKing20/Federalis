@@ -49,3 +49,22 @@ test("Stories: the first answers show at 1280x720, boxes are no taller than thei
     }
   } finally { await b.close(); game.server.close(); }
 });
+
+test("People: a role stays inside its pill for both chambers of Congress, whose committees carry long real names", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30907, desktop: true }); await game.listen();
+  const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    for (const [w, h] of [[1138, 613], [1280, 720], [778, 745], [1440, 900]]) {
+      const p = await open(b, game, "office", 0, w, h);
+      for (const ch of ["USS", "USH"]) {
+        await p.evaluate(ch => { const me = G.leg.find(m => m.P); if (me) G.leg.splice(G.leg.indexOf(me), 1); const m = G.leg.P || G.me; for (const c of ["USS", "USH"]) { const i = members(c).findIndex(x => x.P); if (i >= 0) members(c).splice(i, 1); } if (me) members(ch)[1] = me; G.off = ch === "USS" ? 3 : 4; tab = "People"; render(); }, ch); await wait(400);
+        await p.evaluate(ch => { const t = [...document.querySelectorAll(".people-tabs button")].find(b => b.textContent.includes(CHN[ch])); if (t) t.click(); }, ch); await wait(300);
+        const r = await p.evaluate(() => { const B = [...document.querySelectorAll(".r80-list .r80-badge")].filter(e => e.getClientRects().length); return { band: document.querySelector(".people-band").textContent.slice(0, 20), t: B.map(e => e.textContent), out: B.filter(e => e.scrollWidth > e.clientWidth + 1 || e.closest(".r80-role").scrollWidth > e.closest(".r80-role").clientWidth + 1).map(e => e.textContent + " " + (e.scrollWidth - e.clientWidth)), tips: B.map(e => e.title) }; });
+        assert.ok(r.t.filter(x => /^Chair, /.test(x)).length >= 4, `${ch} at ${w}: chairs are listed ` + JSON.stringify(r)); assert.deepEqual(r.out, [], `${ch} at ${w}x${h}`);
+        assert.doesNotMatch(await p.evaluate(() => document.querySelector(".people-band").innerText), /Chair, Ways(?!.and)/, "a name is never cut to nonsense");
+        assert.ok(r.tips.some(x => /, and |  ?and /.test(x)), "the full name is in the tip: " + r.tips);
+      }
+      if (process.env.SHOT) await p.evaluate(() => document.querySelector(".r80-list").scrollIntoView()), await p.screenshot({ path: `${process.env.SHOT}-${w}.png` }); assert.deepEqual(p.errs, []); await p.close();
+    }
+  } finally { await b.close(); game.server.close(); }
+});

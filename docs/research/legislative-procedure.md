@@ -142,3 +142,17 @@ A player who becomes the leader gives up a chair and is told so. **Simplificatio
 Source opened 2026-12-29: Roll Call, July 31, 2013, https://rollcall.com/2013/07/31/needing-votes-house-gop-pulls-3-suspension-bills/ : House leaders took three bills off the floor schedule because they could not muster the votes.
 Before: a leader who had set a date for the player's bill dropped it a quarter later whenever the sponsor had not pressed it, however strong the count (found by hand: 25 Yea to 12 Nay, 20 needed, pulled).
 Now: a date holds while the firm Yeas reach the number needed (`datedSafe`, congress.js). A vote that looks short, with nobody pressing, is still pulled, and the card says so. An undated bill still needs its sponsor to press for a date.
+
+## Committees of Congress carry their real names (added 2026-12-29)
+Before: both chambers of Congress had "Finance & Revenue", "Labor & Human Services", "Infrastructure" and so on, which do not exist there.
+Sources opened 2026-12-29: current names, https://www.house.gov/committees and https://www.senate.gov/committees/index.htm. What each handles: House Rule X, https://www.govinfo.gov/content/pkg/HMAN-118/html/HMAN-118-houserules.htm (Ways and Means: revenue; Education and Workforce: wages and hours; Energy and Commerce: public health; Financial Services: public and private housing), and Senate Rule XXV, https://www.govinfo.gov/content/pkg/SMAN-116/html/SMAN-116-pg25.htm (Finance: revenue; Health, Education, Labor, and Pensions: wages and hours, occupational safety, public health; Agriculture, Nutrition, and Forestry: food stamps; Environment and Public Works: highways; Banking, Housing, and Urban Affairs: public and private housing).
+Deliberate simplifications:
+- Six committees stand for the full lists, because the game writes six kinds of bills.
+- School bills go to Appropriations in both chambers: in the game they are spending bills, and federal school money is decided there.
+- Welfare bills go to Education and Workforce in the House and Agriculture, Nutrition, and Forestry in the Senate; in life they are split among several committees. Medicare and Medicaid are also Finance's in the Senate.
+- State houses keep plain names, since every state names its own.
+
+## Names of the lower house (opened 2026-12-29)
+Wikipedia, "State legislature (United States)", https://en.wikipedia.org/wiki/State_legislature_(United_States): five states have an Assembly (CA, NV, NY, WI; New Jersey's is the General Assembly), three a House of Delegates (MD, VA, WV), Nebraska one chamber, the Legislature, whose members are senators. Every other state has a House of Representatives, "State House" for short in the game. Code: `LOWHOUSE`, `loHouse`, `loMember` (data.js); test `tests/chamber-names.test.js`.
+- Members are Delegates in MD, VA and WV (https://cnsmaryland.org/1997/03/12/what-do-you-call-a-lawmaker-delegate-or-assemblymanwoman, search only) and Assembly Members in CA, NV, NY and NJ. New York, New Jersey and Nevada often say Assemblyman or Assemblywoman; the game uses the neutral form everywhere. Wisconsin's members use State Representative.
+- News and history written before this change keep the old name.

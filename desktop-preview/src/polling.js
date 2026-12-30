@@ -29,7 +29,7 @@ function pwScopeOf(k,C=null){
  const seat=C&&C.seat;
  if(seat&&!seat.P&&seat!==G.me){
   const state=sn(seat.st||C.st||G.home);
-  if(k==="seat"){const i=G.leg.findIndex(m=>m===seat||m.id===seat.id);if(i>=0)return state+" State House seat "+(i+1);return state+" State House seat (unmapped)";}
+  if(k==="seat"){const i=G.leg.findIndex(m=>m===seat||m.id===seat.id);if(i>=0)return state+" "+loHouse(G.home)+" seat "+(i+1);return state+" "+loHouse(G.home)+" seat (unmapped)";}
   if(k==="ss"||k==="ush"){const label=k==="ss"?" State Senate district":" U.S. House district";return state+label+(Number.isInteger(seat.dist)&&seat.dist>0?" "+seat.dist:" (unmapped)");}
  }
  return G.me.dst&&G.me.dst.nm?G.me.dst.nm:sn(G.home);

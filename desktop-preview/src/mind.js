@@ -2,7 +2,7 @@
 // Every NPC option gets a utility made of NAMED terms (like the vote model V()), so a decision can be shown to the player and tested. Nothing here uses rnd():
 // ties and chance come from hn(id, quarter). Reading functions (mdGoals, mdUtil, mdWhy) are pure; only mdPlanTick writes (m.pl), and only from the tick.
 // Rungs: SH "seat", SS "ss", USH "ush", USS "uss", governor "gov", President "pres". Eligibility (age, term limits, filing) is law and is never overridden here.
-const MDV={seat:1,ss:2,ush:3.2,uss:4.5,gov:4.2,pres:6.5},MDN={seat:"the state House",ss:"the state Senate",ush:"the U.S. House",uss:"the U.S. Senate",gov:"the governor’s office",pres:"the presidency"},
+const MDV={seat:1,ss:2,ush:3.2,uss:4.5,gov:4.2,pres:6.5},MDN={get seat(){const n=loHouse(G&&G.home);return n=="State House"?"the state House":"the "+n},ss:"the state Senate",ush:"the U.S. House",uss:"the U.S. Senate",gov:"the governor’s office",pres:"the presidency"},
  MDCH={SH:"seat",SS:"ss",USH:"ush",USS:"uss"},MDK=["seat","ss","ush","uss","gov","pres"];
 // the rung a person holds now: a number on the MDV scale (0 when out of office)
 function mdRank(m){if(!m)return 0;const c=typeof chOf=="function"?chOf(m):"";if(c)return MDV[MDCH[c]];if(m===G.prs)return MDV.pres;if(m===G.gov||(m.now&&/^Governor/.test(m.now)))return MDV.gov;return 0}
@@ -67,7 +67,7 @@ function mdCauseWon(m,ch){return(G.done||[]).some(b=>b.st=="law"&&G.n.q-(b.qn==n
 function mdWhy(m){if(!m||m.P)return"";const g=mdGoals(m),off=g.find(x=>x.k=="office"),parts=[];
  if(off&&typeof eligible=="function"&&eligible(m,off.t))parts.push(`has their eye on ${MDN[off.t]}`);
  const cb=g.find(x=>x.k=="comeback");if(cb)parts.unshift(`wants to win back ${MDN[cb.t]}`);
- const ap=typeof apptd==="function"&&apptd(m),ch=g.find(x=>x.k=="chair");if(ch&&!ap&&typeof cmName=="function")parts.push(`wants to chair the ${cmName(ch.t)} Committee`);
+ const ap=typeof apptd==="function"&&apptd(m),ch=g.find(x=>x.k=="chair");if(ch&&!ap&&typeof cmName=="function")parts.push(`wants to chair the ${cmName(ch.t,typeof chOf=="function"?chOf(m):"")} Committee`);
  const po=g.find(x=>x.k=="policy");if(po&&typeof CATS!="undefined")parts.push(`is set on passing ${CATS[po.t]||po.t} reform`);
  if(!parts.length){const lg=g.find(x=>x.k=="legacy");parts.push(ap?"wants to do the job well and keep the trust of the person who appointed them":lg?"is thinking about their legacy":"wants to keep the seat and serve the district")}
  return parts.join("; ")}

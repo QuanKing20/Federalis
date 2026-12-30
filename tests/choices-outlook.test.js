@@ -102,3 +102,7 @@ test("no card in any office leaves every answer at the neutral line", () => {
       const o = k.o[(q * 7 + k.k.length + +k.k.slice(2)) % k.o.length]; g.run(k.k[0] === "s" ? `sxDo(${k.k.slice(2)},"${o.id}")` : `inboxAct(${k.k.slice(2)},"${o.id}")`); } } }
   assert.deepEqual([...bare], []);
 });
+test("an answer that works today keeps its description when it would be missing under other hidden facts", () => {
+  const g = start("OH", "R", 3), r = g.run(`(()=>{const real=chxTry;chxTry=(k,n)=>n===0?{length:0,map(){return[]},find(){},__proto__:Array.prototype}:null;CXC.clear();try{return chxStep("s:0:bill")===null&&CXC.get("s:0:bill").runs.length===1&&(chxStep("s:0:bill"),CXC.get("s:0:bill").runs.length===2)}finally{chxTry=real;CXC.clear()}})()`);
+  assert.equal(r, true);
+});

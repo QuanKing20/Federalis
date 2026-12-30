@@ -95,6 +95,7 @@ function impactH(d,grp){const A=d.A,B=d.B,h=G.S[G.home],hh=B.ec.hh.map((z,c)=>[Q
  const rg=d.rng,fed=d.fed;
  return`<div class="doc draft-impact"><div class="ch">${ic("people",13)} Who it reaches, and how sure this is <small class="m" style="margin-left:auto;text-transform:none;letter-spacing:0">after two years</small></div>
  ${L.length?`<p class="m">${say("Better off",x=>x[1]>0)}${say("Worse off",x=>x[1]<0)}</p>`:""}
+ ${(vm=>vm.like||vm.dis?`<p class="m"><b>Voters ${G.off==2?"nationwide":G.off==1||G.off<0?"in "+sn(G.home):"you represent"}:</b> ${[vm.like&&"most would welcome "+esc(vm.like),vm.dis&&"most would not want "+esc(vm.dis)].filter(Boolean).join(", but ")}.</p>`:"")(voterMoodOf(d.P,d.fed))}
  ${ind.length?`<p class="m"><b>Industries:</b> ${ind.map(x=>`${esc(x[0])} jobs ${sg(+x[1].toFixed(2))}%`).join("; ")}.</p>`:""}
  ${rg&&(Math.abs(B.u-A.u)>=.05||Math.abs(B.pov-A.pov)>=.05||!hh.every(x=>Math.abs(x[1])<.05))?`<p class="m"><b>Uncertainty:</b> depending on how much people and firms change what they do, unemployment ends ${sg(+(rg.lo.u-A.u).toFixed(2))} to ${sg(+(rg.hi.u-A.u).toFixed(2))} points, poverty ${sg(+(rg.lo.pov-A.pov).toFixed(2))} to ${sg(+(rg.hi.pov-A.pov).toFixed(2))} points.</p>`:""}
  ${fed?`<p class="m"><b>Federal budget:</b> ${(v=>v?`this ${v>0?"costs":"raises"} ${usdM(Math.abs(v))} a year across the nation; `:"")(Math.round(provFin(d.P,h,true).reduce((a,x)=>a+x.v,0)))}it is paid by Washington, not by ${sn(G.home)}; deficits raise the term premium and mortgage rates.`:""}

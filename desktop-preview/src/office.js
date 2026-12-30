@@ -141,7 +141,7 @@ function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  if(G.sal){let pr=0;x.iss.forEach(k=>pr+=G.sal[k]||0);if(pr>.5)add("pressure",.05*Math.min(3,pr),"public pressure to act")}
  if(sp.id==0&&G.trk)add("record",.04*cl(G.trk,-5,5),G.trk>0?"your record of getting bills passed":"your record of failed bills");
  const df=x.def>0?-4.9*x.def*(m.ideo>0?1.2:.4):0;if(df)add("fiscal",df,"the cost to the budget");
- const fv=x.fx[m.fac]||0;if(fv)add("faction",fv*(.5+.5*m.loy)*.8,()=>`their ${FNAME(m.fac)} objects: ${x.fr[m.fac]}`);
+ const fv=x.fx[m.fac]||0;if(fv)add("faction",fv*(.5+.5*m.loy)*.8,()=>`their caucus, the ${FNAME(m.fac)}, objects: ${x.fr[m.fac]}`);
  let gv=0,gt="",gm=0;for(const g in m.ties){const a=(x.gs[g]||0)*m.ties[g]*.45;gv+=a;if(Math.abs(a)>gm){gm=Math.abs(a);gt=g}}if(gv)add("group:"+gt,gv,()=>`the ${GNAME(gt)} ${gv>0?"supports":"opposes"} ${x.bad[gt]||"it"}`);
  if(b.cau)for(const c of G.cau||[]){if(!x.iss.has(c.k))continue;const k=b.cau[c.id];if(k&&c.mem.includes(m.id)&&m.id!=c.lead)add("caucus",k*.4*(.4+.6*m.loy),()=>`the ${c.nm} ${k>0?"backs":"opposes"} it`);else if(k>0&&sp.id==0&&c.mem.includes(0)&&c.mem.includes(m.id))add("caucus",.15,()=>`you and they sit in the ${c.nm}`)}
  if(b.cmt&&b.cmt[m.id])add("commit",b.cmt[m.id]>1?2.6:b.cmt[m.id]>0?1.6:-1.6,b.cmt[m.id]>0?(sp.id==0?"their commitment to you":"their deal with the sponsor"):(sp.id==0?"their promise to oppose":"their pledge to the opposition"));
@@ -369,13 +369,15 @@ function cvAct(oid,arg){const cv=G.cv;if(!cv)return;const b=G.bills.find(x=>x.id
 // ---- hearings: witnesses, testimony, objections
 function evidence(b,V0){if(b.ev)return b.ev;const h=h0();let ev={du:0,dpov:0,dh:0,have:0};
  try{const{A,B}=proj(h,V0,0,b.t);ev={du:B.u-A.u,dpov:B.pov-A.pov,dh:B.h-A.h,have:1}}catch(e){}ev.good=ev.du<-.05||ev.dpov<-.1||ev.dh<-.02;ev.bad=ev.du>.05||ev.dpov>.1||ev.dh>.02;return ev}
+// What a constituent tells a hearing, by the concern they wrote to the office about.
+const WITSAY={edu:"Describes what the local schools go without",hlt:"Describes what one illness did to the household budget",inf:"Describes what bad roads and old pipes cost them each month",wel:"Describes the weeks when the paycheck runs out before the month does",hou:"Describes how much of each paycheck goes to rent"};
 function witCands(b,V0){const bb=bv(b,V0),x=bx(bb),ev=evidence(b,V0),w=[],net=stat(h0(),V0);
  for(const[g,nm]of GROUPS){const st=x.gs[g];if(Math.abs(st)<.35)continue;const side=st>0?1:-1,sup=side>0?ev.good:ev.bad,t=x.bad[g]||"the bill";
   w.push({id:"g:"+g,nm,g,side,kind:"group",pow:+(.5*(sup?1.25:.55)).toFixed(2),sup:sup?"backed by the projections":ev.have?"claims the projections do not support":"unverified",
    say:side>0?`Supports it because of ${t}${sup?`, pointing to the state’s own projections`:""}.`:`Opposes ${t}, warning of harm${sup?" that the projections partly bear out":" the projections do not show"}.`})}
  w.push({id:"lbo",nm:"Legislative Budget Office",kind:"expert",side:0,pow:.8,sup:"nonpartisan",say:`Scores the bill at a net ${net>0?"cost":"gain"} of $${Math.abs(Math.round(net))} per person a year (${f1(Math.abs(net)/rev(h0())*100)}% of revenue); ${net>0?"the net cost must come from the reserve or cuts":"it raises more than it spends"}.`});
  if(ev.have)w.push({id:"eco",nm:"State economists",kind:"expert",side:ev.good&&!ev.bad?1:ev.bad&&!ev.good?-1:0,pow:.9,sup:"nonpartisan",say:[ev.du,ev.dpov,ev.dh*1].every(x=>Math.abs(x)<.05)?"Expect no change you could measure in jobs, poverty or housing costs within two years.":`Project over two years: unemployment ${sg(ev.du)} points, poverty ${sg(ev.dpov)} points, housing cost ratio ${sg(ev.dh*1)}.`});
- const c=(G.con||[]).find(k=>x.iss.has(k.iss));if(c)w.push({id:"c:"+c.id,nm:`${c.nm}, ${c.job} from ${c.town}`,kind:"resident",side:1,pow:.55,sup:"personal story",iss:c.iss,say:`Describes how ${CATS[c.iss]} problems hit their family, and urges the committee to act.`});
+ const c=(G.con||[]).find(k=>x.iss.has(k.iss));if(c)w.push({id:"c:"+c.id,nm:`${c.nm}, ${c.job} from ${c.town}`,kind:"resident",side:1,pow:.55,sup:"personal story",iss:c.iss,say:`${WITSAY[c.iss]||"Tells the committee how this has touched their life"}, and asks for a Yea.`});
  return w}
 function holdHearing(b,V0,C,M,chair,waive){const cands=witCands(b,V0),by=id=>cands.find(w=>w.id==id);let pick=(b.wit||[]).map(by).filter(Boolean).slice(0,3),staff=0;
  if(!pick.length){staff=1;const f=cands.filter(w=>w.side>0).sort((p,q)=>q.pow-p.pow)[0],e=cands.find(w=>w.id=="lbo"),a=cands.filter(w=>w.side<0).sort((p,q)=>q.pow-p.pow)[0];pick=[f,e,a].filter(Boolean)}
@@ -407,7 +409,7 @@ function initOffice(){G.me=G.me||G.leg.find(m=>m.P)||G.leg[0];Object.assign(G,{p
  G.of=1}
 // ---- the inbox: only things that need a decision are posted; routine business happens by itself
 const OFFK=["ask","grp","obj","vote","hear","floor","fail","sto","carry","sign","chair","vetow","con"];
-function post(k,o){if(G.off<0&&OFFK.includes(k))return null;if(o.key&&G.inbox.some(i=>i.key==o.key&&i.st=="open"))return null;const it={id:G.iid++,k,q:G.n.q,due:G.n.q+(o.dl||2),st:"open",...o};if(k==="exec"&&it.l==null&&it.sub!=="cvote"&&it.sub!=="ctarg"&&typeof exLv==="function")it.l=exLv();if(!Array.isArray(it.opts)||!it.opts.length)it.opts=[{id:"ok",l:"Noted"}];if(it.why==null)it.why="";
+function post(k,o){if(G.off<0&&OFFK.includes(k))return null;if(o.key&&G.inbox.some(i=>i.key==o.key&&i.st=="open"))return null;const it={id:G.iid++,k,q:G.n.q,due:G.n.q+(o.dl||2),st:"open",...o};for(const f in it)if(it[f]===undefined)delete it[f]; /* a save drops an empty field, so the card never holds one: a reloaded career then matches one that never quit to the letter */ if(k==="exec"&&it.l==null&&it.sub!=="cvote"&&it.sub!=="ctarg"&&typeof exLv==="function")it.l=exLv();if(!Array.isArray(it.opts)||!it.opts.length)it.opts=[{id:"ok",l:"Noted"}];if(it.why==null)it.why="";
  // A notice has nothing to decide: it is filed on arrival, kept in the history and written to the digest, and never counts as a decision waiting.
  if(o.nt){it.st="done";it.res=o.res||String(it.body||"");it.end=G.n.q;digest(`${it.t}. ${String(it.body||"").split(/(?<=[.!?])\s/)[0]}`)}
  {const q=k=="ask"&&it.st=="open"&&it.mid&&["trade","endorse","stump"].includes(it.sub)?who(it.mid):null;if(q&&!q.P)it.body=`${it.body} “${chLine(q,it.sub)}”`}
@@ -576,14 +578,15 @@ function expireInbox(){staleInbox();const said=[];
   if(it.k=="priv"){it.res=cnExpire(it,who(it.mid));continue}
   if(it.k=="high"){it.res=hoExpire(it,who(it.mid));continue}
   if(it.k=="ask"&&(it.sub=="hello"||it.sub=="gap")){if(it.sub=="hello")G.me.fq=G.n.q+2;/* the next such invitation waits a year */it.res=it.sub=="gap"?"You did not answer, and they looked for votes elsewhere.":"You never found the time, and they ate without you.";continue}
-  if(it.k=="ask"){const m=who(it.mid);if(expiredInvitation(it,m)){it.res="That invitation is no longer available.";continue}if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0);if(it.ob){const ob=(G.ob||[]).find(x=>x.id==it.ob);if(ob&&ob.st=="open"){if(!ob.db)obSettle(ob.id,false);else ob.st="lapsed"}}it.res=`${m?m.nm:"They"} noticed that you never answered.`}
+  if(it.k=="ask"){const m=who(it.mid);if(expiredInvitation(it,m)){it.res="That invitation is no longer available.";continue}const ob=it.ob?(G.ob||[]).find(x=>x.id==it.ob&&x.st=="open"):null;
+   /* an unanswered favor is one hurt, said as it happened: silence costs what a no costs, never both */if(ob&&!ob.db)obBreak(ob,`you never answered when they asked you to return the favor`);else{if(ob)ob.st="lapsed";if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0)}it.res=`${m?m.nm:"They"} noticed that you never answered.`}
   else if(it.k=="con"&&it.sub=="res")it.res="Filed without comment.";
   else if(it.k=="con"){const c=G.con.find(x=>x.id==it.cid);if(c)c.mood-=c.let?1:.3;if(c&&(c.let||(G.sal[c.iss]||0)>1))pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);it.res=c?`You did not answer ${c.nm} of ${c.town}; the letter went unanswered.`:"Left unanswered."}
   else if(it.sub=="gut")it.res=b&&b.gut?`You did not answer, so ${bt} goes on as it is now.`:"The bill has already moved on.";
   else if(it.k=="grp"||it.k=="ecn"){if(!G.grp[it.g]||it.k==="grp"&&(!b||!G.bills.includes(b)||!["committee","calendar","conference"].includes(b.st)||pch()!==b.ch||it.ch&&it.ch!==b.ch)){it.res="That group request is no longer applicable.";continue}G.grp[it.g].rel=cl(G.grp[it.g].rel-1,-100,100);it.res=`You left the ${GNAME(it.g)} unanswered; they read it as a snub.`}
   else if(it.k=="sx"){sxExpire(it);it.res=it.res||"Left unanswered."}
   else if(it.k=="camp"){if(campaignMessageClosed(it)){it.res="This campaign message is no longer applicable."}else{if(it.sub=="atk"){const s=cs(G.camp,G.me);s.fav=cl(s.fav-4,-60,60)}it.res="Left unanswered."}}
-  else if(it.k=="hear"){it.res="Your staff chose the witnesses."}
+  else if(it.k=="hear"){it.res=b&&(b.wit||[]).length?"The witnesses you chose were called.":"Your staff chose the witnesses."}
   else if(it.k=="vote"){it.res=b?`You left the vote on ${bt} to your own judgment; the roll call records it as you would have voted.`:"You left the vote to your own judgment; the roll call records it."}
   else if(it.k=="obj"){it.res=b?`You went into the markup of ${bt} with the votes you had.`:"You went into the markup with the votes you had."}
   else if(it.k=="floor"){if(clotureOfferClosed(it,b)){it.res="That cloture compromise is no longer available.";continue}it.res=b?`You let ${bt} ride without working the count. Whether the vote goes ahead is up to the leader.`:"You let it ride. Whether the vote goes ahead is up to the leader."}
@@ -591,7 +594,7 @@ function expireInbox(){staleInbox();const said=[];
   else if(it.k=="carry"){it.res=b?`You did not take up carrying ${bt}; it stays with its sponsor.`:"You left the bill with its sponsor."}
   else if(it.k=="sign"){it.res=b?`You did not decide on ${bt} in time; it is signed or vetoed under the ordinary rule, and the record shows it as yours.`:"You did not decide in time; the ordinary rule decides."}
   else if(it.k=="sto")storyAct(it,"auto");else if(it.k=="exec"){it.st="open";exAct(it,"auto",1);if(it.st=="open"){it.st="expired";it.res="The deadline passed; the ordinary rule governs."}}else it.res="The deadline passed and the quarter moved on.";
-  if((it.opts||[]).length>1&&it.res)said.push(it.res)}
+  if((it.opts||[]).length>1&&it.res&&!/^(Noted|Left unanswered)\.$/.test(it.res))said.push(it.res)}
  if(said.length)digest(said.slice(0,2).join(" "))}
 // ---- generators: each quarter a few things happen that are actually worth your attention
 function chambersMine(){const c=pch();return c?[c]:[]}

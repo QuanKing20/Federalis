@@ -95,7 +95,7 @@ leg("tax",{stat:(s,p)=>-p.d/100*y(s)*RF[p.k]});leg("mw",{stat:()=>0});leg("reg",
 leg("sp",{stat:(s,p)=>p.d,lean:p=>p.k=="inf"?0:Math.sign(p.d)*.5});
 // Contractor wage floor: a NARROW provision; it covers only the workforce employed on government contracts (gcs), never the whole labor market.
 const gcs=s=>.045+((s.id.charCodeAt(0)+s.id.charCodeAt(1))%7)*.004,cmwCov=s=>.48*gcs(s)*s.lw,cmwCost=(s,d)=>cmwCov(s)*d*2080;
-PROV.cmw={sup:"full",val:(p,x)=>{const nv=(x.cmw||0)+p.d;if(p.d<=0)return"a contractor wage floor change must be a raise above the general minimum wage";if(nv>10)return"a contractor wage floor may not exceed $10 an hour above the minimum wage";x.cmw=nv;return null},lean:p=>-.5,stat:(s,p)=>cmwCost(s,p.d),
+PROV.cmw={sup:"full",val:(p,x)=>{const nv=(x.cmw||0)+p.d;if(p.d<=0)return"a contractor wage floor change must be a raise above the general minimum wage";if(nv>10)return"a contractor wage floor may not exceed $10 an hour above the minimum wage";x.cmw=nv;return null},lean:p=>.5,stat:(s,p)=>cmwCost(s,p.d),
  desc:(p,s)=>`require government contractors to pay at least $${f2(p.d)} an hour above the minimum wage (covers about ${f1(cmwCov(s)/.48*100)}% of workers, those on public contracts)`,
  // A delayed raise may overlap another enacted floor. Charge and reverse
  // only the dollars actually applied; do not worsen a legacy excess.
@@ -103,19 +103,19 @@ PROV.cmw={sup:"full",val:(p,x)=>{const nv=(x.cmw||0)+p.d;if(p.d<=0)return"a cont
  off:(s,it)=>{s.cmw=Math.max(0,(s.cmw||0)-boundedUndo(it,"boundedDelta",it.p.d))},
  tk:(s,it,X)=>{const actual=boundedUndo(it,"boundedDelta",it.p.d);X.cost+=cmwCost(s,actual);X.cw=(X.cw||0)+actual}};
 // Tariffs: a FEDERAL provision. The effective tariff rate (G.F.tar) feeds prices, retaliation, import competition, protected industries and customs revenue (macro.js/econ.js/fiscal.js).
-PROV.tariff={sup:"full",val:(p,x)=>{const nv=(x.tar||0)+p.d;if(Math.abs(p.d)>25)return"a tariff change may not exceed 25 points in one provision";if(Math.abs(nv)>25)return"tariff changes in one bill may not total more than 25 points";x.tar=nv;return null},lean:p=>p.d>0?.5:-.5,stat:()=>0,
+PROV.tariff={sup:"full",val:(p,x)=>{const nv=(x.tar||0)+p.d;if(Math.abs(p.d)>25)return"a tariff change may not exceed 25 points in one provision";if(Math.abs(nv)>25)return"tariff changes in one bill may not total more than 25 points";x.tar=nv;return null},lean:p=>p.d>0?-.5:.5,stat:()=>0,
  desc:p=>`${p.d>0?"raise":"cut"} the average tariff on imports by ${Math.abs(p.d)} points`,
  on:(s,it)=>nationalBounded(s,it,"tar",-2.5,45,1),off:(s,it)=>nationalBounded(s,it,"tar",-2.5,45,-1),
  tk:(s,it)=>{if(s===G.S[G.home]){it.out.rate=+(G.n.tf||0).toFixed(1);it.out.retaliation=+(G.n.rt||0).toFixed(2)}},
  msg:(p,s,A,B)=>`A ${p.d>0?"higher":"lower"} tariff ${p.d>0?"shields import-competing industries and raises customs revenue, but":"lowers prices and import costs, but exposes"} ${p.d>0?"raises prices, invites retaliation against exporters and makes inputs dearer":"protected industries"}. Here: pay ${sg(B.w-A.w)}k, unemployment ${sg(B.u-A.u)} points.`};
 // Immigration: a FEDERAL provision. Legal immigration levels (G.F.imm, percent change from today's level, smoothed into G.n.im) scale net migration in every state (econ.js), so wages, housing, tax receipts and population respond.
-PROV.immig={sup:"full",val:(p,x)=>{const nv=(x.imm||0)+p.d;if(Math.abs(p.d)>100)return"legal immigration may not change by more than 100 percent in one provision";if(nv<-100||nv>200)return"immigration levels in one bill may not total below −100 or above +200 percent of today’s";x.imm=nv;return null},lean:p=>p.d>0?-.4:.4,stat:()=>0,
+PROV.immig={sup:"full",val:(p,x)=>{const nv=(x.imm||0)+p.d;if(Math.abs(p.d)>100)return"legal immigration may not change by more than 100 percent in one provision";if(nv<-100||nv>200)return"immigration levels in one bill may not total below −100 or above +200 percent of today’s";x.imm=nv;return null},lean:p=>p.d>0?.4:-.4,stat:()=>0,
  desc:p=>`${p.d>0?"raise":"cut"} legal immigration levels by ${Math.abs(p.d)}%`,
  on:(s,it)=>nationalBounded(s,it,"imm",-100,200,1),off:(s,it)=>nationalBounded(s,it,"imm",-100,200,-1),
  tk:(s,it)=>{if(s===G.S[G.home])it.out.level=+((G.n.im||0)).toFixed(1)},
  msg:(p,s,A,B)=>`${p.d>0?"More newcomers fill jobs, raise demand for housing and widen the tax base, but compete with some workers for wages and strain local services":"Fewer newcomers tighten the labor market and ease housing demand, but slow population growth and the tax base"}. Here: pay ${sg(B.w-A.w)}k, unemployment ${sg(B.u-A.u)} points, population ${sg((B.pop/A.pop-1)*100)}%.`};
 // Defense: a FEDERAL provision. It moves the defense spending index (G.F.dfx), which builds readiness (G.fr.rd, foreign.js) and costs money in the federal ledger.
-PROV.defense={sup:"full",val:(p,x)=>{const nv=(x.dfx||0)+p.d;if(Math.abs(p.d)>40)return"defense spending may not change by more than 40 percent in one provision";if(Math.abs(nv)>60)return"defense changes in one bill may not total more than 60 percent";x.dfx=nv;return null},lean:p=>p.d>0?.4:-.4,stat:()=>0,
+PROV.defense={sup:"full",val:(p,x)=>{const nv=(x.dfx||0)+p.d;if(Math.abs(p.d)>40)return"defense spending may not change by more than 40 percent in one provision";if(Math.abs(nv)>60)return"defense changes in one bill may not total more than 60 percent";x.dfx=nv;return null},lean:p=>p.d>0?-.4:.4,stat:()=>0,
  desc:p=>`${p.d>0?"raise":"cut"} defense spending by ${Math.abs(p.d)}%`,
  on:(s,it)=>nationalBounded(s,it,"dfx",.6,1.9,1,true),off:(s,it)=>nationalBounded(s,it,"dfx",.6,1.9,-1,true),
  tk:(s,it)=>{if(s===G.S[G.home]&&G.F)it.out.index=+G.F.dfx.toFixed(2)},
@@ -144,23 +144,22 @@ function shiftLaws(s,d){for(const L of s.laws)for(const it of L.items){it.start+
 const natPop=()=>Object.values(G.S).reduce((a,x)=>a+x.pop,0),natView=h=>{if(h.$fed)return h;const v=Object.create(h),f=h.ftx,P=natPop();v.$fed=1;v.pop=P;v.tx={inc:f.inc,sal:f.exc,corp:f.corp,prop:f.prop};v.sp={};for(const k in CATS)v.sp[k]=Object.values(G.S).reduce((a,x)=>a+x.fg[k]*x.pop,0)/P;return v},fedShare=(it,s)=>{const p=it.p;if(p.units==null&&p.budget==null&&p.total==null)return it;const f=s.pop/natPop(),q={...p};for(const k of["units","budget","total"])if(q[k]!=null)q[k]*=f;return{...it,p:q}};
 function pol_pre(s){const X={cost:0,adm:0,rev:0,inv:0,hb:0,rc:null,cp:0,co:0,pe:{},ri:zri(),fri:zri()},P=pp(s),rat=1-Math.min(.5,s.cutq||0),fx=s.fx={cost:0,adm:0,rev:0};
  for(const k in s.ast||{}){s.ast[k]*=.97;X.pe[k]=(X.pe[k]||0)+.6*s.ast[k]}
- for(const L of s.laws)if(L.st=="active")for(const it of L.items)if(it.st=="active"&&PROV[it.p.t].tk){if(it.fed){const Y={cost:0,adm:0,rev:0,inv:0,hb:0,rc:null,cp:0,co:0,pe:{},ri:zri(),fri:zri()};PROV[it.p.t].tk(s,fedShare(it,s),Y,rat,P);fx.cost+=Y.cost;fx.adm+=Y.adm;fx.rev+=Y.rev;X.inv+=Y.inv;X.hb+=Y.hb;X.cp+=Y.cp;X.co+=Y.co;for(let c=0;c<5;c++)X.fri[c]+=Y.ri[c]+Y.fri[c];X.cw=(X.cw||0)+(Y.cw||0);if(Y.rc!=null)X.rc=X.rc==null?Y.rc:Math.min(X.rc,Y.rc);for(const k in Y.pe)X.pe[k]=(X.pe[k]||0)+Y.pe[k]}else PROV[it.p.t].tk(s,it,X,rat,P)}
+ for(const L of s.laws)if(L.st=="active")for(const it of L.items)if(it.st=="active"&&PROV[it.p.t].tk){if(it.fed){const Y={cost:0,adm:0,rev:0,inv:0,hb:0,rc:null,cp:0,co:0,pe:{},ri:zri(),fri:zri()};PROV[it.p.t].tk(s,fedShare(it,s),Y,rat,P);fx.cost+=Y.cost;fx.adm+=Y.adm;fx.rev+=Y.rev;X.inv+=Y.inv;X.hb+=Y.hb;for(const k of["hdn","hsr","bld","buy"])if(Y[k])X[k]=(X[k]||0)+Y[k];X.cp+=Y.cp;X.co+=Y.co;X.fcp=(X.fcp||0)+Y.cp;X.fco=(X.fco||0)+Y.co;for(let c=0;c<5;c++)X.fri[c]+=Y.ri[c]+Y.fri[c];X.cw=(X.cw||0)+(Y.cw||0);if(Y.rc!=null)X.rc=X.rc==null?Y.rc:Math.min(X.rc,Y.rc);for(const k in Y.pe)X.pe[k]=(X.pe[k]||0)+Y.pe[k]}else PROV[it.p.t].tk(s,it,X,rat,P)}
  s.px=X;return X}
-function pol_h(s,h0,h1,X){if(X.rc==null){return h1}const al=h0*(1+X.rc/400-(X.wg||0));if(h1>al){s.rcp=(s.rcp||0)+(h1-al);h1=al}else if(s.rcp)s.rcp*=1.01;return h1}
 // ---- mechanisms
 const AREAN={edu:"education",hlt:"healthcare",inf:"infrastructure",wel:"welfare",hou:"housing"};
 PROV.repeal={sup:"full",stat:()=>0,lean:()=>0,msg:p=>`Removes the law “${p.title}”: its active provisions are undone (repealing a rent cap releases suppressed rent pressure) and pending ones are canceled.`,desc:p=>`repeal “${p.title}”`,val:()=>null};
 PROV.rentcap={sup:"full",stat:()=>.3,lean:()=>.6,desc:p=>p.cap==0?"freeze rents":`cap rent increases at ${p.cap}% a year`,
  val:(p,x)=>p.cap<0||p.cap>15?"rent caps must be between 0% and 15% a year":x.rc?"only one rent cap per bill":(x.rc=1,null),
- tk(s,it,X){X.rc=X.rc==null?it.p.cap:Math.min(X.rc,it.p.cap);X.adm+=.3;it.out.suppressedPressure=+(s.rcp||0).toFixed(2)},
- off(s,it){const o=s.laws.some(L=>L.st=="active"&&L.items.some(i=>i!==it&&i.st=="active"&&i.p.t=="rentcap"));if(!o){s.h=cl(s.h+.7*(s.rcp||0),2,12);s.rcp=0}},
- msg:(p,s,A,B)=>`Rent growth is capped at ${p.cap}% a year. Housing cost ratio ${sg(B.h-A.h)} over two years, but suppressed pressure builds (${f2(B.rcp||0)}) and new supply weakens; repeal releases most of it.`};
+ tk(s,it,X){X.rc=X.rc==null?it.p.cap:Math.min(X.rc,it.p.cap);X.adm+=.3;it.out.rentGap=+(rentGap(s)*100).toFixed(1)},
+ off(s,it){const o=s.laws.some(L=>L.st=="active"&&L.items.some(i=>i!==it&&i.st=="active"&&i.p.t=="rentcap"));if(!o){/* s.rcp: careers saved when a cap held home prices */if(s.rcp)s.h=cl(s.h+.7*s.rcp,2,12);s.rcp=0;if(s.rcg){const g=rentGap(s);s.ec.hs.rt=cl(s.ec.hs.rt+.7*s.rcg,.6,1.6);s.h=cl(s.h*(1+.7*RCVAL*g),2,12);s.rcg=0}}},
+ msg:(p,s,A,B)=>{const g=(B.ec.hs.rt/A.ec.hs.rt-1)*100;return`Rent growth is capped at ${p.cap}% a year. ${g<-.2?`After two years rents are ${f1(-g)}% lower than without the law, and builders put up ${f1(Math.max(0,(1-B.ec.hs.bd/A.ec.hs.bd)*100))}% fewer homes. Repeal lets most of the held-back rent return.`:"Rents are not rising that fast, so the cap changes nothing for now. It would only matter if rents jumped."}`}};
 PROV.housing={sup:"full",stat:(s,p)=>p.units/((p.len||16)/4)*p.cost/pp(s),lean:()=>.3,desc:p=>`build ${p.units.toLocaleString("en-US")} homes at ${usd(p.cost)} each over ${nn((p.len||16)/4,"year")}`,
  val(p,x,s){if(!(p.units>=1))return"must build at least one home";p.len=p.len||16;if(p.len<4||p.len>80)return"construction must take 1–20 years";if(p.cost<50000||p.cost>1e6)return"cost per home must be $50,000–$1,000,000";
   const hh=pp(s)/2.5,rate=p.units/(p.len/4)/hh;if(rate>.015)return`${(rate*100).toFixed(1)}% of the housing stock a year exceeds realistic construction capacity (max 1.5%)`;return null},
  tk(s,it,X,rat,P){const p=it.p,rt=it.rt,qa=rt.qa++,yrs=p.len/4,hh=P/2.5;rt.pipe=rt.pipe||[0,0,0,0];
   const cap=cl(1-.06*(s.reg-5),.4,1.3),uc=p.cost*(1+.05*(s.reg-5)),st=qa<yrs*4?p.units/(yrs*4)*cap*(1-rPower(.5,qa+1))*rat:0,done=rt.pipe.shift();rt.pipe.push(st);
-  X.hb+=1.2*done/hh;X.cost+=st*uc*4/P;X.adm+=st*uc*4/P*.04;rec(it,"started",st);rec(it,"homesCompleted",done);rec(it,"spent",st*uc);it.out.unitCost=Math.round(uc)},
+  X.hb+=1.2*(1-HCROWD)*done/hh;X.hdn=(X.hdn||0)+done/hh;X.hsr=(X.hsr||0)+400*st/hh;X.bld=(X.bld||0)+st*uc*4/P;X.cost+=st*uc*4/P;X.adm+=st*uc*4/P*.04;rec(it,"started",st);rec(it,"homesCompleted",done);rec(it,"spent",st*uc);it.out.unitCost=Math.round(uc)},
  msg:(p,s,A,B)=>`Construction runs ${(p.len)/4} years with a 1-year build lag; stricter regulation slows and raises the cost of building. Housing cost ratio ${sg(B.h-A.h)} over the window.`};
 PROV.bracket={sup:"partial",note:"income distribution approximated (lognormal); behavioral response works through investment",
  stat:(s,p)=>-p.d/100*y(s)*(s.$fed?FB.inc:RF.inc)*brSh(s,p),lean:p=>Math.sign(p.d)*.5,

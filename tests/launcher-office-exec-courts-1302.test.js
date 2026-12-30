@@ -6,10 +6,10 @@ let chromium; try { ({ chromium } = require("playwright")); } catch (e) { }
 const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 180000 }, f);
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function open(b, game, start, q, w = 1280, h = 720) {
+async function open(b, game, start, q, w = 1280, h = 720, sd = 5) {
   const p = await b.newPage({ viewport: { width: w, height: h } }); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
   await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(400);
-  await p.evaluate(([start, q]) => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start }); G.intro = 0; for (let i = 0; i < q; i++) { if (G.en) enClose(); tick(1); } G.mm = []; msg = ""; }, [start, q]);
+  await p.evaluate(([start, q, sd]) => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start }); G.intro = 0; for (let i = 0; i < q; i++) { if (G.en) enClose(); tick(1); } G.mm = []; msg = ""; }, [start, q, sd]);
   return p;
 }
 const go = (p, t) => p.evaluate(t => { tab = t; render(); scrollTo(0, 0); const m = document.querySelector("main.view"); if (m) m.scrollTop = 0; }, t);
@@ -110,7 +110,8 @@ test("The archive says it opens on the entries that stood out, and one press sho
 
 test("One word for one thing: judges, look-alike files, decided files", async () => {
   await run(30910, async (b, game) => {
-    const p = await open(b, game, "citizen", 3); await go(p, "Stories"); await p.waitForSelector(".sty-list");
+    // Which files are open depends on every draw of the simulation: take the first seed with three of a kind.
+    let p; for (let sd = 5; sd < 45; sd++) { p = await open(b, game, "citizen", 3, 1280, 720, sd); if (await p.evaluate(() => { const by = {}; sxOpen().filter(x => x.sc !== G.home).forEach(x => by[x.k] = (by[x.k] || 0) + 1); return Math.max(0, ...Object.values(by)) > 2; })) break; await p.close(); } await go(p, "Stories"); await p.waitForSelector(".sty-list");
     const s = await p.evaluate(() => { const els = sxOpen().filter(x => x.sc !== G.home), by = {}; els.forEach(x => by[x.k] = (by[x.k] || 0) + 1); return { most: Math.max(...Object.values(by)), n: els.length, cards: els.every(x => document.querySelector(`.sty-row[data-file="${x.id}"]`)), folded: document.querySelectorAll(".ch67-same .sty-row").length, draft: [...document.querySelectorAll("main.view button")].some(x => /^Draft a bill$/.test(x.textContent)) }; });
     assert.ok(s.most > 2, "this career has look-alike files: " + JSON.stringify(s)); assert.equal(s.folded, s.most - 1); assert.ok(s.cards, "no file is lost"); assert.ok(!s.draft);
     const d = await p.evaluate(() => { for (let i = 0; i < 3; i++) { if (G.en) enClose(); tick(1); } return sxOpen().filter(x => x.sc !== G.home && x.d.res).map(x => sxStatus(x).stamp); });

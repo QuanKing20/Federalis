@@ -1,3 +1,39 @@
+## 2026-12-29: crime, courts, prisons and homes (`claude/project-thread-8il2eh`, PR 1171)
+Eighteen laws were passed in matched copies of a state. Sources, figures and simplifications: docs/research/law-effects.md.
+- Crime followed unemployment about ten times too strongly, so any costly law looked like a crime wave (`JUN`, justice.js). Police now move violent and property crime by the measured amounts (`JPOE`).
+- Court money shortens the wait for trial; it used to do nothing. A cut leaves lesser cases unheard; it used to empty prisons by 43%.
+- Homes the state builds join the housing stock, push out some private building (`HCROWD`) and employ builders (`X.bld`, `X.buy`).
+- A rent cap holds rents (`s.rcg`, `rentGap`), not home prices. `s.rcp` is only read for careers saved under the older rule.
+- A committee whose chair left the chamber stopped the whole quarter; it now picks a new chair first (`stepCommittee`).
+- A President or governor who signed a law or an order counts as having acted on that promise (`platTick`, world.js). Second terms (`please`, 18 careers): 13 of 18, against 10 before; 9 of 12 once crime and party sides were corrected; the real figure is about 71%.
+- Long careers and memory (measured 2026-12-29, one idle Ohio career): 90 MB of memory after 40 years against 56 MB after 5; the save text is 6.3 MB and takes 1.1 MB once stored, 0.2 seconds to build. The growth is people who left office (kept by rule). No change needed.
+- Party sides: every crime, energy, immigration, defense and tariff law carried the wrong sign in `lean` (plus is left, unlike `pvOf`), so the wrong party liked it. `law-party-side.test.js` holds the two together.
+- The drafting desk shows crime, prisons, rents and building for the bills that aim at them (`cpAims`, elections.js).
+- Joined the screens work (af327200d) on 2026-12-30. Kept from both sides: one dated-vote rule, one committee count that includes your own vote, the promise check that counts orders and signatures.
+- Tests: `law-effects-crime-homes`, `executive-promise`. `election-rules-1228` now searches for a career with a runoff.
+
+## 2026-12-29: careers, saves and a law passed by hand (`claude/project-thread-8il2eh`, PR 1171)
+- Saves: a save split objects that two places share, so a reloaded career drifted. `saveSnap()` (sim.js) is the one way to build a save; it lists shared places in `sh`, and `relinkShared` rejoins them. The browser's save worker must use `saveSnap()` too.
+- Elections: someone defending their own seat is never marked down for inexperience (`holdExp`, contest.js; docs/research/incumbents.md). `oneNameList` (util.js) keeps one list of names for an election; the worst late-career quarter fell from 1.4 to 0.2 seconds.
+- Relationships grow through years of service (`wrServe`, alliance.js; docs/research/working-ties.md).
+- A career opens on the law of January 1, 2027 (`ECOSTART`, economy.js; docs/research/state-economy-2026.md). Update that table, its note and `tests/opening-law-2027.test.js` together. Georgia's 2027 income tax rate was not announced anywhere we could open.
+- A dated floor vote holds while the firm Yeas are enough (`datedSafe`, congress.js). 40 bills: ignored 0 to 7 laws, worked 13 to 13.
+- A filed bill has one answer from its chair (`chairFiled`, drafting.js); the desk still shows odds before filing.
+- Committees of Congress carry real names (`COMN`, congress.js): use `cmName(id, chamber)`.
+- Lesson: `b.qn` is 0 in a career's first quarter. Test for null, never with `||`.
+
+## 2026-12-29: what laws really do (`claude/project-thread-8il2eh`)
+Fifty laws were passed in matched copies of a state and compared with published evidence. Sources, figures and simplifications: docs/research/law-effects.md.
+- Minimum wage: every raise used to make the poorest poorer. Now the two lowest fifths gain, and jobs are lost mainly when the floor nears typical pay (`MWJOB`, `MWGAIN`, econ.js). `ec.mw0` is the floor at the start of the career.
+- State taxes and payments push local demand for a while and the push fades (`takeOf`, `ec.tn`); the unemployment effect of public spending fades too (`ec.pn`).
+- Rules on business: a change moves jobs a quarter as much, and lighter rules cost the lowest paid a little (`regEff`, `regHarm`, `ec.rg0`). `ec.*` fields are optional: an older career starts counting from what it has.
+- Clean power: its credits were counted as outside money, so a mandate lowered bills, and nobody built for the target. Utilities now build three years ahead and buy credits for the rest (`RECP`, `RPSAHEAD`, energy.js).
+- Approval after a law was a flat +3. `voterMood` (beliefs.js) reads the law, national polls by party and the lean of the voters who judge you; -2 to +5. The bill desk shows it beforehand.
+- Wording: percentages for police, courts and rehabilitation; "double", "triple", "halve", "in half"; teacher raises (the state's share).
+- Congress counts age at the swearing-in (`ageAt`, campaign.js).
+- Tests: `law-effects-minwage`, `law-effects-budget`, `law-voters`, `law-wording`, `congress-age`. `law-review-accuracy` uses an $8 raise in Texas because $5 no longer costs enough jobs to measure.
+- Second terms (`second-terms.js please`, seeds 1 to 24): 13 of 24 against 15 of 24 before.
+
 ## 2026-12-29: most-played screens from good to excellent (`claude/project-thread-glmreb`, PR 1169)
 Order from the owner, 13:17Z: counts, posters and guide search first, then Executive, Stories, Laws and History, Office, Elections, Chamber, People to 3.5 from a fresh reviewer, then one career by hand. Reports: `docs/screens/reviews/batch35.md` to `batch62.md`; the hand play: `docs/screens/play-notes-1229.md`.
 - **One count.** `officeWork()` is the only count of waiting decisions. Executive counts its own part and links to the rest; Stories says how many more wait on the desk.

@@ -27,7 +27,7 @@ test("the color says what the party badge says, and follows a change of party", 
   const run = career(), pal = m => run(`ppPal(${m})`);
   assert.equal(run("CHALL.flatMap(members).filter(m=>!m.P).every(m=>ppPal(m)===m.p)"), true, "every legislator, also with an earlier job on file");
   assert.equal(run("ppPal(G.S[G.home].gm||{p:'R',job:'lawyer'})!=='N'"), true);
-  run("var m=members('SH').find(x=>!x.P&&x.p==='D'&&pfFile(x))"); assert.match(run("pfImg(m,60,'')"), /assets\/posters\/\w+\.svg#D"/);
+  run("var m=members('SH').find(x=>!x.P&&x.p==='D'&&pfFile(x))"); assert.match(run("pfImg(m,60,'')"), /assets\/(judges\/)?posters\/\w+\.svg#D"/, "a floor leader may wear a face from the judges' set (castBench), in the same colors");
   run("m.p='R'"); assert.match(run("pfImg(m,60,'')"), /\.svg#R"/); run("m.ind=1"); assert.match(run("pfImg(m,60,'')"), /\.svg#N"/);
   for (const [who, m] of [["a judge", "{p:'R',jlv:'F',id:9}"], ["a constituent", "{p:'D',cn:1,id:9}"], ["the head of a company", "{p:'D',ent:1,id:9}"], ["an independent", "{p:'D',aff:'I',id:9}"], ["nobody", "null"]]) assert.equal(pal(m), "N", who);
   assert.equal(run("G.ct.sc.F.length+G.ct.sc.S.length>10&&G.ct.sc.F.concat(G.ct.sc.S).every(id=>who(id)&&ppPal(who(id))==='N')"), true, "the justices of the real career");

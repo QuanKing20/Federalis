@@ -132,10 +132,11 @@ test("November runoffs are held on the day the law sets: four weeks later in Geo
   for (const st of run("Object.keys(GENRUN).join()").split(",")) assert.ok(run(`RODAYS.${st}`), st);
 });
 
-// Two whole Mississippi campaigns for governor that nobody wins outright: seed 26 wins the runoff, seed 20 loses it.
+// Whole Mississippi campaigns for governor that nobody wins outright, one winning the runoff and one losing it. Any change to the simulation shifts the vote, so the careers are searched for, not named.
 const played = sd => { run('window.__NIGHT_VARIANT__="A"'); start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run('G.mm=[];G.cash=900;G.me.nid=60;cdFile("gov");G.camp.hop.R=[G.me];cs(G.camp,G.me).nid=60;var k9=0;while(!G.en&&k9++<9)tick()'); };
-for (const [sd, won] of [[26, true], [20, false]]) test(`a governor's race settled in a runoff is told as one on election night, in the papers and in History (${won ? "won" : "lost"})`, () => {
-  played(sd); const en = JSON.parse(run("JSON.stringify(G.en)")), ro = en.ro; assert.ok(ro, "nobody passed half"); assert.equal(ro.k, "run"); assert.equal(ro.day, "November 23, 2027");
+const inRunoff = want => { for (let sd = 1; sd <= 80; sd++) { played(sd); if (run("!!(G.en&&G.en.ro&&G.en.ro.k===\"run\")") && (want == null || run("G.en.w===\"Pat Vale\"") === want)) return; } assert.fail("no runoff in 80 careers"); };
+for (const won of [true, false]) test(`a governor's race settled in a runoff is told as one on election night, in the papers and in History (${won ? "won" : "lost"})`, () => {
+  inRunoff(won); const en = JSON.parse(run("JSON.stringify(G.en)")), ro = en.ro; assert.ok(ro, "nobody passed half"); assert.equal(ro.k, "run"); assert.equal(ro.day, "November 23, 2027");
   assert.ok(Object.values(en.shares).every(x => x <= .5)); assert.ok(Math.abs(ro.ws + ro.ls - 100) < 1e-6 && ro.ws > 50); assert.equal(en.w === "Pat Vale", won);
   const at = t => { run(`G.en.t=${t}`); return run("nightH()").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); }, n = en.fr.length;
   const hold = at(n - 1), fin = at(n), f = x => x.toFixed(1) + "%";
@@ -158,7 +159,7 @@ test("a runoff decided by less than a tenth of a point says so on election night
     assert.match(r.b, /50\.0% of the vote, ahead of .+ at 50\.0%/, r.b); assert.match(r.b, /won by less than a tenth of a point\./); assert.match(r.log[0], /less than a tenth of a point/);
     for (const [h, b] of [...r.t, ...(r.u || [])]) { assert.match(b, /less than a tenth of a point/, b); assert.doesNotMatch(h + b, /\b0\.0 points|undefined|with 50\.0%/, h + b); }
   }
-  played(6); run("G.en.ro.ws=50.02;G.en.ro.ls=49.98;G.en.t=G.en.fr.length"); const s = run("nightH()").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); assert.match(s, /wins by less than a tenth of a point/); assert.doesNotMatch(s, /\b0\.0 points/);
+  inRunoff(); run("G.en.ro.ws=50.02;G.en.ro.ls=49.98;G.en.t=G.en.fr.length"); const s = run("nightH()").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); assert.match(s, /wins by less than a tenth of a point/); assert.doesNotMatch(s, /\b0\.0 points/);
 });
 
 // The papers read the story the campaign writes. These use the real raceStory() text, so a change of wording on either side fails here.

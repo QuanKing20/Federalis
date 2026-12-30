@@ -20,8 +20,8 @@ test("a chamber that changes hands is announced and explained to the player", ()
   }
   assert.ok(swing, "no seed from 60 to 139 gives Wisconsin a House that Democrats lose at the first election; widen the range or fix the generator");
   assert.ok(swing.held, "the player kept the seat");
-  assert.ok(swing.news.includes("Republicans take control of the State House"), "news: " + swing.news.slice(0, 8).join(" | "));
-  assert.match(swing.cons, /The State House has changed hands: Republicans now hold the majority under .+, so your bills move only if their leader schedules them/);
+  assert.ok(swing.news.includes("Republicans take control of the State Assembly"), "news: " + swing.news.slice(0, 8).join(" | "));
+  assert.match(swing.cons, /The State Assembly has changed hands: Republicans now hold the majority under .+, so your bills move only if their leader schedules them/);
   assert.ok(still, "no seed from 60 to 139 leaves Ohio's House with the same majority");
   assert.ok(!still.news.some(t => /take control of the State House/.test(t)) && !/changed hands: .*State House|State House has changed hands/.test(still.cons), "no swing, no announcement");
 });
@@ -38,7 +38,7 @@ test("a governor is told what a chamber change means for the budget and appointm
     const it = J(run, 'G.inbox.find(x=>x.sub=="swing")||null'); if (it) { item = { it, seats: J(run, "G.ld.SH.seats"), n: +run("members('SH').length") }; sd0 = sd; }
   }
   assert.ok(item, "no seed from 60 to 139 gives a governor a House that flips from Democratic to Republican");
-  assert.equal(item.it.t, "Republicans take control of the State House");
+  assert.equal(item.it.t, "Republicans take control of the State Assembly");
   assert.match(item.it.body, new RegExp(`now has a Republican majority under .+, ${item.seats.D} Democrats to ${item.seats.R} Republicans`));
   assert.ok(item.seats.R > item.seats.D, "the numbers in the item are the real new split (seed " + sd0 + ")");
   assert.match(item.it.body, /your bills, budget and appointments now depend on winning over that caucus/);

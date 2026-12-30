@@ -1033,7 +1033,7 @@
   },
   {
    "id": "minwage.AL",
-   "what": "AL minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "AL minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.AL.mw",
    "value": 7.25,
    "tol": 0,
@@ -1053,7 +1053,7 @@
   },
   {
    "id": "minwage.AK",
-   "what": "AK minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "AK minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.AK.mw",
    "value": 14,
    "tol": 0,
@@ -1073,12 +1073,12 @@
   },
   {
    "id": "minwage.AZ",
-   "what": "AZ minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "AZ minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.AZ.mw",
-   "value": 15.15,
+   "value": 15.65,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1093,7 +1093,7 @@
   },
   {
    "id": "minwage.AR",
-   "what": "AR minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "AR minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.AR.mw",
    "value": 11,
    "tol": 0,
@@ -1113,12 +1113,12 @@
   },
   {
    "id": "minwage.CA",
-   "what": "CA minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "CA minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.CA.mw",
-   "value": 16.9,
+   "value": 17.4,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1133,12 +1133,12 @@
   },
   {
    "id": "minwage.CO",
-   "what": "CO minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "CO minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.CO.mw",
-   "value": 15.16,
+   "value": 15.71,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1153,12 +1153,12 @@
   },
   {
    "id": "minwage.CT",
-   "what": "CT minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "CT minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.CT.mw",
-   "value": 16.94,
+   "value": 17.48,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1173,7 +1173,7 @@
   },
   {
    "id": "minwage.DE",
-   "what": "DE minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "DE minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.DE.mw",
    "value": 15,
    "tol": 0,
@@ -1193,7 +1193,7 @@
   },
   {
    "id": "minwage.FL",
-   "what": "FL minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "FL minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.FL.mw",
    "value": 15,
    "tol": 0,
@@ -1213,7 +1213,7 @@
   },
   {
    "id": "minwage.GA",
-   "what": "GA minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "GA minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.GA.mw",
    "value": 7.25,
    "tol": 0,
@@ -1233,7 +1233,7 @@
   },
   {
    "id": "minwage.HI",
-   "what": "HI minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "HI minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.HI.mw",
    "value": 16,
    "tol": 0,
@@ -1253,7 +1253,7 @@
   },
   {
    "id": "minwage.ID",
-   "what": "ID minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "ID minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.ID.mw",
    "value": 7.25,
    "tol": 0,
@@ -1273,7 +1273,7 @@
   },
   {
    "id": "minwage.IL",
-   "what": "IL minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "IL minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.IL.mw",
    "value": 15,
    "tol": 0,
@@ -1293,7 +1293,7 @@
   },
   {
    "id": "minwage.IN",
-   "what": "IN minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "IN minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.IN.mw",
    "value": 7.25,
    "tol": 0,
@@ -1313,7 +1313,7 @@
   },
   {
    "id": "minwage.IA",
-   "what": "IA minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "IA minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.IA.mw",
    "value": 7.25,
    "tol": 0,
@@ -1333,7 +1333,7 @@
   },
   {
    "id": "minwage.KS",
-   "what": "KS minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "KS minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.KS.mw",
    "value": 7.25,
    "tol": 0,
@@ -1353,7 +1353,7 @@
   },
   {
    "id": "minwage.KY",
-   "what": "KY minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "KY minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.KY.mw",
    "value": 7.25,
    "tol": 0,
@@ -1373,7 +1373,7 @@
   },
   {
    "id": "minwage.LA",
-   "what": "LA minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "LA minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.LA.mw",
    "value": 7.25,
    "tol": 0,
@@ -1393,12 +1393,12 @@
   },
   {
    "id": "minwage.ME",
-   "what": "ME minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "ME minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.ME.mw",
-   "value": 15.1,
+   "value": 15.7,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1413,7 +1413,7 @@
   },
   {
    "id": "minwage.MD",
-   "what": "MD minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "MD minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.MD.mw",
    "value": 15,
    "tol": 0,
@@ -1433,7 +1433,7 @@
   },
   {
    "id": "minwage.MA",
-   "what": "MA minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "MA minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.MA.mw",
    "value": 15,
    "tol": 0,
@@ -1453,12 +1453,12 @@
   },
   {
    "id": "minwage.MI",
-   "what": "MI minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "MI minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.MI.mw",
-   "value": 13.73,
+   "value": 15,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1473,12 +1473,12 @@
   },
   {
    "id": "minwage.MN",
-   "what": "MN minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "MN minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.MN.mw",
-   "value": 11.41,
+   "value": 11.87,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1493,7 +1493,7 @@
   },
   {
    "id": "minwage.MS",
-   "what": "MS minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "MS minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.MS.mw",
    "value": 7.25,
    "tol": 0,
@@ -1513,7 +1513,7 @@
   },
   {
    "id": "minwage.MO",
-   "what": "MO minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "MO minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.MO.mw",
    "value": 15,
    "tol": 0,
@@ -1533,12 +1533,12 @@
   },
   {
    "id": "minwage.MT",
-   "what": "MT minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "MT minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.MT.mw",
-   "value": 10.85,
+   "value": 11.2,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1553,12 +1553,12 @@
   },
   {
    "id": "minwage.NE",
-   "what": "NE minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "NE minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.NE.mw",
-   "value": 15,
+   "value": 15.26,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1573,7 +1573,7 @@
   },
   {
    "id": "minwage.NV",
-   "what": "NV minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "NV minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.NV.mw",
    "value": 12,
    "tol": 0,
@@ -1593,7 +1593,7 @@
   },
   {
    "id": "minwage.NH",
-   "what": "NH minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "NH minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.NH.mw",
    "value": 7.25,
    "tol": 0,
@@ -1613,12 +1613,12 @@
   },
   {
    "id": "minwage.NJ",
-   "what": "NJ minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "NJ minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.NJ.mw",
-   "value": 15.92,
+   "value": 16.48,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1633,7 +1633,7 @@
   },
   {
    "id": "minwage.NM",
-   "what": "NM minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "NM minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.NM.mw",
    "value": 12,
    "tol": 0,
@@ -1653,7 +1653,7 @@
   },
   {
    "id": "minwage.NY",
-   "what": "NY minimum wage in force in 2026 at the start of a new game: the statewide rate outside New York City, Long Island and Westchester ($17.00 applies in those four places)",
+   "what": "NY minimum wage in force on January 1, 2027, at the start of a new game: the statewide rate outside New York City, Long Island and Westchester ($17.00 applies in those four places)",
    "check": "G.S.NY.mw",
    "value": 16,
    "tol": 0,
@@ -1673,7 +1673,7 @@
   },
   {
    "id": "minwage.NC",
-   "what": "NC minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "NC minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.NC.mw",
    "value": 7.25,
    "tol": 0,
@@ -1693,7 +1693,7 @@
   },
   {
    "id": "minwage.ND",
-   "what": "ND minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "ND minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.ND.mw",
    "value": 7.25,
    "tol": 0,
@@ -1713,12 +1713,12 @@
   },
   {
    "id": "minwage.OH",
-   "what": "OH minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "OH minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.OH.mw",
-   "value": 11,
+   "value": 11.4,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1733,7 +1733,7 @@
   },
   {
    "id": "minwage.OK",
-   "what": "OK minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "OK minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.OK.mw",
    "value": 7.25,
    "tol": 0,
@@ -1773,7 +1773,7 @@
   },
   {
    "id": "minwage.PA",
-   "what": "PA minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "PA minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.PA.mw",
    "value": 7.25,
    "tol": 0,
@@ -1793,12 +1793,12 @@
   },
   {
    "id": "minwage.RI",
-   "what": "RI minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "RI minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.RI.mw",
-   "value": 16,
+   "value": 17,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1813,7 +1813,7 @@
   },
   {
    "id": "minwage.SC",
-   "what": "SC minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "SC minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.SC.mw",
    "value": 7.25,
    "tol": 0,
@@ -1833,12 +1833,12 @@
   },
   {
    "id": "minwage.SD",
-   "what": "SD minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "SD minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.SD.mw",
-   "value": 11.85,
+   "value": 12.3,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1853,7 +1853,7 @@
   },
   {
    "id": "minwage.TN",
-   "what": "TN minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "TN minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.TN.mw",
    "value": 7.25,
    "tol": 0,
@@ -1873,7 +1873,7 @@
   },
   {
    "id": "minwage.TX",
-   "what": "TX minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "TX minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.TX.mw",
    "value": 7.25,
    "tol": 0,
@@ -1893,7 +1893,7 @@
   },
   {
    "id": "minwage.UT",
-   "what": "UT minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "UT minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.UT.mw",
    "value": 7.25,
    "tol": 0,
@@ -1913,12 +1913,12 @@
   },
   {
    "id": "minwage.VT",
-   "what": "VT minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "VT minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.VT.mw",
-   "value": 14.42,
+   "value": 14.91,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1933,12 +1933,12 @@
   },
   {
    "id": "minwage.VA",
-   "what": "VA minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "VA minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.VA.mw",
-   "value": 12.77,
+   "value": 13.75,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1953,12 +1953,12 @@
   },
   {
    "id": "minwage.WA",
-   "what": "WA minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "WA minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.WA.mw",
-   "value": 17.13,
+   "value": 17.73,
    "tol": 0,
-   "source": "https://www.dol.gov/agencies/whd/minimum-wage/state",
-   "asOf": "2026-11-05",
+   "source": "https://www.govdocs.com/state-minimum-wage-rates/",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -1973,7 +1973,7 @@
   },
   {
    "id": "minwage.WV",
-   "what": "WV minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "WV minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.WV.mw",
    "value": 8.75,
    "tol": 0,
@@ -1993,7 +1993,7 @@
   },
   {
    "id": "minwage.WI",
-   "what": "WI minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "WI minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.WI.mw",
    "value": 7.25,
    "tol": 0,
@@ -2013,7 +2013,7 @@
   },
   {
    "id": "minwage.WY",
-   "what": "WY minimum wage in force in 2026 at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
+   "what": "WY minimum wage in force on January 1, 2027, at the start of a new game (federal $7.25 where the state has none; Ohio and Montana: the main rate for larger employers)",
    "check": "G.S.WY.mw",
    "value": 7.25,
    "tol": 0,
@@ -2223,12 +2223,12 @@
   },
   {
    "id": "taxinc.AR",
-   "what": "AR top individual income tax rate, 2026 (0 where none)",
+   "what": "AR top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.AR.tx.inc",
-   "value": 3.9,
+   "value": 3.7,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2243,12 +2243,12 @@
   },
   {
    "id": "taxcorp.AR",
-   "what": "AR top corporate income tax rate, 2026 (0 where none)",
+   "what": "AR top corporate income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.AR.tx.corp",
-   "value": 4.3,
+   "value": 4.1,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/",
-   "asOf": "2026-01-01",
+   "source": "https://kpmg.com/kpmg-us/content/dam/kpmg/pdf/2026/december-2026-twist-q.pdf",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2283,12 +2283,12 @@
   },
   {
    "id": "taxinc.CO",
-   "what": "CO top individual income tax rate, 2026 (0 where none)",
+   "what": "CO top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.CO.tx.inc",
-   "value": 4.4,
+   "value": 8.4,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2303,12 +2303,12 @@
   },
   {
    "id": "taxcorp.CO",
-   "what": "CO top corporate income tax rate, 2026 (0 where none)",
+   "what": "CO top corporate income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.CO.tx.corp",
-   "value": 4.4,
+   "value": 8.4,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/",
-   "asOf": "2026-01-01",
+   "source": "https://kpmg.com/kpmg-us/content/dam/kpmg/pdf/2026/december-2026-twist-q.pdf",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2433,12 +2433,12 @@
   },
   {
    "id": "taxinc.HI",
-   "what": "HI top individual income tax rate, 2026 (0 where none)",
+   "what": "HI top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.HI.tx.inc",
-   "value": 11,
+   "value": 13,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2523,12 +2523,12 @@
   },
   {
    "id": "taxinc.IN",
-   "what": "IN top individual income tax rate, 2026 (0 where none)",
+   "what": "IN top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.IN.tx.inc",
-   "value": 2.95,
+   "value": 2.9,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2603,12 +2603,12 @@
   },
   {
    "id": "taxcorp.KS",
-   "what": "KS top corporate income tax rate, 2026 (0 where none)",
+   "what": "KS top corporate income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.KS.tx.corp",
-   "value": 7,
+   "value": 6.5,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/",
-   "asOf": "2026-01-01",
+   "source": "https://kpmg.com/kpmg-us/content/dam/kpmg/pdf/2026/december-2026-twist-q.pdf",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2673,12 +2673,12 @@
   },
   {
    "id": "taxinc.ME",
-   "what": "ME top individual income tax rate, 2026 (0 where none)",
+   "what": "ME top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.ME.tx.inc",
-   "value": 7.15,
+   "value": 9.15,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2823,12 +2823,12 @@
   },
   {
    "id": "taxinc.MS",
-   "what": "MS top individual income tax rate, 2026 (0 where none)",
+   "what": "MS top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.MS.tx.inc",
-   "value": 4,
+   "value": 3.75,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2883,12 +2883,12 @@
   },
   {
    "id": "taxinc.MT",
-   "what": "MT top individual income tax rate, 2026 (0 where none)",
+   "what": "MT top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.MT.tx.inc",
-   "value": 5.65,
+   "value": 5.4,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2913,12 +2913,12 @@
   },
   {
    "id": "taxinc.NE",
-   "what": "NE top individual income tax rate, 2026 (0 where none)",
+   "what": "NE top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.NE.tx.inc",
-   "value": 4.55,
+   "value": 3.99,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2933,12 +2933,12 @@
   },
   {
    "id": "taxcorp.NE",
-   "what": "NE top corporate income tax rate, 2026 (0 where none)",
+   "what": "NE top corporate income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.NE.tx.corp",
-   "value": 4.55,
+   "value": 3.99,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/",
-   "asOf": "2026-01-01",
+   "source": "https://kpmg.com/kpmg-us/content/dam/kpmg/pdf/2026/december-2026-twist-q.pdf",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -3093,12 +3093,12 @@
   },
   {
    "id": "taxinc.NC",
-   "what": "NC top individual income tax rate, 2026 (0 where none)",
+   "what": "NC top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.NC.tx.inc",
-   "value": 3.99,
+   "value": 3.49,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -3263,22 +3263,22 @@
   },
   {
    "id": "taxcorp.PA",
-   "what": "PA top corporate income tax rate, 2026 (0 where none)",
+   "what": "PA top corporate income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.PA.tx.corp",
-   "value": 7.49,
+   "value": 6.99,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/",
-   "asOf": "2026-01-01",
+   "source": "https://kpmg.com/kpmg-us/content/dam/kpmg/pdf/2026/december-2026-twist-q.pdf",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
    "id": "taxinc.RI",
-   "what": "RI top individual income tax rate, 2026 (0 where none)",
+   "what": "RI top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.RI.tx.inc",
-   "value": 5.99,
+   "value": 6.99,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -3303,12 +3303,12 @@
   },
   {
    "id": "taxinc.SC",
-   "what": "SC top individual income tax rate, 2026 (0 where none)",
+   "what": "SC top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.SC.tx.inc",
-   "value": 6,
+   "value": 5.21,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -3423,12 +3423,12 @@
   },
   {
    "id": "taxinc.UT",
-   "what": "UT top individual income tax rate, 2026 (0 where none)",
+   "what": "UT top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.UT.tx.inc",
-   "value": 4.5,
+   "value": 4.45,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -3443,12 +3443,12 @@
   },
   {
    "id": "taxcorp.UT",
-   "what": "UT top corporate income tax rate, 2026 (0 where none)",
+   "what": "UT top corporate income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.UT.tx.corp",
-   "value": 4.5,
+   "value": 4.45,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/",
-   "asOf": "2026-01-01",
+   "source": "https://kpmg.com/kpmg-us/content/dam/kpmg/pdf/2026/december-2026-twist-q.pdf",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {
@@ -3543,12 +3543,12 @@
   },
   {
    "id": "taxinc.WV",
-   "what": "WV top individual income tax rate, 2026 (0 where none)",
+   "what": "WV top individual income tax rate, January 1, 2027 (0 where none)",
    "check": "G.S.WV.tx.inc",
-   "value": 4.82,
+   "value": 4.58,
    "tol": 0,
-   "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
-   "asOf": "2026-01-01",
+   "source": "https://taxnews.ey.com/news/2026-2741-2027-state-supplemental-flat-tax-and-highest-income-tax-withholding-rates-preliminary-as-of-december-17-2026",
+   "asOf": "2027-01-01",
    "reviewBy": "2028-01-01"
   },
   {

@@ -18,6 +18,9 @@ async function play(w, h, fn) {
 // Stories keeps the answers behind "Or answer here", because the Office desk shows them too.
 const openAnswers = p => p.evaluate(() => { const d = document.querySelector(".sty-here"); if (d && !d.open) d.querySelector("summary").click(); });
 const filled = p => p.waitForFunction(() => { const e = [...document.querySelectorAll("[data-chx]")].filter(e => e.offsetParent); return e.length > 1 && e.every(x => x.dataset.done); }, null, { timeout: 30000 });
+// The automatic save draws the page again, and Stories is built anew just before the next frame. Nobody sees the moment in between (25 redraws gave 26 identical recorded frames, 2026-12-30), but a script can read it:
+// read once per drawn frame until two readings in a row agree and no answer is still being read (rarely all are read again just after a career opens).
+const settled = async (p, read) => { let was = null; for (let i = 0; i < 200; i++) { await p.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)))); const busy = await p.evaluate(() => [...document.querySelectorAll("[data-chx]")].some(e => e.offsetParent && !e.dataset.done)), now = await read(); if (busy) { was = null; continue; } if (was !== null && JSON.stringify(now) === was) return now; was = JSON.stringify(now); } throw new Error("the page never came to rest: " + was); };
 const receipt = p => p.evaluate(() => { const L = [...document.querySelectorAll(".chr")].filter(e => e.offsetParent), c = L[0]; if (!c) return null; const h = c.querySelector("h3").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect().bottom, b = document.querySelector("#bar").getBoundingClientRect().top;
   return { seen: h.top >= t && h.bottom <= b, focus: document.activeElement === c.querySelector("h3"), text: c.innerText, n: L.length, wide: c.scrollWidth > c.clientWidth + 1 }; });
 for (const [w, h] of [[1440, 900], [960, 600]]) {
@@ -35,7 +38,7 @@ for (const [w, h] of [[1440, 900], [960, 600]]) {
   }));
   test(`Stories at ${w}: the same forecast and receipt`, () => play(w, h, async p => {
     await p.evaluate(() => sxOpenFile(sxOpen().find(s => sxStatus(s).k === "decide").id)); await openAnswers(p); await filled(p);
-    const ink = await p.$$eval(".dec .chx-up>.chx-a,.dec .chx-dn>.chx-a", L => L.filter(e => e.offsetParent).map(e => e.parentElement.classList.contains("chx-up") + getComputedStyle(e).color));
+    const ink = await settled(p, () => p.$$eval(".dec .chx-up>.chx-a,.dec .chx-dn>.chx-a", L => L.filter(e => e.offsetParent).map(e => e.parentElement.classList.contains("chx-up") + getComputedStyle(e).color)));
     assert.ok(ink.length && ink.every(c => c === "truergb(132, 219, 164)" || c === "falsergb(255, 157, 146)"), "good and bad marks keep their colors: " + ink);
     await p.locator(".chx button:visible").first().click(); await p.waitForTimeout(500);
     const r = await receipt(p); assert.ok(r && r.seen && r.focus && r.n === 1 && !r.wide, JSON.stringify(r));
@@ -90,7 +93,7 @@ test("a press where another answer stood a moment ago does nothing; a press a mo
 }));
 for (const [w, h] of [[1706, 919], [1280, 720]]) test(`every row of answers is as tall as its longest one, on arrival and after an action, at ${w}x${h}`, () => play(w, h, async p => {
   // room left under the longest answer of each row, in pixels
-  const spare = () => p.evaluate(() => { const rows = new Map(); for (const c of document.querySelectorAll("[data-screen] .chx")) { if (!c.offsetParent) continue; const r = c.getBoundingClientRect(), last = [...c.querySelectorAll(".chx-f>*"), c.querySelector("button")].filter(e => e && e.offsetParent).map(e => e.getBoundingClientRect().bottom), k = Math.round(r.top); rows.set(k, Math.min(rows.has(k) ? rows.get(k) : 1e9, Math.round(r.bottom - Math.max(...last)))); } return [...rows.values()]; });
+  const spare = () => settled(p, () => p.evaluate(() => { const rows = new Map(); for (const c of document.querySelectorAll("[data-screen] .chx")) { if (!c.offsetParent) continue; const r = c.getBoundingClientRect(), last = [...c.querySelectorAll(".chx-f>*"), c.querySelector("button")].filter(e => e && e.offsetParent).map(e => e.getBoundingClientRect().bottom), k = Math.round(r.top); rows.set(k, Math.min(rows.has(k) ? rows.get(k) : 1e9, Math.round(r.bottom - Math.max(...last)))); } return [...rows.values()]; }));
   let n = 0, late = 0; const ids = await p.evaluate(() => sxOpen().filter(s => sxStatus(s).k === "decide").map(s => s.id)); assert.ok(ids.length);
   for (const id of ids) { late += await p.evaluate(id => { CXC.clear(); CXH.clear(); tab = "Office"; render(); CXC.clear(); CXH.clear(); sxOpenFile(id); return performance.now() && [...document.querySelectorAll(".dec .chx>.chx-f")].filter(e => e.offsetParent && e.getBoundingClientRect().top < innerHeight && !e.dataset.done).length; }, id); await filled(p); const L = await spare(); n += L.length; assert.ok(L.every(x => x <= 24), `room left on arrival: ${L}`); }
   await p.evaluate(() => { G.cap--; render(); }); await filled(p); const L = await spare(); assert.ok(L.length && L.every(x => x <= 24), `room left after an action: ${L}`); assert.ok(n >= 2, `${n} rows`);

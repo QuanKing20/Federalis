@@ -89,7 +89,7 @@ function chxMerge(runs){const sure=[],may=[],seen=new Set();for(const r of runs)
 const chxSig=()=>[G.careerId||"",G.n.q,CXREV,G.cap,G.bud,G.cash,R,G.sx?G.sx.r:0,G.iid,G.did,G.off,G.inbox.filter(i=>i.st=="open").length].join("|");
 // One try per call, so the page never waits; returns the finished answer or null while there is more to do.
 function chxStep(key){const sg=chxSig();if(sg!==CXSIG){CXC.clear();CXSIG=sg}let c=CXC.get(key);if(!c)CXC.set(key,c={runs:[]});if(c.out)return c.out;
- CXNO="";const n=c.runs.length+(c.fair?c.fair.length:0),r=chxTry(key,n);if(!r&&!c.fair)return c.out={none:1,no:CXNO};
+ CXNO="";const n=c.runs.length+(c.fair?c.fair.length:0),/* an answer that works with today's facts can be missing from a try with other hidden facts; the working try stands in */r=chxTry(key,n)||c.runs[0]||null;if(!r)return c.out={none:1,no:CXNO};
  if(c.fair)c.fair.push(r?r.aim:null);else{c.runs.push(r);if(c.runs.length<=CXN)return null;c.fair=[r.aim]}
  // a yes-or-no question about the world is asked again with fresh dice until the word for it is safe; the try with the game's real dice never counts
  const A=c.runs[0].ask,lo=c.runs[1].aim,hi=c.runs[2].aim,/* an answer settled in a later quarter is never called certain: a rival, a storm or the player's own next step can still change it */far=c.runs.some(x=>x&&x.far);// "yes" and "no" are only said when luck and hidden facts could not have changed it: the same answer must also hold for good dice on a bad hidden fact, and the reverse

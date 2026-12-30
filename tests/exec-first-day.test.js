@@ -40,7 +40,7 @@ test("a governor of a one-chamber legislature (Nebraska) is not told about a sec
   const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"NE",pt:"D",sd:5,nm:"Dana Whitfield",start:"office",age:50,se:"comp"});MN.on=0;G.inbox=[];setExec('gov',{nm:G.me.nm,p:'D',ideo:0,int:50,id:0,P:1},"defeated");G.off=1;G.intro=1`);
   assert.equal(+run('members("SS").length'), 0, "Nebraska has no State Senate");
   const day = text(run("firstDay()")), brief = JSON.stringify(JSON.parse(run("JSON.stringify(briefing())")));
-  assert.match(day, /State House is held by the (Democrats|Republicans), \d+ to \d+\./); assert.doesNotMatch(day, /State Senate|both chambers|one chamber is held/);
+  assert.match(day, /Legislature is held by the (Democrats|Republicans), \d+ to \d+\./); assert.doesNotMatch(day, /State Senate|both chambers|one chamber is held/);
   assert.match(day, /(The other party holds|The legislature is held by your party)/);
-  assert.match(brief, /State House is (Democratic|Republican)-controlled/); assert.doesNotMatch(brief, /State Senate|both chambers/);
+  assert.match(brief, /Legislature is (Democratic|Republican)-controlled/); assert.doesNotMatch(brief, /State Senate|both chambers/);
 });

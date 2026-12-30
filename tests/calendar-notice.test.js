@@ -22,7 +22,7 @@ test("an unpressed bill on the floor calendar gets a desk notice naming the lead
     assert.ok(s && s.it, `${st}: the notice appeared`);
     assert.equal(s.st, "calendar", "the bill is still waiting on the calendar");
     assert.match(s.it.t, /^“Education Funding Act” is waiting for a floor vote$/);
-    assert.match(s.it.body, /who sets the State House floor calendar, has not scheduled your Education Funding Act\. Nobody has pressed for it lately/);
+    assert.match(s.it.body, /who sets the State (?:House|Assembly) floor calendar, has not scheduled your Education Funding Act\. Nobody has pressed for it lately/);
     assert.match(s.it.opts[0], /^Meet /);
     const leader = J(g, "who(G.ld.SH.lead).nm");
     assert.equal(s.it.opts[0], "Meet " + leader);
@@ -63,7 +63,7 @@ test("a dated floor vote whose count fell short is taken off the schedule, and t
 test("a bill that passed this chamber is still named here, with where it is now", () => {
   const { newGame } = require("./desktop-hourly-harness"), g = newGame("MI", "D", 77);
   g.run(`globalThis.B=mkB('Education Funding Act',[{t:'sp',k:'edu',d:44,o:1}],G.me,h0(),G.bid++);fileBill(B,'SH',false);tab="Legislature";CHV="SH"`);
-  assert.match(g.run("officeSituation()"), /moving through the State House\./);
+  assert.match(g.run("officeSituation()"), /moving through the State (?:House|Assembly)\./);
   g.run("B.ch='SS';B.st='calendar';B.pass={SH:1}");
   assert.match(g.run("officeSituation()"), /moving through the State Senate\./);
 });
