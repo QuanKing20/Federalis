@@ -662,10 +662,10 @@ STY.audit={
  const span=k===6?"A year and a half":"Three years",mv=(v,n,u)=>Math.abs(v||0)<.05?`${n} moved as ${n==="home prices"?"they":"it"} did elsewhere`:`${n} ${v>0?"rose":"fell"} ${Math.abs(v).toFixed(1)} ${u} compared with the rest of the country`,w=((e.ev&&e.ev.why)||[])[0];
  return{t:`${span} on: has “${a.t}” worked?`,body:`Supporters of the law want to know what it has done. Since it took effect in ${sn(G.home)}, ${mv(e.du,"unemployment","points")}, ${mv(e.dp,"poverty","points")}, and ${mv(e.dh,"home prices","years of income")}.\n${auditEvidence(e)} evidence that the law is the reason${w?`: ${w}`:""}.`,why:"What you say about your own law becomes part of your record. If you claim no more than the figures show, voters see you as honest. A supporter you consult will remember it.",dl:2,opts}},
  act(s,oid){const a=auditSnap(s),k=s.stg===0?6:12,e=a?.lg?.[k];if(!e)return false;const field=s.stg===0?"first":"second";if(s.d[field])return false;let result;
- if(oid==="brief"){pub("integrity",.25,"You acknowledged the limits of the evidence on "+a.t);sxCover(s,"Public review of "+a.t,"The sponsor released a "+k+"-quarter briefing, describing the evidence as "+auditEvidence(e).toLowerCase()+" and acknowledging other possible causes.","","");result="Published a qualified briefing"}
- else if(oid==="meet"){const m=s.cast.p&&who(s.cast.p.id);if(!m||!chOf(m)||G.cap<1)return false;G.cap--;remember(m,"met",1,"you consulted them about the recorded outcomes of "+a.t,a.id);result="Consulted "+m.nm+" about the review"}
- else if(oid==="revise"&&s.stg===1){tab="Laws";result="Opened the enacted record to consider revisions"}
- else if(oid==="ign")result="Made no public response";else return false;
+ if(oid==="brief"){pub("integrity",.25,"You acknowledged the limits of the evidence on "+a.t);sxCover(s,"Public review of "+a.t,"The sponsor released a "+k+"-quarter briefing, describing the evidence as "+auditEvidence(e).toLowerCase()+" and acknowledging other possible causes.","","");result="You published the figures and said what they cannot prove"}
+ else if(oid==="meet"){const m=s.cast.p&&who(s.cast.p.id);if(!m||!chOf(m)||G.cap<1)return false;G.cap--;remember(m,"met",1,"you consulted them about the recorded outcomes of "+a.t,a.id);result="You went over the results with "+m.nm}
+ else if(oid==="revise"&&s.stg===1){tab="Laws";result="You opened the law to look for changes"}
+ else if(oid==="ign")result="You said nothing in public";else return false;
  s.d[field]=result;if(s.stg===1)sxEnd(s,"The follow-through review closed: "+result+".");return result;
  },auto:s=>{const field=s.stg===0?"first":"second";s.d[field]="Let the review window pass";return s.d[field]}
 };
