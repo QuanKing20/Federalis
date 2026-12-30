@@ -71,3 +71,15 @@ test("a first bill is named the way a legislature names one, and a second one ge
     const all = await p.evaluate(() => [...STARTERS, ...STARTERS_F, ...STARTERS2, ...STARTERS2_F].map(x => autoTitle(x[0]))); assert.deepEqual([...new Set(all.filter(x => !/ Act$/.test(x)))], []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("a bill to sign says only what changed, and an hour with a colleague costs a slot and is remembered", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30956, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 5, 1706, 919); await go(p, "People");
+    const btn = p.locator(".bst-people .bst-c button", { hasText: "Spend an hour with" }); assert.equal(await btn.count(), 1); const cap = await p.evaluate(() => G.cap);
+    await btn.click(); assert.equal(await p.evaluate(() => G.cap), cap - 1); assert.equal(await p.locator(".bst-people .bst-c button", { hasText: "Spend an hour with" }).count(), 0, "not twice in a row"); assert.match(await p.locator(".bst-people .bst-t h2").textContent(), /^You made time for /);
+    const said = await p.evaluate(() => { const x = { id: 9e5, t: "Health Test Act", lvl: "S", st: "sign", sp: { id: 0, p: "D" }, p: [{ t: "tax", k: "inc", d: .2 }, { t: "sp", k: "hlt", d: 100 }], fin: [{ t: "tax", k: "inc", d: .9 }, { t: "sp", k: "hlt", d: 100 }], ver: {} }; const d = document.createElement("div"); d.innerHTML = signH(x); return [...d.querySelectorAll(".sgn-l p.m")].map(e => e.textContent).join(" "); });
+    assert.match(said, /It first said: Raise .* tax by 0\.2 points/); assert.ok(!/health/i.test(said), said);
+    assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});

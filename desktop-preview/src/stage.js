@@ -17,7 +17,7 @@ const stgPosterH = (m, lines) => `<aside class="bst-p p-${stgPc(m)}"><div class=
 function stgLead(t, n) { const S = String(t || "").match(/[^]*?[.!?](?=\s+[A-Z“]|$)\s*/g) || [String(t || "")]; return [S.slice(0, n).join("").trim(), S.slice(n).join("").trim()]; }
 
 // A picture for a bill or a law, by what it is about (the drawings of the setup pages, printart.js).
-const STG_ART = [[/permit|construct/i, "broker"], [/tax|budget|spend|debt/i, "cpa"], [/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr/i, "factory"], [/wage|business|regulat|job/i, "owner"]];
+const STG_ART = [[/\bplant\b/i, "factory"], [/permit|construct/i, "broker"], [/tax|budget|spend|debt/i, "cpa"], [/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr|\bplant\b/i, "factory"], [/wage|business|regulat|job/i, "owner"]];
 const stgArtOf = (text, more) => (STG_ART.find(x => x[0].test(text)) || more && STG_ART.find(x => x[0].test(more)) || [0, "office"])[1]; // the title decides, then what the law does
 function stgPrintH(text, name, line, kind) {
   const k = kind || stgArtOf(text);

@@ -49,16 +49,16 @@ function dkQueue(W){
  if(G.off===1||G.off===2){const l=exLv(),N=execNeeds(l),ord=l&&G.ex?officeOrdersH(l):"";
   N.forEach((x,i)=>{const xt=officeExecTitle(x.k);q.push({k:i?"x"+x.k:"x",tag:xt.tag,t:xt.t,due:"",hi:1,h:officeExecDeskH0(x.k)+(i===N.length-1?ord:""),rawExec:xt.court?108:90})});
   if(!N.length&&ord)q.push({k:"x",tag:"Optional",t:"Orders you may sign",due:"",h:ord,rawExec:5})}
- if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk,1),face:dkWho(W.brk)});
+ if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk,1),face:W.brk.k==="site"?null:dkWho(W.brk)});
  for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,tag:(it.tag||KIND[it.k])||"Note",t:it.t,due:left<=1?"this quarter":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
- for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",h:officeStoryRow(s,1),face:dkWho(s)});
+ for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",h:officeStoryRow(s,1),face:s.k==="site"?null:dkWho(s)});
  for(const b of W.sig)q.push({k:"b"+b.id,done:sigDone(b)?1:0,tag:sigDone(b)?(G.act["x"+b.id]===1?"You will sign it":"You will veto it"):"Signature",t:b.t,due:"",h:signH(b,signTalk(b)?`<p class="sgn-talk">${signTalk(b)}</p>`:"")});
  // most important first (deskRank in office.js): a bill waits for this quarter only, so it comes before a crisis that can still wait a quarter; the sort is stable, so equal ranks keep their order
  const rk=x=>x.rawExec?x.rawExec:x.k[0]=="s"&&W.brk&&x.k=="s"+W.brk.id?(isEmerg(W.brk)?(sxStatus(W.brk).left>0?190:999):85):x.done?3:x.k[0]=="b"?sigRank(G.bills.find(b=>"b"+b.id==x.k)):x.k[0]=="i"?(i=>(emergItem(i)?300:0)+deskRank(i))(W.inbox.find(i=>"i"+i.id==x.k)):x.k[0]=="s"?45:20;
  return q.map((x,i)=>({x,i,r:rk(x)})).sort((a,b)=>b.r-a.r||a.i-b.i).map(o=>o.x)}
 function dkMine(){return G.bills.filter(b=>b.sp&&b.sp.id==0&&!b.req)}
 function dkBillRows(n){return dkMine().slice(0,n||4).map(b=>`<div class="dk-row"><span><small class="dk-tag">${esc(STG[b.st]||b.st)}</small><b>${esc(b.t)}</b><em>${esc(statusOf(b))}</em></span><button class="s" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></div>`).join("")}
-function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${esc(sxSay((s.log[s.log.length-1]||{}).t))}</em></span><button class="s" onclick="sxOpenFile(${s.id})">${esc(st.k==="wait"?"Open the file":st.lbl)}</button></div>`}).join("")}
+function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${(t=>t?"So far: "+esc(t):"")(sxSay((s.log[s.log.length-1]||{}).t))}</em></span><button class="s" onclick="sxOpenFile(${s.id})">${esc(st.k==="wait"?"Open the file":st.lbl)}</button></div>`}).join("")}
 // A legislator with no bill yet has one clear next step, the same one the History page names.
 const dkNoBill=()=>G.off>=0&&pch()&&!dkMine().length&&!(G.me.laws||0);
 // The drawing for each kind of starter bill, shared with the Laws page.
