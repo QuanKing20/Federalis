@@ -54,13 +54,16 @@ function stgPeopleH(T) {
   const where = Math.max(2, Math.min(98, 50 + (m.rel || 0) / 2)), n = (m.mem || []).filter(e => e && e.t).length;
   const claim = /^They are /.test(x.t) ? x.t.replace("They are", m.nm.split(" ")[0] + " is") : x.t === stgUp(rel) ? `${m.nm.split(" ")[0]} is ${rel} toward you` : x.t;
   const mine = my || exec ? [] : G.bills.filter(b => b.sp && b.sp.id == 0 && !b.req && b.ch === ch), b = mine.find(y => y.id == G.foc) || mine[0], free = (m.rel || 0) >= 30, away = b ? null : G.bills.find(y => y.sp && y.sp.id == 0 && !y.req && y.org === ch && y.ch !== ch);
+  // the same call the Office offers (wrReach): only when it would be taken
+  const last = ((G.me.al || {}).rc || {})[m.id], hour = G.off >= 0 && G.cap > 0 && !(last != null && G.n.q - last < 4) && !(m.rv && (m.rel || 0) < -30);
   // the newest thing this colleague did or saw is the headline; without one, what you share or dispute
   const did = x.q && !/^We should/.test(x.q) && x.q.length < 96 ? /^you(r|’ve)?\b/i.test(x.q) ? stgYou(quoted(x.q), m.nm.split(" ")[0]) : `${m.nm.split(" ")[0]} ${x.q[0].toLowerCase()}${quoted(x.q).slice(1).replace(/\.$/, "").replace(/\.”$/, "”")}` : "";
   return stgH({ k: "people", scene: "people-hall", lab: "One person to know", poster: stgPosterH(m, [stgPn(stgPc(m)) + (jobSay(m) ? " · " + jobSay(m) : ""), FNAME(m.fac)]),
     kick: esc(x.k), h: esc(did || claim), say: did ? (t => t ? `<p class="bst-lead">${esc(t)}.</p>` : "")((/ (agree|differ) on .+?(?=\. )/.exec(chShared(m, 0) + " ") || [""])[0].replace(/^ /, "You ")) : say,
     facts: [["In the chamber", esc(role)], ["Where you stand", `<span class="bst-bar" role="img" aria-label="${esc(trustLabel(m.rel || 0))}"><i style="left:${where}%"></i></span><em class="bst-barl"><i>Wary</i><i>Friendly</i></em>${n ? esc(stgUp(rel)) + ", after " + (n === 1 ? "one dealing" : n + " dealings") : "You have not dealt with each other"}`], ["Wants", esc(stgUp(goal))]],
     ask: "What do you do?",
-    acts: [b ? { main: 1, t: `Talk about “${proTitle(b.t)}”`, n: free ? `${first} takes your call. No schedule slot.` : "Uses a schedule slot. Their view of the bill can change.", on: `talk(${m.id},${b.id});proMeet(${m.id})` }
-      : !my && !exec && chOf(G.me) === ch ? { main: 1, t: `Write a bill ${first} could back`, n: away ? `“${proTitle(away.t)}” has moved on to the ${CHN[away.ch] || "other chamber"}. Here you need a new one.` : "You have no bill before this chamber to talk about yet.", on: "tab='Draft';render()" } : null,
-    { main: my || exec || chOf(G.me) !== ch, t: `Read ${first}’s file`, n: "Votes, committees, allies and what they remember of you.", on: `S80open(${m.id})` }] });
+    acts: [b || !hour ? null : { main: 1, t: `Spend an hour with ${first}`, n: "Uses a schedule slot. They will remember that you made time for them.", on: `wrReach(${m.id})` },
+      b ? { main: 1, t: `Talk about “${proTitle(b.t)}”`, n: free ? `${first} takes your call. No schedule slot.` : "Uses a schedule slot. Their view of the bill can change.", on: `talk(${m.id},${b.id});proMeet(${m.id})` }
+      : !my && !exec && chOf(G.me) === ch ? { main: !hour, t: `Write a bill ${first} could back`, n: away ? `“${proTitle(away.t)}” has moved on to the ${CHN[away.ch] || "other chamber"}. Here you need a new one.` : "You have no bill before this chamber to talk about yet.", on: "tab='Draft';render()" } : null,
+    { main: !hour && (my || exec || chOf(G.me) !== ch), t: `Read ${first}’s file`, n: "Votes, committees, allies and what they remember of you.", on: `S80open(${m.id})` }] });
 }

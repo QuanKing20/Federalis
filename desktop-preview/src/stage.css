@@ -552,3 +552,18 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .cpf-now p{margin:0!important;font:italic 400 20px/1.4 "Republic Serif",Georgia,serif!important;color:#f3ead6!important;max-width:30em}
   & .cpf-now button{flex:none;margin:0!important;padding:11px 20px!important;border:0!important;border-radius:7px!important;background:#ecc77c!important;color:#1d2530!important;font:600 16px/1.2 var(--sans)!important}
 }}
+/* Sixth look: one next step on each page. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .lgx-swing button.first{background:#ecc77c!important;border-color:#ecc77c!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .lw-first .ch67-actions button{background:#1d2b38!important;color:#fbf3e0!important;border:1px solid #5b7287!important;box-shadow:none!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .sgn .sgn-c.sgn-c{
+  align-items:stretch;
+  & button{display:flex!important;flex-direction:column;justify-content:flex-start;align-items:flex-start;background:#1f6b3f!important;border:0!important;color:#fff!important}
+  & button.s{background:#8c2529!important}
+  & button b{font:500 24px/1.15 "Republic Serif",Georgia,serif!important;color:#fff!important}
+  & button>span{color:#fff!important;margin-top:4px}
+  & button:hover{filter:brightness(1.12)}
+  & button[aria-pressed="true"]{outline:3px solid #ecc77c!important;outline-offset:2px}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .camp-plan{
+  & .cp-up dt+dd{font-size:24px!important}
+}
