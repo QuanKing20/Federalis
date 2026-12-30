@@ -15,6 +15,13 @@ One full term was played and had a single foreign crisis. Ten idle terms had 8 b
 - Three kinds were added: a nuclear test, chemical weapons in a civil war, and an embassy under siege. The same kind cannot return until three others have come.
 - The look back at whether the briefing was right comes three quarters after the decision, or in the election quarter if the term ends first.
 
+## Answering a cyberattack (opened 2026-12-30)
+- Until this date the hard answer to a cyberattack was "Deploy forces and ships", with the 60-day limit of the War Powers Resolution. No source supports that. It is now a strike on the hackers' networks.
+- November 2018: the President approved an operation of U.S. Cyber Command that cut off internet access at a Russian troll farm from the hours before the midterm vote until a few days after it (reported from unnamed officials): https://www.nbcnews.com/politics/national-security/trump-approved-operation-disabled-russian-troll-farm-during-2018-midterms-n976381
+- April 15, 2021: the answer to the SolarWinds hack was sanctions and ten Russian diplomats sent home: https://www.pbs.org/newshour/world/u-s-expels-russian-diplomats-imposes-new-round-of-sanctions
+- The Secretary of Defense must tell the congressional defense committees in writing, no later than 48 hours after a sensitive military cyber operation (10 U.S.C. 395): https://www.law.cornell.edu/uscode/text/10/395
+- Simplified: covert operations, which follow other rules, are left out. Its cost (about $1 billion for a middling crisis) and how much it calms the world (half of what a deployment does) are our own choice; no source gives either. The card names the Armed Services committees; the law's "defense committees" also include defense spending subcommittees. The card says the 60-day limit does not start because no troops go in; lawyers have argued about that, and no court ruling was looked for.
+
 ## Simplifications
 - Countries and leaders are not named.
 - An embassy siege is not in the counted list by that name. It is there for variety and uses the same choices.
