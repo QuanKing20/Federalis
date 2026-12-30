@@ -30,7 +30,7 @@ const STG_JOBS = s => s.d && s.d.jobs ? `${s.d.jobs.toLocaleString("en-US")} job
 function stgDeskH(x) {
   if (x.k[0] === "b") return ""; // a bill to sign has its own votes and choices, and needs the whole width
   if (x.k[0] === "s") { const s = G.sx.st.find(y => "s" + y.id === x.k); if (s && s.k === "site") return stgPrintH(x.t, STG_JOBS(s), "", "factory"); } // the decision is about the plant, not about the rival governor in it
-  if (x.face && x.face !== G.me) return stgPosterH(x.face, [x.k[0] === "s" ? "" : jobSay(x.face)]); // in a story the person's part is told in the text
+  if (x.face && x.face !== G.me) return stgPosterH(x.face, [x.k[0] === "s" ? "" : postSay(x.face)]); // in a story the person's part is told in the text
   return stgPrintH(x.t, x.tag, "", stgDeskKind(x));
 }
 

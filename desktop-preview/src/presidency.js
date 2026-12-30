@@ -78,6 +78,8 @@ SXC.pcl=["#b08968","office","Cabinet"];
 
 // ---- Cabinet clash --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const PCT=["who gets the next round of hiring money","which department writes the rules for a program they share","who speaks for the administration when Congress asks","whose staff takes the blame for a missed deadline"];
+// the compromise that fits each quarrel, in the same order
+const PCS=["Split the money and make them share credit","Have both departments write the rules together","Let each speak for their own part","Say both departments share the blame"];
 function pcPairs(){const A=G.ex.ag[EXL()].filter(a=>a.head&&who(a.head)&&!who(a.head).out),o=[];
  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j],ha=who(a.head),hb=who(b.head),gap=Math.abs((ha.ideo||0)-(hb.ideo||0)),lo=Math.max(0,1-(a.mor+b.mor)/140);
   if(gap<.3&&lo<.12)continue;o.push({a,b,ha,hb,gap,w:.3+gap*1.3+lo*2.2})}
@@ -99,15 +101,15 @@ STY.pcl={gap:8,title:s=>{const a=who(s.cast.a.id),b=who(s.cast.b.id);return`${a?
   if(d.res&&d.rq!=null&&G.n.q-d.rq>=2){const now=[Math.round(A.perf),Math.round(B.perf)];
    sxEnd(s,`Two quarters later the departments stand at ${now[0]}/100 and ${now[1]}/100 (they were ${d.p0[0]} and ${d.p0[1]}). ${d.res==="split"?"Neither secretary got everything; both kept working.":d.res==="fire"?"The department that lost its head is under an acting official.":`${d.res==="a"?ha.nm:hb.nm} won the argument, and ${d.res==="a"?hb.nm:ha.nm} has not forgotten it.`}`)}},
  ask(s){const d=s.d,A=agOf(EXL(),d.ag[0]),B=agOf(EXL(),d.ag[1]),ha=who(s.cast.a.id),hb=who(s.cast.b.id);if(!EXD()||d.res||!A||!B||!ha||!hb)return null;
-  const weak=(ha.cmp||.5)<=(hb.cmp||.5)?[A,ha]:[B,hb],opts=[{id:"a",l:`Back ${ha.nm}`},{id:"b",l:`Back ${hb.nm}`},{id:"split",l:"Split the money and make them share credit (1 slot)"},
+  const weak=(ha.cmp||.5)<=(hb.cmp||.5)?[A,ha]:[B,hb],opts=[{id:"a",l:`Back ${ha.nm}`},{id:"b",l:`Back ${hb.nm}`},{id:"split",l:`${PCS[d.tp]||PCS[0]} (1 slot)`},
    {id:"fire",l:`Replace ${weak[1].nm}, your ${AGT[EXL()][weak[0].id]}`},{id:"ign",l:"Stay out of it"}];
   return{t:s.stg===1?`The cabinet feud is in the papers`:`${ha.nm} and ${hb.nm} want a ruling`,body:s.stg===1?`${s.why} Reporters now ask whom you back.`:s.why,
-   why:`Backing a secretary puts staff and attention in that department and costs the other morale; both people remember whose side you took. Splitting takes a day of your time and leaves both secretaries a smaller win. Replacing one opens a nomination the ${upN(EXL())} must confirm. Staying out lets the feud grow.${EXL()==="F"?" The Constitution lets you require each department head’s written opinion (Art. II, sec. 2); it does not settle their quarrels for you.":""}`,dl:2,opts}},
+   why:`Backing a secretary puts staff and attention in that department and costs the other morale; both people remember whose side you took. A compromise takes a day of your time and leaves both secretaries a smaller win. Replacing one opens a nomination the ${upN(EXL())} must confirm. Staying out lets the feud grow.${EXL()==="F"?" The Constitution lets you require each department head’s written opinion (Art. II, sec. 2); it does not settle their quarrels for you.":""}`,dl:2,opts}},
  act(s,oid){const d=s.d,A=agOf(EXL(),d.ag[0]),B=agOf(EXL(),d.ag[1]),ha=who(s.cast.a.id),hb=who(s.cast.b.id);if(!EXD()||!A||!B||!ha||!hb)return false;
   if(oid==="split"&&!sxSlot())return false;const pair={a:[A,ha,B,hb],b:[B,hb,A,ha]};
   if(oid==="a"||oid==="b"){const [W,hw,L,hl]=pair[oid];d.res=oid;d.rq=G.n.q;W.hx=(W.hx||0)+10;W.mor=Math.min(100,W.mor+3);L.mor=Math.max(0,L.mor-5);
    remember(hw,"help",3,`you sided with them against ${hl.nm}`,0);remember(hl,"slight",-3,`you sided against them in a dispute with ${hw.nm}`,0);return`You backed ${hw.nm}. ${hl.nm} will not forget it.`}
-  if(oid==="split"){d.res="split";d.rq=G.n.q;for(const [x,h] of [[A,ha],[B,hb]]){x.hx=(x.hx||0)+5;x.ov=Math.max(0,(x.ov||0)-.3);remember(h,"help",1.2,"you split the money and shared the credit",0)}return"You split the money. Both secretaries got something."}
+  if(oid==="split"){d.res="split";d.rq=G.n.q;for(const [x,h] of [[A,ha],[B,hb]]){x.hx=(x.hx||0)+5;x.ov=Math.max(0,(x.ov||0)-.3);remember(h,"help",1.2,d.tp?"you gave them half of what they asked in a cabinet dispute":"you split the money and shared the credit",0)}return`You decided: ${(PCS[d.tp]||PCS[0]).replace(/^./,c=>c.toLowerCase())}. Both secretaries got something.`}
   if(oid==="fire"){const w=(ha.cmp||.5)<=(hb.cmp||.5)?[A,ha]:[B,hb];d.res="fire";d.rq=G.n.q;const nm=w[1].nm;vacate(EXL(),w[0],"dismissed","a cabinet dispute");pub("order",-.2,`You replaced ${nm} after a cabinet feud`);return`You replaced ${nm}. The Senate must confirm a successor; an acting official runs the department.`}
   d.res=0;return""},
  auto:()=>"No ruling came, and the secretaries kept arguing."};
@@ -371,13 +373,13 @@ SXC.pns=["#7a8fb5","people","The White House"];
 // Simplifications: countries are not named; the game has no State or Defense department, so the advisers come from the Vice President and the departments that exist; consulting is one decision, not an ongoing duty; the 30-day withdrawal extension is folded into the quarter.
 const PCV={border:["The ally will not wait for us, and the rival will learn that we blink. Move ships and aircraft now.","We have seen this kind of exchange before. An envoy and a quiet word to both sides will do more than a fleet."],
  cyber:["An attack on our grid cannot go unanswered. Respond in kind and say so in public.","Strike back and we may start a war we do not understand. Find them, fix the grid and press for sanctions."],
- oil:["Escort the tankers and reopen the route. Prices will not fall by themselves.","Warships near a closed route risk a bigger war. Use the reserve, work the producers and wait."],
+ oil:["Escort the tankers and reopen the route. Prices will not fall by themselves.","Warships near a closed route risk a bigger war. Get the producers and both sides talking, and let them reopen it."],
  test:["Move bombers and ships within reach tonight. A country that tests a weapon is watching what we do next.","No strike can undo a test. Tighten the sanctions with our allies and keep a line open."],
  chem:["If gas can be used without an answer, it will be used again. Hit the bases it came from.","Bombs will not end that war and may put us in it. Prove who did it, then press them with every ally we have."],
  embassy:["Those are our people. Send the Marines before nightfall.","A rescue under fire could get them killed. Lean on the host government and talk them out."],
  ally:["An ally that asks and is refused will remember it for a generation. Send the ships.","A show of force on their border can be read as a threat. Send a delegation first."]};
 // A pragmatist argues neither for force nor against it: the line follows how sure the agencies are, which is what the appointment card promised.
-const PCM={border:"Keep ships ready but out of sight, and tell the rival privately where our line is.",cyber:"Fix the grid first. Answer once we can prove who did it, not before.",oil:"Release some of the reserve now, and decide on escorts when we know how long the route will stay closed.",
+const PCM={border:"Keep ships ready but out of sight, and tell the rival privately where our line is.",cyber:"Fix the grid first. Answer once we can prove who did it, not before.",oil:"Start with the diplomats, and decide on escorts when we know how long the route will stay closed.",
  test:"Sanctions are the measured step. Keep the bombers on alert and the talks open.",chem:"Get samples to a laboratory our allies trust. If the proof holds, every choice is open to you.",embassy:"Give the host government a deadline, and have the rescue force in place when it runs out.",ally:"Send advisers and supplies now, and keep the ships for the day the border moves."},
  PCMC={high:"The agencies are as sure as they ever get. ",moderate:"The agencies think this is right, and they are not certain. ",low:"I would not bet lives on this intelligence yet. "};
 function pcRole(p){if(G.ex&&G.ex.nsa&&G.ex.nsa.id===p.id)return"National Security Adviser";const v=typeof vpOf==="function"?vpOf():null;if(v&&v.id===p.id)return"Vice President";const a=ags("F").find(x=>headOf(x)&&headOf(x).id===p.id);if(a)return AGT.F[a.id];for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead===p.id)return LEADN[ch]||"Congressional leader";return"Adviser"}

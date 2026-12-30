@@ -36,3 +36,10 @@ test("no answer on a cabinet feud warns of what silence does, as the 'stay out o
 test("a bill you signed is reported as signed, not as waiting on your desk",()=>{const g=pres();
  const t=(st,why)=>g.run(`(()=>{G.done.unshift({id:99123,t:"Probe Act",st:"${st}",why:"${why}",hist:[{t:"x"}]});const r=STY.pvs.title({d:{bid:99123}});G.done.shift();return r})()`);
  assert.equal(t("law",""),"You signed “Probe Act”");assert.equal(t("dead","vetoed"),"You vetoed “Probe Act”");assert.equal(t("law","Enacted over a veto"),"“Probe Act” passed over your veto")});
+test("a President's own request to Congress leads the quarter report, once, and says when it reaches the desk",()=>{const g=pres();
+ const r=JSON.parse(g.run(`(()=>{G.dig=[];const s0=qrSnap();G.n.q++;const b={id:99124,t:"Care Act",req:1,lvl:"F",st:"exec",ch:"USS",sp:{id:members("USH")[0].id,nm:"X"},hist:[]};G.bills.push(b);G.dig.unshift({q:dt(),t:"Care Act: Passed the U.S. Senate: Yeas 55, Nays 44.",bid:99124});
+  const x=qrBuild(s0,1,3,G.dig.map(e=>e.t),"");G.off=0;const y=qrOwn(s0,qrSnap());G.off=2;G.bills.pop();return JSON.stringify({own:x.own,also:x.also,y:y.L.length})})()`));
+ assert.equal(r.own[0].t,"“Care Act” passed and is on your desk");assert.match(r.own[0].x,/Yeas 55/);assert.ok(!r.also.some(t=>/Care Act/.test(t)));assert.equal(r.y,0,"someone out of the executive does not own it")});
+test("the compromise in a cabinet quarrel fits what the quarrel is about",()=>{const g=pres();assert.equal(g.run("PCS.length===PCT.length&&new Set(PCS).size===PCS.length"),true)});
+test("advisers never recommend a step the crisis card does not offer",()=>{const g=pres();assert.doesNotMatch(g.run("JSON.stringify([PCV.oil,PCM.oil])"),/reserve/i)});
+test("a department head's caption is the post they hold now",()=>{const g=newGame("OH","D",5);const L=JSON.parse(g.run("JSON.stringify(ags('S').filter(a=>headOf(a)).map(a=>[postSay(headOf(a)),AGT.S[a.id]]))"));assert.ok(L.length>3);for(const [a,b] of L)assert.equal(a,b)});
