@@ -133,3 +133,6 @@ Measured again 2026-12-30 for PR 1187 (bills of a real size, leaders bring bills
 The coordinating session keeps the test at 17 years, with one exception: Georgia, seed 10, Democrat, U.S. House, 100 quarters, holds through quarter 62. It goes away when the new portraits are in. No second exception without asking. Play the same 48 careers after the next round and compare both numbers:
 
 `node tools/casting/long-careers.js` plays this set: GA1D GA2R TX3D OH4R FL5D PA6R CA7D TX8R MI9D NC10R VA11D AZ12R WI21D TX22D NY23R GA24D CO25D OH26D CA27R FL28R MN29D TN30R WA31D TX32R GA41R TX42D OH43D FL44R PA45D CA46R MI47R NC48D VA49R AZ50D WI51R NY52D CO53R MN54R TN55D WA56R IL57D NJ58R IL59R NJ60D MO61R IN62D MA63D SC64R.
+
+## Next-round count, 2026-12-30
+The fixed 48 careers: 13 short before quarter 68, 7 before quarter 60, 646 missing (12, 3 and 436 on 9ee91973f). A second set of 48 (same states, seeds plus 100, other party): 13, 3 and 451 new against 12, 4 and 458 old. Together 26 short against 24. The first set's rise is mostly chance: which election empties the chairs moved from quarter 63 to 55 in three Ohio careers. The strict test (tests/casting-careers.test.js, 21 careers) passes unchanged.
