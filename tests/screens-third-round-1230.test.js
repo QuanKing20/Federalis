@@ -39,3 +39,24 @@ test("the Realtors & Builders are plural in every letter; the other groups are o
   const r = await p.evaluate(() => GROUPS.map(x => { const out = []; for (let id = 1; id < 12; id++) out.push(grpBody(x[0], x[1], { id, t: "Test Act" }, { gs: { [x[0]]: 1 }, bad: {} })); return { nm: x[1], s: [...new Set(out)] }; }));
   assert.ok(r.every(x => x.s.length === 3)); for (const x of r) { const t = x.s.join(" "); if (x.nm === "Realtors & Builders") assert.doesNotMatch(t, /Builders (is|wants)|\bit\b (points|will)|\b[Ii]ts\b/); else assert.doesNotMatch(t, /(Union|Federation|Commerce|Association|Alliance) (are|want) /); }
 });
+test("Executive marks the same single best nominee as Office, and a likely rejection keeps its red", { skip, timeout: 60000 }, async () => {
+  let gold = 0;
+  for (const role of ["president", "governor"]) {
+    await L.career(p, role); await go("Office"); const names = () => p.evaluate(() => [...document.querySelectorAll(".office-choice")].filter(e => e.querySelector(".office-best")).map(e => e.querySelector("b").textContent)), a = await names(); await go("Executive");
+    const r = await p.evaluate(() => [...document.querySelectorAll(".pp-c")].map(e => { const b = e.querySelector(".pp-go"), c = getComputedStyle(b); return { nm: e.querySelector(".pp-n").textContent, best: e.classList.contains("pp-best"), bg: c.backgroundColor, no: b.classList.contains("pp-no"), ink: c.color, h: b.getBoundingClientRect().height }; }));
+    assert.deepEqual(r.filter(x => x.best).map(x => x.nm), a); gold += a.length; for (const x of r) { assert.equal(x.bg === "rgb(240, 198, 116)", x.best, JSON.stringify(x)); if (x.no) assert.notEqual(x.ink, "rgb(42, 36, 24)"); assert.ok(x.h < 90, JSON.stringify(x)); }
+  }
+  assert.ok(gold >= 1);
+});
+test("Drafting does not ask for votes that its three starter bills already have, and Courts leads with the judges when nothing is pending", { skip, timeout: 60000 }, async () => {
+  await career(); const won = await p.evaluate(() => { const v = starterIdeas(); return v.length === 3 && v.every(x => x.yy * 2 > x.tot); }); assert.equal(won, true); await go("Draft");
+  const t = await p.evaluate(() => [document.querySelector(".dfctl").textContent, dfControl()]); assert.match(t[0], /already have votes on both sides/); assert.doesNotMatch(t[0], /you will need some of their votes/); assert.match(t[1], /you will need some of their votes/);
+  await go("Courts"); const y = () => p.evaluate(() => ({ b: document.querySelector(".judicial-bench").getBoundingClientRect().top, l: document.querySelector(".ct-lead").getBoundingClientRect().top, n: document.querySelectorAll(".ct-lead").length, book: [...document.querySelectorAll(".ct-lead button")].map(e => e.textContent) }));
+  const a = await y(); assert.ok(a.b < a.l); assert.equal(a.n, 1); assert.deepEqual(a.book, ["Draft a bill"]);
+  await p.evaluate(() => { ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); render(); }); await p.waitForTimeout(600); const c = await y(); assert.ok(c.l < c.b, "a case brings the summary back to the top"); assert.equal(c.n, 1);
+});
+test("a Governor's picture reaches the window's edge", { skip, timeout: 60000 }, async () => {
+  await L.career(p, "governor"); await go("Office"); await p.setViewportSize({ width: 1706, height: 919 }); await p.waitForTimeout(300);
+  const png = await p.screenshot({ clip: { x: 1690, y: 75, width: 16, height: 30 } }), v = await p.evaluate(async s => { const i = new Image(); i.src = "data:image/png;base64," + s; await i.decode(); const c = document.createElement("canvas"); c.width = 16; c.height = 30; const x = c.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, 16, 30).data; let r = 0, b = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; b += d[k + 2]; } return [r / 480, b / 480]; }, png.toString("base64"));
+  assert.ok(v[0] > v[1] + 25, "red curtain at the edge, not a dark strip: " + v);
+});

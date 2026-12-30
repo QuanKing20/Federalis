@@ -207,7 +207,7 @@ function itemRole(it,m){const post=it.k==="exec"&&it.ag&&!m.P&&(G.off===1||G.off
    Cards and stories attach this to an option with  pick:{mid,role,want}  and the card renderer does the rest (see itemH and sxOptsH). */
 function pickPeopleH(list,o={}){const L=(list||[]).filter(x=>x&&x.m).slice(0,4);if(L.length<2)return"";
  return`<div class="pp-wrap"><div class="pp pp-${L.length}" role="group" aria-label="${esc(o.label||"Choose one")}">${L.map(x=>{const m=x.m,pt=m.p&&["D","R","I"].includes(m.p)?PB(m.p).replace("<span ",`<span title="${m.p=="D"?"Democrat":m.p=="R"?"Republican":"Independent"}" `):"";
-  return`<article class="pp-c"><div class="pp-top">${portrait(m,64)}<div><b class="pp-n">${esc(m.nm)}</b>${pt}</div></div>${(x.role||pickRole(m))?`<p class="pp-role">${esc(x.role||pickRole(m))}</p>`:""}${x.want?`<p class="pp-want"><span>${esc(x.wantL||"Wants")}</span> ${esc(x.want)}</p>`:""}<button class="s av pp-go${/likely rejected/.test(x.cost||"")?" pp-no":""}" ${x.lock?`disabled title="${esc(x.lock)}"`:`onclick="${x.go}"`}>${esc(x.btn||"Choose "+m.nm)}${x.cost?`<small class="opt-cost">${esc(x.cost)}</small>`:""}</button>${x.fx||""}${x.lock?`<small class="pp-lock">${esc(x.lock)}</small>`:""}</article>`}).join("")}</div></div>`}
+  return`<article class="pp-c${x.best?" pp-best":""}"><div class="pp-top">${portrait(m,64)}<div><b class="pp-n">${esc(m.nm)}</b>${pt}</div></div>${(x.role||pickRole(m))?`<p class="pp-role">${esc(x.role||pickRole(m))}</p>`:""}${x.want?`<p class="pp-want"><span>${esc(x.wantL||"Wants")}</span> ${esc(x.want)}</p>`:""}<button class="s av pp-go${/likely rejected/.test(x.cost||"")?" pp-no":""}" ${x.lock?`disabled title="${esc(x.lock)}"`:`onclick="${x.go}"`}>${esc(x.btn||"Choose "+m.nm)}${x.cost?`<small class="opt-cost">${esc(x.cost)}</small>`:""}</button>${x.fx||""}${x.lock?`<small class="pp-lock">${esc(x.lock)}</small>`:""}</article>`}).join("")}</div></div>`}
 /* default one-line "who they are": their job and years in the chamber, never party (the badge shows that) */
 function pickRole(m){const ch=typeof CHALL!="undefined"?CHALL.find(c=>members(c).includes(m)):null,y=servedYrs(m),w=ch&&typeof CHN!="undefined"?CHN[ch]:"",job=jobSay(m)?jobSay(m).charAt(0).toUpperCase()+jobSay(m).slice(1):"";return[job,y>=1&&w?`${y} year${y==1?"":"s"} in the ${w}`:""].filter(Boolean).join(" · ")}
 /* the person's name is already on the card, so the button keeps only the action: "Ask Rep. X to carry it" becomes "Ask to carry it" */
@@ -560,13 +560,15 @@ function execNeeds(l){if(!l||!G.ex||!(G.off===1||G.off===2))return[];const out=[
  if(jv.length||deskPick(l,"court"))out.push({k:"court",n:Math.max(1,jv.length)});if(v.length||deskPick(l,"cab"))out.push({k:"cab",n:Math.max(1,v.length)});return out}
 // What the cabinet decision is called wherever it is listed.
 const cabTitle=l=>{const v=cabOpen(l),p=deskPick(l,"cab");return v.length>1?`Fill your cabinet: ${v.length} posts are empty`:`Name your ${AGT[l][v.length?v[0].id:p?p.ag:"edu"]}`};
+// The likeliest confirmation among candidates with a sound résumé and no ethics questions; -1 when there is none. One rule for Office and Executive.
+const nomBest=n=>((n&&n.proj)||[]).reduce((b,r,i)=>{const m=n.cands[i];return r&&m&&r.ok&&!r.tie&&m.int>=.4&&m.cmp>=.45&&(b<0||r.y-r.n>n.proj[b].y-n.proj[b].n)?i:b},-1);
 function officeExecDeskH0(kind){
  const l=exLv();if(!l||!G.ex)return"";if(!kind)return execNeeds(l).map(x=>officeExecDeskH0(x.k)).join("");
  const pick=deskPick(l,kind),vac=kind==="cab"?cabOpen(l):[];
  if(pick){
   const jd=!!pick.jud,tot=(members(confirmationCh(l))||[]).length,need=Math.floor(tot/2)+1,
    // The gold button is the likeliest confirmation among candidates with a clean enough record, as on the Executive page.
-   best=(pick.proj||[]).reduce((b,r,i)=>{const m=pick.cands[i];return r&&m&&r.ok&&!r.tie&&m.int>=.4&&m.cmp>=.45&&(b<0||r.y-r.n>pick.proj[b].y-pick.proj[b].n)?i:b},-1),
+   best=nomBest(pick),
    rows=pick.cands.map((m,i)=>{let o=null;try{o=(pick.proj||[])[i]||cfV(m,l,jd)}catch(e){}
    const line=jd?`${jobSay(m).replace(/^./,c=>c.toUpperCase())} · ${ph(m.ph)} · ${METH[m.me]}`:`${jobSay(m).replace(/^./,c=>c.toUpperCase())} · ${m.yrs} years in public life · ${m.cmp>.68?"highly capable":m.cmp<.45?"thin résumé":"capable"} · ${m.int>.65?"clean record":m.int<.4?"ethics questions":"ordinary record"}`;
    // Whose agenda this would be is the decision itself, so the sheet names it from the

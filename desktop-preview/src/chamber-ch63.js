@@ -39,7 +39,7 @@
     else ul.append(el("li", "", n ? n + (n === 1 ? " enacted state law" : " enacted state laws") + " could be challenged; none has been yet." : "No state law has been enacted, so the state courts have nothing to hear."));
     ul.append(el("li", "", bills + (bills === 1 ? " bill is" : " bills are") + (fed ? " before Congress." : " before the legislature.")));
     box.append(ul);
-    const row = el("div", "ch63-actions"); row.append(go("Review the lawbook", "Laws"), ...(G.off >= 0 && !(G.off === 1 || G.off === 2) ? [go("Draft a bill", "Draft")] : []));
+    const row = el("div", "ch63-actions"); row.append(...(fed || n ? [go("Review the lawbook", "Laws")] : []), ...(G.off >= 0 && !(G.off === 1 || G.off === 2) ? [go("Draft a bill", "Draft")] : []));
     const ex = document.querySelector('[data-tab="Executive"], [data-nav="Executive"]'); if (ex || (window.exLv && exLv())) row.append(go("Open the Executive desk", "Executive"));
     box.append(row); lead.append(box);
     html.dataset.ch63Courts = "1";
