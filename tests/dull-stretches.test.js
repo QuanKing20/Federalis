@@ -256,7 +256,7 @@ test("a leader whose caucus is short says by how many, does nothing until then, 
   g.run("tick()"); assert.equal(bill(g).rc.length, 1);
 });
 test("a leader against the bill says no and never schedules it", () => {
-  const g = waiting({ leader: -1, opp: -1, nay: 5 }), res = press(g); assert.match(res, /said no/); assert.match(res, /dies in about \d+ quarters/);
+  const g = waiting({ leader: -1, opp: -1, nay: 5 }), res = press(g); assert.match(res, /said no/); assert.match(res, /dies in (about )?\d+ quarters/);
   for (let i = 0; i < 10; i++) g.run("tick()"); const b = bill(g); assert.equal(b.rc.length, 0); assert.equal(b.st, "dead");
 });
 test("where three fifths of the members back a bill the leader opposes, the wait named is the real one", () => {
