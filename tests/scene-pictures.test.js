@@ -24,7 +24,7 @@ nodeTest("on every main page the picture stands at the top right at less than th
     for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
       await p.evaluate(t => { tab = t; G.mm = []; QREP = null; render(); }, t); await p.waitForTimeout(350);
       const r = await p.evaluate(() => { const m = document.querySelector("main.view"), c = getComputedStyle(m), i = m.querySelector(".office-head>img.scene-paint"); return { w: m.clientWidth, img: c.backgroundImage, size: parseFloat(c.backgroundSize.split(",").pop()), pos: c.backgroundPosition.split(",").pop().trim(), rep: c.backgroundRepeat, twice: i ? getComputedStyle(i).visibility : "hidden" }; });
-      assert.match(r.img, /assets\/scenes\/[a-z-]+\.webp/, t + " has its picture"); assert.ok(r.size > 300 && r.size < r.w * .62, t + ": " + r.size + " of " + r.w); assert.match(r.pos, /^calc\(100% - (?:12|24|34|46)px\) (0|-\d+(\.\d+)?)px$/, t); assert.equal(r.twice, "hidden", t);
+      assert.match(r.img, /assets\/scenes\/[a-z-]+\.webp/, t + " has its picture"); assert.ok(r.size > 300 && r.size < r.w * .62, t + ": " + r.size + " of " + r.w); assert.match(r.pos, /^(?:100%|calc\(100% - 0px\)) (0|-\d+(\.\d+)?)px$/, t); assert.equal(r.twice, "hidden", t);
     }
   } finally { await b.close(); await g.close(); }
 });

@@ -39,7 +39,7 @@ test("citizen's Office: the briefing is as wide as the desk, and one button is g
 });
 test("in a window 778 px wide every page keeps its width", { skip, timeout: 60000 }, async () => {
   await career(); await p.setViewportSize({ width: 778, height: 745 });
-  for (const [t, s] of [["Economy", ".cp-econ"], ["Energy", ".ch76-lead"], ["Justice", ".cp-justice"]]) { await go(t, "st"); const w = await p.evaluate(s => document.querySelector(s).getBoundingClientRect().width, s); assert.ok(w > 600, t + " " + w); }
+  for (const [t, s] of [["Economy", ".cp-econ"], ["Energy", ".ch76-lead"], ["Energy", ".ch59-etop>.kpis"], ["Justice", ".cp-justice"]]) { await go(t, "st"); const w = await p.evaluate(s => document.querySelector(s).getBoundingClientRect().width, s); assert.ok(w > 600, t + " " + w); }
   await p.setViewportSize({ width: 1706, height: 919 });
 });
 test("a tied Senate count says who breaks the tie, on the Office desk too", { skip, timeout: 60000 }, async () => {
@@ -81,4 +81,15 @@ test("a nominee likely to be rejected has a quiet button whose words can be read
 test("a legislator with no bill is told to write one, and that button alone is gold", { skip, timeout: 60000 }, async () => {
   await career(); await go("Office"); assert.equal(await p.locator(".dk-clear h3").textContent(), "Write your first bill.");
   assert.deepEqual(await p.locator(".dk-powers button:not(.s) b").allTextContents(), ["Draft a bill"]);
+});
+test("every picture ends above the first panel and reaches the window's edge; no box is drawn over it", { skip, timeout: 60000 }, async () => {
+  await career(); await p.setViewportSize({ width: 1706, height: 919 });
+  for (const [t, s] of [["Stories", ".sty-first"], ["People", ".pc-who"], ["Laws", ".law-baseline"], ["News", ".mp-A"], ["History", ".cpf-day"], ["Economy", ".cp-econ"], ["Energy", ".ch76-lead"], ["Justice", ".cp-justice"], ["State", ".cp-nation"], ["Courts", ".ct-lead"], ["Elections", ".rk-next"], ["Office", ".dk-main"]]) {
+    await go(t); const r = await p.evaluate(s => { const m = document.querySelector("#main-content"), c = getComputedStyle(m); return { art: m.getBoundingClientRect().top + parseFloat(c.getPropertyValue("--art-h")), top: document.querySelector(s).getBoundingClientRect().top, pos: c.backgroundPosition.split(",").pop().trim() }; }, s);
+    assert.ok(r.top >= r.art - 6, t + ": the panel starts at " + r.top + ", the picture ends at " + r.art); assert.match(r.pos, /^(100%|calc\(100% - 0px\)) /, t);
+  }
+});
+test("the Nation page says where the state does best and worst", { skip, timeout: 60000 }, async () => {
+  await career(); await go("State"); const r = await p.evaluate(() => { const R = (k, g) => Object.values(G.S).filter(x => (x[k] - G.S.OH[k]) * g > 1e-9).length, L = [["unemployment", R("u", -1)], ["average pay", R("w", 1)], ["poverty", R("pov", -1)], ["home price", R("h", -1)]].sort((a, b) => a[1] - b[1]); return [document.querySelector(".cp-nation h3").textContent, `Ohio does best on ${L[0][0]} and worst on ${L[3][0]}`]; });
+  assert.equal(r[0], r[1]);
 });

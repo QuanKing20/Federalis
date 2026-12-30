@@ -24,6 +24,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Orders say in words how strong their legal authority is; Energy and Justice figures say what they count.
 - State office picture redrawn; the statehouse in its window follows a Library of Congress photo of the New Hampshire State House (accuracy.json). The room is made up.
 - Two more fresh reviews gave 3.2 and 3.0 (stricter reviewers than the 3.3 before; first-quarter pictures, portraits left out). They named the same things, now fixed: pictures cut by panels (each scene has its own `--art-y` and ends at the panels' right edge), different titles and tabs per page (one face, size, left edge; dark tabs with a gold line), the first-day Office (the work to start comes first), empty corners on Press, Nation and Courts.
+- Fifth and sixth rounds (2026-12-30): every page has one band for its picture (`--art-h`; 140 px on tall windows), which reaches the window's edge and ends above the first panel; no box is drawn over it. People's filters open on request. Energy leads with an alarm when a figure is bad. The Nation page says where the state does best and worst. A legislator with no bill is told to write one. A likely rejection is a quiet button. Fixed on the way: under 900 px the Energy figures were squeezed to nothing.
 - Still open: many boxes of equal weight on People, Executive and Energy; the last changes were not scored again.
 
 ## 2026-12-29: seventh pass (`claude/project-thread-glmreb`)

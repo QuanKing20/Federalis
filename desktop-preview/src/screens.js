@@ -722,11 +722,9 @@ function citizenBriefH(){
   add(ny&&ny>yr?"Plan for the "+ny+" election":"Plan the next election",a.ok?"The filing window has closed. Build your reputation for the next cycle.":a.why,"CD.sel='seat';CD.ask=null;tab='Elections';render()");
  }
  if(!onDesk&&!tasks.some(x=>x.label==="Build local relationships"))/* the desk above already offers that story */add("Build local relationships","Choose a community project, meet voters or work with local organizations.","tab='Stories';render()");
- const toElections=!tasks.some(x=>/tab='Elections'/.test(x.action)||/jumpCamp/.test(x.action));
  const rows=tasks.map((task,i)=>`<div class="office-task"><button type="button" class="${i||onDesk?"s":"office-career-action"}" onclick="${task.action}" ${task.disabled?'disabled title="No schedule slots remain this quarter."':""} aria-describedby="office-task-${i}">${esc(task.label)}</button><p id="office-task-${i}">${esc(task.detail)}${task.disabled?" No schedule slots remain this quarter.":""}</p></div>`).join("");
  return`<section class="c office-path"><header class="office-sec-head"><div><small class="command-kicker">Career briefing</small><h2>Your path to the ballot</h2><p class="office-path-sub">${esc(sn(G.home))} · ${esc(officeFor("seat").t)}</p></div></header>
   <div class="office-path-tasks">${rows}</div>
-  ${toElections?`<button class="s" onclick="tab='Elections';render()">Open the Elections tab</button>`:""}
   <details class="office-path-steps"${onDesk?" open":""}><summary>Steps to the ballot</summary>${citSteps()}</details>
  </section>`}
 // Two people can hold two seats: the one that covers the player's own district, and the one the party would run the player for. Say which is which, by name.

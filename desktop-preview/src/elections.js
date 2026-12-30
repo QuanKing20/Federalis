@@ -870,6 +870,12 @@ function cpJusticeH() {
   const call = `<header class="cpj-weak${weak ? "" : " cpj-fine"}"><span class="cp-kick">Where it strains</span><h2>${esc(weak ? HEAD[weak[0]] : "No part of the system is under strain")}</h2><p>${esc(weak ? (also.length ? "Also, " + also.map(low).join(", and ") + ". " : "") + (weak[0] === "Back within 3 years" ? "Rehabilitation, less crowding, shorter sentences and more jobs all bring that down." : weak[5] + ".") : "Every step from offense to release is holding.")}</p></header>`;
   return `<section class="cp cp-justice" aria-label="How the justice system is working">${call}<ol class="cpj-row">${cells}</ol></section>`;
 }
+// The sentence above the tiles: the measure where the state stands best among the fifty, and the one where it stands worst.
+function cpNationSay(sid, M) {
+  const L = M.slice(0, 4).map(([l, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), me = G.S[sid][k]; return [l, v.filter(x => (x - me) * good > 1e-9).length + 1]; }).sort((a, b) => a[1] - b[1]), a = L[0], z = L[L.length - 1], w = x => x[0].toLowerCase();
+  if (a[1] === z[1]) return esc(sn(sid)) + " against the other states";
+  return `${esc(sn(sid))} does best on ${w(a)} and worst on ${w(z)}`;
+}
 // ---- Nation: the home state against the other forty-nine on six measures (rank and spread), pure reading of G.S.
 function cpNationH() {
   const ids = Object.keys(G.S).filter(k => G.S[k] && Number.isFinite(G.S[k].u)); if (ids.length < 10 || !G.S[G.home]) return "";
@@ -881,7 +887,7 @@ function cpNationH() {
     // On the first day every state starts equal on mood and migration: nothing to compare, so no tile until they differ.
     if (same) return "";
     return `<li class="cpn-${near ? "n" : better ? "g" : "b"}"><span class="cpn-l">${l}</span><b>${k == "h" ? fm(me).replace(/ (years.*)$/, ' <span class="cpn-u">$1</span>') : fm(me)}</b><span class="cpn-track" role="img" aria-label="${esc(l + ": " + sn(sid) + " " + fm(me) + ", " + say + "; fifty-state average " + fm(avg))}"><i class="cpn-avg" style="left:${pos(avg)}%"></i><i class="cpn-me ${near ? "n" : better ? "g" : "b"}" style="left:${pos(me)}%"></i></span><small>${own ? `${say.charAt(0).toUpperCase() + say.slice(1)} · average ${fm(avg)}` : `${esc(sn(G.home))}: ${fm(G.S[G.home][k])}`}</small></li>`; }).join("");
-  return `<section class="cp cp-nation" aria-label="${esc(sn(sid))} against the nation"><h3>${own ? `${esc(sn(sid))} against the other states` : `${esc(sn(sid))} beside ${esc(sn(G.home))}`}</h3><ul>${rows}</ul><p class="cpn-key"><i class="cpn-me g"></i> better than average <i class="cpn-me n"></i> about average <i class="cpn-me b"></i> worse <i class="cpn-avg"></i> the average state</p></section>`;
+  return `<section class="cp cp-nation" aria-label="${esc(sn(sid))} against the nation"><h3>${cpNationSay(sid, M)}</h3><ul>${rows}</ul><p class="cpn-key"><i class="cpn-me g"></i> better than average <i class="cpn-me n"></i> about average <i class="cpn-me b"></i> worse <i class="cpn-avg"></i> the average state</p></section>`;
 }
 // ---- Press: what the papers have been covering, by kind and quarter (G.news only; reading creates nothing).
 function cpPressH() {
