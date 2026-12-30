@@ -9,54 +9,54 @@ const CW_LOOKS=[
 "pilot3001:Cdk studio0019:Cdk",
 "studio0022:Smk",
 "pilot3007:Slb studio2011:Slb c102_11:Slb",
-"c102_10:Bdk",
+"c102_10:Sdk",
 "pilot3003:Mlk",
-"pilot3012:Clr",
+"pilot3012:Slr",
 "cast277:Umk cast311:Umk cast197:Umk cast137:Umk",
 "cast076:Cmk",
 "studio2064:Slk",
-"cast261:Ulk cast299:Ulk cast127:Ulk cast269:Ulk cast107:Ulk cast151:Ulk cast041:Ulk unique05:Ulk cast285:Ulk",
+"cast261:Ulk cast299:Umk cast127:Ulk cast269:Ulk cast107:Ulk cast151:Ulk cast041:Ulk unique05:Ulk cast285:Ulk",
 "studio2017:Sdk cast090:Sdk cast108:Sdk",
 "cast184:Slk cast200:Slk cast120:Slk cast304:Slk cast280:Slk",
-"studio2142:Cdk studio2016:Cdk studio2044:Cdk studio2012:Cdk c102_23:Cdk",
-"cast025:Llk cast291:Mlk cast223:Llk cast263:Llk cast103:Llk cast243:Llk cast047:Llk",
+"studio2142:Cmk studio2016:Cdk studio2044:Cmk studio2012:Cmk c102_23:Cmk",
+"cast025:Llk cast291:Mlk cast223:Llk cast263:Llk cast103:Llk cast243:Slk cast047:Llk",
 "studio2042:Sdk",
 "cast216:Smk cast230:Smk",
 "c102_17:Slk",
 "c102_19:Slr",
 "c102_09:Smk",
-"studio2015:Umk c102_05:Ulk",
+"studio2015:Umk c102_05:Slk",
 "c102_15:Clk",
 "cast234:Slk cast194:Slk cast114:Slk cast112:Slk cast272:Slk",
-"cast265:Ulk cast249:Ulk cast185:Ulk cast071:Ulk cast225:Ulk",
+"cast265:Clk cast249:Ulk cast185:Llk cast071:Ulk cast225:Ulk",
 "studio2009:Rdk",
 "pilot3009:Rdk",
-"cast171:Mlk cast203:Mlk cast207:Mlk cast101:Mlk cast131:Mlk cast309:Mlk new23:Mlk cast251:Mlk cast189:Mlk",
-"cast028:Sdk cast138:Sdk cast198:Sdk",
+"cast171:Mlk cast203:Mlk cast207:Mlk cast101:Mlk cast131:Mlk cast309:Mlk new23:Mlb cast251:Mlk cast189:Mlk",
+"cast028:Sdk cast138:Smk cast198:Sdk",
 "studio0017:Mlk cast301:Llk",
 "c102_27:Cmk c102_35:Mmk",
 "cast136:Smk",
 "studio2039:Slk studio2026:Slk c102_30:Slk studio2021:Slk",
 "pilot3018:Slb c102_20:Slb",
-"c102_21:Cmk",
+"c102_21:Smk",
 "cast124:Slk cast220:Slk",
 "pilot3014:Sdk",
 "cast063:Slk cast281:Slk",
-"cast156:Bdk",
-"studio2061:Mdk",
+"cast156:Bmk",
+"studio2061:Cmk",
 "cast135:Llk cast275:Mlk cast155:Llk cast175:Llk cast235:Llk cast195:Llk cast253:Llk cast255:Clk",
 "c102_25:Mlr",
 "c102_02:Smk c102_31:Smk",
-"c102_26:Umk c102_12:Umk studio2027:Umk pilot3011:Umk cast237:Umk studio2023:Umk",
+"c102_26:Umk c102_12:Umk studio2027:Umk pilot3011:Umk cast237:Umk studio2023:Rmk",
 "cast100:Slk cast312:Slk cast140:Slk cast066:Slk",
 "studio0002:Slr c102_07:Slr studio2014:Slr",
-"pilot3008:Smk c102_16:Smk",
+"pilot3008:Slb c102_16:Smk",
 "studio0028:Slk",
-"cast302:Sdk cast098:Sdk cast208:Sdk cast176:Sdk",
+"cast302:Smk cast098:Sdk cast208:Smk cast176:Cmk",
 "studio2001:Mlk studio2034:Mlk",
 "new09:Clk cast267:Clk cast211:Clk cast065:Clk cast111:Slk",
-"studio2003:Sdk",
-"studio2006:Rdk c102_18:Rdk",
+"studio2003:Smk",
+"studio2006:Rdk c102_18:Rmk",
 "cast169:Mlk cast303:Mlk cast121:Mlk cast241:Llk cast145:Llk cast161:Clk",
 "studio4101:Llr",
 "studio2024:Smk c102_03:Smk",
@@ -64,59 +64,59 @@ const CW_LOOKS=[
 "studio2007:Slb studio2041:Slb",
 "studio2019:Smk",
 "studio0018:Clk",
-"studio2040:Mmk pilot3013:Mmk",
-"cast118:Bdk cast130:Bdk cast258:Bdk cast238:Bdk",
+"studio2040:Lmb pilot3013:Mmk",
+"cast118:Bdk cast130:Bmk cast258:Bdk cast238:Bmk",
 "c102_08:Smk c102_32:Slk",
 "cast259:Slk",
-"cast305:Udk",
-"cast228:Sdk cast068:Sdk cast188:Sdk",
-"studio2037:Mlr studio2018:Llr studio2043:Mlr studio2004:Ulr pilot3005:Clr studio2031:Ulr studio2029:Mlr",
+"cast305:Umk",
+"cast228:Sdk cast068:Smk cast188:Sdk",
+"studio2037:Mlr studio2018:Llr studio2043:Mlr studio2004:Ulb pilot3005:Clr studio2031:Ulr studio2029:Mlr",
 "cast193:Ulk",
 "cast032:Slk cast172:Slk cast306:Slk cast292:Slk",
 "studio0020:Slb",
 "pilot3015:Llk",
 "c102_01:Slk",
-"pilot3006:Sdk",
-"cast179:Cmk cast099:Cmk cast049:Lmk",
+"pilot3006:Smk",
+"cast179:Cmk cast099:Cdk cast049:Lmk",
 "pilot3004:Smk",
 "c102_33:Smk",
 "cast095:Slk",
-"c102_06:Udk",
-"cast256:Cdk",
+"c102_06:Clk",
+"cast256:Cmk",
 "civic4203:Mlk",
 "cast046:Blk cast300:Blk",
 "studio2062:Slk cast054:Slk cast214:Slk cast134:Slk",
 "cast307:Llr",
-"pilot3019:Lmk studio2008:Lmk studio2038:Lmk c102_04:Lmk",
+"pilot3019:Llb studio2008:Lmk studio2038:Lmk c102_04:Lmk",
 "cast282:Slk cast146:Slk cast262:Slk cast080:Slk",
-"civic4201:Bdk",
-"cast031:Mlk cast105:Mlk cast089:Mlk",
+"civic4201:Bmk",
+"cast031:Mlk cast105:Mlk cast089:Slk",
 "studio0024:Smk",
 "studio2028:Smk studio2002:Smk studio2036:Smk civic4301:Smk pilot3020:Smk",
-"studio2030:Cdk c102_36:Cdk pilot3017:Sdk c102_28:Sdk",
+"studio2030:Rdk c102_36:Cmk pilot3017:Cmr c102_28:Cmk",
 "cast295:Ulk cast173:Ulk cast115:Ulk cast215:Ulk cast133:Ulk",
-"studio2032:Sdk",
+"studio2032:Smk",
 "civic4202:Rmk",
 "studio0015:Ulb studio0023:Mlb",
 "studio2010:Slk pilot3010:Slk",
-"studio2063:Llk",
+"studio2063:Llb",
 "c102_29:Sdk",
 "cast308:Slk cast106:Slk cast104:Slk cast102:Slk cast286:Slk cast206:Slk",
-"cast116:Smk",
+"cast116:Cmk",
 "c102_13:Bdk cast278:Bdk",
-"studio2033:Smk c102_34:Smk studio2005:Smk",
-"studio0001:Sdk studio2020:Sdk c102_14:Sdk studio2025:Sdk studio2035:Sdk",
+"studio2033:Slk c102_34:Smk studio2005:Sdk",
+"studio0001:Cdk studio2020:Cdk c102_14:Cmk studio2025:Cdk studio2035:Sdk",
 "studio2022:Slb",
 "cast055:Slk cast093:Mlk cast075:Clk",
-"cast257:Mmk cast057:Mmk cast297:Lmk cast097:Cmk",
-"c102_24:Ulk",
+"cast257:Smk cast057:Mmk cast297:Lmk cast097:Cmk",
+"c102_24:Slk",
 "pilot3002:Slk",
 "cast109:Mlk",
 "cast196:Cdk",
 "cast242:Slk cast126:Slk",
-"pilot3016:Cmk c102_22:Cmk",
+"pilot3016:Cmk c102_22:Slk",
 "cast168:Sdk cast310:Sdk cast158:Sdk cast110:Sdk",
-"studio2013:Lmk"
+"studio2013:Umk"
 ];
 const CW_HAIR={S:"Short",M:"Medium length",L:"Long",C:"Curly",U:"Tied up",R:"Braids or locs",B:"Bald",r:"Red",b:"Blond"};
 const CW_SKIN=[["l","Lighter skin","#e3b58f"],["m","Medium skin","#b27a50"],["d","Darker skin","#6b412b"]];
@@ -128,16 +128,53 @@ function cwTab(i){CWT=i;pvUp();if(hasDom())document.querySelector('[data-k="cw-t
 let CWV=null; // which age stage the big portrait shows (null: the starting age). A way of looking, never part of the character.
 // A poster has no hair color: it shows light hair and dark hair, so "Red" is a choice only when the paintings are on.
 const cwHairs=()=>Object.entries(CW_HAIR).filter(([k])=>k!=="r"||!ppOn()).map(([k,l])=>[k,k==="b"&&ppOn()?"Light":l]);
-const cwHairOk=(e,h)=>{const t=CW_TAG.get(e.i)||"";return !h||(h==="r"||h==="b"?t[2]===h&&t[0]!=="B":t[0]===h)};
+const cwHairOk=(e,h)=>{const t=CW_TAG.get(e.i)||"";return !h||(h==="r"||h==="b"?pfBandOf(NG.age)<5&&t[2]===h&&t[0]!=="B":t[0]===h)};
 // Looks that still have someone in them after the filters. A painting missing from the lines above (new art) stands on its own at the end, so nobody is ever unreachable.
 function cwLooks(){const ok=new Map(pfList().map(e=>[e.i,e])),out=[];
  const kept=!pfAny()&&cwKept();if(kept)out.push([kept]);
  for(const r of CW_LOOKS){const m=r.split(" ").map(x=>ok.get(x.split(":")[0])).filter(Boolean);if(m.length)out.push(m)}
  for(const e of ok.values())if(!CW_TAG.has(e.i)&&!PF_OUT.has(e.i))out.push([e]);return out}
 // Plain words for a painting, used by screen readers and under the big portrait.
-function cwDesc(e){const t=CW_TAG.get(e.i)||"",col=(ppOn()?{k:"dark ",b:"light "}:{k:"dark ",r:"red ",b:"blond "})[t[2]]||"";
- const hair=t[0]==="B"?"bald":{S:"short "+col+"hair",M:"medium-length "+col+"hair",L:"long "+col+"hair",C:"curly "+col+"hair",U:col+"hair tied up",R:col+"hair in braids or locs"}[t[0]]||"portrait";
- return [hair,e.gl?"glasses":"",e.fh?"facial hair":""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())}
+// Creator-only visual traits. Never change simulation casting or saved identities.
+// First illustrated age with facial hair. A null entry means clean-shaven.
+const CW_FACIAL_START={
+ "c102_10": 0,
+ "c102_13": 0,
+ "c102_29": 0,
+ "cast028": 0,
+ "cast090": 0,
+ "cast118": 0,
+ "cast130": 0,
+ "cast198": 0,
+ "cast238": 0,
+ "cast258": 0,
+ "studio2022": 0,
+ "studio2039": 0,
+ "cast108": 30,
+ "cast134": 30,
+ "cast138": 30,
+ "cast054": 40,
+ "cast220": 40,
+ "studio2017": 50,
+ "studio2028": 50,
+ "studio2062": 50,
+ "cast080": null,
+ "cast120": null,
+ "cast124": null,
+ "cast126": null,
+ "cast158": null,
+ "cast172": null,
+ "cast262": null,
+ "cast280": null,
+ "cast292": null,
+ "pilot3014": null
+};
+const cwGlasses=e=>e.i==="c102_10"||e.i==="cast112"||!!e.gl;
+function cwFacial(e,age=NG.age){const start=CW_FACIAL_START[e.i];return start===undefined?!!e.fh:start!==null&&pfBandOf(age)>=pfBandOf(start)}
+function cwDesc(e,age=NG.age){const t=CW_TAG.get(e.i)||"",col=(ppOn()?{k:"dark ",b:"light "}:{k:"dark ",r:"red ",b:"blond "})[t[2]]||"";
+ const band=pfBandOf(age),shade=band===6?"silver ":band===5?"gray ":band===4?"graying ":col;
+ const hair=t[0]==="B"?"bald":{S:"short "+shade+"hair",M:"medium-length "+shade+"hair",L:"long "+shade+"hair",C:"curly "+shade+"hair",U:shade+"hair tied up",R:shade+"hair in braids or locs"}[t[0]]||"portrait";
+ return [hair,cwGlasses(e)?"glasses":"",cwFacial(e,age)?"facial hair":""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())}
 const cwPid=()=>ngHasPortrait()?NG.app.pid:null;
 function cwTile(m,i,cur){const on=m.find(e=>e.i===cur),e=on||m[0],k=m.length-1;
  return `<button type="button" class="cw-t${on?" on":""}" data-g="pid" data-v="${esc(e.i)}" data-n="${i}" tabindex="${on||(!i&&!cur)?0:-1}" aria-pressed="${!!on}" aria-label="${esc(cwDesc(e)+(k?", "+k+" similar "+(k>1?"faces":"face"):""))}" onclick="ngPid('${esc(e.i)}')">${i<20?pfThumb(e,NG.age,160).replace('loading="lazy"','loading="eager"'):pfThumb(e,NG.age,160)}${k?`<span class="cw-k" aria-hidden="true">+${k}</span>`:""}</button>`}
@@ -176,6 +213,6 @@ function cwStage(who){const e=who||cwPid()&&pfIdx().get(NG.app.pid),big=(x,a,alt
  const b=CWV==null?pfBandOf(NG.age):CWV,fam=(CW_LOOKS.map(r=>r.split(" ").map(x=>x.split(":")[0])).find(r=>r.includes(e.i))||[]).map(i=>pfIdx().get(i)).filter(x=>x&&(!PF_OUT.has(x.i)||x===e)),now=CWV==null;
  // The poster and its plate are the same sheet, the same size and in the same place, as on every later step (prPersonH). Under the portrait: every age, or the faces that look alike.
  const like=fam.length>1&&CWT===1,tab=(n,t)=>`<button type="button" data-k="cw-tab${n}" class="${CWT===n?"on":""}" aria-pressed="${CWT===n}" onclick="cwTab(${n})">${t}</button>`;
- return `<div class="cw-stage"><div class="cw-big">${big(e,CW_AGES[b],"Your portrait",ppSeen())}</div><div class="cw-info" ${ppAttr(ppSeen())}><div class="cw-top"><div class="cw-id"><p class="cw-d"><b>${now?"Age "+NG.age+"<i>, at the start</i>":"Age "+cwAgeLab(b)}</b>${fam.length>1?"":`<span>${esc(cwDesc(e))}</span>`}</p>${fam.length>1?`<div class="cw-tabs" role="group" aria-label="Under the portrait">${tab(0,"Every age")}${tab(1,(fam.length-1)+" similar face"+(fam.length>2?"s":""))}</div>`:""}</div>${ppTrio(e,CW_AGES[b])}</div>
- ${like?`<div class="cw-like" role="group" aria-label="Similar faces">${fam.map(x=>`<button type="button" class="${x.i===e.i?"on":""}" data-k="cw-l${esc(x.i)}" aria-pressed="${x.i===e.i}" aria-label="${esc(cwDesc(x))}" onclick="cwLike('${esc(x.i)}')">${pfThumb(x,CW_AGES[b],72)}</button>`).join("")}</div>`:cwYears(e,b)}</div></div>`}
+ return `<div class="cw-stage"><div class="cw-big">${big(e,CW_AGES[b],"Your portrait",ppSeen())}</div><div class="cw-info" ${ppAttr(ppSeen())}><div class="cw-top"><div class="cw-id"><p class="cw-d"><b>${now?"Age "+NG.age+"<i>, at the start</i>":"Age "+cwAgeLab(b)}</b>${fam.length>1?"":`<span>${esc(cwDesc(e,CW_AGES[b]))}</span>`}</p>${fam.length>1?`<div class="cw-tabs" role="group" aria-label="Under the portrait">${tab(0,"Every age")}${tab(1,(fam.length-1)+" similar face"+(fam.length>2?"s":""))}</div>`:""}</div>${ppTrio(e,CW_AGES[b])}</div>
+ ${like?`<div class="cw-like" role="group" aria-label="Similar faces">${fam.map(x=>`<button type="button" class="${x.i===e.i?"on":""}" data-k="cw-l${esc(x.i)}" aria-pressed="${x.i===e.i}" aria-label="${esc(cwDesc(x,CW_AGES[b]))}" onclick="cwLike('${esc(x.i)}')">${pfThumb(x,CW_AGES[b],72)}</button>`).join("")}</div>`:cwYears(e,b)}</div></div>`}
 function cwLike(i){ngPid(i);if(hasDom())document.querySelector('[data-k="cw-l'+i+'"]')?.focus({preventScroll:true})}

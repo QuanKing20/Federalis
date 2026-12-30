@@ -136,7 +136,7 @@ const PFKEYS={g:1,sk:1,hairC:1,facial:1,glasses:1};
 function ngPid(i){const e=pfIdx().get(i);if(!e)return;const a=NG.app;Object.assign(a,{pid:e.i,g:e.g,sk:e.sk[0],hairC:Math.max(0,PFHC.indexOf(e.hc)),facial:e.fh?1:0,glasses:e.gl?1:0});NG.pl=1;MN.wip=1;cwMark();pvUp();navUp()}
 const PFF_DEF=()=>({g:-1,gl:0,fh:0,h:"",sk:""});
 const pffOf=()=>Object.assign(PFF_DEF(),NG&&NG.pff||{});
-function pfList(f=pffOf()){return PFL.filter(e=>!PF_OUT.has(e.i)&&(f.g<0||e.g===f.g)&&(!f.gl||e.gl)&&(!f.fh||e.fh)&&cwHairOk(e,f.h)&&(!f.sk||(CW_TAG.get(e.i)||"")[1]===f.sk))}
+function pfList(f=pffOf()){return PFL.filter(e=>!PF_OUT.has(e.i)&&(f.g<0||e.g===f.g)&&(!f.gl||cwGlasses(e))&&(!f.fh||cwFacial(e))&&cwHairOk(e,f.h)&&(!f.sk||(CW_TAG.get(e.i)||"")[1]===f.sk))}
 const pfAny=()=>{const f=pffOf(),d=PFF_DEF();return Object.keys(d).some(k=>f[k]!==d[k])};
 function pfFilter(k,v){const f=pffOf();f[k]=f[k]===v?PFF_DEF()[k]:v;NG.pff=f;render()}
 function pfHair(v){NG.pff=Object.assign(pffOf(),{h:CW_HAIR[v]?v:""});render()}
