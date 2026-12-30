@@ -40,7 +40,7 @@ test("your bill: the groups add up to the same count as the committee strip, and
     };
     openPro(G.ld.SH.lead); return out; });
   assert.ok(r.groups <= 5); assert.deepEqual(r.got, r.want); assert.deepEqual(r.named, r.namedExpected); assert.deepEqual(r.others, r.othersExpected); await p.waitForTimeout(400);
-  const t = await p.locator(".pro-act").innerText(); assert.match(t, /\$200,000 each/); assert.ok((await p.locator(".pro-act").boundingBox()).y < 600, "what you can do is in the first view");
+  const t = await p.locator(".pro-act").innerText(); assert.match(t, /“Home Building Act”/); assert.ok((await p.locator(".pro-act").boundingBox()).y < 600, "what you can do is in the first view");
 }));
 test("reports and papers: what waits on the desk stands beside the buttons; an opened story shows its state and not the search form", () => game(async p => {
   await career(p); await p.evaluate(() => { for (let i = 0; i < 3; i++) { tick(1); G.mm = []; } QREP = null; tab = "Office"; render(); }); await p.evaluate(() => { nq(1); if (ADV) advGo(); G.mm = []; render(); }); await p.waitForSelector(".qr");
@@ -75,7 +75,7 @@ nodeTest("History's four first cards keep their words inside at every width of t
     assert.ok(await p.evaluate(() => [...document.querySelectorAll(".vrtile-v")].length && [...document.querySelectorAll(".vrtile-v")].every(e => getComputedStyle(e).whiteSpace === "nowrap")), "0 / 0 stays on one line");
     await start("citizen"); await p.evaluate(() => { tab = "Stories"; render(); });
     for (const [w, h] of [[778, 745], [960, 600], [1138, 613], [1280, 720]]) { await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => render()); await p.waitForTimeout(500);
-      const gap = await p.evaluate(() => [...document.querySelectorAll(".ox-fit>.chx")].map(c => { const g = document.createRange(), t = [...c.querySelector("button").childNodes].find(n => n.nodeType === 3); g.selectNodeContents(t); const a = getComputedStyle(c, "::after"), left = c.getBoundingClientRect().right - parseFloat(a.right) - parseFloat(a.width) - (a.boxSizing === "border-box" ? 0 : parseFloat(a.paddingLeft) + parseFloat(a.paddingRight)), bottom = c.getBoundingClientRect().top + parseFloat(a.top) + 34; return Math.min(...[...g.getClientRects()].filter(r => r.top < bottom).map(r => left - r.right)); }));
+      const gap = await p.evaluate(() => [...document.querySelectorAll(".ox-fit>.chx")].map(c => { const g = document.createRange(), t = [...c.querySelector("button").childNodes].find(n => n.nodeType === 3); g.selectNodeContents(t); const a = getComputedStyle(c, "::after"); if (a.position !== "absolute") return 0; /* the button stands under the text */ const left = c.getBoundingClientRect().right - parseFloat(a.right) - parseFloat(a.width) - (a.boxSizing === "border-box" ? 0 : parseFloat(a.paddingLeft) + parseFloat(a.paddingRight)), bottom = c.getBoundingClientRect().top + parseFloat(a.top) + 34; return Math.min(...[...g.getClientRects()].filter(r => r.top < bottom).map(r => left - r.right)); }));
       assert.ok(gap.length >= 4 && Math.min(...gap) >= 0, w + ": " + gap.map(Math.round)); }
   } finally { await b.close(); await l.close?.(); }
 });

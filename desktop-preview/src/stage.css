@@ -121,7 +121,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .bst-people~.people-coalition .pc-face[aria-pressed="true"]{outline:3px solid #ecc77c!important;outline-offset:3px}
 }
 /* A page with a stage has a short title line: the picture is on the stage. */
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen]:has(.bst,.cp-first):is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background-image:none!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen]:has(.bst:not(.lw-first)):is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background-image:none!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:has(.bst,.cp-first):is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>header.scene{
   min-height:0!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important;margin-bottom:8px!important;background:none!important;box-shadow:none!important;
   &::before,&::after,&>.scene-paint{display:none!important}
@@ -380,7 +380,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .rk-track li.on::before{background:#40566c!important}
   & .cp-art{display:none}
 }
-@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .camp-plan{
+@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .camp-plan:has(>.cp-art){
   position:relative;padding-left:138px!important;
   & .cp-art{display:block;position:absolute;left:14px;top:14px;width:108px;height:126px;line-height:0;border:4px solid #17375c;box-sizing:border-box;overflow:hidden}
   & .cp-art svg{width:100%!important;height:100%!important;display:block}
@@ -572,3 +572,32 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .xhero:not(.xm-chief)>img.scene-paint{object-position:50% 30%!important}
   & .xg-r-b .chx-g:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }}
+/* Ticking the third witness takes a hint away above the boxes: its line stays reserved, so the box keeps its place. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bc:has(.wt) .path{min-height:92px}
+@media(max-width:1100px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bc:has(.wt) .path{min-height:116px}}
+/* Elections: a name plate has its own solid ground; a plan's figures and its reasons have the whole card. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .vs-c.pD,& .vs-c:has(.pD){background-color:#17375c!important}
+  & .vs-c.pR,& .vs-c:has(.pR){background-color:#6f1c20!important}
+  & .vs-c.pI,& .vs-c:has(.pI){background-color:#4b2a55!important}
+  & .vs-c{color:#fbf3e0!important}
+}
+/* A low, wide window (1280x720): the race takes less height, so every plan shows its button without scrolling. */
+@media(min-width:1101px) and (max-height:760px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):has(.camp-plan){
+  & .el-vs{position:relative;padding-top:8px!important}
+  & .vs-top{position:absolute!important;left:150px;right:150px;top:8px;margin:0!important;padding:0!important}
+  & .vs-row{margin-top:0!important;padding-top:0!important}
+  & .vs-c .vs-face,& .vs-c .vs-face>*{height:92px!important;max-height:92px!important;min-height:0!important}
+  & .vs-mid{padding-top:22px}
+  & .vs-verdict{margin-bottom:18px!important;font-size:28px!important}
+  & .rk-phase{padding-block:6px!important}
+  & .rk-phase .rk-bar-head small{display:none!important}
+  & .rk-phase li small{display:none!important}
+  & .cp-inst{display:none!important}
+}}
+@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .camp-plan:has(>.cp-art){
+  &>.cp-why{margin-left:-124px!important} /* the reasons use the whole card, under the picture */
+  &>.cp-why>summary{margin-left:124px}
+  &>.cp-why[open]>summary{margin-bottom:8px}
+}}
+@media(max-width:820px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bc:has(.wt) .path{min-height:142px}}

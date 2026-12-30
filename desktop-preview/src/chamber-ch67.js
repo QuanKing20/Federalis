@@ -280,7 +280,7 @@
     }
     ws.querySelector("#ch67-q").addEventListener("input", e => { LQ = e.target.value; apply(); });
     for (const b of ws.querySelectorAll(".ch67-fc")) b.addEventListener("click", () => { LF = LF === b.dataset.f && b.dataset.f !== "all" ? "all" : b.dataset.f; apply(); });
-    for (const r of rows) if (r.matches("button")) r.addEventListener("click", () => { selL = ws.classList.contains("ch67-la") && String(selL) === r.dataset.law ? null : r.dataset.law; apply(); });
+    for (const r of rows) if (r.matches("button")) r.addEventListener("click", () => { selL = ws.classList.contains("ch67-la") && String(selL) === r.dataset.law ? null : r.dataset.law; apply(); if (selL != null && typeof bringIn === "function" && ws.classList.contains("ch67-la") && r.getBoundingClientRect().bottom > innerHeight - 260) bringIn(r); /* a law low on the page opens where it can be read */ });
     for (const r of rows) if (r.matches("details")) r.addEventListener("toggle", () => { if (r.open) { selL = r.dataset.law; for (const x of rows) if (x !== r && x.matches("details") && x.open) x.open = false; } });
     apply();
   }

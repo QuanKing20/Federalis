@@ -52,7 +52,7 @@ test("the campaign letter, the poll bar and the next vote carry the figures of t
   try {
     const p = await open(b, game, "office", 5, 1706, 919); await go(p, "Office");
     assert.match(await p.locator(".it-facts").first().textContent(), /Latest poll.*Campaign fund.*Election/s);
-    await go(p, "Elections"); const bar = await p.evaluate(() => [...document.querySelectorAll(".vs-three>i")].map(e => parseFloat(e.style.width))); assert.equal(bar.length, 3); assert.ok(Math.abs(bar[0] + bar[1] + bar[2] - 100) < .3, "you, undecided and them make 100: " + bar); assert.match(await p.locator(".vs-rest em").textContent(), new RegExp(`^${Math.round(bar[1])}%`));
+    await go(p, "Elections"); const bar = await p.evaluate(() => [...document.querySelectorAll(".vs-three>i")].map(e => parseFloat(e.style.width))); assert.equal(bar.length, 3); assert.ok(Math.abs(bar[0] + bar[1] + bar[2] - 100) < .3, "you, undecided and them make 100: " + bar); assert.match(await p.locator(".el-vs").innerText(), new RegExp(`${Math.round(bar[1])}% undecided`));
     assert.equal(await p.evaluate(() => stgYou("You never answered their request (Silas Ibarra wants your endorsement)", "Silas")), "You never answered Silas’s request"); assert.equal(await p.evaluate(() => stgYou("you campaigned with them.", "Lois")), "You campaigned with Lois");
     await go(p, "Legislature"); const v = await p.evaluate(() => ({ head: document.querySelector(".lgx-next").parentElement.textContent, y: +document.querySelector(".lgx-count .y b").textContent, need: +document.querySelectorAll(".lgx-count>span b")[3].textContent }));
     if (v.y < v.need) assert.match(v.head, new RegExp(`is ${v.need - v.y} votes? short`)); else assert.match(v.head, /has the votes today/);

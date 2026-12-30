@@ -3970,7 +3970,7 @@
   "src/ch149-interface-refinement.css": "96ec174e9544be7eceb4945c8877967c76389ab0689c4d9d57bac35df8a3f2fa",
   "src/ch149-interface-refinement.js": "8ddf720b14935bc8568557868b243adc27f7fd5de9133a5128df15a0ae88659b",
   "src/ch151-focus.css": "eadd399cee3cea4076949e8c960aee4b9e0210ac2120a77cfda272140cb5c2d3",
-  "src/ch151-focus.js": "aaf1f91f2c4083e5823f4362dd00b7345a5ba033b3c81927c544e2772b03b651",
+  "src/ch151-focus.js": "31f8ae7c932955f798d0fdf94998bb5c321843ffaa54fd1069ae5a513378e04e",
   "src/ch152-desktop-density.css": "4f30fd171c941d7dedbe25af7a4403b5fd06a896619dc70f698f0b466a5c603e",
   "src/ch56.css": "3c0c3d49cb1253a45cdef626907a213d7a17e3e94d6183ce5e59bdf6fab8329b",
   "src/ch61-r1.css": "60fb2b4859fc12881872d908c16fcb7c8c26764dabc99dfcc3104ed94690cc68",
@@ -4009,7 +4009,7 @@
   "src/chamber-ch63.css": "d0572618ef0551e83f309982ba77aa9c8b20aae515b1401d9db382a091ee4f36",
   "src/chamber-ch63.js": "9eb752796ba36e5decfe7871d44ea4f61bfcba412ff66146920f461273880d50",
   "src/chamber-ch67.css": "63223a8184225951ba5b0ffc37d9e2c6aeadce2078153787b8dd0246835daed2",
-  "src/chamber-ch67.js": "f6c7410dee9d5bc4eda6b5c734b8431e061a181afa48c76774090c39e735a703",
+  "src/chamber-ch67.js": "ad611a0d964065fc16cb695d634f9bd6648fe1b4170ea37b73195ae5e2a02006",
   "src/chamber-ch70.css": "427a665b7b0f0871d7078ba0630896dedfff9560b520c6a7479d812fbe29905a",
   "src/chamber-ch70.js": "861f33af4abe624b4db8377a77ddbe7fb9f401126ded6001a0a97d8f6cc37a8f",
   "src/chamber-ch73.css": "c06b635f3ccee4e5fb40b87f38004eab3247e0278d66a98fade80447bedf4eb6",
@@ -4157,5 +4157,5 @@
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "faaa63edae66e6376d4669ae603a4a50a6b6621513c10148976d7616d6b16e4b",
   "src/stage.js": "390a7dce4155dd181853baf5f0b299c848267c885ba801cf61153d9c6be3700a",
-  "src/stage.css": "53b84127c73cf4beec7208cbae3863865c027c3302bdfc532d329b56ba31f2c6"
+  "src/stage.css": "f5189f7ede295e7d6aae66bf898074a0ff86cd90e726b35674b0fb05709b663e"
 }

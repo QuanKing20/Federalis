@@ -72,7 +72,7 @@ test("What the fresh reviewer found stays fixed: a President deals with Congress
   await run(30907, async (b, game) => {
     const p = await open(b, game, "office", 3); await govern(p, 2);
     const t = await p.evaluate(() => { const r = {}; tab = "Courts"; render(); CTV = "F"; render(); r.court = document.querySelector(".ct-top").innerText; tab = "Executive"; render(); document.querySelectorAll(".xg-acc").forEach(d => d.open = true); r.levers = document.querySelector(".xg-levers").innerText; tab = "History"; HSUB = "me"; render(); r.first = (document.querySelector(".cp-first") || {}).innerText || ""; return r; });
-    assert.doesNotMatch(t.court, /legislature|Draft a bill/); assert.doesNotMatch(t.levers, /[Ss]end to the legislature/); assert.match(t.first, /President of the United States, at/); assert.doesNotMatch(t.first, /President, Ohio/);
+    assert.doesNotMatch(t.court, /legislature|Draft a bill/); assert.doesNotMatch(t.levers, /[Ss]end to the legislature/); assert.match(t.first, /President of the United States, (at|now) \d+/); assert.doesNotMatch(t.first, /President, Ohio/);
     const q = await open(b, game, "office", 9);
     const w = await q.evaluate(() => { tab = "History"; HSUB = "world"; render(); const e = [...document.querySelectorAll(".c104-event")], all = document.querySelector("main.view").innerText; const h = document.querySelector(".c104-controls").getBoundingClientRect().height; HSUB = "me"; return { n: e.length, map: e.every(x => x.querySelector(".c104-map svg")), odd: (all.match(/untagged|Retained|State tag/g) || []).length, h }; });
     assert.ok(w.n >= 3 && w.map, "every entry has its picture: " + JSON.stringify(w)); assert.equal(w.odd, 0); assert.ok(w.h < 190, "the search is one row: " + w.h);

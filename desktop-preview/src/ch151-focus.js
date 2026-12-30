@@ -193,7 +193,7 @@
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
-  function run() {
+  function run(first) {
     if (!pending) return;
     if (Date.now() > pending.until) { cancel(); return; }
     if (screen() !== pending.screen) { cancel(); return; }
@@ -205,7 +205,7 @@
       else if (t.still) { /* leave the page alone */ }
       else if (t.anchor) {
         if (!inViewport(t.anchor)) scrollStart(t.anchor);
-      } else if (!inViewport(a)) {
+      } else if (!first && !inViewport(a)) { /* on the first pass the page is still being put together, so places are not final */
         try { a.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
         if (!inViewport(a)) focusQuiet(a, true);
       }
@@ -228,7 +228,7 @@
     var t = targetFor(before, closing);
     if (!t || !t.el) return;
     pending = { before: before, closing: !!closing, screen: before.screen, el: t.el, focused: false, until: Date.now() + 700 };
-    run();
+    run(true);
     if (!pending) return;
     if (typeof MutationObserver === "function") {
       mo = new MutationObserver(function () {
