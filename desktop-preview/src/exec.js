@@ -142,7 +142,7 @@ function mkOrder(l,o){const E=G.ex,c=chief(l),full=o.nm,again=(o.kind||"order")=
  const fid=G.lid;for(const id of sts){const s=G.S[id];s.laws=s.laws||[];const L=enact(s,{p:o.P(s),t:o.nm},(l=="F"?"[Federal] ":"")+o.nm,G.n.q,fid);L.ord=1;refs.push([id,L.id])}
  const r={id:E.oid++,nm:o.nm,l,by:c.P?0:c.id,q:G.n.q,au:au.v,bs:au.t,doc:o.doc,proc:o.proc?1:0,ag:o.ag||null,refs,st:"active",kind:o.kind||"order",key:o.key,dir:o.dir,em:au.em?1:0,g:o.g||[]};if(again)r.full=full;
  E.ord.push(r);if(E.ord.length>60)E.ord=E.ord.filter(x=>x.st=="active").concat(E.ord.filter(x=>x.st!="active").slice(-20));
- const a=o.ag?agOf(l,o.ag):null,h=a&&headOf(a);if(h){const gap=Math.abs(h.ideo-(o.dir||0));if(gap>.9){a.mor=Math.max(0,a.mor-7);if(hn(h.id,G.n.q)<.3)a.mor=Math.min(a.mor,22)}else if(gap<.4)a.mor=Math.min(100,a.mor+3)}
+ const a=o.ag?agOf(l,o.ag):null,h=a&&headOf(a);if(h){const gap=o.kind=="rule"?0/* the department wrote this rule and asked you for it */:Math.abs(h.ideo-(o.dir||0));if(gap>.9){a.mor=Math.max(0,a.mor-7);if(hn(h.id,G.n.q)<.3)a.mor=Math.min(a.mor,22)}else if(gap<.4)a.mor=Math.min(100,a.mor+3)}
  for(const g of o.g||[])G.grp[g[0]].rel=cl(G.grp[g[0]].rel+g[1],-100,100);
  if(typeof ctQueue=="function")ctQueue({src:"order",ord:r.id,lv:l,t:o.nm,P:o.P(G.S[G.home]),doc:o.doc,au:au.v,par:c.p,ag:o.ag});
  return r}
