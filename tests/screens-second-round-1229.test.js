@@ -75,7 +75,7 @@ test("every page title has one face, one size and one left edge", { skip, timeou
 });
 test("a nominee likely to be rejected has a quiet button whose words can be read", { skip, timeout: 60000 }, async () => {
   const say = "Senate about 17 to 83: likely rejected"; await career(); await go("Executive");
-  const c = await p.evaluate(say => { const d = document.createElement("div"); d.innerHTML = pickPeopleH([G.me, G.me].map(m => ({ m, btn: "Nominate", cost: say, go: "" })), { label: "x" }); document.querySelector("#main-content").append(d); const b = d.querySelector(".pp-go"), s = b.querySelector(".opt-cost"); const r = [b.classList.contains("pp-no"), getComputedStyle(b).backgroundColor, getComputedStyle(s).color]; d.remove(); return r; }, say);
+  const c = await p.evaluate(say => { const d = document.createElement("div"); d.className = "dec"; d.innerHTML = pickPeopleH([G.me, G.me].map(m => ({ m, btn: "Nominate", cost: say, go: "" })), { label: "x" }); document.querySelector("#main-content").append(d); const b = d.querySelector(".pp-go"), s = b.querySelector(".opt-cost"); const r = [b.classList.contains("pp-no"), getComputedStyle(b).backgroundColor, getComputedStyle(s).webkitTextFillColor]; d.remove(); return r; }, say);
   assert.deepEqual(c, [true, "rgba(0, 0, 0, 0)", "rgb(91, 35, 32)"]);
 });
 test("a legislator with no bill is told to write one, and that button alone is gold", { skip, timeout: 60000 }, async () => {
