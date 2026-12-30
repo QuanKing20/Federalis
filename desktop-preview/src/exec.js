@@ -141,7 +141,7 @@ function ordInForce(k,a){const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;retur
 const ordLast=k=>{const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return l&&O&&O.wait&&G.ex?(G.ex.ord||[]).find(r=>r.l==l&&r.st!=="active"&&G.n.q-r.q<O.wait&&(r.full||r.nm)==O.nm())||null:null};
 function ordSpent(k){return!!ordLast(k)}
 // Why an order cannot be signed today, in one sentence; empty when it can. The click and the button give the same reason.
-function ordShut(k,a){if(ordInForce(k,a))return"That order is already in force. Revoke it before issuing it again.";const r=ordLast(k);if(!r)return"";
+function ordShut(k,a){if(ordInForce(k,a))return ORD[k].wait?"This tariff is already in force. The law allows it once.":"That order is already in force. Revoke it before issuing it again.";const r=ordLast(k);if(!r)return"";
  return r.st==="struck"?"A court struck this tariff down. Only Congress can bring it back now.":r.st==="revoked"?"You ended this tariff before its 150 days were up, and the law allows it only once. Only Congress can bring it back now.":"This tariff has had its 150 days. Only Congress can extend it now."}
 function xOrder(k,a){const l=exLv();if(!l){exCan(null,"Signing an executive order");return false}const O=Object.hasOwn(ORD,k)?ORD[k]:null;
  if(!O||k==="surge"&&(!Object.hasOwn(CATS,a)||!agOf(l,a))){msg="That executive order is no longer available.";render();return false}

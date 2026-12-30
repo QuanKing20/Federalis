@@ -8,6 +8,7 @@ test("an order in force cannot be signed again: the desk says why before the cli
  const g=gov();g.run("xOrder('surge','edu')");assert.equal(g.run("ordInForce('surge','edu')"),true);
  assert.match(g.run("ordShut('surge','edu')"),/already in force/);
  const n=g.run("G.ex.ord.length");g.run("xOrder('surge','edu')");assert.equal(g.run("G.ex.ord.length"),n);assert.match(g.run("msg"),/already in force/);
+ const own=g.run("ordCatH(exLv())");assert.match(own,/disabled>In force<\/button> <small class="m">That order is already in force/,"the desk players use");assert.ok(!own.includes("xOrder('surge','edu')"));g.run("G.cap=0");assert.match(g.run("ordCatH(exLv())"),/disabled title="Your schedule is full/);
  const h=sheet(g);assert.match(h,/disabled>In force<\/button><p class="xp-L2-note">That order is already in force/);assert.ok(!h.includes("xOrder('surge','edu')"))});
 test("a tariff that is over is refused for its real reason: run out, ended by you, or struck down",()=>{
  const g=pres();g.run("xOrder('tariff')");assert.ok(g.run("G.ex.ord.some(r=>!r.by&&/ariff/.test(r.nm))"),"signed");
