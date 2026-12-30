@@ -44,7 +44,7 @@ test("a sample button shows its sentence, adds exactly that, then says it is in 
   }
   await p.getByRole("button", { name: "Analyze bill" }).click(); await p.waitForTimeout(500);
   assert.deepEqual(await p.evaluate(() => [DR.bad.map(b => b.c), DR.P.length >= 9]), [[], true], "the desk understands every sample");
-  assert.equal(await p.evaluate(() => { TXT = DFTXT; an(); return DR.bad.length + " " + DR.P.length + " " + DR.P.every(x => x.dl === 4); }), "0 3 true", "the opening example works, a year from now");
+  assert.equal(await p.evaluate(() => { TXT = DFEX; an(); return DR.bad.length + " " + DR.P.length + " " + DR.P.every(x => x.dl === 4); }), "0 3 true", "the opening example works, a year from now");
   assert.doesNotMatch(await p.evaluate(() => document.querySelector("main.view").innerText), /×0\.6|\(-?\d\.\d\d\)|Find Spending/);
   await p.context().close();
 });
