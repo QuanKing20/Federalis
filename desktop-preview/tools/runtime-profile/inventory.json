@@ -4135,7 +4135,7 @@
   "src/save-store.js": "063159f8f64a5171e6ae28178aeee658cd461626e92fa8416badad6ea34971da",
   "src/save-worker.js": "173838c4a8d05604b6f8f497cac5efbcf7ece040add598df20fa0ffa547dac18",
   "src/scenes.js": "e87f317e56238f87a4c297c8186f4ef67b08cb729b0cda25b346ce9a6adab85a",
-  "src/screens.js": "5e7ca66572efe33aa4c0c9a5a5f07ebb9738da76e696fd92e1cda2da1ec12162",
+  "src/screens.js": "e762866e00718994a3dc71812303801cb65aaa7aa66f78f85334e444281f45ca",
   "src/session.js": "daf3b83aee022686b379c8922c252f98deb6783969845e971d750a460bc50010",
   "src/sim.js": "16b2b08ebf7ccb583c88d4cb85f61714632d062703762fa78cc0da00e9aff5f4",
   "src/window-fit.css": "5c7fd3522a6842bf76b0d9a275f359e3bc737b4dc2f829e634c4c4008f993777",
