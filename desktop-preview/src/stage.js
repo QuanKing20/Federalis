@@ -80,7 +80,7 @@ function stgPeopleH(T) {
   const did = x.q && !said && x.q.length < 110 ? x.q : "";
   return stgH({ k: "people", scene: "people-hall", lab: "One person to know", poster: stgPosterH(m, [stgPn(stgPc(m)) + (jobSay(m) ? " · " + jobSay(m) : ""), FNAME(m.fac)]),
     kick: esc(x.k), h: esc(did || claim), say: did ? (t => t ? `<p class="bst-lead">${esc(t)}.</p>` : "")((/ (agree|differ) on .+?(?=\. )/.exec(chShared(m, 0) + " ") || [""])[0].replace(/^ /, "You ")) : say,
-    facts: [["In the chamber", esc(role)], ["Where you stand", `<span class="bst-bar" role="img" aria-label="${esc(trustLabel(m.rel || 0))}"><i style="left:${where}%"></i></span><em class="bst-barl"><i>Wary</i><i>Friendly</i></em>${n ? esc(stgUp(rel)) + ", after " + (n === 1 ? "one dealing" : n + " dealings") : "You have not dealt with each other"}`], ["Wants", esc(stgUp(goal))]],
+    facts: [["In the chamber", esc(role)], ["Where you stand", `<span class="bst-bar" role="img" aria-label="${esc(trustLabel(m.rel || 0))}"><i style="left:${where}%"></i></span><em class="bst-barl"><i>Wary</i><i>Friendly</i></em>${n ? esc(stgUp(rel)) + ", after " + (n === 1 ? "one dealing" : n + " dealings") : "No dealings yet"}`], ["Wants", esc(stgUp(goal))]],
     ask: "What do you do?",
     acts: [b || !hour ? null : { main: 1, t: `Spend an hour with ${first}`, n: "Uses a schedule slot. They will remember that you made time for them.", on: `wrReach(${m.id})` },
       b ? { main: 1, t: `Talk about “${proTitle(b.t)}”`, n: free ? `${first} takes your call. No schedule slot.` : "Uses a schedule slot. Their view of the bill can change.", on: `talk(${m.id},${b.id});proMeet(${m.id})` }

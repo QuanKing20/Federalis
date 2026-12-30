@@ -107,7 +107,7 @@ test("the first answers and every plan button are above the bottom bar at 1706x9
   try {
     let p = await open(b, game, "office", 3, 1706, 919), con = 0; const bar = () => p.evaluate(() => document.querySelector("#bar").getBoundingClientRect().top);
     for (const id of await p.evaluate(() => G.sx.st.filter(s => sxStatus(s).k === "decide").map(s => s.id))) {
-      await p.evaluate(id => { tab = "Stories"; SXV = id; render(); document.querySelector(".main").scrollTop = 0; }, id); await p.waitForTimeout(700);
+      await p.evaluate(id => { tab = "Stories"; SXV = id; render(); document.querySelector(".main").scrollTop = 0; }, id); await p.waitForTimeout(700); await p.waitForFunction(() => ![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e => e.offsetParent), null, { timeout: 30000 }); // an answer's forecast replaces its longer waiting line, later on a busy machine
       const r = await p.evaluate(() => { const f = document.querySelector(".bst-story .opts>.chx"), n = document.querySelector(".bst-story .ch67-face"), s = G.sx.st.find(x => x.id === SXV); return { t: s.t, k: s.k, bottom: f.getBoundingClientRect().bottom, band: n && n.className }; });
       assert.ok(r.bottom <= await bar(), "the first answer is in view: " + JSON.stringify(r)); if (r.k === "con") { con++; assert.match(r.band, /\bp-N\b/, "a constituent wears no party color"); } }
     assert.ok(con, "a constituent's story was looked at");
