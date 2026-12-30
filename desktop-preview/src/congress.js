@@ -5,6 +5,11 @@ const CHN={get SH(){return loHouse(typeof G=="undefined"||!G?"":G.home)},SS:"Sta
 // Real committees of Congress by what each handles (House Rule X, Senate Rule XXV; docs/research/legislative-procedure.md). The six ids are the game's; a state house keeps the plain names.
 const COMN={USH:{fin:"Ways and Means",lab:"Education and Workforce",edu:"Appropriations",hlt:"Energy and Commerce",inf:"Transportation and Infrastructure",hou:"Financial Services"},
  USS:{fin:"Finance",lab:"Agriculture, Nutrition, and Forestry",edu:"Appropriations",hlt:"Health, Education, Labor, and Pensions",inf:"Environment and Public Works",hou:"Banking, Housing, and Urban Affairs"}};
+/* Members on each committee. Congress: the 119th Congress's own numbers (Congressional Research Service, R40478 and RL34752, April 29, 2025). States: about 5 members and one more for every ten in the chamber, never over 26, and two fifths more on finance; fitted to the 2025-2026 rules of the Michigan, New York and Texas chambers. docs/research/committee-sizes.md */
+const CMSZ={USH:{fin:45,lab:37,edu:63,hlt:54,inf:67,hou:54},USS:{fin:27,lab:23,edu:29,hlt:23,inf:19,hou:24}};
+function cmSize(ch,id,n){const z=CMSZ[ch]&&CMSZ[ch][id]||Math.round(Math.min(26,5+n/10)*(id==="fin"?1.4:1));return Math.max(5,Math.min(z,Math.ceil(n/2)))}
+/* the larger party's seats: its share of the chamber, and always at least one more than half */
+function cmMaj(size,share){return Math.min(size-1,Math.max(Math.floor(size/2)+1,Math.round(size*share)))}
 const COMS=[["fin","Finance & Revenue"],["lab","Labor & Human Services"],["edu","Education"],["hlt","Health"],["inf","Infrastructure"],["hou","Housing"]],CAT2COM={edu:"edu",hlt:"hlt",inf:"inf",wel:"lab",hou:"hou"};
 // appropriations only: a line-item veto strikes spending items, never tax, credit or exemption provisions (Wisconsin's wider partial veto is a documented simplification)
 const APPR=["sp","program","grant","housing"];
@@ -98,12 +103,14 @@ function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[
  /* new games only (G.lsn, set by newGame): the two floor leaders never share a surname, which reads as a bug; saves made before keep their leaders */
  const mnm=(()=>{const a=pick1(mn);if(!G.lsn||!a||!lmem||sur(a)!=sur(lmem))return a;const sc=leadSc(M,mn),alt=M.filter(m=>m.p==mn&&sur(m)!=sur(lmem)&&!tk.has(sur(m))).sort((x,y)=>sc(y)-sc(x)||x.id-y.id)[0];return alt||a})();
  G.ld[ch]={maj,lead:ldr,min:(mnm||M[0]).id,seats:{D:cnt("D"),R:cnt("R")},q0:same?pv.q0:G.n.q,s0:same?pv.s0:+(cnt(maj)/M.length).toFixed(3),cq:pv?pv.cq:undefined};
- const size=Math.max(5,Math.ceil(M.length/3)),ms=cnt(maj)/M.length,mq=Math.min(size-1,Math.max(1,Math.round(size*ms))),pc=G.pcm||[];
+ const ms=cnt(maj)/M.length,pc=G.pcm||[];
  /* careers begun since 12-29 (G.ldx): the two leaders run no committee, as House Republican Conference Rule 2(d) says of the Speaker (docs/research/legislative-procedure.md); older careers keep their chairs */
  const gave=G.ldx&&ldr===0?(G.cm[ch]||[]).filter(C=>C.chair===0).map(C=>C.nm):[];
  const used={c:new Set(G.ldx?[ldr]:[]),r:new Set(G.ldx?[G.ld[ch].min]:[])};
  /* new games only (G.lsn): a new chair doesn't share a surname with a floor leader or another chair of the chamber, which reads as a bug; whoever holds a chair keeps it */
- const sit=new Set((G.cm[ch]||[]).flatMap(C=>[C.chair,C.rank])),fam=new Set(G.lsn?M.filter(m=>m.id==ldr||m.id==G.ld[ch].min||sit.has(m.id)).map(surOf):[]);G.cm[ch]=COMS.map(([id,nm],ci)=>{const aff=m=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)+(m.P&&pc.includes(id)?20:0)-2.5*(m.bot||0),
+ const sit=new Set((G.cm[ch]||[]).flatMap(C=>[C.chair,C.rank])),fam=new Set(G.lsn?M.filter(m=>m.id==ldr||m.id==G.ld[ch].min||sit.has(m.id)).map(surOf):[]);const aff0=(m,id,ci)=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)-2.5*(m.bot||0),
+  mine=M.find(m=>m.P),own=mine&&!pc.length?COMS.map(([id],ci)=>[id,aff0(mine,id,ci)]).sort((a,b)=>b[1]-a[1])[0][0]:""; /* a player who asked for nothing still gets the committee that suits them best: every member serves somewhere */
+ G.cm[ch]=COMS.map(([id,nm],ci)=>{const size=cmSize(ch,id,M.length),mq=cmMaj(size,ms),aff=m=>aff0(m,id,ci)+(m.P&&(pc.includes(id)||own===id)?20:0),
    top=(p,n)=>M.filter(m=>m.p==p).sort((a,b)=>aff(b)-aff(a)||a.id-b.id).slice(0,n);
   const a=top(maj,mq),b=top(mn,size-mq),sen=(l,u)=>{const s=l.slice().sort((x,y)=>y.yrs+.5*y.amb-x.yrs-.5*x.amb||x.id-y.id);return s.find(m=>!u.has(m.id)&&(!G.lsn||m.P||sit.has(m.id)||!fam.has(surOf(m))))||s.find(m=>!u.has(m.id))||s[0]};
   const ch0=sen(a,used.c);if(ch0){used.c.add(ch0.id);fam.add(surOf(ch0))}const rk=sen(b,used.r);if(rk){used.r.add(rk.id);fam.add(surOf(rk))}
