@@ -40,7 +40,7 @@ function starterWhy(x){const a=[];
  return a.join("; ")+"."}
 function starterUse(i){const x=starterIdeas()[i];if(!x)return;TTL="";TTLX=0;TXT=x.text;DR=null;DRC=0;DFID=0;msg="";render();dfShow()}
 // The loaded text comes into view, with Analyze beside it: the page used to stay on the cards, as if nothing had happened.
-function dfShow(sel){if(typeof document==="undefined"||!document.querySelector||typeof requestAnimationFrame!=="function")return;requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.querySelector(sel||".draft-editor");if(!e||!e.scrollIntoView)return;e.scrollIntoView({block:"start",behavior:"instant"});const b=[...e.querySelectorAll("button")].find(x=>/Analyze bill|File this bill/.test(x.textContent));if(b)b.focus({preventScroll:true})}))}
+function dfShow(sel){if(typeof document==="undefined"||!document.querySelector||typeof requestAnimationFrame!=="function")return;requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.querySelector(sel||".draft-editor");if(!e||!e.scrollIntoView)return;e.scrollIntoView({block:"start",behavior:"instant"});const b=[...e.querySelectorAll("button")].find(x=>/Analyze bill|File this bill/.test(x.textContent));if(!b)return;b.focus({preventScroll:true});/* a long answer from the chair can push the button under the bar at the foot of the window */const f=document.querySelector("#bar"),h=f?window.innerHeight-f.getBoundingClientRect().top:0;b.style.scrollMarginBottom=h+8+"px";b.scrollIntoView({block:"nearest",behavior:"instant"})}))}
 const dfUsed=()=>!!DR||!!String(TXT||"").trim()&&TXT!==DFTXT;
 function starterH(){const v=starterIdeas();if(!v.length)return"";
  const fq=!!FEDQ(introOpts()[0]),again=starterMine(fq).length>0,live=starterLive(fq);

@@ -11,7 +11,9 @@ test("no Speaker or floor leader runs a committee in a new career, at the start 
   }
 });
 test("a career from before keeps its chairs", () => {
-  const g = start("OH", "D", 7); g.run("delete G.ldx;CHALL.forEach(organize)"); assert.ok(both(g).length > 0);
+  const g = start("OH", "D", 7); // an older career's Speaker, senior enough to have become a chair under the old rule
+  g.run("delete G.ldx;who(G.ld.USH.lead).yrs=40;G.cm.USH[0].chair=G.ld.USH.lead;const O=G.cm.USH[0].chair;globalThis.OLD=O;CHALL.forEach(organize)");
+  assert.equal(g.run("G.cm.USH[0].chair===OLD&&G.ld.USH.lead===OLD"), true); assert.ok(both(g).length > 0);
 });
 test("a player who becomes the leader is told that the chair goes to someone else", () => {
   const g = start("OH", "R", 7); g.run("globalThis.SAID=[];digest=t=>{SAID.push(t)};G.cm.SH[0].chair=0;globalThis.LS=leadSc;leadSc=(M,p)=>{const f=LS(M,p);return m=>m.P?999:f(m)};organize('SH')");
