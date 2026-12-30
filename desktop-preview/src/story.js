@@ -61,6 +61,8 @@ const sxReceiptDue=it=>it.q+(it.dl==null?2:it.dl);
 function sxReceiptMatches(s,it){return !!(s&&s.open&&s.pend&&it&&it.k==="sx"&&it.sid==s.id&&
  (it.stage==null?it.key==="sx"+s.id+"-"+s.stg:it.stage===s.stg)&&
  sxReceiptDue(it)===s.due&&(s.askId==null||it.id===s.askId))}
+// Out of office from election night on: a decision that came with the office (an embassy, a bill to sign) leaves the desk at once, not a quarter later. Matters a private citizen can act on stay.
+function sxLeftOffice(){if(G.off>=0||!G.sx)return;for(const it of G.inbox)if(it.k==="sx"&&it.st==="open"&&it.of>=0){const s=G.sx.st.find(x=>x.id==it.sid);if(!s||OUTK.includes(s.k))continue;sxRetire(s,"You left office before you answered; the matter passed to your successor.");s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}}
 function sxRetire(s,reason){for(const it of G.inbox)if(it.k==="sx"&&it.sid==s.id&&it.st==="open"){it.st="done";it.res=reason;it.end=G.n.q}
  if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}
 function sxStage(s,n){sxRetire(s,"The situation moved to a new stage.");s.stg=n;s.t0=G.n.q;s.pend=0;delete s.askId}
@@ -104,7 +106,7 @@ function sxReturn(s){const la=s.la;if(!la||la.stg!==s.stg)return"";
 // A story choice can itself use "go"; keep opening the file distinct from it.
 function sxReceiptOptions(a){const opts=a.opts.filter(o=>!o.lock&&(!a.top||a.top.includes(o.id))).map(o=>({id:o.id,l:o.l,...(Number.isSafeInteger(o.actor)?{actor:o.actor}:{})}));return opts.concat([{id:opts.some(o=>o.id==="go")?"sxfile":"go",l:a.top?"See every other choice":"Open the case file"}])}
 function sxAsk(s,urg){if(!s.t&&STY[s.k]&&STY[s.k].title)s.t=STY[s.k].title(s);if(!s.open||s.sc!=G.home)return;const a=sxAskOf(s);if(!a||!a.opts.some(o=>!o.lock)||s.pend)return;sxRetire(s,"Superseded by a new decision.");s.pend=1;s.asked=1;s.acted=0;s.due=G.n.q+(a.dl==null?2:a.dl);s.urg=urg?1:0;
- const e=a.mid?{mid:a.mid}:{},it=post("sx",{key:"sx"+s.id+"-"+s.stg,sid:s.id,stage:s.stg,due:s.due,t:a.t,body:sxReturn(s)+a.body,why:a.why,dl:a.dl==null?2:a.dl,opts:sxReceiptOptions(a),pri:urg?3:1,...e});
+ const e=a.mid?{mid:a.mid}:{},it=post("sx",{key:"sx"+s.id+"-"+s.stg,sid:s.id,stage:s.stg,due:s.due,t:a.t,body:sxReturn(s)+a.body,why:a.why,dl:a.dl==null?2:a.dl,opts:sxReceiptOptions(a),pri:urg?3:1,of:G.off,...e});
  s.la={q:G.n.q,stg:s.stg,d:dt(),ig:s.ign||0};
  if(it){s.askId=it.id;if(urg&&!G.sx.halt)G.sx.halt={sid:s.id,t:a.t}}}
 // choosing "Wait" means wait: the same stage does not ask again for three quarters (a new stage always may)

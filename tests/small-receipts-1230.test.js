@@ -15,3 +15,12 @@ test("staying out of a story is told as a choice, not as the button's name again
   const r = g.run('(()=>{const s=G.sx.st.find(x=>x.k=="spe");for(let i=0;i<3&&!G.inbox.some(i=>i.sid==s.id||/Special election/.test(i.t));i++)tick(1);const it=G.inbox.find(i=>/Special election/.test(i.t)&&i.st=="open");if(!it)return"no card";inboxAct(it.id,"ign");return it.res})()');
   assert.equal(r, "You chose “Stay out of it.”");
 });
+test("a decision that came with the office leaves the desk on election night; one made out of office stays", () => {
+  let n = 0; for (const seed of [71, 72, 73]) { const g = newGame("PA", "R", seed); g.run('render=function(){};setExec("pres",G.me,"defeated");G.me.tm=1;G.off=2;syncSeat();exStale();officeStaffing()');
+    g.run('for(let i=0;i<12&&G.inbox.filter(i=>i.k=="sx"&&i.st=="open"&&!OUTK.includes((G.sx.st.find(s=>s.id==i.sid)||{}).k)).length<1;i++){if(G.en)enClose();G.mm=[];tick(1)}');
+    if (g.run("G.off") !== 2) continue; const ids = JSON.parse(g.run('JSON.stringify(G.inbox.filter(i=>i.k=="sx"&&i.st=="open").map(i=>i.id))')); n += ids.length;
+    g.run("G.off=-1;closeOfficeItems()"); assert.equal(g.run(`G.inbox.filter(i=>${JSON.stringify(ids)}.includes(i.id)&&i.st=="open"&&!OUTK.includes((G.sx.st.find(s=>s.id==i.sid)||{}).k)).length`), 0);
+    assert.match(g.run(`G.inbox.find(i=>i.id==${ids[0]}).res`), /You left office before you answered/);
+    g.run('STY.spe.mk();for(const s of sxOpen())if(s.k=="spe")sxAsk(s);closeOfficeItems()'); assert.equal(g.run('G.inbox.filter(i=>i.k=="sx"&&i.st=="open"&&/Special election/.test(i.t)).length'), 1, "a run for an open seat stays on the desk"); }
+  assert.ok(n >= 2, "decisions were waiting: " + n);
+});
