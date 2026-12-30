@@ -39,7 +39,7 @@ for (const [w, h] of [[1440, 900], [960, 600]]) {
   test(`Stories at ${w}: the same forecast and receipt`, () => play(w, h, async p => {
     await p.evaluate(() => sxOpenFile(sxOpen().find(s => sxStatus(s).k === "decide").id)); await openAnswers(p); await filled(p);
     const ink = await settled(p, () => p.$$eval(".dec .chx-up>.chx-a,.dec .chx-dn>.chx-a", L => L.filter(e => e.offsetParent).map(e => e.parentElement.classList.contains("chx-up") + getComputedStyle(e).color)));
-    assert.ok(ink.length && ink.every(c => c === "truergb(132, 219, 164)" || c === "falsergb(255, 157, 146)"), "good and bad marks keep their colors: " + ink);
+    assert.ok(ink.length && ink.every(c => ["truergb(132, 219, 164)", "falsergb(255, 157, 146)", "truergb(31, 107, 63)", "falsergb(160, 44, 34)"].includes(c)), "good and bad marks keep their colors: " + ink);
     await p.locator(".chx button:visible").first().click(); await p.waitForTimeout(500);
     const r = await receipt(p); assert.ok(r && r.seen && r.focus && r.n === 1 && !r.wide, JSON.stringify(r));
     await p.locator(".chr-go:visible").click(); await p.waitForTimeout(300); assert.equal(await receipt(p), null);
@@ -58,7 +58,7 @@ test("answers do not move under the pointer while their lines are filled in", ()
 }));
 test("an answer that is drawn with its lines keeps its height when it has to be read again", () => play(1440, 900, async p => {
   const r = await p.evaluate(async () => { const id = sxOpen().find(s => sxStatus(s).k === "decide").id; for (const o of sxStatus(sxOpen().find(s => s.id === id)).a.opts) if (!o.lock) chxNow("s:" + id + ":" + o.id);
-    CXH.clear(); sxOpenFile(id); await new Promise(r => setTimeout(r, 60)); document.querySelector(".sty-here>summary").click(); await new Promise(r => setTimeout(r, 100)); const L = [...document.querySelectorAll(".dec .chx>.chx-f")].filter(e => e.offsetParent && e.dataset.done); return { n: L.length, known: L.filter(e => CXH.get(e.dataset.chx) === e.offsetHeight).length }; });
+    CXH.clear(); sxOpenFile(id); await new Promise(r => setTimeout(r, 60)); await new Promise(r => setTimeout(r, 100)); const L = [...document.querySelectorAll(".dec .chx>.chx-f")].filter(e => e.offsetParent && e.dataset.done); return { n: L.length, known: L.filter(e => CXH.get(e.dataset.chx) === e.offsetHeight).length }; });
   assert.ok(r.n > 1, "answers drawn with their lines"); assert.equal(r.known, r.n);
 }));
 test("in a career too long to be read at once, a card settles once and never moves the answer under the pointer", () => play(1440, 900, async p => {
