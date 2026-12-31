@@ -2342,3 +2342,11 @@ Pressing a leader: `fbAnswer`, `fbSetVote`, `fbPriceAct` (followbill.js) and `ld
 Bill ideas: `starterOpen`, `starterMine`, `STARTERS2` (drafting.js).
 Group cards: `grpCause`, `genGrp` (office.js).
 Rebuilding: `ooFit` (stories.js), `SXC` names (story.js).
+
+## Office follow-up, December 31, 2026
+On the screen draft, Office puts background text under "More on this" on short desktop windows. The six-answer presidential crisis fits at 1138 by 613. Keyboard activation and clearance of the bottom bar are tested in launcher-stage-1230. Signature issues name the outcome being measured and say how many states do better when the home state already ranks well. The model and save format are unchanged. Full acceptance and the remaining review points in HANDOFF-SCREENS.md are still open.
+
+## Combined preview checks (2026-12-31 UTC)
+- Start from the screen merge a72365bb6. The 32-per-group holdback is withdrawn. Keep the 12-year contact tests and the stricter Ohio and California checks. In later years a new contact can use a spare above 24 in one group and 48 overall. No existing portrait assignments are rewritten.
+- State legislators cannot call a distant governor. The regression checks the blocked call before making a lawful one. Indiana independent vacancies use the election path. See docs/research/legislative-vacancies.md and tests/vacant-seat-1231.test.js.
+- Tests now click through milestones to inspect the quarter report. The People layout test sets up a bill memory and still compares both headline and panel heights. Office omits a zero change in unemployment.

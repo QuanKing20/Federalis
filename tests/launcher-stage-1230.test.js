@@ -338,7 +338,7 @@ test("one fact once: a campaign warning gives figures and no false deadline, an 
     await go(p, "Stories");
     const r = await p.evaluate(() => ({ on: [...document.querySelectorAll(".sty-row.on")].filter(e => e.offsetWidth).length, big: !!document.querySelector(".bst-story"), secs: [...document.querySelectorAll(".sty-sec")].filter(e => e.offsetWidth).map(e => [+e.querySelector("i").textContent, e.querySelectorAll(".sty-row:not(.on)").length]) }));
     assert.ok(r.big, "a story stands open"); assert.equal(r.on, 0); for (const [n, rows] of r.secs) assert.equal(n, rows, "the count is the rows under it");
-    await go(p, "Legislature"); const c = await p.evaluate(() => { const e = document.querySelector(".lgx-count"); if (!e) return null; const n = [...e.querySelectorAll("b")].map(x => +x.textContent), q = e.querySelector("p"); return { n, t: q.textContent, cut: q.scrollWidth > q.clientWidth + 1 }; });
+    await untilVote(p); await go(p, "Legislature"); const c = await p.evaluate(() => { const e = document.querySelector(".lgx-count"); if (!e) return null; const n = [...e.querySelectorAll("b")].map(x => +x.textContent), q = e.querySelector("p"); return { n, t: q.textContent, cut: q.scrollWidth > q.clientWidth + 1 }; });
     assert.ok(c, "a count is on the page"); assert.equal(/would not pass it/.test(c.t), c.n[0] + c.n[1] < c.n[3] && c.n[1] > 0, JSON.stringify(c)); assert.equal(c.cut, false); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
@@ -426,6 +426,14 @@ test("People: a long bill title in the headline does not push the list of collea
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30991, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await open(b, game, "office", 12, 1440, 900);
+    // Give the first colleague a vote memory for a real bill. The career may have no such vote yet.
+    await go(p, "People");
+    await p.evaluate(() => {
+      const m = who(STGT[0].id), bill = [...G.bills, ...(G.done || [])].find(b => b.t && b.t.length < 60);
+      m.rel = 100;
+      m.mem = [{ q: G.n.q, w: 2, t: "voted for your " + bill.t }];
+      STGP = m.id;
+    });
     const at = async t => { await go(p, "People"); await p.evaluate(t => { const old = /“([^”]+)”/.exec(document.querySelector(".bst h2").textContent)[1]; for (const y of [...G.bills, ...(G.done || [])]) if (y.t === old) y.t = t; for (const c of CHALL) for (const m of members(c)) for (const e of m.mem || []) if (e.t) e.t = e.t.replace(old, t); }, t); await go(p, "People"); return p.evaluate(() => { const h = document.querySelector(".bst h2"); return { t: h.textContent, h: Math.round(h.getBoundingClientRect().height), bst: Math.round(document.querySelector(".bst").getBoundingClientRect().height) }; }); };
     const a = await at("Health Act"), z = await at("Schools Investment Act of Ohio");
     assert.match(a.t, /Health Act/); assert.match(z.t, /Schools Investment Act of Ohio/); assert.ok(z.t.length > 45, z.t); assert.equal(z.h, a.h); assert.equal(z.bst, a.bst); assert.deepEqual(p.errs, []);
@@ -513,6 +521,23 @@ test("small windows: the President's race says who leads, People's three answers
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30999, desktop: true }), lib = require("../tools/qa/screens/lib.js"); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await open(b, game, "office", 0, 1138, 613); await lib.career(p, "president"); await lib.adv(p, 5);
+    await p.evaluate(() => { G.mm=[]; msg=""; });
+    await go(p, "Office");
+    await p.waitForFunction(() => document.querySelectorAll(".office-ask .opts>.chx .chx-f").length === 6);
+    const area = await p.evaluate(() => {
+      const bar = document.querySelector("#bar").getBoundingClientRect().top;
+      return [...document.querySelectorAll(".office-ask .opts>.chx")].map(el => {
+        const b=el.querySelector("button").getBoundingClientRect(), f=el.querySelector(".chx-f").getBoundingClientRect();
+        return b.height>0 && f.height>0 && b.bottom<=f.top+1 && f.bottom<=bar-10;
+      });
+    });
+    assert.deepEqual(area, Array(6).fill(true), "all six buttons and effects clear the bar");
+    const summary=p.locator(".office-ask .desk-context summary");
+    await summary.focus();
+    for(const open of [true,false]){
+      await p.keyboard.press("Enter");
+      assert.equal(await summary.evaluate(e=>e.parentElement.open),open);
+    }
     const R = () => { const z = q => document.querySelector(q).getBoundingClientRect(); return { say: document.querySelector(".pc-ev .pc-arc strong").textContent, need: document.querySelector(".pc-ev .pc-arc small").textContent, ev: presPoll(G.camp).ev, all: [...document.querySelectorAll(".pc-ev .pc-person strong")].map(e => +e.textContent), arc: z(".pc-ev .pc-arc svg").bottom, top: z(".pc-ev .pc-arc strong").top, btn: Math.max(...[...document.querySelectorAll(".career-tasks>.camp-plan>button")].slice(0, 3).map(e => e.getBoundingClientRect().bottom)), bar: z("#bar").top }; };
     for (const [w, h] of [[1138, 613], [1440, 900], [1706, 919]]) {
       await p.setViewportSize({ width: w, height: h }); await go(p, "Elections"); const r = await p.evaluate(R), gap = r.all[0] - r.all[1];
@@ -535,7 +560,18 @@ test("small windows: the President's race says who leads, People's three answers
     const pill = await p.evaluate(() => { const f = document.querySelector(".office-head-figs"); if (!f) return true; const r = f.getBoundingClientRect(); return [...f.querySelectorAll("dt,dd")].every(e => { const g = document.createRange(); g.selectNodeContents(e); const x = g.getBoundingClientRect(); return x.left >= r.left - 1 && x.right <= r.right + 1; }); }); assert.ok(pill, "the figure in the head stays inside its box");
     for (const [n, two] of nom) assert.ok(n >= 4 && two, "job and years first, then what they are like: " + nom);
     // what sets three causes apart is where the state stands, counted from the model
-    const g = await q.evaluate(() => Object.keys(SIGK).map(k => { const v = sigVal(k); return [sigStand(k), Object.keys(G.S).filter(z => z !== G.home && SIGK[k].g(G.S[z]) < v).length]; })); for (const [t, n] of g) assert.ok(n >= 2 ? t.startsWith(`Ohio has `) && t.includes(`than ${n} of the other 49 states`) : /^Few states do better than Ohio/.test(t), t); assert.equal(new Set(g.map(x => x[0])).size, g.length);
+    const g = await q.evaluate(() => Object.keys(SIGK).map(k => {
+      const v = sigVal(k), others = Object.keys(G.S).filter(z => z !== G.home).map(z => SIGK[k].g(G.S[z])).filter(Number.isFinite);
+      return [k, sigStand(k), others.filter(x => x < v).length, others.length];
+    }));
+    for (const [k,t,n,total] of g) {
+      const goal = {hou:"Bring housing costs down", cri:"Reduce violent crime", job:"Lower unemployment"}[k];
+      const comparison = {hou:"higher housing costs", cri:"more violent crime", job:"higher unemployment"}[k];
+      const rank = n >= total/2 ? "Ohio has "+comparison+" than "+n+" of the other "+total+" states." :
+        n > 1 ? "Only "+n+" other states do better than Ohio." : n === 1 ? "Only 1 other state does better than Ohio." : "No other state does better than Ohio.";
+      assert.equal(t,rank+" "+goal+" and pass a law on it within two years.");
+    }
+    assert.equal(new Set(g.map(x => x[1])).size, g.length);
     // stories with several open questions add up to the badge
     await go(q, "Stories"); const s = await q.evaluate(() => { return [document.querySelector(".ch67-counts").textContent, officeWork().total, sxOpen().filter(x => x.sc === G.home && sxStatus(x).k === "decide").length]; });
     if (s[2]) assert.equal((s[0].replace(/\d+ more stor.*/, "").match(/\d+/g) || []).reduce((a, x) => a + +x, 0) + 1, Math.max(s[1], s[2]), s.join(" | "));

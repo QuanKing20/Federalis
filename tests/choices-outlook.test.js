@@ -73,6 +73,24 @@ test("money from the state reserve is the amount the story names, and power, emp
       const T = O.map(o => { const r = J(g, `(()=>{const o=chxNow("s:${id}:${o.id}");return{h:chxBodyH(o,${JSON.stringify(o.l)}),w:o.why,res:((o.sure||[]).find(f=>f.t=="res")||{}).w}})()`), m = /\(\$([\d.]+) million\)/.exec(o.l);
         assert.ok(r.w, `${k}:${o.id} has no line`); if (m) { paid++; assert.ok(Math.abs(-r.res - +m[1]) <= 1, `${k}:${o.id} says ${m[1]}, the reserve moves ${r.res}`); } return words(r.h); });
       assert.equal(new Set(T).size, T.length, k); } 
+    // The legislature sees the price but cannot draw on the reserve. Verify the locked quote against the actual charge in the governor's case.
+    const self = J(g, `STY.ind.ask(G.sx.st.find(s=>s.id===${ids.ind})).opts.find(o=>o.id==="self")`);
+    const price = /\(\$([\d.]+) million\)/.exec(self.l);
+    assert.ok(price);
+    assert.equal(+price[1], g.run("Math.round(G.S[G.home].pop*3+5)"));
+    if (!off) {
+      assert.match(self.lock,/only the governor/);
+      const before = g.run("sxRes(G.home)");
+      g.run(`sxDo0(${ids.ind},"self")`);
+      assert.equal(g.run("sxRes(G.home)"),before);
+      assert.equal(paid,0);
+      g.run("G.off=1;syncSeat();setExec('gov',G.me)");
+      const estimate=J(g,`chxNow("s:${ids.ind}:self").sure.find(e=>e.t==="res")`);
+      assert.ok(Math.abs(-estimate.w - +price[1]) <= 1);
+      g.run(`sxDo0(${ids.ind},"self")`);
+      assert.ok(Math.abs(before-g.run("sxRes(G.home)")-Number(price[1])) < 1e-6);
+      paid++;
+    } else assert.ok(!self.lock);
     assert.ok(paid >= (off ? 3 : 1), `${paid} priced answers`); }
 });
 
