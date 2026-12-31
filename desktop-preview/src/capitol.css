@@ -107,7 +107,7 @@
   .draft-workspace .c:has(.dfstart-grid) {padding-block:10px!important;margin-bottom:6px!important}
   .draft-workspace .c:has(.dfstart-grid)>:is(h3,p) {margin-block:4px!important}
   .draft-workspace .dfs-top {gap:3px!important;min-height:0!important}
-  .draft-workspace .dfs-chip {padding:3px 5px!important;font-size:12px!important}
+  .draft-workspace .dfs-chip {padding:4px 6px!important;font-size:12px!important}
   .draft-workspace .doc {padding-top:10px!important}
   .draft-workspace .bill-mast {margin-bottom:8px!important}
   @media(min-width:1020px) and (max-width:1410px) {
@@ -210,7 +210,7 @@
 }
 @layer capitol {
   .draft-workspace .dfs-chip {background:#f7f2e6!important;color:#293746!important;border-color:#8e805e!important}
-  .draft-workspace .dfs-chip.dfs-ok {background:#e4f1e7!important;color:#153f31!important;border-color:#53876d!important}
+  .draft-workspace .dfs-chip.dfs-ok {background:#e4f1e7!important;color:#071f18!important;border-color:#97ba9f!important}
   .draft-workspace .dfs-chip.dfs-mid {background:#f9efcf!important;color:#593c0c!important}
   .draft-workspace .dfs-chip.dfs-no {background:#fee8dc!important;color:#692e23!important;border-color:#b06e58!important}
 }
