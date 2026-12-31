@@ -118,7 +118,7 @@ async function run(args,{root=path.resolve(__dirname,"../.."),startRuntime=start
  try{await game.listen()}catch(e){
   if(e.code!=="EADDRINUSE")throw e;
   const outcome=await busy(game.receipt.hash.slice(0,8));
-  if(outcome==="same"){if(!opt.noOpen)open(game.origin+"/");return null}
+  if(outcome==="same"){if(!opt.child&&!opt.noOpen)open(game.origin+"/");return null}
   if(outcome!=="switched")throw Error("Republic was not started. No browser opened, and no other save address was chosen.");
   game=startRuntime(root,opt.rollback?{ui:false,worker:false}:{});await game.listen();
  }
@@ -146,19 +146,19 @@ function wmiCommand(exe,args){
  const q=x=>'"'+String(x).replace(/"/g,'\\"')+'"',cmdline=[exe,...args].map(q).join(" ");
  return {file:"powershell.exe",args:["-NoProfile","-WindowStyle","Hidden","-Command","$r=Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='"+cmdline.replace(/'/g,"''")+"'}; if($r.ReturnValue -ne 0){exit 1}"]};
 }
-function wmiStart(exe,args,spawn){
- try{const c=wmiCommand(exe,args),child=spawn(c.file,c.args,{stdio:"ignore",windowsHide:true});child.once("error",()=>{});child.unref();return true}catch(e){return false}
+function wmiStart(exe,args,spawn,failed){
+ try{const c=wmiCommand(exe,args),child=spawn(c.file,c.args,{stdio:"ignore",windowsHide:true});child.once("error",failed);child.once("exit",code=>{if(code!==0)failed()});child.unref()}catch(e){failed()}
 }
 // Normal start: the game runs in a hidden background process, so closing this window by accident never breaks an open tab. It ends by itself when
 // the tab has been gone for ten minutes, when Exit is used in the game, or with PLAY-REPUBLIC.cmd --stop. Saves live in the browser and are never touched.
-async function launch(args,{root=path.resolve(__dirname,"../.."),check=r=>snapshot(r,__dirname),free=portFree,spawn=cp.spawn,probeFn=probe,open=null,log=console.log,busy=b=>handleBusy(b,{log}),wait=sleep,tries=60}={}){
+async function launch(args,{root=path.resolve(__dirname,"../.."),check=r=>snapshot(r,__dirname),free=portFree,spawn=cp.spawn,probeFn=probe,open=null,log=console.log,busy=b=>handleBusy(b,{log}),wait=sleep,tries=480}={}){
  const opt=parseDesktopArgs(args);
  if(opt.serve){const t=m=>{try{fs.appendFileSync(path.join(root,"launcher-log.txt"),new Date().toISOString()+"  supervisor  "+m+"\n")}catch(e){}};process.exitCode=await supervise(args,{trail:t});return null}
  if(opt.child){try{return await run(args,{root,open,log,busy})}catch(e){logLine(root,"could not start: "+friendlyStartError(e));process.exitCode=isFatal(e)?3:1;return null}}
+ if(!open)open=opt.tab?openBrowser:openApp;
  if(opt.help||opt.foreground)return run(args.filter(a=>a!=="--foreground"),{root,open,log,busy});
  if(opt.stop){const r=await probeFn("/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1"}});log(r&&r.status===200?"Republic was stopped. Your saved careers are untouched.":"No Republic game is running (or it is an older version: close its black window).");return null}
  const build=INVENTORY_SHA.slice(0,8),url="http://127.0.0.1:"+PORT+"/";
- if(!open)open=opt.tab?openBrowser:openApp;
  assert.ok(Number(process.versions.node.split(".")[0])>=22,"Node 22+ required");
  try{check(root)}catch(e){logLine(root,"refused to start: "+friendlyStartError(e));throw Error(friendlyStartError(e))}
  if(await probeFn("/__republic/status")){
@@ -169,14 +169,14 @@ async function launch(args,{root=path.resolve(__dirname,"../.."),check=r=>snapsh
  if(!(await probeFn("/__republic/status"))&&!(await free())){logLine(root,"port "+PORT+" is used by another program");throw Error(PORT_MSG)}
  const sargs=[__filename,"--serve",...(opt.rollback?["--rollback"]:[])];
  log("Starting Republic…");
- let up=false,died=false;
+ let up=false,died=false,exitCode=null;
  const waitUp=async n=>{for(let i=0;i<n&&!up&&!died;i++){await wait(250);const r=await probeFn("/__republic/status");try{up=!!(r&&r.status===200&&JSON.parse(r.body).build===build)}catch(e){}}};
- // 1) plain detached start; 2) only if the game has not answered in about 3 seconds (or its process died), on Windows start it through WMI, which belongs to no job a calling tool could end.
+ // Checking thousands of files can take over a minute. Never race a live supervisor with a second one.
  const child=spawn(process.execPath,sargs,{detached:true,stdio:"ignore",windowsHide:true});
- if(child.once){child.once("exit",()=>{if(!up)died=true});child.once("error",()=>{died=true})}child.unref();
- await waitUp(12);
- if(!up&&process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI){died=false;wmiStart(process.execPath,sargs,spawn);await waitUp(tries)}
- else if(!up&&!died)await waitUp(tries);
+ if(child.once){child.once("exit",code=>{if(!up){died=true;exitCode=code}});child.once("error",()=>{died=true})}child.unref();
+ await waitUp(tries);
+ if(!up&&exitCode===0){log("Republic closed during startup.");return null}
+ if(!up&&died&&exitCode!==3&&process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI){died=false;wmiStart(process.execPath,sargs,spawn,()=>{died=true});await waitUp(tries)}
  if(!up){const why=lastLog(root);throw Error("The game did not start."+(why?" The launcher log (launcher-log.txt, next to this program) says: "+why.replace(/^\S+\s+/,""):" Run PLAY-REPUBLIC.cmd --foreground to see the reason."))}
  log("Republic is running (build "+build+") at "+url+"\nYou can close this window: the game keeps running in the background. It stops by itself ten minutes after you close the game tab,\nwhen you use Exit in the game, or with PLAY-REPUBLIC.cmd --stop. Your saved careers live in your browser and are never moved.");
  if(!opt.noOpen)open(url);
