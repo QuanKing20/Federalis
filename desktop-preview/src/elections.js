@@ -878,6 +878,25 @@ function cpStoriesH() {
   return `<section class="cp cp-stories" aria-label="Open files"><h3>${need ? `${need} file${need == 1 ? "" : "s"} need${need == 1 ? "s" : ""} you` : "No file needs a decision"}<small>${ST.length} open${typeof openI == "function" && openI().length ? " · decisions on your desk are listed under Office" : ""}</small></h3><ul class="cps-list">${cards}</ul></section>`;
 }
 
+// One drawn person or paper for each in a hundred, so the strained figure can be counted. Marks past 100 are the excess over the starting level or the beds.
+function cpHundredH(k, J, cf) {
+  const pc = x => Math.max(0, Math.min(160, Math.round(x * 100)));
+  const [n, who, say, paper] = {
+    "Offenses": [pc(J.O.v / Math.max(1, J.V0)), "violent crimes when the count began", "now", 1],
+    "Cleared by police": [pc(J.clr.v), "violent crimes", "solved by police", 1],
+    "Convicted": [pc(cf), "cases filed", "end in conviction", 1],
+    "In prison": [pc(J.oc), "prison beds", "people held"]
+  }[k] || [pc(J.rr), "people released", "arrested again within 3 years"];
+  const N = Math.max(100, n), per = 20, W = 24, H = 34, rows = Math.ceil(N / per), at = i => `translate(${i % per * W} ${Math.floor(i / per) * H})`;
+  const mark = paper ? "M5 4h10l4 4v20H5z" : "M12 3a5 5 0 1 1 0 10a5 5 0 1 1 0-10M3 30v-7c0-5 3.5-8 9-8s9 3 9 8v7z";
+  const marks = Array.from({ length: N }, (_, i) => `<path class="${i >= 100 ? "over" : i < n ? "on" : "off"}" transform="${at(i)}" d="${mark}"/>`).join("");
+  return `<figure class="cpj-hundred"><figcaption>${k === "Offenses" || k === "In prison" ? "For" : "Of"} every 100 ${esc(who)}</figcaption><svg viewBox="0 0 ${per * W} ${rows * H}" role="img" aria-label="${esc(n + " " + say)}">${marks}</svg><p><b>${n}</b> ${esc(say)}</p></figure>`;
+}
+// Which measure is under most strain, by the same limits the stages are colored with ("" when none is).
+function cpJustWeak(J) {
+  const L = [["Offenses", J.O.v > J.V0 * 1.1], ["Cleared by police", J.clr && J.clr.v < .4], ["Convicted", J.bl > .25], ["In prison", J.oc > 1.05], ["Back within 3 years", J.rr > .5]].find(x => x[1]);
+  return L ? L[0] : J.oc > .92 ? "In prison" : "";
+}
 // ---- Justice: one violent offence's path through the system, stage by stage, from the model's own rates.
 function cpJusticeH() {
   if (typeof JSUB != "undefined" && JSUB !== "st") return "";
@@ -885,16 +904,16 @@ function cpJusticeH() {
   const cf = J.cf != null ? J.cf : J.cr, inm = jsum(J.inm), occ = J.oc, clr = J.clr.v;
   const H = (J.h || []).slice(-40), sp = (i, mul, col) => typeof jSpark == "function" ? jSpark(H.map(x => x[i] != null ? x[i] * mul : null), col) : "";
   const stg = [
-    ["Offenses", String(Math.round(J.O.v)), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) === 0 ? "No change yet" : (J.O.v > J.V0 ? "Up " : "Down ") + Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) + "% since the start"} · property crime ${Math.round(J.O.p).toLocaleString("en-US")} per 100,000`, sp(0, 1, "#e0796f")],
+    ["Offenses", String(Math.round(J.O.v)), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) === 0 ? "No change yet" : (J.O.v > J.V0 ? "Up " : "Down ") + Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) + "% since the start"}. Property crime: ${Math.round(J.O.p).toLocaleString("en-US")}`, sp(0, 1, "#e0796f")],
     ["Cleared by police", Math.round(clr * 100) + "%", "of violent offenses", clr * 100, clr < .4 ? "bad" : "ok", f1(J.po) + " officers per 1,000 residents"],
     ["Convicted", Math.round(cf * 100) + "%", "of cases filed", cf * 100, J.bl > .25 ? "bad" : "ok", J.bl > .25 ? "Courts are backlogged" : "Courts are keeping up", sp(9, 100, "#c9a24e")],
     ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1 ? "Over capacity" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],
     ["Back within 3 years", Math.round(J.rr * 100) + "%", "of those released are re-arrested", J.rr * 100, J.rr > .5 ? "bad" : "ok", "The lower, the better", sp(5, 100, "#e0796f")]];
-  const cells = stg.map((x, i) => `<li class="cpj-s cpj-${x[4]}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b><span>${esc(x[2])}</span><div class="cpj-bar" aria-hidden="true"><i style="width:${Math.max(3, Math.min(100, x[3]))}%"></i></div><em>${esc(x[5])}</em>${x[6] || ""}</li>${i < stg.length - 1 ? '<li class="cpj-arr" aria-hidden="true">›</li>' : ""}`).join("");
+  const cells = stg.map((x, i) => `<li class="cpj-s cpj-${x[4]}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b><span>${esc(x[2])}</span><em>${esc(x[5])}</em>${x[6] || ""}</li>${i < stg.length - 1 ? '<li class="cpj-arr" aria-hidden="true">›</li>' : ""}`).join("");
   const bad = stg.filter(x => x[4] == "bad"), warn = stg.filter(x => x[4] == "warn"), weak = bad[0] || warn[0];
   const HEAD = { "Offenses": "Violent crime is climbing", "Cleared by police": "Most violent crimes go unsolved", "Convicted": "The courts cannot keep up", "In prison": occ > 1 ? "The prisons are over full" : "The prisons are nearly full", "Back within 3 years": "More than half of those released are arrested again" };
   const also = bad.concat(warn).filter(x => x !== weak).map(x => (HEAD[x[0]] || x[0])), low = t => t.charAt(0).toLowerCase() + t.slice(1);
-  const call = `<header class="cpj-weak${weak ? "" : " cpj-fine"}"><span class="cp-kick">Where it strains</span><h2>${esc(weak ? HEAD[weak[0]] : "No part of the system is under strain")}</h2><p>${esc(weak ? (also.length ? "Also, " + also.map(low).join(", and ") + ". " : "") + (weak[0] === "Back within 3 years" ? "Rehabilitation, less crowding, shorter sentences and more jobs all bring that down." : weak[5] + ".") : "Every step from offense to release is holding.")}</p></header>`;
+  const call = `<header class="cpj-weak${weak ? "" : " cpj-fine"}"><span class="cp-kick">Where it strains</span><h2>${esc(weak ? HEAD[weak[0]] : "No part of the system is under strain")}</h2><p>${esc(weak ? (also.length ? "Also, " + also.map(low).join(", and ") + ". " : "") + (weak[0] === "Back within 3 years" ? "Rehabilitation, less crowding, shorter sentences and more jobs all bring that down." : weak[0] === "In prison" ? Math.round(inm).toLocaleString("en-US") + " people are held in " + Math.round(J.cap).toLocaleString("en-US") + " beds." : weak[5] + ".") : "Every step from offense to release is holding.")}</p></header>${cpHundredH(weak ? weak[0] : "", J, cf)}`;
   return `<section class="cp cp-justice" aria-label="How the justice system is working">${call}<ol class="cpj-row">${cells}</ol></section>`;
 }
 // The sentence above the tiles: the measure where the state stands best among the fifty, and the one where it stands worst.

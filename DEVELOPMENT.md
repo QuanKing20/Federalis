@@ -5,6 +5,9 @@
 - 12-30 evening: the five issues are ranked by polls, the state's condition and attention (`voterCare`, docs/research/issue-priorities.md); a governor only defies an order in force (`defyOrd`).
 
 
+## Justice page, Unslop trial (2026-12-31)
+- `cpHundredH` draws the strained measure as a counted hundred; `cpJustWeak` names it; `JHELP` puts the bills that help it most first (checked by projection in `tests/justice-screen-1231.test.js`). Styles: `justice-desk.css`. Audit: `docs/screens/unslop-trial-1231.md`.
+
 ## Reading every card of a first term (2026-12-31 round)
 Played as text, card by card: a legislator, two governors and a President. Fixed: the Chamber forgot a roll call taken in the other chamber; a failed override said "Passed"; chairs asked for the job they have; a promised vote was silently broken by an earlier choice on the same bill (`voteWord`); a district forgot its former member overnight (`homeKnown`, docs/research/incumbents.md); federal petitions spoke of parole hearings (docs/research/clemency.md); a plant card remembered its own answer as history; a candidate 40 points behind was told "Your lead". Method: print every open card with its answers each quarter and read it as a player would. A rival "not on the ballot" ran and won (`leaveKeep`, docs/research/moving-up.md); a goodbye said "I called for my resignation". Open: computer rivals who once held a seat are not better known for it; about half the states appoint rather than elect a replacement legislator, and the game always holds a special election.
 

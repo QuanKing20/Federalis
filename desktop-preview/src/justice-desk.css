@@ -1,0 +1,59 @@
+/* Justice, "Your state": one thing to look at (a hundred people, counted), five quiet figures, then the bills that act on the strained one.
+   Direction and audit made with unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0); see docs/screens/unslop-trial-1231.md. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+ --ink:#2a2218;--ink2:#5a4c33;--on:#f3ead6;--on2:#c9d2da;--rule:#f3ead61f;--strain:#a5402f;
+ /* head: words on the left, the counted hundred on the right, the five stages under both */
+ & .cp-justice{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px 32px;align-items:center;padding:24px!important;background:#0e1720!important;border:1px solid var(--rule)!important;border-radius:16px!important;box-shadow:none!important}
+ & .cpj-weak{padding:0!important}
+ & .cpj-weak .cp-kick{font:500 15px/20px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#efcf8a!important}
+ & .cpj-weak h2{font:500 clamp(28px,3vw,42px)/1.12 var(--serif)!important;margin:8px 0 12px!important;color:var(--on)!important;text-wrap:balance}
+ & .cpj-weak p{font-size:16px!important;line-height:24px!important;max-width:52ch!important;color:var(--on2)!important}
+ & .cpj-hundred{margin:0;padding:16px 20px;background:#fffaf0;border-radius:4px;color:var(--ink);display:grid;gap:12px}
+ & .cpj-hundred figcaption{font:500 15px/20px var(--sans);color:var(--ink2)}
+ & .cpj-hundred svg{display:block;width:100%;height:auto}
+ & .cpj-hundred .on{fill:#1c3a5c} & .cpj-hundred .off{fill:#d9cfb6} & .cpj-hundred .over{fill:var(--strain)}
+ & .cpj-hundred p{margin:0!important;font:400 16px/24px var(--sans)!important;color:var(--ink)!important}
+ & .cpj-hundred p b{font:500 32px/32px var(--serif);color:#1c3a5c;margin-right:4px;letter-spacing:0;font-variant-numeric:proportional-nums}
+ & .cpj-row{grid-column:1/-1;gap:0!important;margin:0!important;border-top:1px solid var(--rule);padding-top:16px!important}
+ & .cpj-s{background:none!important;border:0!important;border-left:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding:0 16px!important;gap:4px!important}
+ & .cpj-s:first-child{border-left:0!important;padding-left:0!important}
+ & .cpj-s>small{font:500 14px/20px var(--sans)!important;color:var(--on2)!important;opacity:1!important}
+ & .cpj-s>b{font:500 30px/36px var(--serif)!important;color:var(--on)!important;font-variant-numeric:tabular-nums}
+ & .cpj-s>:is(span,em){font:400 14px/20px var(--sans)!important;color:var(--on2)!important;opacity:1!important;min-height:0!important}
+ & .cpj-s.cpj-bad>b{color:#f3a692!important} & .cpj-s.cpj-warn>b{color:#efcf8a!important}
+ /* bills: two on paper, the rest as a docket */
+ & .just-draft{display:block!important;margin-top:16px!important;padding:24px!important}
+ & .just-draft>h3{font:500 28px/36px var(--serif)!important;color:var(--on)!important}
+ & .just-draft>p{margin:4px 0 0!important;font-size:16px!important;line-height:24px!important;color:var(--on2)!important;max-width:72ch!important}
+ & .just-draft h4{grid-column:1/-1;margin:0!important;font:500 16px/24px var(--sans)!important;color:#efcf8a!important;letter-spacing:0!important;text-transform:none!important}
+ & .jb-lead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:20px}
+ & .jb-rest{margin-top:28px}
+ & .jb-lead .jbill{display:flex!important;flex-direction:column;gap:8px!important;margin:0!important;padding:20px!important;background:#fffaf0!important;border:0!important;border-radius:4px!important;box-shadow:none!important}
+ & .jb-lead .jbill:only-of-type{grid-column:1/-1}
+ & .jb-lead .jbill>b{font:500 22px/28px var(--serif)!important;color:var(--ink)!important}
+ & .jb-lead .jbill>small{font-size:16px!important;line-height:24px!important;color:#443a28!important}
+ & .jb-lead .jbill>button{margin-top:auto!important;align-self:flex-start}
+ & .jb-rest .jbill{display:grid!important;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:4px 24px!important;align-items:center;margin:0!important;padding:12px 0!important;background:none!important;border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important}
+ & .jb-rest .jbill>b{font:500 17px/24px var(--serif)!important;color:var(--on)!important}
+ & .jb-rest .jbill>small{font-size:15px!important;line-height:22px!important;color:var(--on2)!important;max-width:80ch!important}
+ & .jb-rest .jbill>button{margin:0!important;background:none!important;border:1px solid #f3ead652!important;color:var(--on)!important;box-shadow:none!important;white-space:nowrap}
+ & .jb-rest .jbill>button:hover{background:#f3ead61a!important}
+ /* the record below: plain headings, two columns that fill */
+ & .just-brief{margin-top:12px!important;padding:20px 24px!important;background:#0e1720!important;border:1px solid var(--rule)!important;border-radius:12px!important;box-shadow:none!important}
+ & .just-brief .command-kicker{font:500 15px/20px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#efcf8a!important} & .just-brief .command-kicker::before{content:none!important}
+ & .economic-report>.cols{display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;align-items:start}
+ & .economic-report>.cols>div{display:flex!important;flex-direction:column;gap:16px;min-width:0}
+ & .cols .c{margin:0!important;padding:20px!important;background:#0e1720!important;border:1px solid var(--rule)!important;border-radius:12px!important;box-shadow:none!important}
+ & .cols .c>h3{font:500 20px/28px var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--on)!important;border:0!important;padding:0!important;margin:0 0 12px!important}
+ & .cols .c>h3 svg{display:none!important}
+}
+@media(max-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+ & .cp-justice{grid-template-columns:minmax(0,1fr) minmax(0,372px);gap:16px 24px;padding:16px 20px!important}
+ & .cpj-hundred{padding:12px 16px;gap:8px} & .cpj-s{padding:0 12px!important}
+}}
+@media(max-width:899px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+ & .cp-justice{grid-template-columns:minmax(0,1fr)} & .cpj-hundred{max-width:480px}
+ & .cpj-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px 0!important} & .cpj-s:nth-child(7){border-left:0!important;padding-left:0!important}
+ & .jb-lead,& .economic-report>.cols{grid-template-columns:minmax(0,1fr)!important}
+ & .jb-rest .jbill{grid-template-columns:minmax(0,1fr) auto!important} & .jb-rest .jbill>small{grid-column:1/-1;grid-row:2}
+}}
