@@ -602,6 +602,7 @@ const LGX = (() => {
     const st = state(), mode = modeOf(), sel = selectedBill(st), fig = priorityBill(st);
     return `<div class="lgx lgx-a" data-lg="institutional">
       ${mastheadA(st)}
+      ${typeof congressionalDesk==="function"?congressionalDesk(st):""}
       ${meetingBlock()}
       ${signatureBlock()}
       ${visitorBills(st)}
@@ -631,6 +632,7 @@ const LGX = (() => {
     const st = state(), mode = modeOf(), sel = selectedBill(st), focus = priorityBill(st), own = ownBills(st);
     return `<div class="lgx lgx-b" data-lg="operations">
       ${mastheadB(st)}
+      ${typeof congressionalDesk==="function"?congressionalDesk(st):""}
       ${meetingBlock()}
       ${signatureBlock()}
       ${visitorBills(st)}

@@ -20,7 +20,7 @@ function load(){
    globalThis.__qaData=JSON.parse(JSON.stringify(data));try{return vm.runInThisContext(s)}finally{delete globalThis.__qaData}
  }};
 }
-function play(cfg){
+function play(cfg,horizons=120){
  const {Bot}=require("../../tools/qa/play/bot"),{STRATEGIES:S}=require("../../tools/qa/play/strategies");
  const b=new Bot(cfg,{load}), snapshots=[],campaigns=[],returns=[];
  assert.equal(b.errors.length,0,JSON.stringify(b.errors));assert.equal(b.state().off,-1);
@@ -45,7 +45,8 @@ function play(cfg){
  }
  return {cfg,returns,opening,snapshots,campaigns,presQ,office:b.m.office,elections:b.m.elections,declared:b.m.declared||[],decisions:b.m.decisions.n};
 }
-if(!isMainThread)parentPort.postMessage(play(workerData.cfg));
+if(require.main!==module)module.exports={play,states,ROOT};
+else if(!isMainThread)parentPort.postMessage(play(workerData.cfg));
 else {
  const receipt=require(path.join(ROOT,"tools/runtime-profile/launch.cjs")).start(ROOT,{desktop:true,testPort:30786}).receipt;
  const queue=[21001,31001,41001].flatMap(seed=>states.flatMap(([st,,margin],i)=>["underdog","favored"].map(group=>{

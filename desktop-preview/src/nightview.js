@@ -504,15 +504,17 @@
     themeFailed = failed;
     watchTheme?.disconnect();
     watchTheme = null;
-    if (track) track.pause();
+    if (track) {track.pause();root.syncScore?.();}
     const label = root.document?.querySelector?.("#night-theme span");
     if (label) label.textContent = themeLabel();
   }
+  root.nightThemePlaying = () => !!theme;
   root.toggleNightTheme = function () {
     if (theme) return stopTheme();
     try {
       if (!themeNight || root.document.hidden) return;
       const track = theme = new root.Audio("assets/audio/election-desk.wav");
+      root.syncScore?.();
       track.volume = 0.45;
       const finish = failed => { if (track === theme) stopTheme(failed); };
       track.onended = () => finish(false);
@@ -534,6 +536,32 @@
     if (root.document.hidden && theme) stopTheme();
   });
 
+  // Only read frames already displayed. The final result and the rest of the
+  // frame array must never influence the soundtrack or the live margins.
+  function countStrip(env) {
+    const unit=env.pres?" EV":" pts";
+    const rows=env.fr.slice(0,env.T).map((f,i)=>{
+      const data=env.pres?f?.ev:f;
+      const order=["D","R","I"].filter(p=>Number.isFinite(data?.[p])).sort((a,b)=>data[b]-data[a]);
+      const gap=order.length<2?null:(Math.round(data[order[0]]*10)-Math.round(data[order[1]]*10))/10;
+      const label=gap==null?"No split":gap===0?"Tied":order[0]+" +"+gap+unit;
+      return {gap,leader:gap?order[0]:null,label,i};
+    });
+    const now=rows.at(-1),last=rows.at(-2);
+    const change=now?.leader && last?.leader && last.leader!==now.leader;
+    const close=now?.gap!=null && now.gap<=(env.pres?12:3);
+    const phase=env.fin?"final":!env.T?"opening":change?"turn":close?"close":env.pct>=65?"late":"count";
+    const heading=env.fin?"Count complete":!env.T?"Awaiting returns":change?"Lead changed":close?"Close count":"Returns so far";
+    const shown=root.document?.querySelector?.(".rd-count[open]") && themeNight===env.en;
+    const extent=Math.max(1,...rows.map(r=>r.gap||0));
+    const history=rows.map(r=>'<div style="--desk-tone:'+({D:"#7abaff",R:"#f29577"}[r.leader]||"#f4c673")+'"><small>Report '+(r.i+1)+'</small><b>'+r.label+'</b><i aria-hidden="true" style="width:'+(100*r.gap/extent)+'%"></i></div>').join("");
+    return '<details class="rd-count" data-mix="'+phase+'" '+(shown?"open":"")+'><summary>'+
+      (typeof returnsPlate==="function"?returnsPlate("city"):"")+
+      '<span><small>Election wire</small><b>'+heading+'</b></span><span class="rd-value">'+
+      (now?now.label+" · ":"")+'Report history</span></summary><div class="rd-tape">'+history+
+      '<p>'+(now?(env.pres?"Electoral votes":"Percentage points")+" separating the two leading parties at each report.":"Margins appear here as reports arrive.")+'</p></div></details>';
+  }
+
   function nightA(en) {
     callTimer();
     const env = normalize(en);
@@ -553,7 +581,7 @@
       '<span class="nva-brandname">Republic Election Desk</span><button type="button" id="night-theme" onclick="toggleNightTheme()"><i aria-hidden="true">♫</i> <span>' + themeLabel() + '</span></button></div><span class="nva-edition">' + escH(String(en.yr == null ? "" : en.yr)) + (en.yr != null ? " · " : "") + 'Election night</span></header>' +
       '<div class="nva-race"><div><span class="nva-kicker">' + escH(raceKicker) + '</span>' +
       '<h2 id="broadcast-race">' + escH(titleOf(en)) + '</h2>' + placeA(en) + '</div><div class="nva-batch"><span>' + (env.fin ? "Count complete" : "Counting in progress") + '</span><b>' + escH(batchText(env)) + '</b></div>' + acts + '</div>' +
-      reportingA(env) + body + '<div class="nv-sr" role="status" aria-live="polite">' + escH(statusText(env)) + '</div></div></div>';
+      reportingA(env) + countStrip(env) + body + '<div class="nv-sr" role="status" aria-live="polite">' + escH(statusText(env)) + '</div></div></div>';
   }
 
   // ---------- B: political results dossier ----------

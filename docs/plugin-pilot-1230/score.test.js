@@ -116,7 +116,11 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
     for(let i=0;i<12 && !(G.en && !G.en.seen && G.en.fr?.length);i++){G.inbox=[];tick(1)}
     G.mm=[];render();
   });
-  await p.locator(".night").waitFor();await silent();
+  await p.locator(".night").waitFor();await running();
+  await p.locator("#night-theme").click();await silent();
+  await p.locator("#night-theme").click();await running();
+  await p.evaluate(()=>{ST.soundtrack="hours";syncScore()});await silent();
+  await p.evaluate(()=>{ST.soundtrack="auto";syncScore()});await running();
   await p.evaluate(()=>enClose());await running();
   await p.evaluate(()=>mnGo("set"));await toggle.click();await silent();
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.rpsSet).music),0);
