@@ -235,7 +235,10 @@
     const expiry=emergency?.done && G.off===2 && G.inbox?.some(it=>
       it.st==="open" && it.sub==="emx" && it.l==="F" && it.emQ===emergency.q0);
     const race=G.camp, sig=G.me?.gr?.sig||0;
-    ledger={quarter:G.n?.q, race, practiced:race?.cs?.[0]?.prep||0, debated:!!race?.debated, filed:!!race?.fl, phase:race?.ph, out:race?.out,
+    // The court amends cases in place. Snapshot closed IDs so a redraw, load
+    // or pruning an older case cannot play a second verdict.
+    const decided=G.ct?.cs?.filter(c=>c.st==="closed" && c.sp===0 && c.src==="law");
+    ledger={decided:decided?.map(c=>c.id), quarter:G.n?.q, race, practiced:race?.cs?.[0]?.prep||0, debated:!!race?.debated, filed:!!race?.fl, phase:race?.ph, out:race?.out,
       missed:G.me?.nr?.missed ? G.me.nr.q : null, sig, run:G.run, game:G, off:G.off, emergency, expiry, end:emergency?.q1,
       ended:!!emergency?.done, reviews:emergency?.rvn, order:G.ex?.oid,
       articles:imp?.q, stage:imp?.st, defended:!!imp?.d,
@@ -321,6 +324,11 @@
         if (!prev.sig) return "canvassStart";
       }
     }
+    if (decided?.length && (!choice || choice==="court" || choice==="division")) {
+      const ruling=decided.findLast(c=>!prev.decided?.includes(c.id) &&
+        (c.res==="upheld" || c.res==="partial" || c.res==="struck"));
+      if (ruling) return ruling.res;
+    }
     return choice;
   }
   // Short orchestral answers. Each entry gives an instrument, a pulse in
@@ -345,6 +353,9 @@
     lost:["felt",.42,[12,10,7,3,0]],
     returns:["reed",.29,[7,2,7,9,7]],
     division:["mallet",.22,[0,7,0,7,12]],
+    upheld:["harp",.27,[0,7,12,14,16,19],[0,1,2,3,4,6],-5],
+    partial:["glass",.32,[7,12,9,5,7],[0,1,2.5,4,6],-5],
+    struck:["felt",.35,[7,6,2,0,-5],[0,1,2,4,6],-7],
     court:["glass",.44,[7,12,5,7]],
     law:["harp",.26,[0,4,7,12,16]],
     signature:["horn",.28,[0,4,7,9,12,16,12]],
@@ -367,6 +378,7 @@
   // Follow pitches from the live arrangement so every scene keeps its harmony.
   let response=null;
   const colors={
+    upheld:["harp",12,.065], partial:["glass",12,.049], struck:["felt",0,.071],
     canvassStart:["felt",12,.048], halfway:["pluck",12,.053],
     sustained:["mallet",0,.06], override:["horn",0,.058],
     rehearse:["pluck",12,.056], command:["horn",12,.06], setback:["felt",0,.058], draw:["reed",0,.053],

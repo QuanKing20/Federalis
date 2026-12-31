@@ -11,6 +11,7 @@ const DecisionArt=(()=>{
   const envelope=shape(slate,"M0 0h74v48H0z")+shape(light,"M2 2h70v43H2z")+shape(paper,"M2 46l30-26h10l30 26z")+shape(blue,"M0 0h74L37 31z")+shape(paper,"M2 2h70L37 27z")+dot(red,37,27,8)+dot(gold,37,27,4);
   const plate={
     // Neighborhood canvass route and a marked-up bill.
+    sympathy:block(31,26,envelope,-5)+shape(green,"M104 74Q87 52 99 20L102 21Q93 53 108 72Z")+shape(green,"M96 53Q75 51 78 35Q95 40 96 53M98 43Q101 28 118 33Q112 48 98 43")+[0,1,2,3,4].map(i=>dot(paper,100+Math.cos(i*1.257)*8,19+Math.sin(i*1.257)*8,7)).join("")+dot(gold,100,19,6),
     organize:shape(slate,"M7 21l40-11 42 12 42-10v58l-42 11-42-12L7 80z")+shape(paper,"M10 23l37-10v53L10 76zM89 25l39-10v53L89 78z")+shape(light,"M47 13l42 12v53L47 66z")+shape(red,"M17 57l16-17 29 8 12-12 21 7 15-17 3 3-17 19-21-7-12 12-29-8-14 15z")+[18,62,111].map((x,i)=>dot(slate,x,[58,50,28][i],7)+dot(gold,x,[58,50,28][i],4)).join(""),
     markup:block(26,14,page,-8)+block(81,12,shape(slate,"M0 0h16v60L8 76 0 60z")+shape(gold,"M2 11h12v48H2z")+shape(red,"M2 2h12v7H2z")+shape(paper,"M3 61h10L8 70z"),26)+shape(red,"M37 53h27v3H37z"),
     budget:block(24,13,page,-8)+block(78,19,shape(slate,"M0 0h45v58H0z")+shape(light,"M5 5h35v11H5z")+[0,1,2].map(j=>block(5,21+j*12,shape(paper,"M0 0h9v8H0zM13 0h9v8h-9z")+shape(j===2?red:gold,"M26 0h9v8h-9z"))).join(""),6)+coin(61,63)+coin(44,69),
@@ -27,6 +28,7 @@ const DecisionArt=(()=>{
   function pan(){return shape(slate,"M-1 0h2l18 29h-3L0 4l-16 25h-3zM-21 28h42q-21 28-42 0z")+shape(gold,"M-16 30h32q-16 16-32 0z")}
   function topic(t){
     for(const [k,re] of [
+      ["sympathy",/funeral|has lost (?:his|her|their)|bereavement|condolence/],
       ["organize",/volunteer|neighborhood|organizer|rival|building a (?:base|team|following)/],
       ["markup",/objection|markup/],
       ["power",/energy|grid|rate hike|utility|power |electric|renewable|blackout/],

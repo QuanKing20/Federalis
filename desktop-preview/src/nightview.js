@@ -134,7 +134,10 @@
     if (en.ro) { sh = {}; sh[en.ro.w] = en.ro.ws; sh[en.ro.l] = en.ro.ls; }
     const parts = list.map(function(c){ return [c, num(sh[c.p])]; }).filter(function(x){ return x[1] != null && x[1] > 0; });
     if (parts.length < 2) return "";
-    return '<div class="nva-split" role="img" aria-label="' + escH(parts.map(function(x){ return x[0].n + " " + f1H(x[1]) + "%"; }).join(", ")) + '">' +
+    const track = '<div class="nva-tally" aria-hidden="true">' + parts.map(function(x){
+      return '<span class="tally-' + pClass(x[0].p) + '" style="flex:' + x[1] + '"></span>';
+    }).join("") + '</div>';
+    return track + '<div class="nva-split" role="img" aria-label="' + escH(parts.map(function(x){ return x[0].n + " " + f1H(x[1]) + "%"; }).join(", ")) + '">' +
       parts.map(function(x){ return '<i class="nva-split-' + pClass(x[0].p) + '" style="flex:' + x[1] + '"><b>' + f1H(x[1]) + '%</b><span class="nva-split-who">' + faceFor(en, x[0].n, 30, x[0].p) + '<em>' + escH(x[0].n) + ' · ' + escH(pnH(x[0].p)) + '</em></span></i>'; }).join("") + '</div>';
   }
   function candidateList(en, fr) {

@@ -6,7 +6,17 @@ const only=id=>!ONLY.length||ONLY.some(o=>o.endsWith("*")?id.startsWith(o.slice(
 const log=fs.createWriteStream(OUT+"/log-"+process.pid+".txt",{flags:"a"});const say=(...a)=>{console.log(...a);log.write(a.join(" ")+"\n")};
 async function snap(s,id){const p=s.p;if(!only(id))return;
  const save=async(w,h,suf)=>{await p.setViewportSize({width:w,height:h});await L.settle(p,350);
- if(id==="start-settings-layouts")await p.evaluate(()=>document.querySelector(".set-adv")?.scrollIntoView({block:"start",behavior:"instant"}));
+  // Keep the reviewed controls in frame after a width change.
+  const anchor={"draft-filing-sheet":".dfconf","draft-loaded":".draft-analysis","draft-analysis":".draft-analysis","draft-rejected-text":".draft-analysis","press-search-empty":"input[type=search]"}[id];
+  if(anchor)await p.locator(anchor).first().evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}),null,{timeout:1500}).catch(()=>{});
+ if(id==="night-president-result"){
+   const track=p.locator(".nva-tally").first(), bounds=await track.boundingBox();
+   const shares=await track.evaluate(el=>[...el.children].map(c=>[+c.style.flexGrow,c.getBoundingClientRect().width]));
+   const sum=shares.reduce((acc,row)=>acc+row[0],0);
+   if(!bounds||!sum||shares.some(([value,pixels])=>Math.abs(pixels-bounds.width*value/sum)>1))throw Error("Vote bar does not match the results");
+   say("vote widths",w,JSON.stringify(shares));
+  }
+ if(id==="start-settings-layouts")await p.evaluate(()=>document.querySelector(".set-keys")?.scrollIntoView({block:"start",behavior:"instant"}));
  await p.waitForFunction(()=>![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e=>e.offsetParent),null,{timeout:15000}).catch(()=>say(id,"forecast still pending"));
  await p.screenshot({path:`${OUT}/${id}-${suf}.png`,timeout:60000})};
  try{await save(1440,900,"1440");

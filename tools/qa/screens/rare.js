@@ -14,7 +14,7 @@ const snap=async(id,sel)=>{
   await p.waitForFunction(()=>![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e=>e.offsetParent),null,{timeout:12000}).catch(()=>{});
   if(id===14){await p.locator(".chip[data-t],.dossier-metric").first().hover();await p.waitForTimeout(950)}
   // Resizing re-renders the chamber and resets native disclosure state.
-  if(id===17)await p.locator("summary").filter({hasText:/^History \(\d+ events/}).first().evaluate(e=>{for(let n=e;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;e.scrollIntoView({block:"center",behavior:"instant"})});
+  if(id===17)await p.locator("summary").filter({hasText:/^History \(\d+ events/}).first().evaluate(e=>{for(let n=e;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;e.scrollIntoView({block:"start",behavior:"instant"})});
   if(sel&&id!==17)await p.locator(sel).first().evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"})).catch(e=>console.log("selector",key,sel));
   await p.waitForTimeout(150);
   const txt=await ev(()=>document.body.innerText);
@@ -71,7 +71,7 @@ await run("moments",async()=>{
  [10,"primlose","Lost the primary","A challenger won your seat",[["Your vote","43%"],["Next","Serve out the rest of your term."]]],
  [12,"project","Project complete","The library opens",[["What it took","Three quarters of work"],["Who remembers","Families in your district"]]]
  ]){await ev(([k,h,title,lines])=>{G.mm=[];moment(k+"42",h,title,lines);render()},[k,h,title,lines]);await snap(id)}
- await career("president");await ev(()=>{G.inbox=[];G.me.tm=2;ltLimitCard();tab="Office";render()});await p.locator(".dk-q").filter({hasText:/last term|term limit/i}).first().click().catch(()=>{});await snap(11);
+ await career("president");await ev(()=>{G.inbox=[];G.n.q=20;G.yrs=7;G.me.tm=2;ltLimitCard();tab="Office";render()});await p.locator(".dk-q").filter({hasText:/last term|term limit/i}).first().click().catch(()=>{});await snap(11);
 });
 await run("files",async()=>{
  await career("legislator");await ev(()=>openPro(G.ct.sc.S[0]));await snap(15);

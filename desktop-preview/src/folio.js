@@ -91,7 +91,7 @@ const Folio=(()=>{
    }
    const m=G.mm?.[0],h=document.querySelector(".mmh");
    if(m&&h&&!h.querySelector(".folio-art")){
-     const k=String(m.k),icon=/^veto/.test(k)?"veto":/^law/.test(k)?"signed":/^office|^primwin|^nompres/.test(k)?"win":/^lose/.test(k)?"loss":/^removed/.test(k)?"bench":/^pass/.test(k)?"writing":"issue";
+     const k=String(m.k),icon=/^veto/.test(k)?"veto":/^law/.test(k)?"signed":/^office|^primwin|^nompres/.test(k)?"win":/^(?:lose|primlose)/.test(k)?"loss":/^removed/.test(k)?"bench":/^pass/.test(k)?"writing":"issue";
      h.dataset.event=icon;
      const badge=h.querySelector(".mmh-seal");
      if(badge)badge.remove();

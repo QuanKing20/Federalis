@@ -42,6 +42,17 @@ test("Automatic interprets political records once, after results, without changi
       result[key]=capture();
       if(capture().length)throw Error("repeated cue "+key);
     }
+    const c={id:1,src:"law",sp:0,st:"trial"};
+    G.ct={cs:[c]};
+    for(const outcome of ["upheld","partial","struck"]){
+      reset(); c.id++; c.st="closed"; c.res=outcome; log("court");
+      result[outcome]=capture();
+      if(capture().length)throw Error("repeated decision");
+      reset();if(capture().length)throw Error("played a historical verdict");
+    }
+    reset();G.ct.cs.push({...c,id:7,sp:8});log("court");result.unrelated=capture();
+    reset();G.ct.cs.push({...c,id:8,res:"moot"});
+    if(capture().length)throw Error("moot case played a verdict");
     for(const key of ["won","lost","returns"]){
       reset();
       const night=document.createElement("div");night.className="night";document.body.append(night);
@@ -94,6 +105,8 @@ test("Automatic interprets political records once, after results, without changi
   });
   assert.deepEqual(results.law,[38,57,62,66,69,74,78,62]);
   assert.deepEqual(results.signature,[38,57,62,66,69,71,74,78,74,62]);
+  assert.deepEqual(results.unrelated,results.court);
+  assert.equal(new Set(["court","upheld","partial","struck"].map(k=>results[k].join(","))).size,4);
   assert.deepEqual(results.court,[38,57,69,74,67,69,62]);
   assert.deepEqual(results.division,[38,57,62,69,62,69,74,62]);
   assert.deepEqual(results.crisis,[38,56,50,57,50,58,50,57,56,57,62]);
