@@ -18,7 +18,7 @@ test("the regular game keeps its posters and paintings", () => {
 });
 
 test("every finished person has seven full-size pictures, in the age order the game uses, and a place first on the wall", () => {
-  assert.ok(ids.length >= 19);
+  assert.ok(ids.length >= 51);
   const run = start(out), inv = JSON.parse(fs.readFileSync(path.join(out, "tools/runtime-profile/inventory.json"), "utf8"));
   assert.equal(fs.readdirSync(files).length, ids.reduce((n, i) => n + people[i].ages.length, 0));
   for (const id of ids.filter(i => !/^bench/.test(i))) {
@@ -83,4 +83,12 @@ test("older careers open in the test version with everybody's own face", () => {
 test("a new picture that does not load falls back to the same person's painting", () => {
   const run = start(out);
   assert.equal(run('(()=>{const a={src:"assets/portraits-new/cast302b.webp",width:"640"},i={parentNode:1,dataset:{},style:{setProperty(){}},getAttribute:k=>a[k],set src(v){a.src=v}};pfRecover(i);return a.src})()'), "assets/portraits/cast302b.webp");
+});
+
+test("the test version says so in its READ-ME, and a zip that cannot start on a PC without Node is refused", () => {
+  const { missingRuntime } = require("../tools/qa/check-zip.js"), rm = r => fs.readFileSync(path.join(r, "READ-ME.txt"), "utf8");
+  assert.ok(rm(out).startsWith("THIS IS A TEST VERSION")); assert.ok(rm(out).includes(`${ids.length} of 256 people are finished`)); assert.ok(rm(out).endsWith(rm(ROOT)));
+  assert.doesNotMatch(rm(ROOT), /TEST VERSION/);
+  assert.equal(missingRuntime(out).length, 1);
+  fs.mkdirSync(path.join(out, "runtime")); fs.writeFileSync(path.join(out, "runtime/node.exe"), Buffer.alloc(2e6)); assert.deepEqual(missingRuntime(out), []);
 });

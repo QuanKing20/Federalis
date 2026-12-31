@@ -35,6 +35,9 @@ function build(out, { stand } = {}) {
   const page = path.join(out, "index.html"), tag = '<script src="src/newart.js"></script>', html = fs.readFileSync(page, "utf8");
   if (html.split(tag).length !== 2) throw Error("index.html does not load src/newart.js once");
   fs.writeFileSync(page, html.replace(tag, '<script src="assets/portraits-new/index.js"></script>\n' + tag));
+  const rm = path.join(out, "READ-ME.txt"), nl = /\r\n/.test(fs.readFileSync(rm, "utf8")) ? "\r\n" : "\n";
+  fs.writeFileSync(rm, ["THIS IS A TEST VERSION", `It shows the new portraits: ${done.length} of ${total} people are finished, and the others show an earlier drawing until theirs is.`,
+    "Close the regular game before you start this one. Both use the same saved careers, and nobody in them changes.", "", ""].join(nl) + fs.readFileSync(rm, "utf8"));
   // The launcher serves only files on its list, with their checksums.
   const prof = path.join(out, "tools/runtime-profile"), inv = JSON.parse(fs.readFileSync(path.join(prof, "inventory.json"), "utf8"));
   inv["index.html"] = sha(fs.readFileSync(page));
