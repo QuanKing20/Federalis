@@ -234,7 +234,7 @@ STY.ind={title:s=>`${sxWho(s,"b").nm} wants reliable power`,gap:8,
  ask(s){const E=enHome();if(s.sc!=G.home||G.off<0||s.d.ok)return null;const sd=sxM(Math.round(G.S[G.home].pop*3+5)),opts=[];
   opts.push({id:"rate",l:"Press for a special industrial rate",lock:sxLock(PLGOV(),"only the governor can lean on the commission")});
   opts.push({id:"build",l:"Ask the utility to site new firm power near the plant",lock:sxLock(PLGOV()||PLLEG(),"you hold no office from which to ask")});
-  opts.push({id:"self",l:`Offer incentives for on-site generation (${sd})`,lock:sxLock(PLGOV()||PLLEG(),"you hold no office")||sxLock(sxRes(G.home)>10,"the reserve is too thin")});opts.push({id:"ign",l:"Let the market decide"});
+  opts.push({id:"self",l:`Offer incentives for on-site generation (${sd})`,lock:sxLock(PLGOV(),"only the governor can commit state money")||sxLock(sxRes(G.home)>10,"the reserve is too thin")});opts.push({id:"ign",l:"Let the market decide"});
   return{t:"An employer wants cheaper, steadier power",body:s.why,why:"A special rate shifts costs to households; new firm capacity takes years; on-site generation costs the budget. Doing nothing means a company that may eventually leave.",dl:2,opts}},
  act(s,oid){const E=enHome(),b=sxBiz(s.cast.b.id),d=s.d;
   if(oid=="rate"){E.ixo=(E.ixo||0)-1;E.base+=.08;d.ok=1;d.how="on its special rate, which other customers are covering";remember(b,"help",3,"won a special rate",0);remember(who(E.act.adv),"snub",-2,"gave industry a special rate paid by households",0);return`The commission agreed to a discount for large customers; other customers cover it, about ${f1(.08)}¢ more per kWh.`}

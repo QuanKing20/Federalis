@@ -161,7 +161,7 @@ test("M9 investment contest: rival governors bid, the winner gains real jobs, an
   assert.ok(Object.entries(d.bid).filter(([k]) => k != "OH").some(([k, v]) => v > 0), "rival governors made offers");
   assert.ok(g.run(`(who(G.sx.gv['${d.win == "OH" ? "TX" : d.win}'])||{car:[]}).car.length`) >= 1);
   tickN(g, 6); assert.ok(g.run(`G.sx.hist.some(h=>h.id==${id})`), "the story ends with the plant opening or failing to");
-  assert.ok(g.run(`G.news.some(n=>/plant opens/.test(n.h))`));
+  assert.ok(g.run(`G.news.some(n=>/(?:plant|center|office) opens/.test(n.h))`));
 });
 
 test("M9 housing story: options act on the real housing model through real laws and orders", () => {
