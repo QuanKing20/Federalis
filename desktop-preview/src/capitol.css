@@ -1162,3 +1162,21 @@ body:has(.drawer .svp) main.view,body:has(.gdw) .shell .rail {filter:brightness(
  .drawer.nw .pro-act p,.drawer.nw .profile-bio {text-wrap:pretty}
 }
 }
+
+@layer hall {
+ @media(min-width:900px) and (max-height:660px) {
+  #main-content[data-screen=Office] .rec-index {padding-block:0!important;margin-block:1px!important}
+  #main-content[data-screen=Office] .rec-index + .dk-triage {margin-top:1px!important}
+  #main-content .dk-triage .dk-read:has(.office-ask .opts>.chx:nth-child(6)) {padding-block:3px!important}
+  #main-content .dk-read .office-ask .opts:has(>.chx:nth-child(6)) .chx button {padding-block:3px!important}
+  #main-content .dk-read .office-ask .opts:has(>.chx:nth-child(6)) .chx .chx-f {padding-block:1px!important}
+ }
+}
+@layer capitol {
+ @media(min-width:1300px) and (max-height:960px) {
+  #main-content .rk-plans .camp-brief {padding-top:2px!important}
+  #main-content .rk-plans .career-tasks>.camp-plan {gap:2px!important;padding-block:5px!important}
+  .rk-plans .career-tasks>.camp-plan .cp-fig {padding-block:1px!important;margin-block:1px!important}
+  .rk-plans .camp-brief .career-brief-head {padding-block:0!important;margin-bottom:1px!important}
+ }
+}

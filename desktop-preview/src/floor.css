@@ -14,6 +14,7 @@
 #main-content .fd-body button.lnk{color:#ffcf84!important}
 .fd-flow{padding:12px 16px;border-left:4px solid #e0b776;font-variant-numeric:tabular-nums}
 #main-content .meeting-heading .fd-count{padding:6px 11px;margin:5px 0 0;font:13px/1.32 system-ui;color:#fff0d6;box-shadow:inset 3px 0 #d6a458}
+.fd-count summary{cursor:pointer}
 .fd-count b{color:#ffd692}
 .fd-count>div{display:flex;position:relative;height:6px;margin:6px 0;background:#ce7968}
 .fd-count i{background:#5fc6ae}

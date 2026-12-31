@@ -172,9 +172,9 @@ function bargainingCount(b,m,cv){
  const w=whipN(b,b.ch),line=lineOf(b,b.ch,w.need);
  const gap=Math.max(0,line.n-w.yf);
  const state=b.cmt?.[m.id]>0?"Vote promised":cv.pick?"Counteroffer":cv.opts.length?"Terms open":"Meeting closed";
- return `<div class="fd-count" aria-live="polite"><b>${state}</b> · ${esc(CHN[b.ch])} estimate · ${w.yf} yea · ${w.u} undecided
+ return `<details class="fd-count" aria-live="polite"${typeof innerWidth==="number"&&innerWidth>=1300&&innerHeight>=780?" open":""}><summary><b>${state}</b> · Vote count</summary> ${esc(CHN[b.ch])} estimate · ${w.yf} yea · ${w.u} undecided
  <div><i style="width:${100*w.yf/w.tot}%"></i><i style="width:${100*w.u/w.tot}%"></i><em style="left:${100*line.n/w.tot}%"></em></div>
- ${esc(line.t)} · ${gap?gap+" short":w.yf===line.n?"At threshold":(w.yf-line.n)+" above"}</div>`;
+ ${esc(line.t)} · ${gap?gap+" short":w.yf===line.n?"At threshold":(w.yf-line.n)+" above"}</details>`;
 }
 function convoH(){const cv=G.cv;if(!cv)return"";const m=who(cv.mid),b=G.bills.find(x=>x.id==cv.bid);if(!m||!b)return"";
  const P=b.ver[b.ch]||b.p,v=V(m,bv(b,P)),lean=b.cmt&&b.cmt[m.id]>0?"promised you a Yea":leanOf(v),pct=cl((v+1.2)/2.4,0,1)*100,
