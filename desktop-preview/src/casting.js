@@ -230,6 +230,10 @@ function castSpare(m,hold){
  const C=G.cast;
  if(C.old[m.id]&&!hold.has(C.old[m.id]))return true;
  const free=castFree(lookOf(m).g,CAST.CHAIRS+1,hold);
+ // The four chambers have 24 chairs in total. When both stocks together can cover
+ // two full sets of chairs, allow a contact to use the surplus over one set.
+ // Keep the established first twelve years, save mappings and cooldown unchanged.
+ if(free>24&&castAvail()>48)return true;
  return free>CAST.CHAIRS||(free>castKeep()&&(G.n.q<=48||castAvail()>=CAST.FRONT))
 }
 // When the 15 years of a released painting began: the last quarter its holder had a post or a seat, or was in the player's story, whichever came last. While they hold a post the years do not run at all, and

@@ -287,10 +287,14 @@ test("a governor in distant news gets a face on the first call, and a home matte
    for(const e of PFL)if(!castHold().has(e.i)&&castFree(e.g,999)>60)G.cast.rel[e.i]=[0,0,60,-1];
    G.sx.st.push(away,home);pid75Sync("test");
    const distant=!!G.cast.f[id],local=!!G.cast.f[home.cast.g.id];
+   const before=G.cap;
+   sxOther(away.id,"call");
+   const blocked=!away.oth&&!G.cast.f[id]&&G.cap===before;
+   G.off=4; // a U.S. representative can make the call
    sxOther(away.id,"call");const face=G.cast.f[id];pid75Sync("test");
-   return {distant,local,called:!!away.oth,painted:!!face,same:G.cast.f[id]===face,known:castKnown().get(id)};
+   return {blocked,distant,local,called:!!away.oth,painted:!!face,same:G.cast.f[id]===face,known:castKnown().get(id)};
   })()`);
-  assert.deepEqual(r, { distant: false, local: true, called: true, painted: true, same: true, known: "act" });
+  assert.deepEqual(r, { blocked: true, distant: false, local: true, called: true, painted: true, same: true, known: "act" });
 });
 
 // Seed 11 since 2026-12-30: Congress now follows the vote for President and other people become leaders. Of 8 such careers one runs out of paintings, on this version (seed 10, year 16) as on the one before

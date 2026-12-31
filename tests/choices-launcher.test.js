@@ -105,6 +105,9 @@ test("a choice comes back: the quarter report names what was chosen and what cam
     for (const id of await p.evaluate(() => sxOpen().filter(s => s.sc === G.home && sxStatus(s).k === "decide").map(s => s.id))) { await p.evaluate(id => sxOpenFile(id), id); await openAnswers(p); await p.waitForTimeout(200); const b = p.locator(`button[onclick*="sxDo(${id},"]:not([disabled])`).first(); if (await b.count()) { await b.click({ timeout: 2500 }).catch(() => b.click()); /* the page may redraw between finding the button and pressing it: look it up again */ await p.waitForTimeout(200); } }
     await p.getByRole("button", { name: /^Advance a quarter/ }).first().click(); await p.waitForTimeout(400);
     const any = p.getByRole("button", { name: "Advance anyway" }); if (await any.count()) await any.first().click(); await p.waitForTimeout(900);
+    // A milestone comes before the report. Read through it instead of discarding both.
+    const next = p.locator('button[onclick="mmNext()"]:visible');
+    for (let i = 0; i < 10 && await next.count(); i++) await next.first().click();
     text = await p.evaluate(() => { const e = document.querySelector(".qr-came"); return e && e.offsetParent && e.scrollWidth <= e.clientWidth + 1 ? e.innerText : ""; });
     await p.evaluate(() => { QREP = null; if (G.en) G.en.seen = 1; G.mm = []; render(); });
   }

@@ -17,7 +17,7 @@ const CXA={
  fed:{s:"Money back",q:(s,o)=>`${sn(G.home)} gets the money back`,base:s=>G.S[G.home].fg[s.d.k],r:(s,b)=>G.S[G.home].fg[s.d.k]>b+1e-6?1:s.open?null:0},
  inf:{s:"Repaired in time",q:s=>`${s.d.nm} is repaired before it fails`,r:s=>s.d.fail?0:s.d.fix?1:s.open?null:0},
  prj:{s:"It opens",q:s=>s.stg<3?null:"The project opens",base:()=>oo().proj||0,run:s=>{s.stg=3;s.d.done=1},r:(s,b)=>s.open?null:(oo().proj||0)>b?1:0},
- spe:{q:(s,o)=>o=="run"?"Your party backs you":null,now:1,r:s=>s.d.run>0?1:0},
+ spe:{q:(s,o)=>o=="run"?"Your party backs you":null,now:1,r:s=>s.d.run>0?1:0},vac:{q:(s,o)=>o=="run"?"They choose you":null,now:1,r:s=>s.d.run>0?1:0},
  bud:{q:(s,o)=>s.stg==0&&o=="tax"?"The legislature passes it":s.stg==1&&o=="stand"?"The legislature gives way":null,now:1,r:(s,b,o)=>o=="tax"?(s.d.taxFail?0:1):/blinked/.test((s.log[s.log.length-1]||{}).t||"")?1:0},
  ins:{num:s=>s.stg?s.d.pol:null,q:s=>s.stg==0?1:null,say:n=>`<b>In a year</b> the state plan covers about ${Math.round(n*100)}% of homes.`},
  rate:{q:()=>1,now:1,num:s=>{const E=enHome();if(!E.rc)return null;enRateDecide(G.S[G.home],E.rc.a==null?E.pa:E.rc.a);const r=E.rl[0];return s.d.bill*r.got/Math.max(.01,r.ask)},say:(n,s)=>`<b>Household bills</b> rise about $${Math.round(n)} a year${n<s.d.bill-1?`, not the $${s.d.bill} asked for`:""}.`}};
@@ -138,7 +138,7 @@ const CXL={
  "pag/0:ign":"Leave it for now. Nothing moves on it until you act.","pcb/0:ign":"Say nothing. The story runs without you.","pns/0:ign":"Leave the post empty for now.",
  "pcl/0:ign":"Keep out of it. If nobody settles it, it becomes public and both departments suffer.","pcl/1:ign":"Keep out of it. Without a ruling, one of them quits.",
  "pgv/0:ign":"Put it off. If you never call, the governor will remember it.","pvs/0:ign":"Put it off for now. The bill still needs your decision this quarter.",
- "spe/0:ign":"Stay a private citizen. Someone else takes the seat.",
+ "spe/0:ign":"Stay a private citizen. Someone else takes the seat.","vac/0:ign":"Stay a private citizen. Someone else takes the seat.",
  "agf/0:hear":"Put pressure on the department in public. Pressure alone does not shorten the line.","agf/0:case":"Help people who are waiting now. It does not fix the department.","agf/0:fire":"Try a new head. The department gets better or worse with who follows.","agf/0:fund":"Hire more people to work through the backlog.","agf/0:bill":"Pay for a lasting fix. This opens a draft for you to finish.","agf/0:ign":"Trust the department to recover without you. If it does not, people will say you did nothing.",
  "grid/0:hold":"Keep old plants running so the lights stay on. They are also the dirtiest ones.","grid/0:dr":"Ease the summer peak quickly. Factories lose some output.","grid/0:imp":"Buy enough power for this season. It fixes nothing after that.","grid/0:harden":"Upgrade lines and substations over two years.","grid/0:hurry":"Get plants that are already waiting built sooner.","grid/0:build":"Order a new gas plant. It takes years to run.","grid/0:ign":"Hope for a mild summer.",
  "ind/0:rate":"Keep the employer with a discount. Other customers pay for it.","ind/0:build":"Promise steadier power. The plant takes years to run.","ind/0:self":"Have the state help them make their own power.","ind/0:ign":"Spend nothing. The company may look elsewhere later.",
@@ -181,11 +181,20 @@ function cxlAdr(k,l){const L=careTop(l).indexOf(k),care=["What voters raise most
 const CXL_PJ={edu:"Free tutoring for local children.",hlt:"Care closer to home for people who go without.",wel:"Help for people who miss out on benefits they are owed.",hou:"Warmer, safer homes for older neighbors.",inf:"A safer way across for people on foot."};
 function cxlFda(it,f){const d=((G.ex&&G.ex.dis)||[]).find(x=>x.id==it.did);return d&&G.S[d.st]?f(d):""}
 const CXL_JUD={text:"goes by the words of the law",purp:"weighs what a law is for",prec:"follows earlier rulings",def:"is slow to overrule lawmakers"};
+// What sets the three causes apart is where the state stands on each; the figure is the one the cause is judged on in two years.
+function sigStand(k){
+ const v=sigVal(k),home=sn(G.home),issue=SIGK[k],goal={job:"Lower unemployment",hou:"Bring housing costs down",cri:"Reduce violent crime"}[k];
+ const others=Object.keys(G.S).filter(z=>z!==G.home).map(z=>issue.g(G.S[z])).filter(Number.isFinite);
+ const n=others.filter(x=>x<v).length;
+ const rank=!Number.isFinite(v)||!others.length?"":n>=others.length/2?`${home} has ${issue.by} than ${n} of the other ${others.length} states. `:
+ n?`Only ${n} other state${n===1?"":"s"} ${n===1?"does":"do"} better than ${home}. `:`No other state does better than ${home}. `;
+ return rank+goal+" and pass a law on it within two years.";
+}
 // Silence does what the "stay out of it" answer does, so the line under the card repeats what that answer warns of, instead of "nobody holds it against you".
 function cxlHush(k){const t=CXL[k+":ign"];return typeof t=="string"?t.split(/(?<=\.) /).slice(1).join(" "):""}
 function cxlOf(key){const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m)return"";if(m[3]=="~"&&m[1]!="i"){/* what silence does to a story, where the game knows it */const z=G.sx.st.find(x=>x.id==+m[2]),w=z&&CXL[z.k+"/"+z.stg+":~"];return typeof w=="function"?w(z):w||(z?cxlHush(z.k+"/"+z.stg):"")}let s=null,it=null,k="",oid=m[3];if(m[1]=="s"){s=G.sx.st.find(x=>x.id==+m[2])}else{it=G.inbox.find(i=>i.id==+m[2]);if(it&&it.k=="sx")s=G.sx.st.find(x=>x.id==it.sid)}if(!s&&!it)return"";
  if(s){k=s.k+"/"+s.stg;if(s.k=="out"&&/^proj/.test(oid)){const pk=prjChoices().find((x,i)=>prjOption(x,i)===oid);return pk?`${CXL_PJ[pk]} It takes about a year and four decisions, and it may not open.`:""}if(s.k=="out"&&oid=="rv_meet")return"End the feud before the next race. They may turn you down.";if(s.k=="out"&&oid=="brd")return"Get a public post while you are out of office. The governor may say no.";
-  if(s.k=="sig"&&/^k_/.test(oid))return`In two years people will judge what you got done on ${SIGK[oid.slice(2)].nm}.`;if(s.k=="pns"&&/^n\d/.test(oid))return"Their voice is one of the two you hear when a crisis comes."}
+  if(s.k=="sig"&&/^k_/.test(oid))return sigStand(oid.slice(2));if(s.k=="pns"&&/^n\d/.test(oid))return"Their voice is one of the two you hear when a crisis comes."}
  else{k=it.k+"/"+(it.sub||"");if(it.k=="sto"&&(G.sto.find(x=>x.id==it.sid)||{}).k!="scandal")return"";if(it.sub=="nom"){const n=(G.ex&&G.ex.nom||[]).find(n=>n.id==it.nid);if(!n||!n.jud)return"";if(oid=="~"){const p=n.cands[nomStaffPick(n)];return p?`Your staff nominate ${p.nm}.`:""}if(oid=="auto")return"Let your staff weigh the record and the count for you.";const c=n.cands[+oid.slice(1)];return c?`Put a ${ph(c.ph)} judge who ${CXL_JUD[c.me]||"decides case by case"} on the court for years to come.`:""}
   if(it.k=="carry")return carrySay(it,oid);if(it.sub=="adr"&&/^k:/.test(oid)){const c=oid.slice(2);return cxlAdr(c,it.l||exLv())}}
  const x=CXL[k+":"+oid]||(oid==="~"?cxlHush(k):"");return typeof x=="function"?x(s,it):x||""}

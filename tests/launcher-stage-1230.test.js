@@ -338,7 +338,7 @@ test("one fact once: a campaign warning gives figures and no false deadline, an 
     await go(p, "Stories");
     const r = await p.evaluate(() => ({ on: [...document.querySelectorAll(".sty-row.on")].filter(e => e.offsetWidth).length, big: !!document.querySelector(".bst-story"), secs: [...document.querySelectorAll(".sty-sec")].filter(e => e.offsetWidth).map(e => [+e.querySelector("i").textContent, e.querySelectorAll(".sty-row:not(.on)").length]) }));
     assert.ok(r.big, "a story stands open"); assert.equal(r.on, 0); for (const [n, rows] of r.secs) assert.equal(n, rows, "the count is the rows under it");
-    await go(p, "Legislature"); const c = await p.evaluate(() => { const e = document.querySelector(".lgx-count"); if (!e) return null; const n = [...e.querySelectorAll("b")].map(x => +x.textContent), q = e.querySelector("p"); return { n, t: q.textContent, cut: q.scrollWidth > q.clientWidth + 1 }; });
+    await untilVote(p); await go(p, "Legislature"); const c = await p.evaluate(() => { const e = document.querySelector(".lgx-count"); if (!e) return null; const n = [...e.querySelectorAll("b")].map(x => +x.textContent), q = e.querySelector("p"); return { n, t: q.textContent, cut: q.scrollWidth > q.clientWidth + 1 }; });
     assert.ok(c, "a count is on the page"); assert.equal(/would not pass it/.test(c.t), c.n[0] + c.n[1] < c.n[3] && c.n[1] > 0, JSON.stringify(c)); assert.equal(c.cut, false); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
@@ -426,6 +426,14 @@ test("People: a long bill title in the headline does not push the list of collea
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30991, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await open(b, game, "office", 12, 1440, 900);
+    // Give the first colleague a vote memory for a real bill. The career may have no such vote yet.
+    await go(p, "People");
+    await p.evaluate(() => {
+      const m = who(STGT[0].id), bill = [...G.bills, ...(G.done || [])].find(b => b.t && b.t.length < 60);
+      m.rel = 100;
+      m.mem = [{ q: G.n.q, w: 2, t: "voted for your " + bill.t }];
+      STGP = m.id;
+    });
     const at = async t => { await go(p, "People"); await p.evaluate(t => { const old = /“([^”]+)”/.exec(document.querySelector(".bst h2").textContent)[1]; for (const y of [...G.bills, ...(G.done || [])]) if (y.t === old) y.t = t; for (const c of CHALL) for (const m of members(c)) for (const e of m.mem || []) if (e.t) e.t = e.t.replace(old, t); }, t); await go(p, "People"); return p.evaluate(() => { const h = document.querySelector(".bst h2"); return { t: h.textContent, h: Math.round(h.getBoundingClientRect().height), bst: Math.round(document.querySelector(".bst").getBoundingClientRect().height) }; }); };
     const a = await at("Health Act"), z = await at("Schools Investment Act of Ohio");
     assert.match(a.t, /Health Act/); assert.match(z.t, /Schools Investment Act of Ohio/); assert.ok(z.t.length > 45, z.t); assert.equal(z.h, a.h); assert.equal(z.bst, a.bst); assert.deepEqual(p.errs, []);
@@ -474,5 +482,115 @@ test("a settled story leads with what happened, and dates, names and the player'
     await q.setViewportSize({ width: 1706, height: 919 }); await go(q, "Elections"); const w = await q.evaluate(() => [document.querySelector(".career-tasks").dataset.n, Math.max(...[...document.querySelectorAll(".camp-plan>button")].slice(0, 3).map(e => e.getBoundingClientRect().bottom)), document.querySelector("#bar").getBoundingClientRect().top]); assert.ok(w[0] < 5 && w[1] <= w[2] - 12, `room for a line that wraps: ${w}`);
     const bar = await q.evaluate(() => { for (let i = 0; i < 6 && !(calendar()[0] && calendar()[0].k === "elect"); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; render(); return [!!(G.camp && inRace(G.camp)), document.querySelector("#bar .nx").textContent]; });
     assert.ok(bar[0], "still on the ballot"); assert.match(bar[1], /^Next: Your election · Q4 20\d\d/); assert.deepEqual([...p.errs, ...q.errs], []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("the plan buttons and a long story's button are in the first view", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30997, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 1, 1440, 900);
+    await p.evaluate(() => { for (let i = 0; i < 16 && !(G.off >= 0 && G.camp && !G.camp.dead && inRace(G.camp) && G.camp.yr === NEXTY() && G.n.q % 4 < 2); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; QREP = null; }); await go(p, "Elections");
+    const e = await p.evaluate(() => { const R = z => z.getBoundingClientRect(), L = [...document.querySelectorAll(".career-tasks>.camp-plan")]; return { n: L.length, low: Math.max(...L.map(c => R(c.querySelector(":scope>button")).bottom)), bar: R(document.querySelector("#bar")).top, over: L.filter(c => { const a = c.querySelector(".cp-art"); return !a || R(a).right > R(c.querySelector("small")).left; }).length, out: L.filter(c => { const o = R(c); return [...c.querySelectorAll(".cp-dn,button")].some(x => R(x).left < o.left || R(x).right > o.right); }).length }; });
+    assert.ok(e.n >= 3); assert.ok(e.low <= e.bar - 10, `the lowest button ends at ${e.low}, bar at ${e.bar}`); assert.equal(e.over, 0, "no picture covers words"); assert.equal(e.out, 0, "nothing leaves its card");
+    // a story with long steps, in a small window
+    await p.setViewportSize({ width: 1138, height: 613 });
+    await p.evaluate(() => { for (const s of G.sx.st) s.open = 0; const s = sxMake("con", G.home, {}, { bid: 0 }, "A review of the state highway office finds that three contracts went to one company without the bids the law asks for."); s.t = "Highway contracts under review after an audit"; s.open = 1; s.log = [{ q: G.n.q - 3, t: "The state auditor asks the highway office for the records of three road contracts signed last year." }, { q: G.n.q - 2, t: "The highway office hands over the records of two contracts and says that the third file is missing." }, { q: G.n.q - 1, t: "The auditor reports that the third contract went to a company whose owner once ran the office." }]; });
+    await go(p, "Stories");
+    const r = await p.evaluate(() => { const d = document.querySelector(".sty-desk"); return [!!d, d && d.getBoundingClientRect().bottom, document.querySelector("#bar").getBoundingClientRect().top, document.querySelectorAll(".sty-steps li").length, parseFloat(getComputedStyle(document.querySelector(".sty-steps li")).fontSize)]; });
+    assert.ok(r[0] && r[3] > 1, `a story with steps and the button: ${r}`); assert.ok(r[1] <= r[2] - 10, `the button is in view: ${r}`); assert.ok(r[4] >= 16, "the words stay large"); assert.deepEqual(p.errs, []);
+    // a primary: the line about November stands clear of the race's dates, and the plans stay in view
+    for (const [w, h] of [[1706, 919], [1440, 900]]) {
+      const q = await open(b, game, "office", 0, w, h); await require("../tools/qa/screens/lib.js").career(q, "governor");
+      const met = await q.evaluate(() => { tab = "Elections"; for (let i = 0; i < 12; i++) { if (G.en) enClose(); G.mm = []; QREP = null; render(); if (document.querySelector(".vs-cond") && document.querySelectorAll(".career-tasks>.camp-plan>button").length) return true; tick(1); } return false; }); assert.ok(met, "a contested primary"); await go(q, "Elections");
+      const c = await q.evaluate(() => { const R = z => document.querySelector(z).getBoundingClientRect(); return { cond: R(".vs-cond").top, track: R(".rk-phase .rk-track").bottom, head: R(".rk-phase h2").bottom, sure: R(".vs-sure").bottom, top: R(".rk-phase .rk-track").top, end: R(".vs-cond").bottom, brief: R(".camp-brief").top, btn: Math.max(...[...document.querySelectorAll(".career-tasks>.camp-plan>button")].map(e => e.getBoundingClientRect().bottom)), bar: R("#bar").top }; });
+      assert.ok(c.track <= c.cond && c.head <= c.cond && c.sure <= c.top && c.end <= c.brief, `no words over words at ${w}: ${JSON.stringify(c)}`); assert.ok(c.btn <= c.bar - 10, `plans in view at ${w}: ${JSON.stringify(c)}`); await q.close();
+    }
+    // "bills or allies may use your time better" leads to both
+    const u = await open(b, game, "office", 1, 1440, 900); await u.evaluate(() => { document.body.insertAdjacentHTML("beforeend", `<div id="cpw">${cpWays("You are well ahead here, so any plan is safe, and bills or allies may use your time better.")}</div>`); });
+    assert.equal(await u.evaluate(() => document.querySelector("#cpw").textContent), "You are well ahead here, so any plan is safe, and bills or allies may use your time better.");
+    for (const [i, t] of [[0, "Draft"], [1, "People"]]) assert.equal(await u.evaluate(i => { tab = "Elections"; document.querySelectorAll("#cpw .cp-way")[i].click(); return tab; }, i), t);
+    assert.equal(await u.evaluate(() => { const o = G.off; G.off = -1; try { return cpWays("bills or allies may use"); } finally { G.off = o; } }), "bills or allies may use", "out of office there is no bill to write"); await u.close();
+    // out of office: the opening is said once
+    const z = await open(b, game, "office", 0, 1440, 900), lib = require("../tools/qa/screens/lib.js"); await lib.career(z, "president"); await lib.adv(z, 10);
+    const twice = await z.evaluate(() => { const s = G.sx.st.find(x => x.open && x.k === "out"), a = s && sxStatus(s).a; return !!a && sxDecisionBody(s, a).includes(stgLead(s.why, 2)[0]); }); assert.ok(twice, "the question opens with the same words as the story"); await go(z, "Stories");
+    const said = await z.evaluate(() => { const c = document.querySelector(".ch67-card"), w = stgLead(G.sx.st.find(x => x.open && x.k === "out").why, 2)[0]; return c.innerText.split(w).length - 1; }); assert.equal(said, 1); await z.close();
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("small windows: the President's race says who leads, People's three answers are whole, and Office shows what a choice does", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30999, desktop: true }), lib = require("../tools/qa/screens/lib.js"); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 0, 1138, 613); await lib.career(p, "president"); await lib.adv(p, 5);
+    await p.evaluate(() => { G.mm=[]; msg=""; });
+    await go(p, "Office");
+    await p.waitForFunction(() => document.querySelectorAll(".office-ask .opts>.chx .chx-f").length === 6);
+    const area = await p.evaluate(() => {
+      const bar = document.querySelector("#bar").getBoundingClientRect().top;
+      return [...document.querySelectorAll(".office-ask .opts>.chx")].map(el => {
+        const b=el.querySelector("button").getBoundingClientRect(), f=el.querySelector(".chx-f").getBoundingClientRect();
+        return b.height>0 && f.height>0 && b.bottom<=f.top+1 && f.bottom<=bar-10;
+      });
+    });
+    assert.deepEqual(area, Array(6).fill(true), "all six buttons and effects clear the bar");
+    const summary=p.locator(".office-ask .desk-context summary");
+    await summary.focus();
+    for(const open of [true,false]){
+      await p.keyboard.press("Enter");
+      assert.equal(await summary.evaluate(e=>e.parentElement.open),open);
+    }
+    const R = () => { const z = q => document.querySelector(q).getBoundingClientRect(); return { say: document.querySelector(".pc-ev .pc-arc strong").textContent, need: document.querySelector(".pc-ev .pc-arc small").textContent, ev: presPoll(G.camp).ev, all: [...document.querySelectorAll(".pc-ev .pc-person strong")].map(e => +e.textContent), arc: z(".pc-ev .pc-arc svg").bottom, top: z(".pc-ev .pc-arc strong").top, btn: Math.max(...[...document.querySelectorAll(".career-tasks>.camp-plan>button")].slice(0, 3).map(e => e.getBoundingClientRect().bottom)), bar: z("#bar").top }; };
+    for (const [w, h] of [[1138, 613], [1440, 900], [1706, 919]]) {
+      await p.setViewportSize({ width: w, height: h }); await go(p, "Elections"); const r = await p.evaluate(R), gap = r.all[0] - r.all[1];
+      assert.equal(r.all[0], r.ev); assert.equal(r.say, gap ? `You ${gap > 0 ? "lead" : "trail"} by ${Math.abs(gap)} electoral vote${Math.abs(gap) === 1 ? "" : "s"}` : "A tie today"); assert.equal(r.need, r.ev < 270 ? `270 needed to win; you are ${270 - r.ev} short` : "270 needed to win");
+      assert.ok(r.arc <= r.top + 1, `the headline stands under the dots at ${w}`); assert.ok(r.btn <= r.bar - 10, `plans in view at ${w}: ${r.btn} of ${r.bar}`);
+    }
+    // the cabinet, a speech and an order each have a picture of their own, and none of them is the chamber's
+    const art = await p.evaluate(() => [["Your cabinet", "Fill your cabinet: 7 posts are empty"], ["Executive", "The annual address"], ["Optional", "Orders you may sign"], ["Signature issue", "What will you be known for?"]].map(([tag, t]) => [stgDeskKind({ tag, t }), paArt(stgDeskKind({ tag, t }))])); assert.deepEqual(art.map(x => x[0]), ["table", "podium", "order", "organizer"]); assert.ok(art.every(x => x[1].length > 400));
+    // what holds back water is not drawn as a bridge
+    const wet = await p.evaluate(() => ["The Eastside Levee is failing inspection", "The Oak Creek Dam is failing inspection", "The Route 9 Bridge is failing inspection"].map(t => stgArtOf(t))); assert.deepEqual(wet, ["levee", "dam", "bridge"]);
+    for (const nm of ["Eastside Levee", "Oak Creek Dam"]) { await p.evaluate(nm => { for (const s of G.sx.st) s.open = 0; const s = sxMake("inf", G.home, {}, { nm, cost: 90, fix: 0, fail: 0 }, nm + " protects homes."); s.t = STY.inf.title(s); s.open = 1; }, nm); await go(p, "Stories"); const has = await p.evaluate(k => { const h = document.querySelector(".ch67-card").innerHTML; return ["dam", "levee", "bridge"].filter(z => { const d = document.createElement("div"); d.innerHTML = paArt(z); return h.includes(d.querySelector("svg").innerHTML); }); }); assert.deepEqual(has, [/Dam/.test(nm) ? "dam" : "levee"]); }
+    // the adviser's poster gives the post held now, the same as the quotes beside it
+    const post = await p.evaluate(() => { const n = pnsNow(), v = vpOf(), sp = who(G.ld.SH.lead); return [n ? sxPost(n) : "National Security Adviser", v ? sxPost(v) : "Vice President", sxPost(sp), sxPost(G.me)]; }); assert.equal(post[0], "National Security Adviser"); assert.equal(post[1], "Vice President"); assert.equal(post[3], ""); if (post[2]) assert.match(post[2], /^Speaker of the State House$/);
+    const q = await open(b, game, "office", 0, 1138, 613); await lib.career(q, "legislator"); await lib.adv(q, 10);
+    await go(q, "People"); const c = await q.evaluate(() => { const B = [...document.querySelectorAll(".bst-people .bst-c>button")]; return { n: B.length, low: Math.max(...B.map(e => e.getBoundingClientRect().bottom)), tops: new Set(B.map(e => Math.round(e.querySelector("b").getBoundingClientRect().top))).size, bar: document.querySelector("#bar").getBoundingClientRect().top }; });
+    assert.equal(c.n, 3); assert.ok(c.low <= c.bar - 10, `${c.low} of ${c.bar}`); assert.equal(c.tops, 1, "the three titles stand on one line");
+    await go(q, "Office"); const o = await q.evaluate(() => { const H = document.querySelector(".dk-hero"), W = [...H.querySelectorAll("h2,dd,dt")].map(e => e.getBoundingClientRect()), h = H.getBoundingClientRect(); return { h: h.height, out: W.some(r => r.height && (r.top < h.top - 4 || r.bottom > h.bottom + 4)), read: document.querySelector(".dk-read").getBoundingClientRect().top }; });
+    assert.ok(o.h <= 50 && !o.out && o.read <= 145, JSON.stringify(o));
+    const nom = await p.evaluate(async () => { G.inbox.length = 0; tab = "Office"; render(); await new Promise(r => setTimeout(r, 600)); const L = [...document.querySelectorAll(".office-choice small.m")]; return L.map(e => { const y = [...e.querySelectorAll(".oc-w,.oc-good,.oc-bad")].map(x => Math.round(x.getBoundingClientRect().top)); return [y.length, y[1] < y[2]]; }); });
+    const pill = await p.evaluate(() => { const f = document.querySelector(".office-head-figs"); if (!f) return true; const r = f.getBoundingClientRect(); return [...f.querySelectorAll("dt,dd")].every(e => { const g = document.createRange(); g.selectNodeContents(e); const x = g.getBoundingClientRect(); return x.left >= r.left - 1 && x.right <= r.right + 1; }); }); assert.ok(pill, "the figure in the head stays inside its box");
+    for (const [n, two] of nom) assert.ok(n >= 4 && two, "job and years first, then what they are like: " + nom);
+    // what sets three causes apart is where the state stands, counted from the model
+    const g = await q.evaluate(() => Object.keys(SIGK).map(k => {
+      const v = sigVal(k), others = Object.keys(G.S).filter(z => z !== G.home).map(z => SIGK[k].g(G.S[z])).filter(Number.isFinite);
+      return [k, sigStand(k), others.filter(x => x < v).length, others.length];
+    }));
+    for (const [k,t,n,total] of g) {
+      const goal = {hou:"Bring housing costs down", cri:"Reduce violent crime", job:"Lower unemployment"}[k];
+      const comparison = {hou:"higher housing costs", cri:"more violent crime", job:"higher unemployment"}[k];
+      const rank = n >= total/2 ? "Ohio has "+comparison+" than "+n+" of the other "+total+" states." :
+        n > 1 ? "Only "+n+" other states do better than Ohio." : n === 1 ? "Only 1 other state does better than Ohio." : "No other state does better than Ohio.";
+      assert.equal(t,rank+" "+goal+" and pass a law on it within two years.");
+    }
+    assert.equal(new Set(g.map(x => x[1])).size, g.length);
+    // stories with several open questions add up to the badge
+    await go(q, "Stories"); const s = await q.evaluate(() => { return [document.querySelector(".ch67-counts").textContent, officeWork().total, sxOpen().filter(x => x.sc === G.home && sxStatus(x).k === "decide").length]; });
+    if (s[2]) assert.equal((s[0].replace(/\d+ more stor.*/, "").match(/\d+/g) || []).reduce((a, x) => a + +x, 0) + 1, Math.max(s[1], s[2]), s.join(" | "));
+    assert.deepEqual([...p.errs, ...q.errs], []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+// each kind of matter has its own picture, and a nominee's facts stand on two lines"
+
+test("Office before the first bill: a file to read can be read on the cream card, and what happened lately has the whole side column", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 31001, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 0, 1440, 900);
+    await p.evaluate(() => { for (const s of G.sx.st) s.open = 0; const s = sxMake("pcl", G.home, {}, { bid: 0 }, "A treaty ally asks for help."); s.t = "An ally asks for help"; s.open = 1; s.log = [{ q: G.n.q, t: "The ally sent a second letter." }]; G.inbox.length = 0; G.inbox.push(...["Andre Shaw is building a following", "Vacant seat: the seat of Alex Gomez"].map((t, i) => ({ id: 99000 + i, k: "note", st: "done", q: G.n.q, end: G.n.q, t, res: "You are the choice. You take the oath next quarter." }))); });
+    for (const [w, h] of [[1440, 900], [1706, 919], [1138, 613]]) {
+      await p.setViewportSize({ width: w, height: h }); await go(p, "Office");
+      const r = await p.evaluate(() => { const L = s => { const c = s.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }, cream = L("rgb(240,230,212)"), row = document.querySelector(".dk-first .dk-row"), side = document.querySelector(".dk-list"), H = [...side.querySelectorAll(".dk-ahead,.office-recent")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().width); return { n: row ? row.querySelectorAll(".dk-tag,b,em").length : 0, con: row ? [...row.querySelectorAll(".dk-tag,b,em")].map(e => { const a = L(getComputedStyle(e).color); return (Math.max(a, cream) + .05) / (Math.min(a, cream) + .05); }) : [], lists: H, side: side.clientWidth }; });
+      assert.equal(r.n, 3); assert.ok(Math.min(...r.con) >= 4.5, `${w}: ${r.con}`); assert.equal(r.lists.length, 2, JSON.stringify(r)); assert.ok(r.lists.every(x => x >= r.side - 60), `${w}: ${JSON.stringify(r)}`);
+    }
+    assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });

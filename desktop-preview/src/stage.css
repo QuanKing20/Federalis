@@ -817,3 +817,118 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .el-vs .vs-mid{padding-top:6px!important}
   & .cp-more:not([open]){position:absolute!important;right:0;top:4px}
 }}
+
+/* ROUND TWELVE: four plans with their buttons in the first view of a middle-sized window; a long story keeps its button in view in a short one. */
+@media(min-width:1300px) and (max-height:960px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .career-brief-head{position:relative!important;padding-bottom:4px!important;margin-bottom:4px!important}
+  & .cp-more:not([open]){position:absolute!important;right:0;top:4px}
+}}
+@media(min-width:1400px) and (min-height:800px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .el-vs:has(.vs-cond)+.el-hero+.rk-phase{margin-top:-156px!important;margin-bottom:44px!important}}
+@media(min-width:1300px) and (max-width:1699px) and (max-height:960px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .career-tasks:not([data-n="5"])>.camp-plan{padding-left:112px!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan>button,& .career-tasks:not([data-n="5"])>.camp-plan .cp-dn{margin-left:-98px!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan>button{width:calc(100% + 98px)!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan .cp-art{width:84px!important;height:88px!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan .cp-art svg{width:100%!important;height:100%!important}
+}}
+@media(max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .sty-steps{margin-top:8px!important}
+  & .sty-steps li{padding:5px 0!important;font-size:16px!important;line-height:1.35!important}
+  & .bst-story .bst-more{margin-top:6px!important}
+  & .sty-to{margin-top:8px!important}
+}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .career-brief-head p .cp-way{display:inline!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;line-height:inherit!important;font:inherit!important}
+@media(max-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .lgx-legend{font-size:14.5px!important;column-gap:7px!important}}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .dk-hero{min-height:0!important;padding-top:4px!important;padding-bottom:4px!important;margin-bottom:8px!important}
+  & .dk-hero>.dk-face{display:none!important}
+  & .dk-hero .dk-id-t{display:flex!important;align-items:baseline;gap:18px;& h2{order:-1;margin:0!important;font-size:26px!important;line-height:1.2!important;white-space:nowrap} & small{margin:0!important}}
+}}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .bst-people .bst-barl,& .bst-people .bst-a>h3{display:none!important}
+  & .bst-people .bst-a{margin-top:0!important;padding-top:0!important}
+  & .bst-people .bst-c>button{display:flex!important;flex-direction:column;justify-content:flex-start!important;align-items:flex-start!important;padding-block:8px!important}
+}}
+@media(max-height:780px) and (min-width:700px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .cpr-plot:has(.cpr-r1):not(.cpr-3){--band:198px!important;--ph:128px!important}}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-story .opts:has(>.chx:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .pc-ev .pc-arc strong{font:500 26px/1.2 "Republic Serif",Georgia,serif!important;letter-spacing:0!important}
+}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .pc-ev{padding-block:8px!important;min-height:0!important;grid-template-columns:minmax(0,1fr) 380px minmax(0,1fr)!important}
+  & .pc-ev .pc-person{flex-flow:row nowrap!important;align-items:center!important} & .pc-ev .pc-away{flex-direction:row-reverse!important}
+  & .pc-ev .pc-arc svg{width:130px!important;margin:0 auto!important} & .pc-ev .pc-arc>div{position:static!important;margin-top:2px!important}
+}}
+@media(min-width:900px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .pc-ev{grid-template-columns:minmax(0,1fr) 460px minmax(0,1fr)!important}
+  & .pc-ev .pc-arc{width:auto!important;max-width:none!important;text-align:center}
+  & .pc-ev .pc-arc svg{width:170px!important;margin:0 auto!important}
+  & .pc-ev .pc-arc>div{position:static!important;margin-top:4px!important;gap:2px!important}
+  & .pc-ev .pc-arc strong{order:-1;white-space:nowrap!important;font-size:30px!important}
+  & .pc-ev small{text-transform:none!important;letter-spacing:0!important;font:600 15px/1.3 var(--sans)!important}
+}}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .pc-ev{grid-template-columns:minmax(0,1fr) 400px minmax(0,1fr)!important}
+  & .pc-ev .pc-arc svg{width:120px!important} & .pc-ev .pc-arc strong{font-size:26px!important}
+}}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .dk-hero{display:flex!important;align-items:center!important;gap:24px}
+  & .dk-hero .dk-id-t small{display:none!important}
+  & .dk-hero .office-head-figs{margin-left:auto!important;margin-right:245px!important}
+}}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .bst-story .opts:has(>.chx:nth-child(4):last-child){margin-top:4px!important}
+  & .bst-story .opts:has(>.chx:nth-child(4):last-child) .chx>button~*{margin-top:8px!important}
+}}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .dk-hero{height:46px!important;padding-block:0!important}
+  & .dk-hero .office-head-figs{padding:0!important;margin-block:0!important;align-items:center!important}
+  & .dk-hero .ohf{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;padding:2px 12px!important;min-height:0!important;height:42px!important;box-sizing:border-box}
+  & .dk-hero .ohf dd{font-size:20px!important;line-height:1.2!important;margin:0!important;order:0} & .dk-hero .ohf dt{margin:0!important;order:1;white-space:nowrap!important}
+  & .dk-hero .ohf{width:max-content!important;max-width:none!important} & .dk-hero .ohf :is(dd,dt,button){align-self:center!important;position:static!important;transform:none!important;float:none!important;padding:0!important}
+  & .dk-hero .ohf-face,& .dk-hero .ohf-face :is(img,svg){width:36px!important;height:36px!important;min-height:0!important}
+}}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .dk-hero .office-head-figs:has(>:nth-child(2)){margin-right:0!important;gap:6px!important;flex:0 1 auto;
+    & .ohf{display:grid!important;grid-template-columns:auto auto;grid-auto-flow:row;gap:0 8px!important;align-content:center!important;padding:0 8px!important}
+    & .ohf-face{grid-row:1/3!important;grid-column:1!important} & .ohf-person :is(dd,dt){grid-column:2!important}
+    & .ohf dd{font-size:17px!important;grid-row:1!important;white-space:nowrap} & .ohf dt{font-size:11.5px!important;line-height:1.2!important;grid-row:2!important}
+  }
+  & .dk-hero:has(.ohf:nth-child(2)) .dk-id-t h2{font-size:23px!important}
+}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .office-choice .oc-br{display:block!important;height:0!important;overflow:hidden!important;font-size:0!important;line-height:0!important}
+  & .office-choice :is(.oc-w,.oc-good,.oc-bad){white-space:nowrap}
+}
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .dk-hero .office-head-figs{width:max-content!important;max-width:none!important;& dt{max-width:none!important}}}
+@media(max-width:820px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .office-choice .oc-w{white-space:normal}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){& .office-choice .oc-br+*{display:inline-block!important} & .office-choice .oc-br+*::first-letter{text-transform:uppercase}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .dk-clear .dk-row :is(b,span>b){color:#1b2430!important;font-size:17px!important;line-height:1.35!important}
+  & .dk-clear .dk-row em{color:#4c4636!important;font-size:15px!important}
+  & .dk-clear .dk-row .dk-tag{color:#7a4a00!important;font:650 14px/1.35 var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
+}
+@media(min-width:1100px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .dk-triage:has(.dk-first) .dk-list{display:block!important}
+  & .dk-triage:has(.dk-first) .dk-list>h3{margin-top:0!important} & .dk-triage:has(.dk-first) .dk-list>.dk-ahead+.office-recent{margin-top:18px!important}
+}}
+
+@media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+ & .dk-read:has(.desk-context) .dk-kick{display:none!important}
+ & .dk-read:has(.desk-context) .office-story{padding-right:132px!important}
+ & .office-ask .chx .chx-f li :is(span,b,strong){font-size:14px!important;line-height:1.2!important}
+ & .office-ask .chx .chx-f ul{margin:0!important;gap:2px!important}
+ & .dk-triage:has(.desk-context){grid-template-columns:225px minmax(0,1fr)!important}
+ & .office-ask .desk-context summary{cursor:pointer;color:#674414!important;font:650 14px/1.4 var(--sans)!important;text-decoration:underline}
+ & .office-ask .opts:has(>.chx:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ & .office-ask .opts{gap:6px!important;margin:5px 0!important}
+ & .office-ask .chx{padding:4px!important}
+ & .office-ask .chx>button{font-size:14px!important;line-height:1.2!important;min-height:34px!important;padding:5px 7px!important}
+ & .office-ask .chx .chx-f{margin:4px 2px 0!important;padding:0!important}
+ & .office-ask .chx .chx-f :is(p,li){font-size:14px!important;line-height:1.22!important;margin:0!important}
+ /* Six choices need room for names and consequences when system fonts wrap differently. */
+ & .dk-triage:has(.office-ask .opts>.chx:nth-child(6)){grid-template-columns:196px minmax(0,1fr)!important;gap:10px!important}
+ & .dk-read:has(.office-ask .opts>.chx:nth-child(6)){padding-inline:10px!important}
+ & .office-ask .opts:has(>.chx:nth-child(6))>.chx>button{margin:0!important;width:100%!important}
+ & .office-ask .opts:has(>.chx:nth-child(6))>.chx{display:flex!important;flex-direction:column!important;gap:0!important;justify-content:flex-start!important}
+}}
