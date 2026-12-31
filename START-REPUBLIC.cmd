@@ -1,5 +1,6 @@
 @echo off
 setlocal
+if exist "%~dp0desktop-preview\START-REPUBLIC.cmd" "%~dp0desktop-preview\START-REPUBLIC.cmd" %*
 where node.exe >nul 2>nul
 if errorlevel 1 (
   echo Republic requires Node.js 22 or newer on this computer.

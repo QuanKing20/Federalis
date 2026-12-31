@@ -140,3 +140,24 @@ test("the supervisor does not loop on a game that can never start",async()=>{
  const code=await D.supervise(["--serve"],{spawn:()=>{n++;const c=new EventEmitter();setImmediate(()=>c.emit("exit",3,null));return c},wait:async()=>{},trail:m=>trail.push(m)});
  assert.equal(code,3);assert.equal(n,1);assert.match(trail.join(" "),/cannot start/);
 });
+
+test("a slow first launch gets a full minute without a second supervisor",async()=>{
+ let elapsed=0,starts=0,opens=0;
+ const build=INVENTORY_SHA.slice(0,8);
+ await D.launch([],{
+  check:()=>{},free:async()=>true,log:()=>{},open:()=>opens++,
+  spawn:()=>{starts++;return {once(){},unref(){}}},
+  wait:async ms=>{elapsed+=ms},
+  probeFn:async()=>elapsed<60000?null:{status:200,body:JSON.stringify({app:"republic",build})}
+ });
+ assert.equal(starts,1);assert.equal(opens,1);
+});
+test("a child that loses the startup race exits without opening another window",async()=>{
+ const game={receipt:{hash:INVENTORY_SHA},listen:async()=>{throw Object.assign(Error("busy"),{code:"EADDRINUSE"})}};
+ assert.equal(await D.run(["--serve-child"],{startRuntime:()=>game,busy:async()=>"same",open:()=>assert.fail("only the parent opens a window")}),null);
+});
+test("the checkout shortcut forwards options to the playable desktop launcher",{skip:process.platform!=="win32"},()=>{
+ const help=require("node:child_process").execFileSync("cmd.exe",["/d","/c","START-REPUBLIC.cmd","--help"],{cwd:path.dirname(root),encoding:"utf8",timeout:15000});
+ assert.match(help,/--foreground/);
+ assert.match(help,/--stop/);
+});
