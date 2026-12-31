@@ -157,9 +157,21 @@ test("a child that loses the startup race exits without opening another window",
  assert.equal(await D.run(["--serve-child"],{startRuntime:()=>game,busy:async()=>"same",open:()=>assert.fail("only the parent opens a window")}),null);
 });
 test("the checkout shortcut forwards options to the playable desktop launcher",{skip:process.platform!=="win32"},()=>{
- const help=require("node:child_process").execFileSync("cmd.exe",["/d","/c","START-REPUBLIC.cmd","--help"],{cwd:path.dirname(root),encoding:"utf8",timeout:15000});
+ const cwd=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"Republic launch "));
+ for(const prefix of ["","desktop-preview/"]){
+  for(const file of ["START-REPUBLIC.cmd","tools/runtime-profile/desktop.cjs","tools/runtime-profile/launch.cjs","src/play-settings.js"]){
+   if(!prefix&&file==="src/play-settings.js")continue;
+   const source=path.join(path.dirname(root),prefix,file),dest=path.join(cwd,prefix,file);
+   fs.mkdirSync(path.dirname(dest),{recursive:true});
+   fs.copyFileSync(source,dest);
+  }
+ }
+ const launchHelp=()=>require("node:child_process").execFileSync("cmd.exe",["/d","/c","START-REPUBLIC.cmd","--help"],{cwd,encoding:"utf8",timeout:15000});
+ const help=launchHelp();
  assert.match(help,/--foreground/);
  assert.match(help,/--stop/);
+ fs.mkdirSync(path.join(cwd,"assets"));
+ assert.match(launchHelp(),/committed checkout required/);
 });
 test("a fatal package error ends startup without a Windows retry",async()=>{
  let attempts=0,polls=0;

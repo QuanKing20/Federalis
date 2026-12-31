@@ -1,6 +1,7 @@
 @echo off
 setlocal
-if exist "%~dp0desktop-preview\START-REPUBLIC.cmd" "%~dp0desktop-preview\START-REPUBLIC.cmd" %*
+rem Preview-only checkouts omit the original assets. Full checkouts keep their own runtime.
+if not exist "%~dp0assets\" if exist "%~dp0desktop-preview\START-REPUBLIC.cmd" "%~dp0desktop-preview\START-REPUBLIC.cmd" %*
 where node.exe >nul 2>nul
 if errorlevel 1 (
   echo Republic requires Node.js 22 or newer on this computer.
