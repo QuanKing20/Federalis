@@ -19,10 +19,10 @@ Branch `claude/project-thread-8il2eh`, built on `claude/casting-preview-next` at
 - Test 13: one person the player deals with has no painting within thirteen years.
 - Test 29: a governor who should have been painted on the first call was not.
 
-Both also fail without item 1 (at f1db73702, where a third test, number 30, fails too). `casting.test.js` passed on item 5's version, so the cause is in items 6 to 10. The likely cause is that those items change later random events, so the same seed plays a different career. **That is a guess, not proven.** Compare many careers on both versions first. Do not loosen the tests.
+Both also fail without item 1 (at f1db73702, where a third test, number 30, fails too). Item 1 on its own (e86305a60) passes both. Test 29 already fails with items 2 to 5 (at dae43fcc3), so its cause is in items 2 to 5. Test 13 passes there, so its cause is in items 6 to 10. The likely reason is that these items change later random events, so the same seed plays a different career. **That is a guess, not proven.** Compare many careers on both versions first. Do not loosen the tests.
 
 ## Not tested
-- The complete suite has not run on this branch. On item 5's version, 496 of 557 non-browser files ran: 492 passed, 2 failed (`president-national-desk`, `press-facts`; both fixed here and passing), and 2 ran out of time on a busy machine (`law-review-accuracy`, `presidency`; both passed alone at item 6).
+- The complete suite has not run on this branch. `casting-careers.test.js` did not finish in 100 seconds here; run it alone. On item 5's version, 496 of a list of 557 non-browser files ran (the portrait tests were not on that list): 492 passed, 2 failed (`president-national-desk`, `press-facts`; both fixed here and passing), and 2 ran out of time on a busy machine (`law-review-accuracy`, `presidency`; both passed alone at item 6).
 - Items 9 and 10 have only `press-facts`, `m9` and `review-notes-1229` behind them. They have no tests of their own, and nobody has read them on screen.
 - Browser tests have mostly not run. One Ohio career ran 8 quarters through the launcher with no page errors.
 - The new measurement of item 1 was stopped before it began. Earlier one, 48 careers of 12 years or more: careers with a missing leader picture 11 to 3; new acquaintances shown as initials in years 8 to 12, 6 to 204.
