@@ -163,8 +163,12 @@ await run("notice",async()=>{
 });
 
 await run("bench",async()=>{
- for(const role of ["citizen","president","legislator","governor"]){
-  await career(role);await L.adv(p,3);await ev(()=>{SB.keptShow=""});await go("Courts");await snap("courts-"+role);if(role==="legislator"){await ev(()=>{CTV="F";render()});await snap("courts-federal")}
+ // BENCH_ROLE allows one career per launcher, avoiding cross-career save notices.
+ const roles=["citizen","president","legislator","governor"];
+ const only=process.env.BENCH_ROLE;
+ if(only&&!roles.includes(only))throw Error("Unknown court role "+only);
+ for(const role of only?[only]:roles){
+  await career(role);await L.adv(p,3);await p.waitForFunction(()=>SB.ready&&!SB.busy,null,{timeout:30000});await ev(()=>{SB.keptShow=""});await go("Courts");await snap("courts-"+role);if(role==="legislator"){await ev(()=>{CTV="F";render()});await snap("courts-federal")}
  }
 });}finally{await s.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
