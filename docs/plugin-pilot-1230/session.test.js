@@ -10,9 +10,10 @@ test("Lobbying, drafting, voting and Automatic feedback",{timeout:480000},async 
  await p.goto(game.origin);await p.waitForFunction(()=>typeof newGame==="function"&&SB.ready&&!SB.busy);
  await p.evaluate(()=>{
    window.cueNotes=0;
+   window.lastCueEnd=0;
    const start=OscillatorNode.prototype.start;
    OscillatorNode.prototype.start=function(time){
-     if(new Error().stack.includes("at answer ("))cueNotes++;
+     if(new Error().stack.includes("at answer (")){cueNotes++;window.clockCtx=this.context;lastCueEnd=Math.max(time+1.25,lastCueEnd)}
      return start.call(this,time);
    };
    ST.music=1;ST.musicVolume=42;ST.soundtrack="auto";ST.amb=0;
@@ -43,7 +44,7 @@ test("Lobbying, drafting, voting and Automatic feedback",{timeout:480000},async 
    assert.ok(await p.evaluate(()=>G.cv&&cueNotes>0));
    await p.evaluate(()=>{cvAct("leave");tab="Draft";render();cueNotes=0});
    const tx=p.locator("#tx");
-   await tx.fill(await p.evaluate(()=>dfEx()));await p.waitForTimeout(4200);
+   await tx.fill(await p.evaluate(()=>dfEx()));await p.waitForFunction(()=>clockCtx.currentTime>lastCueEnd);
    await capture("Draft",".sess-draft");
    await p.getByRole("button",{name:"Analyze bill",exact:true}).first().press("Enter");
    console.log(await p.evaluate(()=>[DR?.P.length,cueNotes]));assert.ok(await p.evaluate(()=>DR?.P.length&&cueNotes>0));

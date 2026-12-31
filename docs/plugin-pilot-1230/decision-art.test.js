@@ -24,12 +24,12 @@ test("illustrated vote, requests, story, receipt and actual quarter changes",{ti
      await shot(name,width);
    };
    await subject(".dk-staged","Vote");
-   for(const [text,name] of [["Safe Streets","JusticeVote"],["Tamika","CampaignRequest"],["Thea","Letter"]]){
+   for(const [text,name] of [["Safe Streets","JusticeVote"],["offers its endorsement","CampaignRequest"],[/Letter from/i,"Letter"]]){
      await p.locator(".dk-q").filter({hasText:text}).first().click();
      await subject(".dk-staged",name);
    }
    const go=name=>p.locator(".rail nav").getByRole("button",{name,exact:true}).click();
-   await go("Stories");await subject(".ch67-card.decide","StoryDecision");
+   
    await go("Office");
    await p.locator(".dk-q").filter({hasText:"Property Tax"}).first().click();
    await p.locator(".dk-staged button[onclick^='inboxAct']").first().press("Enter");
@@ -38,6 +38,9 @@ test("illustrated vote, requests, story, receipt and actual quarter changes",{ti
    await p.locator(".qr .da-chart").first().waitFor({state:"visible"});
    await shot("QuarterReport",width);
    await p.locator("#qr-ok").press("Enter");
+   // This seed has read-only stories in Q6 and an open decision in Q8.
+   await p.evaluate(()=>{if(G.en)enClose();G.inbox=[];tick(1);G.mm=[];if(G.en)enClose();render()});
+   await go("Stories");await subject(".ch67-card.decide","StoryDecision");
  }
  assert.deepEqual(errors,[]);t.diagnostic(JSON.stringify(game.receipt));
 });

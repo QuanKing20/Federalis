@@ -129,12 +129,12 @@ async function run(p,game){
   await on("Energy",async()=>{await change("The nation",()=>ENSUB,"map");await change("Energy bills",()=>ENSUB,"law")});
   await on("Press",async()=>{await change("Commonwealth Herald",()=>NWS,"her");await change("Poll Watch",()=>PWV,1)});
   await on("History",async()=>{await change("The world",()=>HSUB,"world");await change("Your career",()=>HSUB,"me")});
-  await setup(6);
+  await setup(3);
   await on("Stories",async()=>{
     const answer=main.locator("button[onclick^='sxDo']:not([disabled]):visible").first();
     await action("Choose a live story answer by keyboard",()=>keyboard(answer),
       ()=>[G.n.q,G.sx.st.reduce((n,s)=>n+s.act.length,0)],
-      (a,b)=>{assert.equal(a[0],6);assert.equal(b[1],a[1]+1)});
+      (a,b)=>{assert.equal(a[0],3);assert.equal(b[1],a[1]+1)});
   });
   report.screensPassed=[...new Set(report.actions.filter(a=>a.passed).map(a=>a.screen))];
   report.passed=report.screensPassed.length===15&&!report.errors.length&&report.actions.every(a=>a.passed);
