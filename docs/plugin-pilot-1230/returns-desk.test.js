@@ -1,6 +1,6 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict"),{chromium}=require("playwright"),path=require("node:path");
-const root=path.resolve(process.env.RETURNS_ROOT||"desktop-preview");
+const root=path.resolve(process.env.REPUBLIC_ENGINE||process.env.RETURNS_ROOT||"desktop-preview");
 test("Federal directories, rehearsals, debate outcome and live election music",{timeout:480000},async t=>{
  const game=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31038});
  await game.listen();t.after(()=>game.server.close());t.diagnostic(JSON.stringify(game.receipt));
@@ -10,6 +10,12 @@ test("Federal directories, rehearsals, debate outcome and live election music",{
  await p.goto(game.origin);await p.waitForFunction(()=>typeof newGame==="function"&&SB.ready&&!SB.busy);
  await p.evaluate(()=>{
    window.countNotes=0;window.cueNotes=0;
+   const sample=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args){
+     if(this.buffer.duration<15)countNotes++;
+     if(this.buffer.duration>225 && new Error().stack.includes("at answer ("))cueNotes++;
+     return sample.apply(this,args);
+   };
    const start=OscillatorNode.prototype.start;
    OscillatorNode.prototype.start=function(time){
      const stack=new Error().stack;

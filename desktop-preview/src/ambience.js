@@ -40,7 +40,7 @@ function toggleAmbience(button) {
 let chamberAmbience = null;
 function syncChamberAmbience() {
   if (typeof Audio !== "function" || typeof document === "undefined") return;
-  const wanted = typeof ST !== "undefined" && ST.amb === 1 &&
+  const wanted = typeof ST !== "undefined" && !ST.streamMute && ST.amb === 1 &&
     typeof G !== "undefined" && !!G && typeof MN !== "undefined" && !MN.on &&
     typeof tab !== "undefined" && tab === "Legislature" && !document.hidden && !document.querySelector?.(".night");
   if (!chamberAmbience && wanted) chamberAmbience = createChamberAmbience(() => new Audio("assets/audio/chamber-ambience.ogg"));

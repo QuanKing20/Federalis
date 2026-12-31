@@ -17,7 +17,7 @@ test("Campaign reactions track actual changes only and respect manual mode", {ti
     return start.call(this,time);
   };
  });
- await p.addScriptTag({path:path.resolve(__dirname,"../../desktop-preview/src/score.js")});
+ await p.addScriptTag({path:path.resolve(process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview"),"src/score.js")});
  await p.keyboard.press("Shift");
  const result=await p.evaluate(()=>{
   const collect=()=>{

@@ -1,9 +1,10 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
 const {chromium} = require("playwright");
-const {start} = require("../../desktop-preview/tools/runtime-profile/launch.cjs");
+const desktop=process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview");
+const {start}=require(path.join(desktop,"tools/runtime-profile/launch.cjs"));
 test("instrumental score is opt-in, audible and continuous across the menu and all 15 screens", {timeout:120000},async t=>{
-  const game=start(path.resolve(__dirname,"../../desktop-preview"),{testPort:30665,desktop:true});
+  const game=start(desktop,{testPort:30665,desktop:true});
   await game.listen();
   t.after(()=>game.server.close());
   const b=await chromium.launch();
@@ -15,6 +16,17 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
   await p.addInitScript(()=>{
     window.engines=[];
     window.notes=[];
+    window.titles=[];
+    window.samples=0;
+    const pitches=[31,36,42,49,47,53,57,64,55,62,69,76,69,76,83,48,55,62,69,76,36,43,48,55,60,67,72,79,84,41,48,55,62,69,76,93,53,58,62,65,70,74,60,64,69,76,81,43,50,53,57,60,74,55,65,72,79];
+    const play=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(this.buffer?.duration>225){
+        samples++;
+        notes.push([Math.round(pitches[args[1]/4]+12*Math.log2(this.playbackRate.value)),args[0]]);
+      }else if(this.buffer?.duration>150)titles.push(this);
+      return play.apply(this,args);
+    };
     const start=OscillatorNode.prototype.start;
     OscillatorNode.prototype.start=function(time) {
       notes.push([Math.round(69+12*Math.log2(this.frequency.value/440)),time]);
@@ -52,6 +64,12 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
     meter.getFloatTimeDomainData(data);
     return data.some(v=>Math.abs(v)>.003);
   });
+  assert.ok(await p.evaluate(()=>titles.length===1 && titles[0].loop && !notes.length));
+  const mute=p.getByRole("switch",{name:"Streamer mute",exact:true});
+  await mute.press("Space");await silent();
+  assert.equal(await toggle.getAttribute("aria-checked"),"true");
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.rpsSet).streamMute),1);
+  await mute.press("Space");await running();
   // A new selection starts with its own tonic, timing and audible output.
   const select=p.getByRole("combobox",{name:"Soundtrack",exact:true});
   assert.equal(await select.inputValue(),"auto");
@@ -59,7 +77,8 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
     await p.evaluate(()=>notes.length=0);
     await select.selectOption(piece);
     await running();
-    await p.waitForFunction(tonic=>notes.some(([note])=>note===tonic),tonic);
+    if(piece==="record")await p.waitForFunction(()=>titles.length===3 && titles.at(-1).loop);
+    else await p.waitForFunction(tonic=>notes.some(([note])=>note===tonic),tonic);
     // Sample on the audio clock after the old bus has faded. Sparse phrases
     // can include rests, so allow another note to arrive before failing.
     const switched=await p.evaluate(()=>engines[0].currentTime);
@@ -71,6 +90,7 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
     },switched);
     assert.equal(await p.evaluate(()=>JSON.parse(localStorage.rpsSet).soundtrack),piece);
   }
+  assert.ok(await p.evaluate(()=>samples>0),"recorded instruments performed the score");
   await select.selectOption("hours");
   await volume.press("Home");await silent();
   await volume.press("ArrowRight");await running();

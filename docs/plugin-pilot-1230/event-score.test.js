@@ -20,7 +20,7 @@ test("Automatic interprets political records once, after results, without changi
       return start.call(this,time);
     };
   });
-  await page.addScriptTag({path:path.resolve(__dirname,"../../desktop-preview/src/score.js")});
+  await page.addScriptTag({path:path.resolve(process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview"),"src/score.js")});
   await page.keyboard.press("Shift");
   const results=await page.evaluate(()=>{
     const capture=()=>{

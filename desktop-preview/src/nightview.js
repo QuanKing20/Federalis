@@ -502,47 +502,33 @@
       }).join("") + '</details>' : '') +
       '</div>';
   }
-  // Keep the player outside the DOM. Each batch replaces the broadcast header.
-  let theme = null, themeNight = null, themeFailed = false, watchTheme = null;
-  function themeLabel() {
-    return theme ? "Stop theme" : themeFailed ? "Retry theme" : "Play theme";
+  // An override belongs only to this broadcast. Automatic and the button
+  // share one adaptive player, including during redraws and skipped reports.
+  let themeNight=null, override=null;
+  const streaming=()=>typeof ST!=="undefined" && ST.streamMute;
+  root.nightThemePlaying=()=>!!themeNight && !streaming() &&
+    (override ?? (typeof ST!=="undefined" && ST.music===1 && ST.soundtrack==="auto"));
+  function themeLabel(){
+    return streaming()?"Streamer mute":root.nightThemePlaying()?"Stop theme":"Play theme";
   }
-  function stopTheme(failed = false) {
-    const track = theme;
-    theme = null;
-    themeFailed = failed;
-    watchTheme?.disconnect();
-    watchTheme = null;
-    if (track) {track.pause();root.syncScore?.();}
-    const label = root.document?.querySelector?.("#night-theme span");
-    if (label) label.textContent = themeLabel();
+  function updateThemeButton(){
+    const label=root.document?.querySelector?.("#night-theme span");
+    if(label)label.textContent=themeLabel();
   }
-  root.nightThemePlaying = () => !!theme;
-  root.toggleNightTheme = function () {
-    if (theme) return stopTheme();
-    try {
-      if (!themeNight || root.document.hidden) return;
-      const track = theme = new root.Audio("assets/audio/election-desk.wav");
-      root.syncScore?.();
-      track.volume = 0.45;
-      const finish = failed => { if (track === theme) stopTheme(failed); };
-      track.onended = () => finish(false);
-      track.onerror = () => finish(true);
-      root.document.querySelector("#night-theme span").textContent = themeLabel();
-      // A menu can replace the overlay without another call to nightH().
-      // A normal result batch replaces the header with a fresh button in the same turn.
-      if (root.MutationObserver) {
-        watchTheme = new root.MutationObserver(() => {
-          if (!root.document.getElementById("night-theme")) finish(false);
-        });
-        watchTheme.observe(root.document.body, { childList: true, subtree: true });
-      }
-      track.play().catch(() => finish(true));
-    } catch (error) { stopTheme(true); }
+  root.toggleNightTheme=function(){
+    if(!themeNight || streaming() || root.document.hidden)return;
+    override=root.nightThemePlaying()?false:(ST.music===1 && ST.soundtrack==="auto"?null:true);
+    updateThemeButton();
+    root.syncScore?.();
   };
-  root.addEventListener?.("pagehide", () => stopTheme());
-  root.document?.addEventListener?.("visibilitychange", () => {
-    if (root.document.hidden && theme) stopTheme();
+  root.finishNightMusic=function(){
+    if(!themeNight)return;
+    override=false;
+    updateThemeButton();
+    root.syncScore?.();
+  };
+  root.document?.addEventListener?.("visibilitychange",()=>{
+    if(root.document.hidden && override===true)root.finishNightMusic();
   });
 
   // Only read frames already displayed. The final result and the rest of the
@@ -587,7 +573,7 @@
     return '<div class="night nv-a" data-night-variant="A" role="dialog" aria-modal="true" aria-label="Election night" aria-describedby="broadcast-race">' +
       '<div class="nbox nva-desk' + (pres ? ' nva-pres' : '') + '">' +
       '<header class="nva-mast"><div class="nva-brand"><span class="nva-live ' + live + '"><i aria-hidden="true"></i>' + (env.fin ? "FINAL" : "LIVE") + '</span>' +
-      '<span class="nva-brandname">Republic Election Desk</span><button type="button" id="night-theme" onclick="toggleNightTheme()"><i aria-hidden="true">♫</i> <span>' + themeLabel() + '</span></button></div><span class="nva-edition">' + escH(String(en.yr == null ? "" : en.yr)) + (en.yr != null ? " · " : "") + 'Election night</span></header>' +
+      '<span class="nva-brandname">Republic Election Desk</span><button type="button" id="night-theme" ' + (streaming() ? "disabled " : "") + 'onclick="toggleNightTheme()"><i aria-hidden="true">♫</i> <span>' + themeLabel() + '</span></button></div><span class="nva-edition">' + escH(String(en.yr == null ? "" : en.yr)) + (en.yr != null ? " · " : "") + 'Election night</span></header>' +
       '<div class="nva-race"><div><span class="nva-kicker">' + escH(raceKicker) + '</span>' +
       '<h2 id="broadcast-race">' + escH(titleOf(en)) + '</h2>' + placeA(en) + '</div><div class="nva-batch"><span>' + (env.fin ? "Count complete" : "Counting in progress") + '</span><b>' + escH(batchText(env)) + '</b></div>' + acts + '</div>' +
       reportingA(env) + countStrip(env) + body + '<div class="nv-sr" role="status" aria-live="polite">' + escH(statusText(env)) + '</div></div></div>';
@@ -738,7 +724,7 @@
     const current = v === "A" && en && !en.seen && !en.none ? en : null;
     if (themeNight !== current) {
       themeNight = current;
-      stopTheme();
+      override=null;
     }
     const html = !v || !en || en.seen || en.none ? BASE() : v === "A" ? nightA(en) : nightB(en);
     // Each batch redraws the page. A night already on screen must not play its opening fade again, nor a result that is already up its entrance (night.css).

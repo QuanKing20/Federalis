@@ -29,6 +29,8 @@ if (fs.existsSync(assets)) {
   });
 }
 fs.writeFileSync(path.join(out, "HOW_TO_PLAY.txt"), "Republic: Political Sandbox\n\nDouble-click index.html to play. It works offline in any modern browser. Your career saves in the browser on this computer.\n");
+const credits = path.join(root, "CREDITS.txt");
+if (fs.existsSync(credits) && fs.lstatSync(credits).isFile()) fs.copyFileSync(credits, path.join(out,"CREDITS.txt"));
 const html = fs.readFileSync(path.join(out, "index.html"), "utf8"), missing = [...html.matchAll(/(?:src|href)="((?:src|assets)\/[^"]+)"/g)].map(m => m[1]).filter(f => !fs.existsSync(path.join(out, f)));
 if (missing.length) { console.error("missing files:", missing); process.exit(1); }
 // Single-disk ZIP32, UTF-8 names, fixed DOS timestamp (1980-01-01).
@@ -38,6 +40,7 @@ const files = fs.readdirSync(out, { recursive: true, withFileTypes: true })
   .map(entry => path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
   .sort();
 if (files.length >= 0xffff) throw Error("Too many files for ZIP32");
+const releaseFiles = process.argv.includes("--release") || process.env.GITHUB_REF_TYPE==="tag" ? new Map() : null;
 const local = [], central = [];
 let offset = 0;
 for (const file of files) {
@@ -52,6 +55,7 @@ for (const file of files) {
     if (!canonical.equals(data)) fs.writeFileSync(target, canonical);
     data = canonical;
   }
+  releaseFiles?.set(file.slice("Republic/".length),data);
   const compressed = zlib.deflateRawSync(data);
   const header = Buffer.alloc(30);
   header.writeUInt32LE(0x04034b50);
@@ -81,6 +85,7 @@ end.writeUInt16LE(files.length, 8);
 end.writeUInt16LE(files.length, 10);
 end.writeUInt32LE(directory.length, 12);
 end.writeUInt32LE(offset, 16);
+if (releaseFiles) require("./asset-clearance.cjs").enforce(releaseFiles,"game");
 const target = path.join(dist, "Republic.zip");
 try {
   fs.writeFileSync(target, Buffer.concat([...local, directory, end]), { flag: "wx" });
