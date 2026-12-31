@@ -340,6 +340,7 @@
   .pr-wiz :is(.lede,.pz-in .s) {background:#0e1a28e8!important;color:#ffefce!important;box-shadow:0 0 12px 4px #0e1a28d4}
   .pr-wiz .pz-in .s {border:1px solid #d0af72!important}
   .pr-wiz .pz-in .s:hover {background:#344862!important}
+  @media (min-height:650px) {
   /* A story reads left to right, with paired replies and a shared cost line. */
   .bst-story .opts:has(>.chx:nth-child(4)):not(:has(>.chx:nth-child(6))),.bst-story .opts:has(>.chx:nth-child(3):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .bst-story .opts>.chx:nth-child(odd):last-child {grid-column:1/-1!important}
@@ -350,13 +351,16 @@
   .bst-story .chx-f :is(li,summary) {font-size:15px!important;line-height:1.2!important}
   .bst-story .bst-lead {max-width:72ch!important;text-wrap:pretty}
   .bst-story .chx-aim,.dk-staged .chx-aim {padding:5px 7px!important;background:#b38d471a!important;border-radius:4px}
+  }
   .chx-aim .chx-mt {height:8px!important;background:#af9c78!important}
  }
  @media(min-width:1100px) and (max-height:790px) {
+  @media (min-height:650px) {
   .bst-story .bst-t h3 {font-size:24px!important;line-height:1.1!important;margin-block:2px!important}
   .bst-story .bst-t .bst-lead {font-size:16px!important;line-height:1.25!important;margin-block:2px!important}
   .bst-story .bst-t {gap:3px!important}
   .bst-story .chx-f ul {margin-block:1px!important}
+  }
   .cp-justice .cpj-weak {min-height:0!important;padding-block:2px!important;margin-block:2px!important}
   .cp-justice .cpj-s {padding:7px 10px!important;gap:2px!important}
   .cp-justice .cpj-s>* {line-height:1.16!important;margin-block:2px!important}
@@ -423,10 +427,12 @@
  }
 
  @media(min-width:1100px) {
+  @media (min-height:650px) {
   .bst-story .opts>.chx:has(>button:enabled)::after {position:absolute!important;inset:8px 8px auto auto!important;margin:0!important;padding:3px 7px!important;font-size:14px!important;line-height:1.2!important}
   .bst-story .opts>.chx>button:enabled {min-height:46px!important}
   .bst-story .opts>.chx>button:disabled {padding-right:12px!important}
   .bst-story .opts:has(>.chx:nth-child(6)) {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  }
   main[data-screen=Legislature]:has(.meeting-room) {background-image:none!important}
   .lgx-plan:has(circle:nth-of-type(300)) {margin-block:12px!important;padding-inline:0!important}
   .lgx-plan svg circle {transition:stroke .12s}
