@@ -131,7 +131,9 @@ test("Automatic interprets political records once, after results, without changi
   assert.deepEqual(results.won.slice(0,9),[38,57,62,69,74,78,81,74,62]);
   assert.deepEqual(results.lost.slice(0,8),[38,57,74,72,69,65,62,62]);
   assert.deepEqual(results.returns.slice(0,8),[38,57,69,64,69,71,69,62]);
-  for(const key of ["routine","manual","returnToAuto","muted","reload"])
+  // Only the Office downbeat, without an event replay.
+  assert.deepEqual(results.reload,[38,57,62,66,57]);
+  for(const key of ["routine","manual","returnToAuto","muted"])
     assert.deepEqual(results[key],[],key);
   // Resume can schedule one ordinary beat, but must not replay a muted law.
   assert.notDeepEqual(results.unmute.slice(0,results.law.length),results.law);

@@ -2,13 +2,25 @@
 // Optional, offline chamber ambience. No game-state changes or network services.
 function createChamberAmbience(makeMedia) {
   let media = null, active = false;
+  let frame=0;
+  function fade(target) {
+    const start=performance.now(), from=media.volume;
+    function step(now) {
+      const progress=Math.max(0,Math.min(1,(now-start)/220));
+      media.volume=from+(target-from)*progress;
+      frame=progress<1?requestAnimationFrame(step):0;
+      if(!frame && !active)media.pause();
+    }
+    frame=requestAnimationFrame(step);
+  }
   return {
-    sync(wanted) {
+    sync(wanted, smooth=false) {
       wanted = !!wanted;
-      if (wanted === active) return;
+      if(wanted===active && !(frame && !active && !smooth))return;
+      if(frame){cancelAnimationFrame(frame);frame=0;}
       active = wanted;
       if (!wanted) {
-        try { if (media) media.pause(); } catch (_) {}
+        try { if(media){if(smooth)fade(0);else media.pause();} } catch (_) {}
         return;
       }
       try {
@@ -16,14 +28,15 @@ function createChamberAmbience(makeMedia) {
           media = makeMedia();
           media.loop = true;
           media.preload = "none";
-          media.volume = 0.6;
+          media.volume = 0;
         }
         // Playback may be denied by the browser until an explicit gesture.
         // Stay silent; a later chamber visit can retry without a render-loop storm.
+        if(smooth)fade(.6);else media.volume=.6;
         const played = media.play();
         if (played && typeof played.then === "function") {
           Promise.resolve(played).then(() => {
-            if (!active) { try { media.pause(); } catch (_) {} }
+            if (!active && !frame) { try { media.pause(); } catch (_) {} }
           }).catch(() => {});
         }
       } catch (_) {}
@@ -36,6 +49,7 @@ function toggleAmbience(button) {
   button.setAttribute("aria-checked", String(!!ST.amb));
   button.classList.toggle("on", !!ST.amb);
   syncChamberAmbience();
+  window.syncScore?.();
 }
 let chamberAmbience = null;
 function syncChamberAmbience() {
@@ -44,7 +58,9 @@ function syncChamberAmbience() {
     typeof G !== "undefined" && !!G && typeof MN !== "undefined" && !MN.on &&
     typeof tab !== "undefined" && tab === "Legislature" && !document.hidden && !document.querySelector?.(".night");
   if (!chamberAmbience && wanted) chamberAmbience = createChamberAmbience(() => new Audio("assets/audio/chamber-ambience.ogg"));
-  if (chamberAmbience) chamberAmbience.sync(wanted);
+  const smooth=typeof requestAnimationFrame==="function" && !document.hidden &&
+    typeof ST!=="undefined" && !ST.streamMute && ST.music===1 && ST.musicVolume>0;
+  if (chamberAmbience) chamberAmbience.sync(wanted,smooth);
 }
 if (typeof module !== "undefined" && module.exports) module.exports = { createChamberAmbience };
 

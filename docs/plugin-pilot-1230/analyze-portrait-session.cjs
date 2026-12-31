@@ -121,11 +121,14 @@ assert.equal(report.last.recording,"on");
 if(process.argv.includes("--check-transport")){
   assert(result.timing,"requires dual-clock evidence");
   assert.deepEqual(result.timing.gaps,[],"audio clock lagged by over 250 ms during playback");
-  const final=buffers.find(([,phase])=>phase==="final");
-  const end=final[0]+final[2];
+  // Older receipts deliberately suspended on the result screen.
+  const warm=report.warmTransitions;
   const suspends=result.timing.transitions.filter(([kind,,clock])=>kind==="suspend" && clock>0);
-  assert.equal(suspends.length,1,"unexpected pause or recovery during playback");
-  assert(Math.abs(suspends[0][2]-end)<.15,"pause did not follow the finale");
+  assert.equal(suspends.length,warm?0:1,"unexpected pause or recovery during playback");
+  if(!warm){
+    const final=buffers.find(([,phase])=>phase==="final");
+    assert(Math.abs(suspends[0][2]-final[0]-final[2])<.15,"pause did not follow the finale");
+  }
   assert.equal(result.repeatedRuns,0,"review repeated sampled passages");
   assert(deskStats.every(d=>d.entries===d.openings),"same sampled opening on a return visit");
 }

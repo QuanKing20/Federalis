@@ -125,8 +125,15 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
     await p.waitForFunction(()=>notes.length>0);
     assert.equal(await p.evaluate(()=>notes[0][0]),tonic);
   }
-  await p.evaluate(()=>{ST.amb=1;tab="Legislature";render()});await silent();
+  await p.evaluate(()=>{ST.amb=1;tab="Legislature";render()});
+  await p.waitForFunction(()=>masterGain.gain.value===0 && engines[0].state==="running");
+  await p.waitForFunction(()=>{
+    const samples=new Float32Array(meter.fftSize);
+    meter.getFloatTimeDomainData(samples);
+    return samples.every(v=>Math.abs(v)<.00001);
+  });
   await p.evaluate(()=>{tab="Office";render()});await running();
+  await p.waitForFunction(()=>masterGain.gain.value>.001);
   await p.evaluate(()=>{
     Object.defineProperty(document,"hidden",{value:true,configurable:true});
     document.dispatchEvent(new Event("visibilitychange"));

@@ -557,6 +557,7 @@
   // pass through a tab. No bookmarks enter saves or cross career loads.
   const phrases=new Map();
   let career, entryStep=0, variation=0;
+  let parked=false, finaleEnded=false;
   function arrange() {
     const game=scene==="Menu"?null:G;
     const changed=career!==game;
@@ -582,12 +583,12 @@
     }
     bus=engine.createGain();
     bus.gain.setValueAtTime(0,now);
-    bus.gain.linearRampToValueAtTime(1,now+.36);
+    bus.gain.linearRampToValueAtTime(1,now+(parked ? .12 : .36));
     bus.connect(master);
     bus.connect(room);
     wirePhase="";
     current=piece;
-    at=now+.045;
+    at=now+(parked ? .015 : .045);
     const bookmark=Object.hasOwn(pieces,ST.soundtrack)?null:phrases.get(piece);
     entryStep=step=bookmark?.step??0;
     variation=bookmark?.variation??0;
@@ -833,6 +834,9 @@
     g.linearRampToValueAtTime(0,t+seconds);
     track.source.stop(t+seconds);
   }
+  // If a first decode takes longer than the outgoing fade, bridge it
+  // with the local arrangement. A new request supersedes this one.
+  let bridgeAt=Infinity;
   function orchestra(key){
     if(key===requested)return;
     if(fallback && key && current===countPiece){
@@ -842,7 +846,9 @@
       bus=engine.createGain();
       bus.connect(master);bus.connect(room);
     }
+    finaleEnded=false;
     requested=key;
+    bridgeAt=key && active && !playing ? engine.currentTime+.18 : Infinity;
     fallback=false;
     if(!key){
       retire(playing,active ? .28 : 0);
@@ -855,7 +861,14 @@
       const source=engine.createBufferSource(), gain=engine.createGain();
       source.buffer=cut(buffer,key);
       source.loop=key!=="final";
-      const t=engine.currentTime, fade=playing ? .24 : .045;
+      const t=engine.currentTime, fade=playing || fallback ? .24 : .045;
+      if(fallback){
+        bus.gain.cancelScheduledValues(t);
+        bus.gain.setTargetAtTime(0,t,.055);
+        bus=engine.createGain();
+        bus.connect(master);bus.connect(room);
+        fallback=false;
+      }
       gain.gain.setValueAtTime(0,t);
       gain.gain.linearRampToValueAtTime(key==="final" ? .65 : .95,t+fade);
       source.connect(gain).connect(master);
@@ -868,6 +881,8 @@
         gain.disconnect();
         if(playing===track && key==="final"){
           playing=null;
+          if(ST.music===1)prepareEnsemble();
+          finaleEnded=true;
           root.finishNightMusic?.();
         }
       };
@@ -878,6 +893,7 @@
       if(requested!==key)return;
       retire(playing,.12);
       playing=null;
+      if(fallback)return;
       fallback=true;
       at=engine.currentTime+.03;
       step=0;
@@ -914,6 +930,12 @@
   function schedule() {
     if(!active)return;
     const now=engine.currentTime;
+    if(requested && !playing && !fallback && now>=bridgeAt){
+      fallback=true;
+      at=now+.02;
+      step=0;
+      wirePhase="";
+    }
     if(requested && !fallback){
       if(!playing || playing.key!==requested || now<playing.handoff-.2)return;
       at=playing.handoff;
@@ -1016,19 +1038,30 @@
       if (index >= 4 && (beat === 0 || brisk)) voice("felt",pitch-12,at+.018,1.6,.036,.24);
     }
   }
-  function pause() {
+  // Leave the output clock running only during intentional in-game silences.
+  // No music is scheduled until the next scene. Mute and page hide still
+  // silence and suspend immediately, even if the player is already resting.
+  function pause(keepWarm=false) {
+    if(keepWarm && parked)return;
     if (!doc.hidden && !away && engine && requested){
-      retire(playing,0);
+      retire(playing,keepWarm ? .18 : 0);
       playing=null;
       orchestra("");
     }
-    if (!active) return;
+    if (!active && !parked) return;
     active = false;
+    parked=keepWarm;
     stopAnswer();
     clockWatch=null;
     clearInterval(pulse);
     master.gain.cancelScheduledValues(engine.currentTime);
-    master.gain.value = 0;
+    if(parked){
+      const now=engine.currentTime;
+      master.gain.setValueAtTime(master.gain.value,now);
+      master.gain.linearRampToValueAtTime(0,now+.18);
+      return;
+    }
+    master.gain.setValueAtTime(0,engine.currentTime);
     engine.suspend().catch(() => {});
   }
   function unavailable() {
@@ -1037,8 +1070,18 @@
     const status = doc.getElementById("score-status");
     if (status) status.textContent = "Music unavailable in this browser.";
   }
-  root.syncScore = function syncScore() {
-    const overlay=doc.querySelector(".night");
+  // A tab change and a dismissed broadcast are known before render replaces
+  // the old DOM. Other updates still use the normal post-render sync only.
+  const leavingNight=Symbol();
+  root.prepareScoreTransition=function(){
+    if(!engine || (!active && !parked) || typeof G==="undefined" || !G ||
+       typeof MN==="undefined" || MN.on || typeof tab==="undefined")return;
+    if(doc.querySelector(".night")){
+      if(G.en?.seen)root.syncScore(leavingNight);
+    }else if(scene!==tab && (!G.en || G.en.seen || G.en.none))root.syncScore();
+  };
+  root.syncScore = function syncScore(transition) {
+    const overlay=transition===leavingNight?null:doc.querySelector(".night");
     const night=overlay && root.nightThemePlaying?.();
     if (typeof ST === "undefined" || !ST || ST.streamMute || (!night && ST.music !== 1)) {
       ledger=null;
@@ -1057,22 +1100,31 @@
     const cue=observeEvents(enabled && auto);
     mix=night && !menu ?
       overlay.querySelector?.(".rd-count")?.dataset.mix || "" : "";
-    if (!enabled || (overlay && !mix) ||
-        (!overlay && scene === "Legislature" && ST.amb === 1)) return pause();
+    if(!enabled)return pause();
+    if(overlay && !mix)return pause(finaleEnded || parked);
+    if(!overlay && scene==="Legislature" && ST.amb===1)return pause(true);
     try {
       if (!engine) build();
       if (!auto || menu) stopAnswer();
+      const previous=bus;
       arrange();
       if(current!==menuPiece && current!==countPiece)prepareEnsemble();
       orchestra(current===menuPiece?"title":current===countPiece?mix:"");
       if (cue && !mix) answer(cue);
       if (!active) {
         active = true;
-        engine.resume().catch(unavailable);
+        if(!parked || engine.state!=="running")engine.resume().catch(unavailable);
+        if(parked){
+          const now=engine.currentTime;
+          const level=master.gain.value;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(level,now);
+          parked=false;
+        }
         schedule();
         clockWatch={last:engine.currentTime,still:0,delay:3,pending:false};
         pulse = setInterval(watchTransport, 100);
-      }
+      }else if(bus!==previous)schedule();
       master.gain.setTargetAtTime((volume/100) ** 1.25,engine.currentTime,.06);
     } catch (_) { unavailable(); }
   };

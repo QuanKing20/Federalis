@@ -5,7 +5,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),path=require("node:
 const root=path.resolve(process.argv[2]),dir=path.resolve(process.argv[3]);
 fs.mkdirSync(dir);
 const game=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{testPort:31941,desktop:true});
-const report={receipt:game.receipt,seed:5,actions:[],errors:[],warnings:[],requests:[],portraits:0};
+const report={receipt:game.receipt,warmTransitions:true,seed:5,actions:[],errors:[],warnings:[],requests:[],portraits:0};
 const store=()=>fs.writeFileSync(path.join(dir,"session.json"),JSON.stringify(report,null,2));
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 (async()=>{
