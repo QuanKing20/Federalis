@@ -17,12 +17,14 @@ const states=fs.readFileSync(path.join(ROOT,"src/data.js"),"utf8").match(/const 
 const competitive=process.argv.includes("--competitive"),citizen=process.argv.includes("--citizen"),extended=process.argv.includes("--extended"),gov=process.argv.includes("--governor"), alternate=process.argv.includes("--house"),verify=process.argv.includes("--verify");
 // --jubilee runs a new 50-year cohort, all starting at age 26 in competitive seats.
 // Paired cohort, the same seats, seeds and horizon as Hall, reversing only the entry path.
-const mosaic=process.argv.includes("--mosaic");
+// Two matched 60-year cohorts. Use separate GRASS_OUT directories.
+const folio=process.argv.includes("--folio");
+const mosaic=folio||process.argv.includes("--mosaic");
 const hall=mosaic||process.argv.includes("--hall");
 const jubilee=hall||process.argv.includes("--jubilee");
 const holdout=process.argv.includes("--holdout")||jubilee;
 const union=process.argv.includes("--union")||holdout;
-const horizons=isMainThread?(hall?220:jubilee?200:union?180:extended?180:120):workerData.horizons;
+const horizons=isMainThread?(folio?240:hall?220:jubilee?200:union?180:extended?180:120):workerData.horizons;
 // The worker has its own JS globals. Use the native JS context instead of a cross-context
 // proxy for the simulation's heavy numerical loops. Only the shipped scripts are executed.
 function load(){
@@ -70,7 +72,7 @@ else{
  const selected=process.argv.slice(2).filter(x=>!x.startsWith("--"));
  const rerun=process.argv.includes("--direct")||holdout;
  const prefix=mosaic?"mosaic-":hall?"hall-":jubilee?"jubilee-":holdout?"holdout-":rerun?"direct-":union?"union-":competitive?"competitive-":citizen?"citizen-":extended?"extended-":gov?"governor-":alternate?"house-":"career-";
- const queue=states.map(([st,,lean],i)=>({st,...(rerun?{route:"direct"}:union&&["ND","NE","NJ","OK"].includes(st)?{route:"ascender-house"}:gov?{route:"ascender-gov"}:alternate?{route:"ascender-house"}:{}),pt:Number(lean)>=0?"D":"R",sd:hall?79001+i:jubilee?64001+i:holdout?38501+i:rerun?26501+i:union?24501+i:competitive?16001+i:st==="NY"?7:15001+i,age:hall?24:jubilee?26:30,se:holdout||competitive?"comp":"safe",start:mosaic?(i%2&&st!=="NY"?"citizen":"organizer"):!citizen&&i%2&&st!=="NY"?"organizer":"citizen",bg:"teacher",nm:"Jordan Ellis",ix:Number(lean)>=0?-32:32})).filter(c=>!selected.length||selected.includes(c.st));
+ const queue=states.map(([st,,lean],i)=>({st,...(rerun?{route:"direct"}:union&&["ND","NE","NJ","OK"].includes(st)?{route:"ascender-house"}:gov?{route:"ascender-gov"}:alternate?{route:"ascender-house"}:{}),pt:Number(lean)>=0?"D":"R",sd:hall?79001+i:jubilee?64001+i:holdout?38501+i:rerun?26501+i:union?24501+i:competitive?16001+i:st==="NY"?7:15001+i,age:hall?24:jubilee?26:30,se:holdout||competitive?"comp":"safe",start:folio?(process.argv.includes("--organizer")?"organizer":"citizen"):mosaic?(i%2&&st!=="NY"?"citizen":"organizer"):!citizen&&i%2&&st!=="NY"?"organizer":"citizen",bg:"teacher",nm:"Jordan Ellis",ix:Number(lean)>=0?-32:32})).filter(c=>!selected.length||selected.includes(c.st));
  const goal=queue.length;
  assert.equal(new Set(states.map(s=>s[0])).size,50);assert.ok(goal>0);assert.ok(Number.isInteger(horizons)&&horizons>0);
  async function worker(){
@@ -144,7 +146,7 @@ function summarize(){
      presidentialWins:total("presidentialWins"),presidentQuarters:total("presidentQuarters"),
      withoutPresidency:[...new Set(set.map(x=>x.state))].filter(s=>!set.some(x=>x.state===s&&x.presidentQuarters))};
  }
- const report=holdout?{engineBase:mosaic?"9be653d1c":hall?"937d2ab7f":jubilee?"bee232fa5 + b15c5ae53":"b8742573b",player:"Age "+(hall?24:jubilee?26:30)+". Citizen or organizer, state-favored party in a competitive district. Direct presidential route. No retries, grants, browser saves or UI.",first:stats(rows)}:{engineBase:"faea93fcc",player:"Natural ascender via public game actions in an isolated desktop runtime. Age 30 teacher in a safe district (except the explicitly marked competitive follow-up), party favored by state lean. No granted offices or campaign funds. Headless, no browser rendering or persisted saves.",
+ const report=holdout?{engineBase:folio?"66e60b235":mosaic?"9be653d1c":hall?"937d2ab7f":jubilee?"bee232fa5 + b15c5ae53":"b8742573b",player:"Age "+(hall?24:jubilee?26:30)+". Citizen or organizer, state-favored party in a competitive district. Direct presidential route. No retries, grants, browser saves or UI.",first:stats(rows)}:{engineBase:"faea93fcc",player:"Natural ascender via public game actions in an isolated desktop runtime. Age 30 teacher in a safe district (except the explicitly marked competitive follow-up), party favored by state lean. No granted offices or campaign funds. Headless, no browser rendering or persisted saves.",
    first:stats(rows.slice(0,50)),withRetries:stats(rows),alternate:rows.slice(50)};
  fs.writeFileSync(path.join(OUT,mosaic?"mosaic-summary.json":hall?"hall-summary.json":jubilee?"jubilee-summary.json":holdout?"holdout-summary.json":"grassroots-summary.json"),JSON.stringify(report,null,2));
  fs.writeFileSync(path.join(OUT,mosaic?"mosaic.csv":hall?"hall.csv":jubilee?"jubilee.csv":holdout?"holdout.csv":"grassroots.csv"),[Object.keys(rows[0]).join(","),...rows.map(x=>Object.values(x).join(","))].join("\n")+"\n");

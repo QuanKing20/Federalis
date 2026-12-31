@@ -5,6 +5,8 @@ const OUT=process.env.OUT||"shots",ONLY=(process.env.ONLY||"").split(",").filter
 const only=id=>!ONLY.length||ONLY.some(o=>o.endsWith("*")?id.startsWith(o.slice(0,-1)):id===o);
 const log=fs.createWriteStream(OUT+"/log-"+process.pid+".txt",{flags:"a"});const say=(...a)=>{console.log(...a);log.write(a.join(" ")+"\n")};
 async function snap(s,id){const p=s.p;if(!only(id))return;
+ // Keep incidental hover previews out of static reviews. Intentional hover cases live in rare.js.
+ await p.mouse.move(2,2);
  const save=async(w,h,suf)=>{await p.setViewportSize({width:w,height:h});await L.settle(p,350);
   // Keep the reviewed controls in frame after a width change.
   const anchor={"draft-filing-sheet":".dfconf","draft-loaded":".draft-analysis","draft-analysis":".draft-analysis","draft-rejected-text":".draft-analysis","press-search-empty":"input[type=search]"}[id];
@@ -18,7 +20,7 @@ async function snap(s,id){const p=s.p;if(!only(id))return;
   }
  if(id==="start-settings-layouts")await p.evaluate(()=>document.querySelector(".set-keys")?.scrollIntoView({block:"start",behavior:"instant"}));
  await p.waitForFunction(()=>![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e=>e.offsetParent),null,{timeout:15000}).catch(()=>say(id,"forecast still pending"));
- await p.screenshot({path:`${OUT}/${id}-${suf}.png`,timeout:60000})};
+ await p.screenshot({animations:"disabled",path:`${OUT}/${id}-${suf}.png`,timeout:60000})};
  try{await save(1440,900,"1440");
  const m=await p.evaluate(()=>{const vis=e=>e.offsetParent!==null||getComputedStyle(e).position==="fixed";const sc=[...document.querySelectorAll("*")].filter(e=>e.scrollHeight>e.clientHeight+24&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.clientHeight>200&&vis(e)).map(e=>[e.className||e.tagName,e.scrollHeight,e.clientHeight]);
   const de=document.documentElement;let small=0,n=0;const root=document.querySelector("[role=dialog]")||document.querySelector("main.view")||document.body;for(const e of root.querySelectorAll("*")){if([...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim())&&vis(e)){n++;if(parseFloat(getComputedStyle(e).fontSize)<12)small++}}

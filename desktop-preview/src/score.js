@@ -238,7 +238,9 @@
     // The court amends cases in place. Snapshot closed IDs so a redraw, load
     // or pruning an older case cannot play a second verdict.
     const decided=G.ct?.cs?.filter(c=>c.st==="closed" && c.sp===0 && c.src==="law");
-    ledger={decided:decided?.map(c=>c.id), quarter:G.n?.q, race, practiced:race?.cs?.[0]?.prep||0, debated:!!race?.debated, filed:!!race?.fl, phase:race?.ph, out:race?.out,
+    // A budget is mutated in place. Snapshot its stage as well as its identity.
+    const budget=G.ex?.bud;
+    ledger={budget, budgetStage:budget?.st, decided:decided?.map(c=>c.id), quarter:G.n?.q, race, practiced:race?.cs?.[0]?.prep||0, debated:!!race?.debated, filed:!!race?.fl, phase:race?.ph, out:race?.out,
       missed:G.me?.nr?.missed ? G.me.nr.q : null, sig, run:G.run, game:G, off:G.off, emergency, expiry, end:emergency?.q1,
       ended:!!emergency?.done, reviews:emergency?.rvn, order:G.ex?.oid,
       articles:imp?.q, stage:imp?.st, defended:!!imp?.d,
@@ -324,6 +326,12 @@
         if (!prev.sig) return "canvassStart";
       }
     }
+    if (budget && budget===prev.budget && prev.budgetStage!==budget.st &&
+        prev.off===G.off && ((G.off===1&&budget.l==="S")||(G.off===2&&budget.l==="F"))) {
+      if(budget.st==="talks") return "bargain";
+      if(budget.st==="done" && budget.out==="passed") return "funded";
+      if(budget.st==="done" && budget.out==="stalled") return "stalled";
+    }
     if (decided?.length && (!choice || choice==="court" || choice==="division")) {
       const ruling=decided.findLast(c=>!prev.decided?.includes(c.id) &&
         (c.res==="upheld" || c.res==="partial" || c.res==="struck"));
@@ -353,6 +361,9 @@
     lost:["felt",.42,[12,10,7,3,0]],
     returns:["reed",.29,[7,2,7,9,7]],
     division:["mallet",.22,[0,7,0,7,12]],
+    bargain:["mallet",.24,[0,7,2,9,5,7],[0,1,2,3,5,6],-6],
+    funded:["horn",.29,[0,7,2,9,12,16],[0,1,2,3,4,6],-6],
+    stalled:["felt",.39,[0,7,2,0,-5],[0,1,2,4,6],-5],
     upheld:["harp",.27,[0,7,12,14,16,19],[0,1,2,3,4,6],-5],
     partial:["glass",.32,[7,12,9,5,7],[0,1,2.5,4,6],-5],
     struck:["felt",.35,[7,6,2,0,-5],[0,1,2,4,6],-7],
@@ -378,6 +389,7 @@
   // Follow pitches from the live arrangement so every scene keeps its harmony.
   let response=null;
   const colors={
+    bargain:["pluck",0,.054], funded:["harp",12,.066], stalled:["reed",-12,.046],
     upheld:["harp",12,.065], partial:["glass",12,.049], struck:["felt",0,.071],
     canvassStart:["felt",12,.048], halfway:["pluck",12,.053],
     sustained:["mallet",0,.06], override:["horn",0,.058],

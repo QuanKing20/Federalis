@@ -218,7 +218,7 @@
     const compare=ballotSeries&&rows.some(x=>Number.isFinite(x.opp)&&x.f?.length!==1&&(!pw106On()||pw106Chartable(x,"opp")));
     const delta=valid.at(-1)[metric]-valid[0][metric];
     const change=delta===0?"Unchanged":(delta>0?"+":"−")+Math.abs(delta)+(Math.abs(delta)===1?" point":" points");
-    return `<section class="mp-chart"><div class="mp-row"><h3>${title}</h3><b>${change}</b></div>
+    return `<section class="mp-chart"><div class="mp-row"><h3>${title}</h3><b><span class="mp-range">${fmt(valid[0][metric])} &rarr; ${fmt(valid.at(-1)[metric])}</span>${change}</b></div>
       <svg role="img" aria-label="${title}, ${quarter(valid[0])} to ${quarter(valid.at(-1))}, ${fmt(valid[0][metric])} to ${fmt(valid.at(-1)[metric])}" viewBox="0 0 500 176">
       ${[0,25,50,75,100].map(v=>`<path d="M42 ${py(v)}H482" stroke="var(--rule)"/><text x="33" y="${py(v)+4}" text-anchor="end">${v}</text>`).join("")}
       ${compare?draw("opp",true):""}${draw(metric,false)}
