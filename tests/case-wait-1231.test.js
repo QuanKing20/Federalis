@@ -41,7 +41,9 @@ nodeTest("the first card out of office says each sentence once", { skip: chromiu
     assert.ok(id, "an out-of-office card"); await p.waitForTimeout(700);
     const t = await p.evaluate(() => { for (const d of document.querySelectorAll(".bst-story details")) d.open = true; return [...document.querySelectorAll(".bst-story p")].filter(e => e.offsetParent).map(e => e.textContent.replace(/\s+/g, " ").trim()).join(" "); });
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
-    const lost = (/You have lost \d+ races?\./.exec(t) || ["no count of lost races"])[0]; // one or two, as the career went
+    const count = await p.evaluate(() => G.me.lost);
+    assert.ok(count > 0);
+    const lost = `You have lost ${count} race${count === 1 ? "" : "s"}.`;
     for (const w of ["You hold no office.", lost, "a comeback is never guaranteed"]) assert.equal(t.split(w).length - 1, 1, w + " :: " + t);
   } finally { await b.close(); game.server.close(); }
 });

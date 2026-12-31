@@ -5,7 +5,7 @@ Read 2026-12-30 and 2026-12-31. The game's list is `SEATV` in `desktop-preview/s
 **Special election (25 states):** AL AR CA CT DE FL GA IA KY LA ME MA MI MN MS MO NH NY OK PA RI SC TX VA WI.
 Source for the full list: Ballotpedia's count, quoted at https://capitolfax.com/2020/02/18/just-four-states-let-party-officials-fill-legislative-vacancies (opened 2026-12-31). The constitutions of AL AR CA DE FL IA KY LA ME MI MN MO MS NH OK PA RI TX WI say so themselves (https://50constitutions.org/<st>/constitution). For CT GA MA NY SC VA only the list was read.
 
-**Appointment:**
+**States using appointment in at least some cases**
 
 | State | Rule | Read |
 |---|---|---|
@@ -15,7 +15,7 @@ Source for the full list: Ballotpedia's count, quoted at https://capitolfax.com/
 | HI | governor, from the party's list of three | HRS 17-3, 17-4: search extract only, the page refused |
 | ID | governor, from the district committee's list of three | Idaho Code 59-904A |
 | IL | appointment, same party, by the party's district committee | constitution, art. IV sec. 2(d); who decides: the list above |
-| IN | caucus of the party's precinct committeemen | IC 3-13-5 |
+| IN | party caucus for a party member, special election for an independent | IC 3-13-5-0.1, see below |
 | KS | party's district convention elects, governor appoints | K.S.A. 25-3902 |
 | MD | governor, from the party's central committee, same party | constitution, art. III sec. 13 |
 | MT | county commissioners, from the party committee's list | MCA 5-2-402 |
