@@ -45,3 +45,6 @@ Source for the full list: Ballotpedia's count, quoted at https://capitolfax.com/
 - A vacancy that would only be filled as the whole chamber is voted on is not offered: the regular election fills it.
 - While a campaign of the player's is running, no such vacancy is offered: the game follows one race at a time.
 - The chance of being chosen rests on work for the party and on colleagues' support. That is a judgement; no source gives rates.
+
+### Indiana and Tennessee correction, checked 2026-12-31 UTC
+[National Conference of State Legislatures, Filling Legislative Vacancies](https://www.ncsl.org/elections-and-campaigns/filling-legislative-vacancies) lists 25 special-election states, 23 appointment states and two with mixed rules. Indiana uses a party appointment for a party seat and a special election for an independent seat. See also [Indiana Code 3-13-5-0.1](https://codes.findlaw.com/in/title-3-elections/in-code-sect-3-13-5-0-1/). The game uses the member's current independent status as a proxy for status at election. It has no separate minor-party committee procedure. The existing two-quarter election cutoff approximates election timing and does not model the 74-day cutoff exactly. Tennessee's split at twelve months is unchanged. Tested in tests/vacant-seat-1231.test.js.

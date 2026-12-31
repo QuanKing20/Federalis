@@ -112,11 +112,11 @@ test("the thirteen come off the reserve, so ordinary colleagues in a new career 
       return run;
     }
     const run = start(true), old = start(false);
-    assert.equal(run("castReserve()"), 202);
+    assert.equal(run("castReserve()"), 202); assert.equal(run("castKeep()"), 8);
     const roster = "members('SH').map(m=>[m.id,m.nm,m.p])";
     assert.deepEqual(J(run, roster), J(old, roster), "compare the same chamber");
     assert.equal(run(n), old(n), "the same number as with every painting in use, clock " + time);
-    run("delete G.cast.out"); assert.equal(run("castReserve()"), 215, "a career from before keeps its limit");
+    run("delete G.cast.out"); assert.equal(run("castReserve()"), 215); assert.equal(run("castKeep()"), 6, "a career from before keeps its limit");
   }
 });
 

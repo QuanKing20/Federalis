@@ -53,3 +53,14 @@ test("once they have chosen, the page says so and promises nothing more", () => 
   const run = out("OH"); open(run); run("VS.d.run=1"); assert.match(run("sxWhy(VS)"), /^You were chosen to take .+ You take the oath next quarter\.$/); run("VS.d.run=-1"); assert.match(run("sxWhy(VS)"), /^Somebody else was chosen/);
   assert.equal(run("chxSaid({src:'s',id:VS.id})"), true); run("VS.d.run=0"); assert.equal(run("chxSaid({src:'s',id:VS.id})"), false);
 });
+
+test("Indiana separates an independent vacancy from the party appointment pool", () => {
+  const run = out("IN");
+  run('G.n.q=8;globalThis.departing=members("SH").find(m=>!m.P&&m.p===G.me.p);for(const m of members("SH")){m.ind=false;m.aff=m.p="D"}');
+  assert.equal(run("STY.spe.scan().length"),0);
+  assert.equal(run("STY.vac.pool().includes(departing)"),true);
+  run('departing.aff="I"');
+  assert.equal(run("STY.vac.pool().includes(departing)"),false);
+  assert.equal(run("STY.spe.scan().length"),1);
+  assert.equal(run("STY.spe.mk().d.mid"),run("departing.id"));
+});

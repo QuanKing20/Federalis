@@ -157,8 +157,8 @@ test("a face the player could have seen stays with its person: no changes and no
     assert.equal(J(run, `globalThis.__err||""`), "", st + ": a quarter threw");
     assert.deepEqual(bad, []);
     assert.equal(missing, 0, "everyone the player deals with still has a painting for thirteen years");
-    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Since 32 of each kind are kept back for leaders and chairs (2026-12-31), one new acquaintance in a career may wait then: one in Ohio 4 and at most one in Ohio 7.
-    assert.ok(late.size <= (st === "OH" ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
+    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Exactly the shortage measured on 2026-12-30: one ordinary state representative in the third career, in quarter 56. Zero again when the new portraits arrive.
+    assert.ok(late.size <= (st + seed === "OH7" ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
     if (promoted > 0) promotedIn.push(st + seed);
   }
   assert.ok(promotedIn.length >= 2, "at least two of the four careers include a seat-only colleague who became important: " + promotedIn);
@@ -166,11 +166,11 @@ test("a face the player could have seen stays with its person: no changes and no
 test("when the pool runs dry a new acquaintance waits behind a nameplate, and leaders and rivals are still painted", () => {
   const run = game(5, 4);
   const r = J(run, `(()=>{const C=G.cast,held=new Set(Object.values(C.f));for(const e of PFL)if(!held.has(e.i))C.rel[e.i]=[G.n.q,0,60,-1];
-   const free=PFL.filter(e=>!held.has(e.i)),g=0,keep=free.filter(e=>e.g===g).slice(0,CAST.CHAIRS);for(const e of keep)delete C.rel[e.i];
+   const free=PFL.filter(e=>!held.has(e.i)),g=0,keep=free.filter(e=>e.g===g).slice(0,CAST.KEEP);for(const e of keep)delete C.rel[e.i];
    const L=[...members("USH"),...members("SH")].filter(m=>!m.P&&C.f[m.id]==null&&!C.old[m.id]&&(lookOf(m).g||0)===g),a=L[0],b=L[1];
    remember(a,"help",3,"you helped them");const plain=C.f[a.id]==null&&portraitSvg(a,64,"").includes("pf-plate");b.rv=1;pid75Sync("t");
    return{kept:keep.length,plain,rival:C.f[b.id]!=null,still:C.f[a.id]==null}})()`);
-  assert.deepEqual(r, { kept: 32, plain: true, rival: true, still: true });
+  assert.deepEqual(r, { kept: 6, plain: true, rival: true, still: true });
 });
 test("the state's department heads have faces from the first quarter, although they are never met", () => {
   const run = game(2, 0), H = J(run, `G.ex.ag.S.map(a=>who(a.head)).filter(Boolean).map(m=>({id:m.id,f:(pfPick(m)||{}).i||null,html:portrait(m,96).includes("pf-plate")}))`);
@@ -195,7 +195,7 @@ test("when the library runs low the paper prints without a photograph and the fa
   const run = game(2, 2);
   const r = J(run, `(()=>{const K=castKnown(),m=members("USH").find(x=>!x.P&&!K.has(x.id)&&G.cast.f[x.id]==null);const q=G.n.q;const g=lookOf(m).g;
    // only the paintings that could suit this person are nearly gone; the others are untouched
-   for(const e of PFL){if(castFree(g,999)<40)break;if(e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[q,0,60,-1]}
+   for(const e of PFL){if(castFree(g,999)<30)break;if(e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[q,0,60,-1]}
    G.news=[];news(m.nm+" of "+sn(G.home)+" under investigation","A scandal.");const strange=pressPhoto(m);remember(m,"help",8,"backed your bill");return{strange,met:!!pfPick(m)}})()`);
   assert.deepEqual(r, { strange: false, met: true });
 });
@@ -287,10 +287,14 @@ test("a governor in distant news gets a face on the first call, and a home matte
    for(const e of PFL)if(!castHold().has(e.i)&&castFree(e.g,999)>60)G.cast.rel[e.i]=[0,0,60,-1];
    G.sx.st.push(away,home);pid75Sync("test");
    const distant=!!G.cast.f[id],local=!!G.cast.f[home.cast.g.id];
+   const before=G.cap;
+   sxOther(away.id,"call");
+   const blocked=!away.oth&&!G.cast.f[id]&&G.cap===before;
+   G.off=4; // a U.S. representative can make the call
    sxOther(away.id,"call");const face=G.cast.f[id];pid75Sync("test");
-   return {distant,local,called:!!away.oth,painted:!!face,same:G.cast.f[id]===face,known:castKnown().get(id)};
+   return {blocked,distant,local,called:!!away.oth,painted:!!face,same:G.cast.f[id]===face,known:castKnown().get(id)};
   })()`);
-  assert.deepEqual(r, { distant: false, local: true, called: true, painted: true, same: true, known: "act" });
+  assert.deepEqual(r, { blocked: true, distant: false, local: true, called: true, painted: true, same: true, known: "act" });
 });
 
 // Seed 11 since 2026-12-30: Congress now follows the vote for President and other people become leaders. Of 8 such careers one runs out of paintings, on this version (seed 10, year 16) as on the one before

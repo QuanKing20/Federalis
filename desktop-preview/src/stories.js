@@ -635,9 +635,10 @@ function spePoll(s){const d=s.d,me=G.me;if(d.run!=1||!d.opp||!speMember(s))retur
  und=3+Math.max(0,s.t0+2-G.n.q)*3,sam=(hn(s.t0*3+7,G.n.q+11)-.5)*1.4*moe,sh=cl(mine+sam,5,95);
  return{you:Math.round(sh*(100-und))/100,opp:Math.round((100-sh)*(100-und))/100,und,moe,n}}
 const spePollTxt=s=>{let p=s.d.hq&&G.camp&&G.camp.sp&&typeof pwPub=="function"?pwPub(G.camp):null;if(p)p={n:p.n,moe:p.moe,you:p.you,opp:p.opp,und:p.und};else p=s.d.hq?null:spePoll(s);if(s.d.hq&&!p)return"No poll has been published yet. ";return p?`Poll of ${p.n} likely voters, ±${p.moe} points: you ${p.you}%, ${s.d.opp.nm} ${p.opp}%, ${p.und}% undecided.${Math.abs(p.you-p.opp)<=2*p.moe?` The margin of error on a lead is about ±${(2*p.moe).toFixed(1)} points, so either of you could be ahead.`:` ${p.you>p.opp?"Your":"Their"} lead is outside the margin of error on a lead (about ±${(2*p.moe).toFixed(1)} points), but about one poll in twenty misses by more.`}`:""};
+const speEligible=m=>!m.P&&(G.home!=="IN"||independentBeliefs(m));
 STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a vacant seat"),
- scan(){if(G.off>=0||G.n.q<4||vacRule()||seatVoteIn(2)||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
- mk(){const M=members("SH").filter(m=>!m.P);if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
+ scan(){if(G.off>=0||G.n.q<4||(G.home!=="IN"&&vacRule())||seatVoteIn(2)||sxOpen().some(x=>x.k=="spe")||!members("SH").some(speEligible))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
+ mk(){const M=members("SH").filter(speEligible);if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
   const t=sxMake("spe",G.home,{p:{k:"p",id:m.id}},{mid:m.id,run:0,bk:0,why},`${m.nm} (${m.p}), who represented ${dAn(m.ar?distAdj(DK.find(k=>k.k==m.ar)):"district")} seat in the ${CHN.SH}, ${why}. The governor has called a special election for ${qlab(G.n.q+2)}. ${Math.round(m.dl)?`The seat leans ${m.dl>0?"Democratic":"Republican"} by ${nn(Math.abs(Math.round(m.dl)),"point")}`:"The seat leans to neither party"}, and turnout in specials is low, so organization counts for more than name recognition.`,{});
   sxLog(t,`The governor called a special election for ${m.nm}’s seat`);news(`Special election to replace ${m.nm}`,`${m.nm} ${why}. Both parties are looking for nominees.`,undefined,m);return t},
  urgent:()=>false,
@@ -706,7 +707,7 @@ function vacRule(){const r=SEATV[G.home];if(!r)return null;if(r.late){const y=20
 function seatVoteIn(n){for(let q=G.n.q+1;q<=G.n.q+n;q++)if(q%4==3&&chUpC(G.home,"SH",2027+Math.floor(q/4)))return true;return false}
 const vacParty=(m,r)=>r.p=="gov"?G.gov.p:r.p=="lean"&&Math.round(m.dl||0)?(m.dl>0?"D":"R"):m.p;
 STY.vac={gap:6,once:0,title:s=>"Vacant seat: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a seat in the "+CHN.SH),
- pool(){const r=vacRule();return r?members("SH").filter(m=>!m.P&&vacParty(m,r)==G.me.p):[]},
+ pool(){const r=vacRule();return r?members("SH").filter(m=>!m.P&&(G.home!=="IN"||!independentBeliefs(m))&&vacParty(m,r)==G.me.p):[]},
  scan(){if(G.off>=0||G.n.q<4||G.camp&&!G.camp.dead||seatVoteIn(1)||sxOpen().some(x=>x.k=="vac")||!STY.vac.pool().length)return[];return[{key:"vac",sc:G.home,w:1.6,cool:14,go:()=>STY.vac.mk()}]},
  mk(){const M=STY.vac.pool(),r=vacRule();if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
   const t=sxMake("vac",G.home,{p:{k:"p",id:m.id}},{mid:m.id,run:0,why,p:vacParty(m,r)},`${m.nm} (${m.p}), who represented ${dAn(m.ar?distAdj(DK.find(k=>k.k==m.ar)):"district")} seat in the ${CHN.SH}, ${why}. Voters do not fill the seat: in ${sn(G.home)}, ${r.h}. The new member takes the oath next quarter.`,{});

@@ -4,9 +4,10 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
 const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
+// Use an uphill district for the required loss. The multi-seed sample below retains competitive districts.
 function lostGame(sd = 7, soft = false) {
   const g = load();
-  g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:40});G.intro=0;MN.on=0`);
+  g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:40,se:"${soft?"comp":"up"}"});G.intro=0;MN.on=0`);
   for (let q = 0; q < 30 && !g.run("G.off<0"); q++) { g.run("tick()"); try { g.run("if(G.en&&!G.en.seen){enSkip();enClose()}"); } catch (e) {} }
   if (soft && !g.run("G.off<0")) return null; // a seed whose career keeps its seat has no rival to check; the loop below requires enough that lose
   assert.ok(g.run("G.off<0"), "the career lost its seat");
