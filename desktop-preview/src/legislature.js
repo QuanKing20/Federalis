@@ -206,7 +206,9 @@ const LGX = (() => {
         .replace(/<title>[^<]*<\/title>/, '<title>' + E(label) + '</title>')
         .replace(/(<rect class="seat-tile"[^>]*?)fill="[^"]*"/, '$1fill="' + fill + '"'));
     }
-    return `<div class="lgx-plan">${html}</div>`;
+    // A local view preference. Do not store a change to the bill or the career.
+    const zoom=st.M.length>300 ? '<label class="floor-zoom"><input type="checkbox"> Enlarge seats</label>' : "";
+    return `<div class="lgx-plan"${zoom?" data-large":""}>${zoom}${html}</div>`;
   }
 
   // The whole chamber, not the committee, because every seat on the plan is colored.

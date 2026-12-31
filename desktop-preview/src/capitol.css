@@ -458,7 +458,6 @@
   main[data-screen=Legislature] details[open]>.n>small {font-size:14px!important;font-weight:600!important;line-height:1.45!important;font-variant-numeric:tabular-nums}
   .ch76-stack,.ch76-lead {scroll-margin-top:68px}
   .cp-record .cpr-mk:not(.cpr-first,.cpr-last):has(.cpr-badge) .cpr-t {text-wrap:balance}
-  .cp-record .cpr-mk:not(.cpr-first,.cpr-last):nth-child(3):nth-last-child(4) .cpr-t {width:208px!important;max-width:21vw!important;align-self:center!important}
   .pro-act>button.s {background:#234763!important;color:#fff4da!important;border:1px solid #c6a15c!important}
   .pro-act>button.s:hover {background:#345c74!important}
   .dk-read .it:has(.chx-ns) .chx-g {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
@@ -493,5 +492,91 @@
   .rkv:is(.rkv-b,.rkv-c) .el-vs {padding-block:10px!important;margin-bottom:8px!important}
   .rkv:is(.rkv-b,.rkv-c) .el-hero {padding-block:7px!important;margin-block:4px!important;min-height:0!important}
   .rkv:is(.rkv-b,.rkv-c) .trail-map {margin-top:8px!important;padding-block:8px!important}
+ }
+}
+
+/* Follow-up from the two-size review. Scope each rule to its optional board. */
+@layer hall {
+ @media(min-width:1100px) {
+  /* Put the plot legend beside its dot field, so they can be read together. */
+  .nv-just .nv-dotsrow {display:grid!important;grid-template-columns:minmax(132px,42%) 1fr!important;align-items:center!important;gap:16px!important}
+  .nv-just .nv-dotsrow .nv-dots {width:100%!important;height:auto!important;aspect-ratio:1;min-width:0!important}
+  .nv-just .nv-dotsrow p {line-height:1.28!important;text-wrap:pretty}
+  .lg1-business table.lg-biz {table-layout:fixed!important}
+  .lg1-business table.lg-biz :is(th,td):nth-child(1) {width:32%!important}
+  .lg1-business table.lg-biz :is(th,td):nth-child(2) {width:35%!important}
+  .lg1-business table.lg-biz :is(th,td):nth-child(3) {width:33%!important}
+  .lg1-business table.lg-biz :is(th,td) {padding-inline:7px!important;line-height:1.24!important}
+  .lg1-business .lg-biz-proj {font-variant-numeric:tabular-nums;text-wrap:balance}
+  .xg-levers:has(>.xg-acc[open])>.xg-acc-off {grid-column:1/-1!important}
+  .xg-levers:has(>.xg-acc[open])>.xg-acc-off .xg-acc-s {display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:18px!important;min-height:0!important;padding:12px 18px!important}
+  .xg-acc-b .n .m,.xg-acc-b .n small {font-size:14px!important;line-height:1.35!important}
+  .xg-acc-b .n {padding:12px!important}
+  .dk-board {grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr)!important}
+  .dk-board .dk-read {padding:10px!important}
+  .dk-board .it>p,.dk-read .it:not(:has(.chx-ns))>p {font-size:16px!important;line-height:1.25!important;margin-block:4px!important}
+  .dk-board .dk-read .it>.row,.dk-read.dk-staged:has(.bst-print) .it>.row {margin-block:3px!important}
+  .dk-board .dk-read .it .row b {font-size:25px!important;line-height:1.12!important}
+  .dk-read.dk-staged:has(>.bst-print):has(.chx-g) {grid-template-columns:minmax(145px,21%) minmax(0,1fr)!important;column-gap:16px!important}
+  .dk-read .it:not(:has(.chx-ns)) .chx-g:has(>.chx:nth-child(3):last-child) {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .dk-read .it:not(:has(.chx-ns)) .chx-g:has(>.chx:nth-child(3):last-child)>.chx {grid-column:auto!important}
+  .dk-read .it .chx-g {margin-top:6px!important}
+  .dk-board .dk-read .chx-ns,.dk-board .dk-read .chx-e {margin-block:4px!important}
+  .dk-board .dk-read .chx-bar {height:12px!important}
+  .dk-read .opts:has(>.chx:nth-child(6)) {grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .dk-read .opts:has(>.chx:nth-child(6)) .chx {padding:3px!important}
+  .dk-read .opts:has(>.chx:nth-child(6)) .chx :is(.chx-w0,.chx-f) {margin:0!important;line-height:1.2!important;font-size:15px!important;padding:4px!important}
+  .dk-read .opts:has(>.chx:nth-child(6)) button {min-height:0!important;padding:6px!important}
+  /* Only widen isolated center labels when the nearest marks are well clear. */
+  .cpr-plot .cpr-mk[data-roomy] {width:224px!important}
+  .cpr-plot .cpr-mk[data-roomy] .cpr-t {width:100%!important;max-width:none!important;text-wrap:balance}
+  .cp-first:has(.cpf-road)>.cpf-day>div:has(>.cp-kick) {align-self:center!important;height:auto!important;padding:10px 14px!important;border-left:2px solid #bf9b5e;background:linear-gradient(90deg,#18304988,transparent)}
+  .cp-first:has(.cpf-road)>.cpf-day>div:has(>.cp-kick)>p {font-size:18px!important;line-height:1.4!important;text-wrap:pretty}
+  .former-secs .fs-cards:has(>.person-card:only-child) .person-info {display:grid!important;grid-template-columns:minmax(150px,1fr) minmax(220px,1.1fr) auto!important;align-items:center!important;column-gap:14px!important}
+  .former-secs .fs-cards:has(>.person-card:only-child) .person-background {grid-area:1/2/3/3!important}
+  .former-secs .fs-cards:has(>.person-card:only-child) .person-open {grid-area:1/3/3/4!important;padding:7px 12px!important;width:auto!important;border:1px solid #b99a62;border-radius:4px}
+  .former-secs .fs-cards:has(>.person-card:only-child) .person-role {grid-area:2/1!important}
+  .former-secs .person-card {padding-block:7px!important}
+  .former-secs .fs-say {margin-block:2px!important}
+  .former-secs {gap:8px!important}
+  .former-secs .ex .person-background {line-height:1.22!important;font-size:15px!important}
+  .former-secs .ex .person-info {row-gap:2px!important}
+  .former-secs .ex .person-open {margin-top:4px!important}
+  .lgx-sign .sgn-l :is(p,li),.lgx-sign .sgn-r :is(small,p) {font-size:15px!important;line-height:1.16!important}
+  .lgx-sign .sgn-c button {padding:6px 9px!important}
+  .lgx-sign .sgn-c button span {font-size:14px!important;line-height:1.2!important}
+  .lgx-sign .sgn-l .sgn-p,.lgx-sign .sgn-l .sgn-d {margin-block:3px!important;padding-block:2px!important}
+  .lgx-sign .lgx-sheets {gap:12px!important;margin-top:6px!important}
+  .lgx-sign {padding:10px 12px!important}
+  .lgx-sign .lgx-panel-head {margin-bottom:6px!important}
+  .lgx-sign .sgn {gap:4px!important;padding:10px 13px!important}
+  .lgx-sign .sgn-r {gap:4px!important}
+  .lgx-sign .sgn-l {min-height:0!important;gap:4px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
+  .lgx-sign .sgn-l :is(.sgn-d,.sgn-p) {padding-block:0!important;min-height:0!important;flex:none!important}
+  .lgx-sign .sgn-l h4 {margin:2px 0!important;font-size:22px!important}
+  .lgx-sign .sgn-v>div {margin:0!important;min-height:0!important}
+  .lgx-sign .sgn-v {gap:5px 12px!important}
+  .lgx-sign .sgn-r .sgn-c {order:-1!important;margin:0 0 4px!important}
+  .lgx-sign .sgn-r {display:flex!important;flex-direction:column!important}
+  .lgx-sign .sgn-r .sgn-c button {line-height:1.15!important}
+  .lg1-business td.lg-biz-proj small {display:block!important;line-height:1.2!important}
+  .lg1-business td.lg-biz-proj {white-space:normal!important;text-align:right!important}
+  .c107-map:has(.c107-legend)>svg {max-height:clamp(194px,calc(100vh - 640px),410px)!important;margin-block:4px!important}
+  .c107-map:has(.c107-legend) {padding-block:10px!important}
+  .c107-map .c107-legend {margin-top:5px!important}
+  .lgx-plan[data-large] {position:relative!important;display:block!important;overflow:visible!important}
+  .floor-zoom {display:flex;align-items:center;gap:8px;cursor:pointer;width:fit-content;border-radius:4px;border:1px solid #b89b66;color:#fff0ce;background:#162b40;padding:5px 10px;font-size:14px;margin:4px auto}
+  .floor-zoom input {width:16px!important;height:16px!important;margin:0!important;accent-color:#edc776}
+  .floor-zoom:hover,.floor-zoom:focus-within {outline:2px solid #fff1c0;outline-offset:1px}
+  .lgx-plan[data-large]:has(input:checked) .chamber-plan {width:100%!important;overflow:auto!important;max-height:55vh!important;border:1px solid #a08a60!important}
+  .lgx-plan[data-large]:has(input:checked) .chamber-plan svg {min-width:1300px!important}
+  .lgx-plan[data-large]:has(input:checked) .chamber-plan svg .seat {cursor:pointer}
+  .ch70-board:has(.lgx-plan[data-large]) {grid-template-columns:minmax(0,1.53fr) minmax(340px,1fr)!important}
+  .lgx-plan[data-large] .chamber-plan svg {max-height:none!important;max-width:100%!important;width:100%!important;height:auto!important}
+  .lgx-plan[data-large] .seat:focus-visible .seat-tile,.lgx-plan[data-large] .seat:hover .seat-tile {stroke:#f9d072!important;stroke-width:2px!important}
+  .rkv-c:has(.el-vs) .rk-stand-pair:has(.rk-alone) .rk-stat.gen.sub {display:grid!important;grid-template-columns:auto 1fr!important;gap:3px 14px!important;align-items:center!important;border-left:2px solid #b99a62!important;padding-left:14px!important}
+  .rkv-c:has(.el-vs) .rk-stand-pair:has(.rk-alone) .rk-stat.gen.sub .rk-num {grid-area:2/1/4/2!important;font-size:20px!important}
+  .rkv-c:has(.el-vs) .rk-stand-pair:has(.rk-alone) .rk-stat.gen.sub>small:first-child {grid-column:1/-1!important}
+  .rkv-c:has(.el-vs) .rk-stand-pair:has(.rk-alone) {min-height:0!important;justify-content:flex-end!important}
  }
 }
