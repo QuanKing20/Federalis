@@ -78,6 +78,8 @@ SXC.pcl=["#b08968","office","Cabinet"];
 
 // ---- Cabinet clash --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const PCT=["who gets the next round of hiring money","which department writes the rules for a program they share","who speaks for the administration when Congress asks","whose staff takes the blame for a missed deadline"];
+// A governor has department heads and a legislature; only a President has secretaries, a White House and Congress.
+const pcSec=n=>EXL()==="F"?n>1?"secretaries":"secretary":n>1?"department heads":"department head",pcTop=i=>EXL()==="F"?PCT[i]:PCT[i].replace("Congress asks","the legislature asks");
 // the compromise that fits each quarrel, in the same order
 const PCS=["Split the money and make them share credit","Have both departments write the rules together","Let each speak for their own part","Say both departments share the blame"];
 function pcPairs(){const A=G.ex.ag[EXL()].filter(a=>a.head&&who(a.head)&&!who(a.head).out),o=[];
@@ -85,34 +87,34 @@ function pcPairs(){const A=G.ex.ag[EXL()].filter(a=>a.head&&who(a.head)&&!who(a.
   if(gap<.3&&lo<.12)continue;o.push({a,b,ha,hb,gap,w:.3+gap*1.3+lo*2.2})}
  return o}
 const pcWeak=(p,ids)=>(p.ha.cmp||.5)<=(p.hb.cmp||.5)?"a":"b";
-STY.pcl={gap:8,title:s=>{const a=who(s.cast.a.id),b=who(s.cast.b.id);return`${a?a.nm:"A secretary"} and ${b?b.nm:"another"} are at odds`},
+STY.pcl={gap:8,title:s=>{const a=who(s.cast.a.id),b=who(s.cast.b.id);return`${a?a.nm:"One department head"} and ${b?b.nm:"another"} are at odds`},
  scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pcPairs().map(p=>({key:"pcl"+p.a.id+p.b.id,sc:G.home,w:p.w,cool:14,go:()=>STY.pcl.mk(p)}))},
  mk(p){const {a,b,ha,hb}=p,topic=Math.floor(hn(ha.id+hb.id,G.n.q)*PCT.length),
   t=sxMake("pcl",G.home,{a:{k:"p",id:ha.id},b:{k:"p",id:hb.id}},{ag:[a.id,b.id],tp:topic,p0:[Math.round(a.perf),Math.round(b.perf)],res:0,up:0},
-   `${ha.nm}, ${AGT[EXL()][a.id]} (department at ${Math.round(a.perf)}/100, ${Math.round(a.stf)}% staffed, morale ${Math.round(a.mor)}), and ${hb.nm}, ${AGT[EXL()][b.id]} (${Math.round(b.perf)}/100, ${Math.round(b.stf)}% staffed, morale ${Math.round(b.mor)}), are fighting over ${PCT[topic]}. ${p.gap>=.7?"They disagree about much more than money.":"Staff say it is spilling into meetings."} Both are waiting to see whom you back.`,
-   {her:"Staff say the secretaries have stopped speaking.",dis:"Critics say the administration cannot manage its own cabinet."});
+   `${ha.nm}, ${AGT[EXL()][a.id]} (department at ${Math.round(a.perf)}/100, ${Math.round(a.stf)}% staffed, morale ${Math.round(a.mor)}), and ${hb.nm}, ${AGT[EXL()][b.id]} (${Math.round(b.perf)}/100, ${Math.round(b.stf)}% staffed, morale ${Math.round(b.mor)}), are fighting over ${pcTop(topic)}. ${p.gap>=.7?"They disagree about much more than money.":"Staff say it is spilling into meetings."} Both are waiting to see whom you back.`,
+   {her:`Staff say the two ${pcSec(2)} have stopped speaking.`,dis:"Critics say the administration cannot manage its own cabinet."});
   sxLog(t,`${ha.nm} and ${hb.nm} are in open conflict.`);return t},
  urgent:()=>false,
- step(s){const d=s.d,age=G.n.q-s.t0,A=agOf(EXL(),d.ag[0]),B=agOf(EXL(),d.ag[1]),ha=who(s.cast.a.id),hb=who(s.cast.b.id);if(!EXD()){sxEnd(s,"You left the Presidency.");return}
+ step(s){const d=s.d,age=G.n.q-s.t0,A=agOf(EXL(),d.ag[0]),B=agOf(EXL(),d.ag[1]),ha=who(s.cast.a.id),hb=who(s.cast.b.id);if(!EXD()){sxEnd(s,"You left the office.");return}
   if(!A||!B||!ha||!hb||A.head!==ha.id||B.head!==hb.id){sxEnd(s,d.res==="fire"?`The department changed hands after the dispute.`:"One of the two left their post, and the dispute ended with them.");return}
   if(!d.res&&s.stg===0&&(age>=2||s.ign>0)){sxStage(s,1);A.mor=Math.max(0,A.mor-4);B.mor=Math.max(0,B.mor-4);pub("press",-.5,"A cabinet feud became public");
-   sxLog(s,"The dispute reached the papers.");sxCover(s,`Feud between ${ha.nm} and ${hb.nm} reaches the press`,`Aides to both secretaries say the argument is about ${PCT[d.tp]}. The White House has not said whom it backs.`,"The administration’s cabinet is divided","Critics say the cabinet is out of control");return}
-  if(!d.res&&s.stg===1&&age>=3){const low=A.mor<=B.mor?[A,ha]:[B,hb];sxEnd(s,`${low[1].nm} resigned from ${AGT[EXL()][low[0].id]} after a quarter without a ruling.`);exLeave(EXL(),low[0],"was left without a decision from the White House");return}
+   sxLog(s,"The dispute reached the papers.");sxCover(s,`Feud between ${ha.nm} and ${hb.nm} reaches the press`,`Aides to both ${pcSec(2)} say the argument is about ${pcTop(d.tp)}. ${EXL()==="F"?"The White House":"The governor’s office"} has not said whom it backs.`,"The administration’s cabinet is divided","Critics say the cabinet is out of control");return}
+  if(!d.res&&s.stg===1&&age>=3){const low=A.mor<=B.mor?[A,ha]:[B,hb];sxEnd(s,`${low[1].nm} resigned from ${AGT[EXL()][low[0].id]} after a quarter without a ruling.`);exLeave(EXL(),low[0],`was left without a decision from the ${EXL()==="F"?"White House":"governor"}`);return}
   if(d.res&&d.rq!=null&&G.n.q-d.rq>=2){const now=[Math.round(A.perf),Math.round(B.perf)];
-   sxEnd(s,`Two quarters later the departments stand at ${now[0]}/100 and ${now[1]}/100 (they were ${d.p0[0]} and ${d.p0[1]}). ${d.res==="split"?"Neither secretary got everything; both kept working.":d.res==="fire"?"The department that lost its head is under an acting official.":`${d.res==="a"?ha.nm:hb.nm} won the argument, and ${d.res==="a"?hb.nm:ha.nm} has not forgotten it.`}`)}},
+   sxEnd(s,`Two quarters later the departments stand at ${now[0]}/100 and ${now[1]}/100 (they were ${d.p0[0]} and ${d.p0[1]}). ${d.res==="split"?`Neither ${pcSec(1)} got everything; both kept working.`:d.res==="fire"?"The department that lost its head is under an acting official.":`${d.res==="a"?ha.nm:hb.nm} won the argument, and ${d.res==="a"?hb.nm:ha.nm} has not forgotten it.`}`)}},
  ask(s){const d=s.d,A=agOf(EXL(),d.ag[0]),B=agOf(EXL(),d.ag[1]),ha=who(s.cast.a.id),hb=who(s.cast.b.id);if(!EXD()||d.res||!A||!B||!ha||!hb)return null;
   const weak=(ha.cmp||.5)<=(hb.cmp||.5)?[A,ha]:[B,hb],opts=[{id:"a",l:`Back ${ha.nm}`},{id:"b",l:`Back ${hb.nm}`},{id:"split",l:`${PCS[d.tp]||PCS[0]} (1 slot)`},
    {id:"fire",l:`Replace ${weak[1].nm}, your ${AGT[EXL()][weak[0].id]}`},{id:"ign",l:"Stay out of it"}];
   return{t:s.stg===1?`The cabinet feud is in the papers`:`${ha.nm} and ${hb.nm} want a ruling`,body:s.stg===1?`${s.why} Reporters now ask whom you back.`:s.why,
-   why:`Backing a secretary puts staff and attention in that department and costs the other morale; both people remember whose side you took. A compromise takes a day of your time and leaves both secretaries a smaller win. Replacing one opens a nomination the ${upN(EXL())} must confirm. Staying out lets the feud grow.${EXL()==="F"?" The Constitution lets you require each department head’s written opinion (Art. II, sec. 2); it does not settle their quarrels for you.":""}`,dl:2,opts}},
+   why:`Backing a ${pcSec(1)} puts staff and attention in that department and costs the other morale; both people remember whose side you took. A compromise takes a day of your time and leaves both ${pcSec(2)} a smaller win. Replacing one opens a nomination the ${upN(EXL())} must confirm. Staying out lets the feud grow.${EXL()==="F"?" The Constitution lets you require each department head’s written opinion (Art. II, sec. 2); it does not settle their quarrels for you.":""}`,dl:2,opts}},
  act(s,oid){const d=s.d,A=agOf(EXL(),d.ag[0]),B=agOf(EXL(),d.ag[1]),ha=who(s.cast.a.id),hb=who(s.cast.b.id);if(!EXD()||!A||!B||!ha||!hb)return false;
   if(oid==="split"&&!sxSlot())return false;const pair={a:[A,ha,B,hb],b:[B,hb,A,ha]};
   if(oid==="a"||oid==="b"){const [W,hw,L,hl]=pair[oid];d.res=oid;d.rq=G.n.q;W.hx=(W.hx||0)+10;W.mor=Math.min(100,W.mor+3);L.mor=Math.max(0,L.mor-5);
    remember(hw,"help",3,`you sided with them against ${hl.nm}`,0);remember(hl,"slight",-3,`you sided against them in a dispute with ${hw.nm}`,0);return`You backed ${hw.nm}. ${hl.nm} will not forget it.`}
-  if(oid==="split"){d.res="split";d.rq=G.n.q;for(const [x,h] of [[A,ha],[B,hb]]){x.hx=(x.hx||0)+5;x.ov=Math.max(0,(x.ov||0)-.3);remember(h,"help",1.2,d.tp?"you gave them half of what they asked in a cabinet dispute":"you split the money and shared the credit",0)}return`You decided: ${(PCS[d.tp]||PCS[0]).replace(/^./,c=>c.toLowerCase())}. Both secretaries got something.`}
-  if(oid==="fire"){const w=(ha.cmp||.5)<=(hb.cmp||.5)?[A,ha]:[B,hb];d.res="fire";d.rq=G.n.q;const nm=w[1].nm;vacate(EXL(),w[0],"dismissed","a cabinet dispute");pub("order",-.2,`You replaced ${nm} after a cabinet feud`);return`You replaced ${nm}. The Senate must confirm a successor; an acting official runs the department.`}
+  if(oid==="split"){d.res="split";d.rq=G.n.q;for(const [x,h] of [[A,ha],[B,hb]]){x.hx=(x.hx||0)+5;x.ov=Math.max(0,(x.ov||0)-.3);remember(h,"help",1.2,d.tp?"you gave them half of what they asked in a cabinet dispute":"you split the money and shared the credit",0)}return`You decided: ${(PCS[d.tp]||PCS[0]).replace(/^./,c=>c.toLowerCase())}. Both ${pcSec(2)} got something.`}
+  if(oid==="fire"){const w=(ha.cmp||.5)<=(hb.cmp||.5)?[A,ha]:[B,hb];d.res="fire";d.rq=G.n.q;const nm=w[1].nm;vacate(EXL(),w[0],"dismissed","a cabinet dispute");pub("order",-.2,`You replaced ${nm} after a cabinet feud`);return`You replaced ${nm}. The ${upN(EXL())} must confirm a successor; an acting official runs the department.`}
   d.res=0;return""},
- auto:()=>"No ruling came, and the secretaries kept arguing."};
+ auto:()=>`No ruling came, and the ${pcSec(2)} kept arguing.`};
 
 // ---- Congress: the count on your bill, and your agenda ---------------------------------------------------------------------------------------------------------------------------------------
 // A bill the President asked Congress to take up (an executive request) is carried by a member and passes on the leaders' calendar and the members' own votes (congress.js, V()). This story puts the people on the desk:
@@ -130,7 +132,7 @@ STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b
  scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pnReq().map(b=>({key:"pcn"+b.id+(b.ch===b.org?"":b.ch)/* each chamber is a count of its own */,sc:G.home,w:3,cool:12,go:()=>STY.pcn.mk(b)}))},
  mk(b){const ch=b.ch,ld=who(G.ld[ch]&&G.ld[ch].lead),sw=pnSwing(b),w=whipN(b,ch),cast={};if(ld)cast.l={k:"p",id:ld.id};if(sw[0])cast.a={k:"p",id:sw[0].id};if(sw[1])cast.b={k:"p",id:sw[1].id};
   const opp=ld&&ld.p!==chief(EXL()).p,past=sw.map(pnPast).filter(Boolean).join(" "),L0=lineOf(b,ch,w.need),safe=!L0.fil&&w.yf>=w.need;// enough members say yes already
-  const t=sxMake("pcn",G.home,cast,{bid:b.id,ch,l:EXL(),res:{}},`The ${CHN[ch]} count on “${b.t}” stands at ${w.yf} Yea, ${w.nf} Nay and ${w.u} undecided; ${lineOf(b,ch,w.need).fil?"60 are needed to end a filibuster":w.need+" are needed"}. ${ld?`${pnWho(ld)} runs the chamber and ${opp?"belongs to the other party, so the calendar is not yours":"shares your party"}. `:""}${safe?`The votes are there today. What the bill lacks is a date for the vote. `:""}${sw.length?`${safe?"The members least sure of their vote are":"The votes in play are"} ${sw.map(pnWho).join(" and ")}. `:safe?"":"Nobody is close to the line. "}${past}`,{her:safe?`“${b.t}” has the votes and no date for a vote.`:`The administration is short of votes on “${b.t}”.`,dis:`Critics say the White House has not done the work to pass “${b.t}”.`});
+  const t=sxMake("pcn",G.home,cast,{bid:b.id,ch,l:EXL(),res:{}},`The ${CHN[ch]} count on “${b.t}” stands at ${w.yf} Yea, ${w.nf} Nay and ${w.u} undecided; ${lineOf(b,ch,w.need).fil?"60 are needed to end a filibuster":w.need+" are needed"}. ${ld?`${pnWho(ld)} runs the chamber and ${opp?"belongs to the other party, so the calendar is not yours":"shares your party"}. `:""}${safe?`The votes are there today. What the bill lacks is a date for the vote. `:""}${sw.length?`${safe?"The members least sure of their vote are":"The votes in play are"} ${sw.map(pnWho).join(" and ")}. `:safe?"":"Nobody is close to the line. "}${past}`,{her:safe?`“${b.t}” has the votes and no date for a vote.`:`The administration is short of votes on “${b.t}”.`,dis:`Critics say ${EXL()==="F"?"the White House":"the governor"} has not done the work to pass “${b.t}”.`});
   sxLog(t,`The ${CHN[ch]} count: ${w.yf} Yea, ${w.nf} Nay, ${w.u} undecided.`);return t},
  urgent:()=>false,
  step(s){const d=s.d,b=pnBill(d.bid),age=G.n.q-s.t0;if(!EXD()||EXL()!==d.l){sxEnd(s,"You left the office.");return}
@@ -182,7 +184,7 @@ STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislatur
   opts.push({id:"bill",l:`Send ${d.l==="F"?"Congress":"the legislature"} a bill on ${CATS[d.k]}`});
   if(H||S)opts.push({id:"meet",l:`Meet the leaders${H&&S?` (${H.nm} and ${S.nm})`:""} first (1 slot)`});
   opts.push({id:"pub",l:`Make ${CATS[d.k]} the theme of your next speeches (1 slot)`});opts.push({id:"ign",l:"Not now"});
-  return{t:s.t||`Your agenda: ${CATS[d.k]}`,body:s.why,why:"A bill you send is carried by a member of the legislature and still has to pass the committees and both chambers. Meeting the leaders first earns their regard before you ask. Speeches raise the issue but pass nothing.",dl:3,opts}},
+  return{t:s.t||`Your agenda: ${CATS[d.k]}`,body:s.why,why:`A bill you send is carried by a member of ${d.l==="F"?"Congress":"the legislature"} and still has to pass the committees and both chambers. Meeting the leaders first earns their regard before you ask. Speeches raise the issue but pass nothing.`,dl:3,opts}},
  act(s,oid){const d=s.d;if(!EXD()||EXL()!==d.l)return false;if(oid==="ign")return"You left the agenda for now.";
   if(oid==="bill"){d.res="bill";return sxDraft(`Increase ${CATS[d.k]} spending by 5%`)}
   if(!sxSlot())return false;
@@ -223,7 +225,7 @@ const pvAwait=()=>(G.bills||[]).filter(b=>b.st==="exec"&&b.lvl===EXL()&&!b.req&&
 STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.d.bid);return!b||pnBill(b.id)&&b.st==="exec"?`${b?`“${b.t}”`:"A bill"} is on your desk`:b.st==="law"?b.unsg?`“${b.t}” became law unsigned`:/over a veto/.test(b.why||"")?`“${b.t}” passed over your veto`:`You signed “${b.t}”`:b.unsg?`“${b.t}” died unsigned`:`You vetoed “${b.t}”`},
  scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pvAwait().map(b=>({key:"pvs"+b.id,sc:G.home,w:4,cool:99,go:()=>STY.pvs.mk(b)}))},
  mk(b){const sp=b.sp&&b.sp.id?who(b.sp.id):null,ov=ovProj(b),bb=bv(b,b.fin),like=vote(G.me,bb),cast=sp&&!sp.P?{s:{k:"p",id:sp.id}}:{};
-  const o={yes:"The passage votes were enough to override a veto in each chamber, so a veto would probably fail.",no:"The passage votes fell short of an override, so a veto would probably hold.",close:"The passage votes were within a few votes of an override in some chamber, so a veto could go either way."}[ov]||"";
+  const o={yes:"The passage votes were enough to override a veto in each chamber, so a veto would probably fail.",no:"The passage votes fell short of an override, so a veto would probably hold.",close:"The passage votes were within a few votes of an override in at least one chamber, so a veto could go either way."}[ov]||"";
   const t=sxMake("pvs",G.home,cast,{bid:b.id,l:b.lvl,like:like>0?1:-1,ov:ov||""},`${finText(b)} ${finDiff(b)?finDiff(b)+" ":""}${sp&&!sp.P?`${pnWho(sp)} introduced it. `:""}${like>0?"It is close to what you would write yourself.":"It is not what you would write."} ${o}${sp&&!sp.P?` ${pnPast(sp)}`:""}`,{her:`The President has a bill to decide on: “${b.t}”.`,dis:`The President weighs “${b.t}”.`});
   sxLog(t,`“${b.t}” reached your desk.`);return t},
  urgent:()=>false,

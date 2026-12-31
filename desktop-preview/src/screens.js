@@ -174,7 +174,7 @@ function legislativeDeskH(ch,mine){
 }
 // Recorded votes are historical, not predictions or a second simulation.
 function rollcallDeskH(ch){
- const list=[...G.bills,...G.done].filter(b=>b.rcl?.ch===ch&&Array.isArray(b.rcl.y)&&Array.isArray(b.rcl.n));
+ const list=[...G.bills,...G.done].map(b=>rclView(b,ch)).filter(b=>b&&Array.isArray(b.rcl.y)&&Array.isArray(b.rcl.n));
  const time=b=>{const q=String((b.rc||[]).at(-1)?.q||""),m=q.match(/Q([1-4])\s+(\d{4})/);return m?+m[2]*4+ +m[1]:0};
  const b=list.sort((a,b)=>time(b)-time(a)||b.id-a.id)[0];
  if(!b)return '<section class="c rollcall-desk" aria-label="Recorded roll call"><small class="command-kicker">Chamber record</small><h3>Recorded roll call</h3><p class="m">No completed roll call is available for this chamber yet. The seating chart above shows the current alignment, not a recorded vote.</p></section>';

@@ -41,3 +41,6 @@ At most one petition is open at a time, about one quarter in five. The card give
 - How other board members vote, how often a board says yes, and every chance of a new arrest are the game's own numbers.
 - No waiting periods, no pardons of allies, no mass clemency, and no effect on the prison count.
 - A petition already open in an older save is decided under the old rule.
+
+## Federal petitions never speak of a parole hearing (checked 2026-12-30)
+Source: 18 U.S.C. 3551, effective-date and savings notes, https://www.law.cornell.edu/uscode/text/18/3551 (opened 2026-12-30). The Sentencing Reform Act, enacted October 12, 1984, took effect "on the first day of the first calendar month beginning 36 months after the date of enactment", which is November 1, 1987. The old parole chapter (311) stays in force only for people whose crimes came before that day. The petitions in the game are for sentences partly served in 2027 and later, so nobody in them ever had a federal parole hearing. The card used to say "at the last parole hearing". A state petition does not mention one either, because some states have ended parole too. Federal petitions name the U.S. attorney and federal agents, not a county prosecutor or a sheriff.

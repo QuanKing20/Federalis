@@ -18,7 +18,7 @@ test("the regular game keeps its posters and paintings", () => {
 });
 
 test("every finished person has seven full-size pictures, in the age order the game uses, and a place first on the wall", () => {
-  assert.ok(ids.length >= 51);
+  assert.ok(ids.length >= 67);
   const run = start(out), inv = JSON.parse(fs.readFileSync(path.join(out, "tools/runtime-profile/inventory.json"), "utf8"));
   assert.equal(fs.readdirSync(files).length, ids.reduce((n, i) => n + people[i].ages.length, 0));
   for (const id of ids.filter(i => !/^bench/.test(i))) {
@@ -41,6 +41,7 @@ test("the words and the filters say what the new drawing shows", () => {
   assert.equal(say("cast169", 40), "Medium-length dark hair, glasses");
   assert.equal(say("cast080", 40), "Short dark hair"); // the painting has a beard, the drawing does not
   assert.equal(say("cast028", 80), "Curly white hair, facial hair");
+  assert.equal(say("c102_18", 80), "White hair in braids or locs, glasses");
   const listed = f => JSON.parse(run(`JSON.stringify(pfList({...PFF_DEF(),${f}}).map(e=>e.i))`));
   const beards = listed("fh:1"), specs = listed("gl:1");
   for (const id of ids) { assert.equal(beards.includes(id), people[id].f !== null && people[id].f <= 44, id); assert.equal(specs.includes(id), !!people[id].g, id); }

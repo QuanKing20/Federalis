@@ -69,8 +69,8 @@ test("only a governor spends the state's money on a plant agreement", () => {
 
 test("contracting scandals come one at a time and are not copies", () => {
   const S = []; for (const c of [["OH", "R", 3], ["TX", "D", 9]]) { const g = start(...c); let L = [];
-    for (let q = 0; q < 44; q++) { g.run(next); L = L.concat(J(g, `sxOpen().filter(s=>s.k=="cor").map(s=>({id:s.id,q:s.t0,l:s.d.loss,w:s.d.wh}))`)); assert.ok(J(g, `sxOpen().filter(s=>s.k=="cor").length`) <= 1); }
-    const U = [...new Map(L.map(x => [x.id, x])).values()]; U.forEach((x, i) => { assert.ok(x.w); if (i) assert.ok(x.q - U[i - 1].q >= 10); }); assert.equal(new Set(U.map(x => x.l)).size, U.length); S.push(U.length); }
+    for (let q = 0; q < 44; q++) { g.run(next); L = L.concat(J(g, `sxOpen().filter(s=>s.k=="cor").map(s=>({id:s.id,q:s.q,l:s.d.loss,w:s.d.wh}))`)); assert.ok(J(g, `sxOpen().filter(s=>s.k=="cor").length`) <= 1); }
+    const U = [...new Map(L.map(x => [x.id, x])).values()]; U.forEach((x, i) => { assert.ok(x.w); if (i) assert.ok(x.q - U[i - 1].q >= 10); }); assert.equal(new Set(U.map(x => x.w)).size, U.length, "never the same purchase twice: " + JSON.stringify(U)); assert.ok(new Set(U.map(x => x.l)).size >= U.length - 1, "two of five may cost the same by chance, never more"); S.push(U.length); }
   assert.ok(S.reduce((a, b) => a + b) >= 2, S.join());
   // the sum differs from one department to the next, for the same state in the same quarter
   const g = start("OH", "R", 3), L = J(g, `(()=>{const K=G;G=structuredClone(G);try{return sxRng(()=>G.ex.ag.S.filter(headOf).slice(0,6).map(a=>STY.cor.mk("S",a,headOf(a)).d.loss))}finally{G=K}})()`);

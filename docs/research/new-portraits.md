@@ -28,6 +28,7 @@ Batch 01: 133 pictures, 4.6 MB. New art in the test version: 32 MB on disk. At t
 
 ## Batches
 - 01, 2026-12-30: 19 people. 02, 2026-12-31: 32 people, 224 pictures, each compared with its page in Republic-Style-Batch-02.pdf; every file is the right person at the right age. 51 of 256 finished.
+- 03, 2026-12-31: 16 people, 112 pictures, each compared with its page in Republic-Style-Batch-03.pdf (all 378 files in that batch match). 67 of 256 finished. Its other 38 people are not approved yet and keep their stand-ins.
 
 ## When everybody is redrawn
 Ship `assets/portraits-new` in the regular game, remove the stand-ins, and make the nameplate limits in `tests/casting-careers.test.js` strict again.
