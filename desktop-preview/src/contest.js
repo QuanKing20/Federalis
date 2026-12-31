@@ -79,6 +79,10 @@ function csNew(C,c){const inc=C.seat===c;const z=csNew0(C,c);if(typeof rvPressed
 const seatKnown=c=>42+(c.hi||0)*16+(c.yrs||0)*1.5;
 // The player's figure in their own district, or 0 without a district seat. G.me.nid stays the wider figure that a run for another office starts from.
 const ownKnown=()=>G.off===0||G.off===3||G.off===4?cl(seatKnown(G.me)+5,4,97):0;
+// A district does not forget its former member the day the seat is lost: what it knew fades by 2% a quarter, about half in eight and a half years (docs/research/incumbents.md).
+// Kept while the player holds the seat (homeKeep, each quarter) and used only for the same district; a wider race still starts from G.me.nid.
+const HOMEFADE=.98,homeKeep=()=>{if(ownKnown()>0)G.me.hk={k:pwKey(),st:G.home,v:pwNid(),q:G.n.q}};
+const homeKnown=k=>{const h=G.me.hk;return h&&G.off<0&&h.st===G.home&&(!k||k===h.k||k==="seat")?cl(h.v*Math.pow(HOMEFADE,Math.max(0,G.n.q-h.q)),0,97):0};
 function csNew0(C,c,mean){const inc=C.seat===c,rnd_=mean?()=>.5:rnd,gs_=mean?()=>0:gs;return{nid:cl(Math.max(seatKnown(c)-(inc?0:32)+(c.P?(G.me.nid||0)*.5:0)+rnd_()*10,inc&&!c.P&&contestOffice(C)=="uss"?SENFLOOR+hn(c.id||0,C.yr+3)*14:0),4,97),fav:Math.round(gs_()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd_()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[contestOffice(C)]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:C.depth===1&&!c.P?openStyle(c,inc):c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
 // Old saves could contain an independent entrant with no stock. Repair once during
 // career loading on a contest-local seeded stream, preserving the career's RNG.
@@ -106,8 +110,10 @@ const LEAVEB={ush:.01,uss:.065};
 // so few of them would be old hands ready to go and only about 5 seats in 100 came open, against a real 9.9 (Brookings, table 2-7). The missing years count toward leaving until the game's own members have served them.
 // Only in careers begun with this rule (G.opn): nobody in an older career decides to leave because of it. Their shown years, ages and faces do not change. docs/research/moving-up.md
 const TENGAP=5.1,tenGap=(k,yr)=>k==="ush"&&typeof G!=="undefined"&&G&&G.opn?Math.max(0,TENGAP-Math.max(0,yr-2028)):0;
-function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb,
- pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)+tenGap(k,yr)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
+function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb;
+ // a state legislator: the very chance election night used to draw (retirePr), with the years they will have served by then (servTick counts one just before the vote), so the answer does not change as the year goes on
+ if(k==="seat"||k==="ss")return eligible(hd,k)&&!tlRace(hd,k,yr)&&hn(hd.id,yr)>=retirePr(hd,Math.max(0,yr-Y0()+(G.n.q%4===3?0:1)));
+ const pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)+tenGap(k,yr)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
  return eligible(hd,k)&&!tlRace(hd,k,yr)&&hn(hd.id,yr)>pr}
 // the sitting state legislator is barred by the state's term limit from running again in year yr
 // Why a seat is open. No count of years beside it: the page shows full years served so far, the limit counts to the end of this term, and the two read as a contradiction.

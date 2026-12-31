@@ -139,7 +139,7 @@ const LGX = (() => {
   }
 
   function divisions(ch) {
-    const list = [...(G.bills || []), ...(G.done || [])].filter(b => b.rcl && b.rcl.ch === ch && Array.isArray(b.rcl.y) && Array.isArray(b.rcl.n));
+    const list = [...(G.bills || []), ...(G.done || [])].map(b => rclView(b, ch)).filter(b => b && Array.isArray(b.rcl.y) && Array.isArray(b.rcl.n));
     // Snapshot once per chamber render. Never keep bill references across turns or loads.
     return list.map(bill => {
       const date = qOfLast(bill);
@@ -156,8 +156,8 @@ const LGX = (() => {
   }
   function recordedBill(el) {
     const id = el.dataset.bill ?? el.value;
-    const match = x => String(x.id) === id && x.rcl?.ch === el.dataset.ch;
-    return (G.bills || []).find(match) || (G.done || []).find(match);
+    const match = x => String(x.id) === id && rclView(x, el.dataset.ch);
+    return rclView((G.bills || []).find(match) || (G.done || []).find(match), el.dataset.ch);
   }
   function voteDetails(b) {
     return `<details class="lgx-breakdown" data-bill="${E(String(b.id))}" data-ch="${E(b.rcl.ch)}" ontoggle="LGX.openBreakdown(this)"><summary>Names by recorded vote</summary><div data-lgx-body></div></details>`;
@@ -173,7 +173,7 @@ const LGX = (() => {
   function legend(st, mode, b) {
     if (b) return `<i class="lgx-sw ok"></i>Likely Yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely Nay`;
     if (mode === "trust") return `<i class="lgx-sw ok"></i>Trusts you <i class="lgx-sw un"></i>Neutral <i class="lgx-sw no"></i>Distrusts you`;
-    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>${G.me && chOf(G.me) === st.ch ? ` <i class="lgx-sw lgx-you"></i>your seat` : ""}`;
+    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker: less moderate</span>${G.me && chOf(G.me) === st.ch ? ` <i class="lgx-sw lgx-you"></i>your seat` : ""}`;
   }
 
   function filterSelect(st, mode) {
@@ -283,12 +283,12 @@ const LGX = (() => {
     if (!b) return `<section class="lgx-panel lgx-division" aria-label="Last roll call"><h2>Last roll call</h2><p class="lgx-note">No roll call has been recorded in the ${E(CHN[ch])} yet. The seating plan shows current alignment, not a recorded vote.</p></section>`;
     const r = b.rcl, y = Array.isArray(r.y) ? r.y : [], n = Array.isArray(r.n) ? r.n : [], p = Array.isArray(r.p) ? r.p : [], nv = Array.isArray(r.nv) ? r.nv : [];
     const total = y.length + n.length + p.length + nv.length;
-    const groups = voteGroups(r), prev = st.records.slice(1), won = !(b.st === "dead" && !(b.pass && b.pass[ch])) && (fed(ch) ? y.length > n.length : y.length >= need(ch));
+    const groups = voteGroups(r), prev = st.records.slice(1), won = rclWon(b, ch), rule = rclRule(b, ch);
     const again = !won && (G.bills || []).some(x => x.id !== b.id && x.ch === ch && x.t === b.t);
     return `<section class="lgx-panel lgx-division" aria-label="Last roll call">
-      <header class="lgx-panel-head"><h2>Last roll call</h2><span class="lgx-stamp ${won ? "won" : "lost"}">${won ? "Passed" : "Failed"} ${y.length} to ${n.length}</span></header>
+      <header class="lgx-panel-head"><h2>Last roll call</h2><span class="lgx-stamp ${won ? "won" : "lost"}">${rclStamp(b, ch)} ${y.length} to ${n.length}</span></header>
       <h3 class="lgx-div-title">${E(b.t)}</h3>
-      <p class="lgx-sub">${E(st.records[0].date)} · ${E(r.kind || "Roll call")}${won || fed(ch) ? "" : ` · ${need(ch)} Yeas were needed`}.${again ? " A new bill with the same name is before the chamber now." : ""}</p>
+      <p class="lgx-sub">${E(st.records[0].date)} · ${E(r.kind || "Roll call")}${rule ? ` · ${E(rule)}` : won || fed(ch) ? "" : ` · ${need(ch)} Yeas were needed`}.${again ? " A new bill with the same name is before the chamber now." : ""}</p>
       <div class="lgx-vote-totals">${groups.map(([k, label, ids]) => `<div class="lgx-vote-total v-${k}"><small>${label}</small><b>${ids.length}</b></div>`).join("")}</div>
       ${personalVote(groups)}${full ? voteDetails(b) : ""}
       ${prev.length ? `<div class="lgx-div-recent">
@@ -460,7 +460,7 @@ const LGX = (() => {
     return L.length ? `<div class="lgx-calls"><p class="lgx-note">A call from you could win a vote. Members closest to the line:</p>${L.map(({ m }) => { const free = (m.rel || 0) >= 30; return `<button type="button" class="lgx-btn secondary small" ${!free && G.cap < 1 ? `disabled title="Your schedule is full this quarter."` : ""} onclick="talk(${m.id},${b.id});proMeet(${m.id})">Call ${E(m.nm)} (${E(m.p)})${free ? "" : " · 1 slot"}</button>`; }).join(" ")}</div>` : "";
   }
   function businessList(st, limit) {
-    const all = otherBills(st), list = all.filter(b => ["committee", "calendar", "conference"].includes(b.st)).slice(0, limit || 5), more = all.length - list.length;
+    const all = otherBills(st), list = all.filter(b => ["committee", "calendar", "conference"].includes(b.st)).sort((a, b) => (b.st === "calendar") - (a.st === "calendar"))/* the bills coming to a vote first */.slice(0, limit || 5), more = all.length - list.length;
     // Each chamber may write its own bill under the same name, as in life: say whose version a row is.
     const twin = b => all.some(x => x !== b && x.t === b.t) && b.org ? `${CHN[b.org]} version · ` : "";
     if (!list.length) return `<p class="lgx-note">No other member’s bill is before this chamber.</p>`;

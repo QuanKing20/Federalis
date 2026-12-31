@@ -52,6 +52,7 @@ const PROD_MAX=60;
 // The wage floor (docs/research/law-effects.md). Its bite is how far it stands above 40% of typical pay. Ordinary raises leave the number of low-wage jobs about unchanged (Cengiz and others 2019) and a floor near typical pay
 // costs many, so the loss grows with the square of the bite. MWJOB: how much of a dearer floor low-wage industries pass into fewer jobs. MWGAIN: how much dearer work at the bottom raises
 // the earnings of the two lowest fifths (Dube 2019; the size sits between that study and the Congressional Budget Office). It compares the floor with the one the career opened on (ec.mw0), both against today's pay, so a state that changes nothing gains and loses nothing.
+// The same holds for jobs: the jobs a state opens with were already hired at its wage floor, so only a change of the floor moves them. Counting the opening floor as a new cost took 2 to 6% of all hospitality jobs in the first year of every career.
 const MWJOB=.45,MWLOSS=1.2,MWGAIN=[.27,.13],mwTyp=s=>s.w*1000/2080*.8,mwRel=s=>s.mw/mwTyp(s),mwBite=s=>Math.max(0,mwRel(s)-.4),mwGain=s=>{const T=mwTyp(s),f=w=>Math.max(0,w/T-.3);return f(s.mw)-f(s.ec.mw0)};
 const NATD=()=>({gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mr:6.5,cr:1,tf:0,rt:.6,ex:1,pr:0,sk:0,tp:.5});
 // ------------------------------------------------------------------------------------------------------------
@@ -74,7 +75,7 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  const stress=cl(Math.max(0,N.mr-6.5)/3+Math.max(0,ec.dsr-.2),0,2),dgap=N.gap/100,Cdev=(ec.consR||ec.cons)/(s.ls/.48)-1,T=N.tf/100,take=takeOf(s,X),sqz=take-(ec.tn==null?(ec.tn=take):ec.tn),tcorp=(s.tx.corp-6)/100+(s.ftx.corp-FED_RATE0.corp)/100*.45;
  const ulc=(s.w/ec.w0)/(ec.prod*ec.cpi),spend=(Object.values(s.sp).reduce((a,b)=>a+b,0)+s.oth+(X.buy||0))/s.spb0*(s.w/ec.w0)/(ec.cpi*ec.prod);ec.tn+=SQADJ*sqz;let Dem=0,Ehi=0,INV=0;
  const bldJ=Math.min(.6,(X.bld||0)/s.spb0*(.9*ec.ind[SECT.gov].eh+.4*ec.ind[SECT.hed].eh)/con.eh);// public building employs builders, dollar for dollar as many as other public work
- for(let i=0;i<ec.ind.length;i++){const z=ec.ind[i],r=IND[i],wi=s.w*r[3],mwr=(s.mw)/(wi*1000/2080*.8),mwp=r[7]*Math.max(0,mwr-.4)*Em*MWJOB,k=r[0];
+ for(let i=0;i<ec.ind.length;i++){const z=ec.ind[i],r=IND[i],wi=s.w*r[3],mwr=(s.mw)/(wi*1000/2080*.8),mw0=(ec.mw0==null?s.mw:ec.mw0)/(wi*1000/2080*.8),mwp=r[7]*(Math.max(0,mwr-.4)-Math.max(0,mw0-.4))*Em*MWJOB,k=r[0];
   let dT=1+r[5]*dgap*OKUNK+r[11]*Cdev*.5-SQZ*r[11]*sqz-mwp-r[6]*.07*stress*(k=="fin"?-.3:1)-r[6]*.4*Math.max(0,1-N.cr)-1.6*(ulc-1)+2*(1-(ec.Dn||1))-r[9]*.5*T*N.rt-r[11]*.2*T+r[10]*.35*T;
   if(k=="gov")dT=1+.9*(spend-1)-(sdS?.3:0)-(sdF?.3:0);
   if(k=="hed")dT=1-SQZ*r[11]*sqz+.18*(E("hlt")-1)+.1*(E("edu")-1)+r[5]*dgap*.8+.4*(spend-1);

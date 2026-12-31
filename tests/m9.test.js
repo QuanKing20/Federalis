@@ -154,14 +154,14 @@ test("M9 employer story: the outcome depends on what you really did, options dep
 });
 
 test("M9 investment contest: rival governors bid, the winner gains real jobs, and the player’s record decides what they remember", () => {
-  const g = fresh(36); clear(g); asGov(g); const id = mkS(g, "STY.site.mk(G.sx.biz.find(b=>b.ind==1))"); const d0 = g.run(`G.sx.st.find(s=>s.id==${id}).d`); assert.ok(d0.fin.length >= 3);
+  const g = fresh(36); clear(g); asGov(g); const id = mkS(g, "STY.site.mk(G.sx.biz.find(b=>b.ind==1))"); const company = g.run(`sxBiz(G.sx.st.find(s=>s.id==${id}).cast.b.id).nm`); const d0 = g.run(`G.sx.st.find(s=>s.id==${id}).d`); assert.ok(d0.fin.length >= 3);
   g.run("G.S.OH.res=2000;G.cap=4"); const sc = g.run(`(()=>{const b=G.sx.biz.find(x=>x.id==G.sx.st.find(s=>s.id==${id}).cast.b.id);return[sxSite('OH',b,0,1000),sxSite('OH',b,60,1000)]})()`); assert.ok(sc[1] > sc[0], "money tips a close call");
   if (d0.fin.includes("OH")) { assert.ok(!lockOf(ask(g, id), "bid") || /already|thin/.test(lockOf(ask(g, id), "bid"))); g.run(`sxDo(${id},'bid')`); }
   tickN(g, 4); const d = g.run(`G.sx.st.find(s=>s.id==${id}).d`); assert.ok(d.win && d.fin.includes(d.win), "a finalist wins");
   assert.ok(Object.entries(d.bid).filter(([k]) => k != "OH").some(([k, v]) => v > 0), "rival governors made offers");
   assert.ok(g.run(`(who(G.sx.gv['${d.win == "OH" ? "TX" : d.win}'])||{car:[]}).car.length`) >= 1);
   tickN(g, 6); assert.ok(g.run(`G.sx.hist.some(h=>h.id==${id})`), "the story ends with the plant opening or failing to");
-  assert.ok(g.run(`G.news.some(n=>/plant opens/.test(n.h))`));
+  assert.ok(g.run(`G.news.some(n=>n.h===${JSON.stringify(company)}+" plant opens in "+sn("${d.win}"))`));
 });
 
 test("M9 housing story: options act on the real housing model through real laws and orders", () => {

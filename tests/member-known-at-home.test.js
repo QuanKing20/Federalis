@@ -15,7 +15,8 @@ test("the player starts a re-election as well known as any other new member, and
 test("being known in the district does not carry over to a wider race, and a senator without a race this year is still known", () => {
   const r = JSON.parse(newGame("OH", "D", 8).run(`(()=>{tick();const C=G.camp,before=cs(C,G.me).nid,kb=C.kb;cs(C,G.me).nid+=9;const want=cs(C,G.me).nid-kb;let i=0;const y=C.yr;while(G.camp===C&&!C.res&&i++<12){tick()}const seen=[G.me.nid];const o={kb,want,before,after:G.me.nid};G.camp=null;o.home=G.off>=0?pwNid():null;o.wide=pwNidFor("gov");G.off=-1;o.out=pwNid();return JSON.stringify(o)})()`));
   assert.ok(r.kb > 25, JSON.stringify(r)); assert.ok(r.after < 45, "the district's share stays behind: " + JSON.stringify(r));
-  if (r.home != null) assert.ok(r.home >= 45); assert.ok(r.wide < 45); assert.ok(Math.abs(r.out - r.after) < 1e-9, "out of office the district figure is gone");
+  if (r.home != null) assert.ok(r.home >= 45); assert.ok(r.wide < 45); // 2026-12-30: the district no longer forgets its former member overnight (docs/research/incumbents.md, "A district remembers its former member"); only the wider race starts lower
+  assert.ok(r.out > 40, "the district still knows a former member: " + JSON.stringify(r));
 });
 
 test("the figures the rule rests on are written down", () => {

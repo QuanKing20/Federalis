@@ -140,3 +140,86 @@ test("the supervisor does not loop on a game that can never start",async()=>{
  const code=await D.supervise(["--serve"],{spawn:()=>{n++;const c=new EventEmitter();setImmediate(()=>c.emit("exit",3,null));return c},wait:async()=>{},trail:m=>trail.push(m)});
  assert.equal(code,3);assert.equal(n,1);assert.match(trail.join(" "),/cannot start/);
 });
+
+test("a slow first launch gets a full minute without a second supervisor",async()=>{
+ let elapsed=0,starts=0,opens=0;
+ const build=INVENTORY_SHA.slice(0,8);
+ await D.launch([],{
+  check:()=>{},free:async()=>true,log:()=>{},open:()=>opens++,
+  spawn:()=>{starts++;return {once(){},unref(){}}},
+  wait:async ms=>{elapsed+=ms},
+  probeFn:async()=>elapsed<60000?null:{status:200,body:JSON.stringify({app:"republic",build})}
+ });
+ assert.equal(starts,1);assert.equal(opens,1);
+});
+test("a child that loses the startup race exits without opening another window",async()=>{
+ const game={receipt:{hash:INVENTORY_SHA},listen:async()=>{throw Object.assign(Error("busy"),{code:"EADDRINUSE"})}};
+ assert.equal(await D.run(["--serve-child"],{startRuntime:()=>game,busy:async()=>"same",open:()=>assert.fail("only the parent opens a window")}),null);
+});
+test("the checkout shortcut forwards options to the playable desktop launcher",{skip:process.platform!=="win32"},()=>{
+ const cwd=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"Republic launch "));
+ for(const prefix of ["","desktop-preview/"]){
+  for(const file of ["START-REPUBLIC.cmd","tools/runtime-profile/desktop.cjs","tools/runtime-profile/launch.cjs","src/play-settings.js"]){
+   if(!prefix&&file==="src/play-settings.js")continue;
+   const source=path.join(path.dirname(root),prefix,file),dest=path.join(cwd,prefix,file);
+   fs.mkdirSync(path.dirname(dest),{recursive:true});
+   fs.copyFileSync(source,dest);
+  }
+ }
+ const launchHelp=()=>require("node:child_process").execFileSync("cmd.exe",["/d","/c","START-REPUBLIC.cmd","--help"],{cwd,encoding:"utf8",timeout:15000});
+ const help=launchHelp();
+ assert.match(help,/--foreground/);
+ assert.match(help,/--stop/);
+ fs.mkdirSync(path.join(cwd,"assets"));
+ assert.match(launchHelp(),/committed checkout required/);
+});
+test("a fatal package error ends startup without a Windows retry",async()=>{
+ let attempts=0,polls=0;
+ const spawn=()=>{
+  attempts++;
+  const child=new (require("node:events").EventEmitter)();
+  child.unref=()=>{};
+  queueMicrotask(()=>child.emit("exit",3));
+  return child;
+ };
+ await assert.rejects(D.launch(["--no-open"],{
+  check:()=>{},free:async()=>true,log:()=>{},spawn,
+  wait:async()=>{polls++},probeFn:async()=>null
+ }),/did not start/);
+ assert.equal(attempts,1);assert.equal(polls,1);
+});
+test("a clean exit during startup is respected, even on Windows",async()=>{
+ let attempts=0;
+ const spawn=()=>{
+  attempts++;
+  const child=new (require("node:events").EventEmitter)();
+  child.unref=()=>{};
+  queueMicrotask(()=>child.emit("exit",0));
+  return child;
+ };
+ const result=await D.launch([],{
+  check:()=>{},free:async()=>true,log:()=>{},spawn,open:()=>assert.fail("closed"),
+  wait:async()=>{},probeFn:async()=>null
+ });
+ assert.equal(result,null);assert.equal(attempts,1);
+});
+test("a failed Windows fallback does not wait for a game that never started",{skip:process.platform!=="win32"||!!process.env.REPUBLIC_NO_WMI},async()=>{
+ for(const mode of ["error","exit","throw","success"]){
+  let attempts=0,polls=0;
+  const spawn=()=>{
+   attempts++;
+   if(attempts===2&&mode==="throw")throw Error("unavailable");
+   const child=new (require("node:events").EventEmitter)();
+   child.unref=()=>{};
+   queueMicrotask(()=>child.emit(attempts===2&&mode==="error"?"error":"exit",attempts===2&&mode==="success"?0:1));
+   return child;
+  };
+  const started=D.launch(["--no-open"],{
+   check:()=>{},free:async()=>true,log:()=>{},spawn,wait:async()=>{polls++},
+   probeFn:async()=>mode==="success"&&polls===4?{status:200,body:JSON.stringify({build:INVENTORY_SHA.slice(0,8)})}:null
+  });
+  if(mode==="success")assert.equal((await started).build,INVENTORY_SHA.slice(0,8));
+  else{await assert.rejects(started,/did not start/);assert.ok(polls<=2)}
+  assert.equal(attempts,2);
+ }
+});

@@ -87,9 +87,9 @@ STY.bur={gap:99,title:s=>`The file you closed: ${s.d.off[0]}`,scan:()=>[],urgent
 // ============================================================ legislators and presidents: a signature issue, a protégé, a Vice President
 // `slTick` runs once a quarter from `exTick` (after the story engine has been set up). It starts stories from the player's own record and relationships with `hn`, never `rnd()`.
 const PLLG=()=>[0,3,4,5].includes(G.off),
- SIGK={hou:{nm:"housing costs",pol:"housing",g:s=>s.h,law:["rentcap","housing"],txt:()=>"Cap rent increases at 4 percent",lo:1},
-  cri:{nm:"violent crime",pol:"crime",g:s=>s.jx&&s.jx.O?s.jx.O.v:null,law:["jus","prison","sent","mand","decrim","divert"],txt:()=>(posOf(G.me)[POLX.crime]||0)>0?"Increase sentences for violent offenses by 20 percent":"Divert drug offenses to treatment and drug courts",lo:1},
-  job:{nm:"jobs and wages",pol:"reg",g:s=>s.u,law:["mw","cmw","tax","reg","credit","exempt"],txt:()=>(posOf(G.me)[POLX.reg]||0)>0?"Loosen business regulation by 2 points":"Raise the minimum wage by $1",lo:1}},
+ SIGK={hou:{nm:"housing costs",by:"higher housing costs",pol:"housing",g:s=>s.h,law:["rentcap","housing"],txt:()=>"Cap rent increases at 4 percent",lo:1},
+  cri:{nm:"violent crime",by:"more violent crime",pol:"crime",g:s=>s.jx&&s.jx.O?s.jx.O.v:null,law:["jus","prison","sent","mand","decrim","divert"],txt:()=>(posOf(G.me)[POLX.crime]||0)>0?"Increase sentences for violent offenses by 20 percent":"Divert drug offenses to treatment and drug courts",lo:1},
+  job:{nm:"jobs and wages",by:"higher unemployment",pol:"reg",g:s=>s.u,law:["mw","cmw","tax","reg","credit","exempt"],txt:()=>(posOf(G.me)[POLX.reg]||0)>0?"Loosen business regulation by 2 points":"Raise the minimum wage by $1",lo:1}},
  sigLaws=k=>(G.done||[]).filter(b=>b.sp&&b.sp.id===0&&b.st==="law"&&(b.p||[]).some(p=>SIGK[k].law.includes(p.t))).length,
  sigVal=k=>{const v=SIGK[k].g(G.S[G.home]);return v==null?null:+v};
 function slTick(){if(!G.sx||!G.me||G.off<0)return;const q=G.n.q;insMarket();budTick();indTick();

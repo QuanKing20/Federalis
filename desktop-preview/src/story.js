@@ -13,7 +13,7 @@ const STY={},BN1=["Apex","Harbor","Meridian","Liberty","Granite","Summit","Prair
  SXC={crw:["#6aa58a","people","Volunteer team"],prj:["#5b9a6a","office","Community project"],clo:["#c9863e","fire","Employer"],site:["#5b9a6a","coin","Investment"],hou:["#7aa7d9","office","Housing"],cor:["#b55a5a","gavel","Integrity"],agf:["#b55a5a","bell","Agency failure"],inf:["#d9a441","chart","Infrastructure"],crt:["#9a8ac9","laws","Courts"],fed:["#c97a9a","flag","Federal-state"],chr:["#c9a24e","star","Career"],int:["#7aa7d9","mic","Press"],con:["#b08968","people","Constituent"],rvl:["#b55a5a","people","Rivalry"],ald:["#6aa58a","people","Ally"],out:["#8a93a6","flag","Rebuilding"],
   // An untitled kind used to fall back to the plant-closure entry, so a special
   // election arrived on the desk labelled "Employer". Every kind now names itself.
-  spe:["#c9a24e","ballot","Special election"],ele:["#7aa7d9","ballot","Election"],
+  spe:["#c9a24e","ballot","Special election"],vac:["#c9a24e","people","Vacant seat"],ele:["#7aa7d9","ballot","Election"],
   // The fallback for an unnamed kind is neutral; it must never borrow another kind's
   // meaning (a special election used to be filed under "Employer").
   // Every kind has a name of its own (tests/dull-stretches.test.js checks the registry).
@@ -62,9 +62,13 @@ function sxReceiptMatches(s,it){return !!(s&&s.open&&s.pend&&it&&it.k==="sx"&&it
  (it.stage==null?it.key==="sx"+s.id+"-"+s.stg:it.stage===s.stg)&&
  sxReceiptDue(it)===s.due&&(s.askId==null||it.id===s.askId))}
 // Out of office from election night on: a decision that came with the office (an embassy, a bill to sign) leaves the desk at once, not a quarter later. Matters a private citizen can act on stay.
-function sxLeftOffice(){if(G.off>=0||!G.sx)return;for(const it of G.inbox)if(it.k==="sx"&&it.st==="open"&&it.of>=0){const s=G.sx.st.find(x=>x.id==it.sid);if(!s||OUTK.includes(s.k))continue;sxRetire(s,"You left office before you answered; the matter passed to your successor.");s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}}
+function sxLeftOffice(){if(G.off>=0||!G.sx)return;for(const it of G.inbox)if(it.k==="sx"&&it.st==="open"&&it.of>=0){const s=G.sx.st.find(x=>x.id==it.sid);if(!s||OUTK.includes(s.k))continue;sxRetire(s,"You left office before you answered; the matter passed to your successor.");s.pend=0;delete s.askId;s.suc=1;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}
+ for(const s of sxOpen())if(s.k==="con")sxEnd(s,`You left office; your successor’s staff took over ${who(s.cast.c.id)?.nm||"the"}’s case.`)}
 function sxRetire(s,reason){for(const it of G.inbox)if(it.k==="sx"&&it.sid==s.id&&it.st==="open"){it.st="done";it.res=reason;it.end=G.n.q}
  if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}
+// How the matter stands now, in the words the page opens with. Most stories keep the reason they began with; a waiting case goes on waiting (STY[k].whyNow). The record of how it began ("Opened", "How this started") keeps s.why.
+function sxWhy(s){const T=STY[s.k];return T&&T.whyNow?T.whyNow(s):s.why}
+const sxWhy0=s=>{const T=STY[s.k];return T&&T.whyNow?String(s.why).replace("has waited","had waited"):s.why};
 function sxStage(s,n){sxRetire(s,"The situation moved to a new stage.");s.stg=n;s.t0=G.n.q;s.pend=0;delete s.askId}
 // Some choices close their story before the handler returns. Credit the action in progress, also in the player's career history.
 let sxActing=null;
@@ -92,7 +96,7 @@ const sxSay=t=>String(t||"").replace(/^You: .+? \u2014 (?=\S)/,"");
 function sxStamp(s){const d=s.d||{};return d.res||d.win?"DECIDED":s.k=="con"&&s.stg>0?"IN THE PAPERS":"DEVELOPING"}
 function sxStatus(s){if(!s.open)return{k:"outcome",lbl:"View outcome",stamp:"CLOSED"};
  const a=sxLiveAsk(s);if(a&&s.k=="out"&&!s.loud)return{k:"read",a,left:0,lbl:"Open your desk",stamp:s.plan?"PLAN UNDER WAY":"NOT STARTED"};
- if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"YOUR CHOICE"}}
+ if(a){const left=s.k==="pvs"?0/* the bill itself is decided when this quarter ends */:s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"YOUR CHOICE"}}
  if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:sxStamp(s)};
  if(s.acted||s.act.some(x=>x.q==G.n.q))return{k:"wait",lbl:"Awaiting response",stamp:"AWAITING RESPONSE"};
  return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:sxStamp(s)}}
@@ -129,10 +133,12 @@ function sxDo0(sid,oid,expectedStage,expectedDue,expectedId,actor){const s=G.sx.
  if(G.sx.halt&&G.sx.halt.sid==sid)G.sx.halt=null;
  if(oid=="ign"||!more||!s.open||T.once){s.pend=0;if(oid=="ign")s.mute={stg:s.stg,q:G.n.q+4};if(it){it.st="done";it.res=res||`You chose “${o.l.replace(/ \(1 slot\)$/,"").replace(/“/g,"‘").replace(/”/g,"’")}.”`;it.end=G.n.q}}else if(it){it.opts=sxReceiptOptions(nx);it.body=nx.body}
  msg=res||"";render();return res||o.l}
+// Another state's governor takes a call from Washington or from a fellow governor, not from a state legislator.
+const sxCanCall=()=>[1,2,4,5].includes(G.off);
 // optional involvement in stories elsewhere: no inbox pressure, just a call or a statement if you want it
 function sxOtherGov(s){return (s.cast.g&&s.cast.g.id!=null?who(s.cast.g.id):null)||sxGov(s.sc)}
 function sxOther(sid,oid){return sxRng(()=>{const s=G.sx.st.find(x=>x.id==sid);if(!s||!s.open||s.sc==G.home||s.oth||G.off<0||!["call","say"].includes(oid))return;const g=sxOtherGov(s);
- if(oid=="call"){if(!g){msg="No governor is available to call.";return render()}if(!sxSlot())return render();remember(g,"help",3,"you called to offer support",0);s.oth=1;sxLog(s,`You called Gov. ${g.nm}: “Washington is watching.”`,1);s.act.push({q:G.n.q,d:dt(),t:"Called the governor",r:""});msg=`${g.nm} took your call.`}
+ if(oid=="call"){if(!sxCanCall())return render();if(!g){msg="No governor is available to call.";return render()}if(!sxSlot())return render();remember(g,"help",3,"you called to offer support",0);s.oth=1;sxLog(s,`You called Gov. ${g.nm}: “${G.off==1?"It helps to hear it from another governor.":"Washington is watching."}”`,1);s.act.push({q:G.n.q,d:dt(),t:"Called the governor",r:""});msg=`${g.nm} took your call.`}
  else{pub("press",.15,`You spoke up about ${sn(s.sc)}`);remember(g,"note",1,"you commented on their state’s crisis",0);s.oth=1;sxLog(s,"You commented publicly.",1);s.act.push({q:G.n.q,d:dt(),t:"Commented publicly",r:""})}render()})}
 function sxInbox(it,oid,done,actor){const s=G.sx.st.find(x=>x.id==it.sid);
  if(!sxReceiptMatches(s,it)){done("This decision is no longer current.");return render()}
@@ -178,7 +184,7 @@ function sxSpawn(){const X=G.sx,q=G.n.q,early=q<12,mine=sxCount("home"),other=sx
   const rvc=(G.off<0&&!OUTK.includes("rvl"))?null:okc.find(x=>x.k=="rvl"&&((q&1)===Math.floor(hn(+String(x.key).slice(3)||1,q>>1)*2)));if(rvc){X.cl[rvc.key]=q;X.cl["k:rvl"]=q;const s=rvc.go();if(s){n++;s.t=s.t||STY[s.k].title(s)}cand=cand.filter(x=>x.k!="rvl");continue}
   const pool=oc.length?oc:(early&&mine+n==0&&hm.length)?hm:okc;let r=rnd()*pool.reduce((a,x)=>a+x.w,0),c=pool[0];for(const x of pool){r-=x.w;if(r<=0){c=x;break}}
   if(!OUTK.includes(c.k)&&!(early&&mine+n==0)&&rnd()>.5+.09*c.w&&q>=2)continue;
-  X.cl[c.key]=q;X.cl["k:"+c.k]=q;const s=c.go();if(s){n++;s.t=s.t||STY[s.k].title(s)}cand=cand.filter(x=>x!==c)}}
+  X.cl[c.key]=q;X.cl["k:"+c.k]=q;const s=c.go();if(s){n++;s.t=s.t||STY[s.k].title(s)}cand=cand.filter(x=>x!==c&&!(x.k===c.k&&x.sc==G.home))/* the pause between two of a kind counts inside a quarter too: careers used to open with two constituents' cases */}}
 // ---- businesses: independent objectives. A firm's mood toward a state tracks how it is treated; firms expand where conditions are good.
 function bizTick(){const X=G.sx;for(const b of X.biz){const s=G.S[b.st],z=s.ec.ind[b.ind],r=IND[b.ind];b.mood=cl(b.mood*.9+.35*((z.m-r[4])/r[4])*2-.05*(s.tx.corp-6)-.04*(s.reg-5),-3,3);
   b.emp=Math.max(30,Math.round(b.emp*(1+(z.d-1)*.02)/10)*10);const rl=relOf(b);b.rel=rl}}

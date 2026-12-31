@@ -4,6 +4,10 @@
 - tests/every-answer-1230.test.js presses the answers on every card of 16 careers. It would have caught the President's "Send Congress a bill", which did nothing: `inboxAct` took every answer called "bill" for a link to a bill. A card whose matter was settled another way now says so (`sxDo0`), and cards that came with an office leave with it (`sxLeftOffice`).
 - 12-30 evening: the five issues are ranked by polls, the state's condition and attention (`voterCare`, docs/research/issue-priorities.md); a governor only defies an order in force (`defyOrd`).
 
+
+## Reading every card of a first term (2026-12-31 round)
+Played as text, card by card: a legislator, two governors and a President. Fixed: the Chamber forgot a roll call taken in the other chamber; a failed override said "Passed"; chairs asked for the job they have; a promised vote was silently broken by an earlier choice on the same bill (`voteWord`); a district forgot its former member overnight (`homeKnown`, docs/research/incumbents.md); federal petitions spoke of parole hearings (docs/research/clemency.md); a plant card remembered its own answer as history; a candidate 40 points behind was told "Your lead". Method: print every open card with its answers each quarter and read it as a player would. A rival "not on the ballot" ran and won (`leaveKeep`, docs/research/moving-up.md); a goodbye said "I called for my resignation". Open: computer rivals who once held a seat are not better known for it; about half the states appoint rather than elect a replacement legislator, and the game always holds a special election.
+
 ## Bills finish or die with their legislature; years three and four of a presidency by hand (2026-12-30)
 **Bill pace.** Measured: 69 of 77 federal and 60 of 71 state laws passed in a later legislature than the one that filed them, because a bill needed six quarters. Now a bill takes 3 to 4 quarters (Congress: median 339 days), members file more in the first year, the last quarter is a rush, and a two-year legislature ends every bill that is not yet law (`procSame`, `lastQ`, `sessOver`, `FILEN`, congress.js). The player's own bill needs about 5 quarters instead of 7. It says in its last year when time runs out (`sessNote`), and every card about a bill closes once the bill is law or dead (`BILLASK`). Rules, sources, measurements and simplifications: docs/research/bill-pace.md. Test: tests/bill-pace-1230.test.js. Played by hand: a Pennsylvania school grant, filed Q2 2027, law in Q4 2028.
 **First bill.** The Office suggests a bill on a promised subject when a hearing is at least as likely as not and more than 60% would vote Yea (`starterIdeas`). In 18 Ohio careers it became law as often as the easiest bill. Test: tests/first-bill-promise-1230.test.js.
@@ -111,6 +115,21 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Each is drawn by hand in flat shapes after a real place (`tools/scenes/draw.js`, `draw-rooms.js`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
 - **Economy** no longer says "the highest in 1 quarters" in the first year of figures.
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
+**ROUND TWELVE (2026-12-31).** Elections at 1440x900 shows all four plan buttons in the first view (smaller pictures there; "More about this race" sits beside the title). In a contested primary the line about November no longer runs through the race's dates. "Bills or allies may use your time better" links to both pages. Stories keeps the desk button in view under long steps in a small window, and a story's opening line is not repeated by its question. The Chamber's legend fits on one line. Test: `tests/launcher-stage-1230.test.js`, last tests.
+
+A fresh review (24 pictures, average 3.2) led to: the President's race has a headline ("You trail by 86 electoral votes") under the dots, with the plans in view in a small window; Office's head is one line, People's three answers are whole and History's chart is taller at 1138x613; a poster in Stories gives the post held now (`sxPost`); the lawbook counts only laws in force as challenged and lists what binds nobody last; each signature issue says how the state compares with the other 49 (`sigStand`, from the model); Stories counts the open questions below apart from those on the desk. Three drawings were added to `printart.js` (a cabinet table, a speaker's stand, an order being signed), so the legislature's chamber no longer stands for all of them (`stgDeskKind`); a nominee's facts stand on two lines. On the first-bill Office page a file to read has dark ink on the cream card, and the calendar and "Recently" each take the whole side column. Stories about a dam or a levee have drawings of their own (`picOf`, `STG_ART`), not the bridge.
+
+### ROUND ELEVEN (2026-12-30): a settled story says how it ended
+
+- Stories: a story that asks nothing leads with the last thing that happened ("Heritage Systems chooses South Dakota"), the dated steps before it, and a button to the decisions waiting in Office. `now(s)` in `chamber-ch67.js` keeps the opening title when the last entry is the player's own, is longer than 90 letters or names nobody from the title. Rows of the list use the same words.
+- One date for one thing: a bill on the executive's desk is due this quarter everywhere (`sxStatus`, kind `pvs`); the debate is named by its quarter in the text and on the race calendar; a floor vote's card no longer names a second date (`voteT`).
+- The bottom bar says "Next: Your election" when the player is on that ballot, and the warning that the player trails is filed under "Your election".
+- Elections: in windows up to 780 px high the plans come before the calendar of the race; wide windows keep at least 12 px under a row of three or four plans. A closed filing year is said once.
+- History: no second "Your career" label; in short windows the approval line is in the first view.
+- People: chips in "Your circle" carry the first initial. The groups for and against a bill stand on the left of the signing card.
+- A second fresh review then found: Stories said a bill left alone "still needs your decision" while the desk said it becomes law (now `unsgLine` in both); year-old home news led the page (after half a year, newer news from elsewhere leads); stories without a painted person show a picture of the matter; bills coming to a vote stand first in the Chamber's list; the player's losing race is marked and dated in Office.
+- Tested by the last test of `tests/launcher-stage-1230.test.js`.
+
 ## ROUND TEN (12-30): one fact once
 
 - Chamber: the counts above the seats carry the seat colors and replace the key; the well shows the number of seats; the card of the bill on the seats does not repeat the count; headline and figures each fit one line at 1138x613.
@@ -2323,3 +2342,11 @@ Pressing a leader: `fbAnswer`, `fbSetVote`, `fbPriceAct` (followbill.js) and `ld
 Bill ideas: `starterOpen`, `starterMine`, `STARTERS2` (drafting.js).
 Group cards: `grpCause`, `genGrp` (office.js).
 Rebuilding: `ooFit` (stories.js), `SXC` names (story.js).
+
+## Office follow-up, December 31, 2026
+On the screen draft, Office puts background text under "More on this" on short desktop windows. The six-answer presidential crisis fits at 1138 by 613. Keyboard activation and clearance of the bottom bar are tested in launcher-stage-1230. Signature issues name the outcome being measured and say how many states do better when the home state already ranks well. The model and save format are unchanged. Full acceptance and the remaining review points in HANDOFF-SCREENS.md are still open.
+
+## Combined preview checks (2026-12-31 UTC)
+- Start from the screen merge a72365bb6. The 32-per-group holdback is withdrawn. Keep the 12-year contact tests and the stricter Ohio and California checks. In later years a new contact can use a spare above 24 in one group and 48 overall. No existing portrait assignments are rewritten.
+- State legislators cannot call a distant governor. The regression checks the blocked call before making a lawful one. Indiana independent vacancies use the election path. See docs/research/legislative-vacancies.md and tests/vacant-seat-1231.test.js.
+- Tests now click through milestones to inspect the quarter report. The People layout test sets up a bill memory and still compares both headline and panel heights. Office omits a zero change in unemployment.

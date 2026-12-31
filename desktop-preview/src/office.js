@@ -200,7 +200,11 @@ const dealWhy=w=>{w=String(w||"").trim().replace(/[.]+$/,"");return w?w.charAt(0
 function voidNote(ds){const mine=ds.filter(d=>d.by=="me");if(!mine.length)return;
  if(mine.length==1){const w=dealWhy(mine[0].why);digest(`Your promise to ${mine[0].t} ended without a vote${w?`: ${w}`:""}. It counts neither as kept nor as broken.`)}
  else digest(`${mine.length} of your promises ended without a vote and count neither as kept nor as broken (the ledger gives each reason).`)}
-function mkDeal(o){G.did=G.did||1;const d={id:G.did++,q:G.n.q,st:"open",...o};if(d.k=="vote"&&d.by=="them"&&d.bill&&d.am==null)d.am=(G.bills.find(x=>x.id==d.bill)||{}).am||0;G.dl.push(d);if(G.dl.length>200)G.dl=G.dl.filter(x=>x.st=="open").concat(G.dl.filter(x=>x.st!="open").slice(-100));return d}
+// A promise made after you had already chosen how to vote is the newer word: the old choice is dropped, so the promise is not broken without your knowing. A vote card still waiting for an answer says so too.
+function voteWord(d){if(d.by!=="me"||d.bill==null||!["trade","vote","pledge"].includes(d.k)||!G.act)return;const k="v"+d.bill,was=G.act[k],w=d.side===0?0:1;if(was!==undefined&&was!==w){delete G.act[k];d.rep=was}
+ const b=G.bills.find(x=>x.id==d.bill),c=G.inbox.find(i=>i.k==="vote"&&i.st==="open"&&i.bill==d.bill),t=b&&c&&typeof myPledge==="function"?myPledge(b):"";if(t&&!c.body.includes("You promised "))c.body=c.body.replace("Your own instinct is ",t+" Your own instinct is ")}
+const voteRep=d=>d.rep===undefined?"":` This replaces your earlier choice to vote ${["Nay","Yea","Present"][d.rep]}.`;
+function mkDeal(o){G.did=G.did||1;const d={id:G.did++,q:G.n.q,st:"open",...o};if(d.k=="vote"&&d.by=="them"&&d.bill&&d.am==null)d.am=(G.bills.find(x=>x.id==d.bill)||{}).am||0;G.dl.push(d);if(G.dl.length>200)G.dl=G.dl.filter(x=>x.st=="open").concat(G.dl.filter(x=>x.st!="open").slice(-100));voteWord(d);return d}
 // A private broken commitment travels along plausible political ties, not through every chamber at random.
 // A public breach still affects the general public through pub(); indirect reports do not count as personal betrayals.
 function promiseAudience(d,m){
@@ -423,7 +427,7 @@ function initOffice(){G.me=G.me||G.leg.find(m=>m.P)||G.leg[0];Object.assign(G,{p
  if(!G.con){G.con=[];for(let i=0;i<10;i++){const k=issueNow();G.con.push({id:i+1,nm:newName(),job:pick(JOBC[k]),town:TOWN(),iss:k,mood:0})}}
  for(const c of CHALL)for(const m of members(c)){if(m.P)continue;if(!m.ties){const m0=m.mem;m.mem=[];dec(m);if(m0&&m0.length)m.mem=m0}
   m.mem=(m.mem||[]).map(e=>typeof e=="string"?{q:G.n.q,k:"old",w:0,t:e,b:0}:e);if(m.mem.length)relOf(m)}
- G.of=1}
+ chairGoal();G.of=1}
 // ---- the inbox: only things that need a decision are posted; routine business happens by itself
 const OFFK=["ask","grp","obj","vote","hear","floor","fail","sto","carry","sign","chair","vetow","con"];
 function post(k,o){if(G.off<0&&OFFK.includes(k))return null;if(o.key&&G.inbox.some(i=>i.key==o.key&&i.st=="open"))return null;const it={id:G.iid++,k,q:G.n.q,due:G.n.q+(o.dl||2),st:"open",...o};for(const f in it)if(it[f]===undefined)delete it[f]; /* a save drops an empty field, so the card never holds one: a reloaded career then matches one that never quit to the letter */ if(k==="exec"&&it.l==null&&it.sub!=="cvote"&&it.sub!=="ctarg"&&typeof exLv==="function")it.l=exLv();if(!Array.isArray(it.opts)||!it.opts.length)it.opts=[{id:"ok",l:"Noted"}];if(it.why==null)it.why="";
@@ -516,7 +520,7 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
    if(it.st==="done"){msg=it.res;render()}
    return;
   }
-  if(oid=="yes"){if(it.sub=="trade"&&b){mkDeal({k:"trade",by:"me",mid:m.id,bill:b.id,t:`vote for ${b.t}`,side:1});if(it.ob)obSettle(it.ob,true);remember(m,"help",3,`you agreed to back their ${b.t}`,b.id);wordHeard(b,it.op);done(`You promised to vote for ${b.t}. “${chLine(m,it.ob?"paid":"yes")}”`)}
+  if(oid=="yes"){if(it.sub=="trade"&&b){const pd=mkDeal({k:"trade",by:"me",mid:m.id,bill:b.id,t:`vote for ${b.t}`,side:1});if(it.ob)obSettle(it.ob,true);remember(m,"help",3,`you agreed to back their ${b.t}`,b.id);wordHeard(b,it.op);done(`You promised to vote for ${b.t}.${voteRep(pd)} “${chLine(m,it.ob?"paid":"yes")}”`)}
     else if(it.sub=="endorse"){mkDeal({k:"endorse",by:"me",mid:m.id,yr:it.yr,fromOffice:m.now||"",fromMove:m.mv??null,t:`endorse ${m.nm}`});remember(m,"help",5,"you endorsed their campaign",0);endorseHeard(m,it.rv);done(`You endorsed them. “${chLine(m,"yes")}”`)}}
   // Backing the other contender is the same public promise, made to someone else, in front of the person who asked.
   else if(oid=="riv"&&it.sub=="endorse"){const o=who(it.rv);if(!o||o.P||o.out||(G.dl||[]).some(d=>d.st=="open"&&d.k=="endorse"&&d.mid==o.id)){done("That endorsement is no longer yours to give.");msg=it.res;return render()}
@@ -585,7 +589,10 @@ function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const g
 // did by default. Each kind states its own outcome; "passed without action" is used only when the
 // chamber really acted without you. Decisions the player could have taken are also written to the
 // digest, so the desk never loses an item silently.
-function expireInbox(){staleInbox();const said=[];
+// A request about a bill ends when that bill leaves the player's chamber: its answers no longer do anything, so it is settled at once by the rule for silence instead of lying open.
+function legCardGone(it,b){if(it.k!=="vote"&&it.k!=="grp"&&!(it.k==="ask"&&it.sub==="trade"))return false;
+ return!b||!G.bills.includes(b)||!(it.k==="vote"?["calendar"]:["committee","calendar","conference"]).includes(b.st)||pch()!==b.ch||!!it.ch&&it.ch!==b.ch}
+function expireInbox(){staleInbox();for(const it of G.inbox)if(it.st=="open"&&it.bill&&it.due>G.n.q&&legCardGone(it,G.bills.find(x=>x.id==it.bill)))it.due=G.n.q;const said=[];
  /* a letter about open posts closes quietly once every post has a name */for(const it of G.inbox)if(it.st=="open"&&it.sub=="cab"&&!((G.ex&&G.ex.nom)||[]).some(n=>n.st==="pick"&&!n.jud&&n.l==it.l)){it.st="done";it.end=G.n.q;it.res=ags(it.l||(G.off===2?"F":"S")).some(a=>!headOf(a))?"Acting officials still run the posts without a confirmed head.":"Every post has a confirmed head."}
  for(const it of G.inbox)if(it.st=="open"&&it.k=="ask"&&it.sub=="senapp"&&(!G.gov||!G.gov.P||G.off!=1)){it.st="expired";senAppDo(it,null)} // office lost: the desk closes
  for(const it of G.inbox){if(it.st!="open"||it.due>G.n.q)continue;it.st="expired";it.end=G.n.q;if(it.k=="ask"&&it.sub=="senapp"){senAppDo(it,null);continue}
@@ -600,7 +607,7 @@ function expireInbox(){staleInbox();const said=[];
   else if(it.k=="con"&&it.sub=="res")it.res="Filed without comment.";
   else if(it.k=="con"){const c=G.con.find(x=>x.id==it.cid);if(c)c.mood-=c.let?1:.3;if(c&&(c.let||(G.sal[c.iss]||0)>1))pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);it.res=c?`You did not answer ${c.nm} of ${c.town}; the letter went unanswered.`:"Left unanswered."}
   else if(it.sub=="gut")it.res=b&&b.gut?`You did not answer, so ${bt} goes on as it is now.`:"The bill has already moved on.";
-  else if(it.k=="grp"||it.k=="ecn"){if(!G.grp[it.g]||it.k==="grp"&&(!b||!G.bills.includes(b)||!["committee","calendar","conference"].includes(b.st)||pch()!==b.ch||it.ch&&it.ch!==b.ch)){it.res="That group request is no longer applicable.";continue}G.grp[it.g].rel=cl(G.grp[it.g].rel-1,-100,100);it.res=`You left the ${GNAME(it.g)} unanswered; they read it as a snub.`}
+  else if(it.k=="grp"||it.k=="ecn"){if(!G.grp[it.g]||it.k==="grp"&&(!b||!G.bills.includes(b)||!["committee","calendar","conference"].includes(b.st)||pch()!==b.ch||it.ch&&it.ch!==b.ch)){it.res=b?`Your chamber was finished with ${bt} before you answered.`:"That group request is no longer applicable.";continue}G.grp[it.g].rel=cl(G.grp[it.g].rel-1,-100,100);it.res=`You left the ${GNAME(it.g)} unanswered; they read it as a snub.`}
   else if(it.k=="sx"){sxExpire(it);it.res=it.res||"Left unanswered."}
   else if(it.k=="camp"){if(campaignMessageClosed(it)){it.res="This campaign message is no longer applicable."}else{if(it.sub=="atk"){const s=cs(G.camp,G.me);s.fav=cl(s.fav-4,-60,60)}it.res="Left unanswered."}}
   else if(it.k=="hear"){it.res=b&&(b.wit||[]).length?"The witnesses you chose were called.":"Your staff chose the witnesses."}
@@ -691,6 +698,8 @@ function conLaw(c){if(typeof lgStory!="function")return null;const scan=(S,mine)
  return (oth.s.q||0)>(own.s.q||0)?oth:own}
 const conDot=t=>{const x=String(t||"");return x?(/[.!?]$/.test(x)?x:x+"."):""};
 // what the resident says about the law: the measured result in their own words; a law judged failing offers an amendment
+// People count time in months and years, not in quarters.
+const spanQ=n=>n<4?["a few weeks","three months","six months","nine months"][Math.max(0,n)]:n===4?"a year":n<8?"more than a year":`${n%4?"more than ":""}${CHNUM[Math.floor(n/4)]||Math.floor(n/4)} years`;
 function conLawQ(c,L){const s=L.s,st=L.st,k=st.v&&st.v.k,mine=L.mine!==0;
  if(!mine){// another member carried it: the resident judges the law, and asks the player, who did not write it
   if(k=="good")return`The ${s.t} was not your bill, but it did what it promised: ${conDot((st.g||[])[0])||"it is making a difference."}`;
@@ -699,18 +708,20 @@ function conLawQ(c,L){const s=L.s,st=L.st,k=st.v&&st.v.k,mine=L.mine!==0;
   // No family writes the same paragraph twice: the count of earlier letters about this law picks the phrasing.
   const prev=Math.max((G.inbox||[]).filter(i=>i.k=="con"&&i.sid===s.id).length,(c.lc||1)-1);
   const hh=h0(),age=Math.max(1,G.n.q-s.q),cond=({hou:`A home here costs ${f1(hh.h)} years of income`,wel:`Poverty here is ${f1(hh.pov)}%`,inf:`Unemployment here is ${f1(hh.u)}%`,hlt:`People here wait months for a routine appointment`,edu:`Class sizes here are still growing`})[c.iss]||`Nothing here looks different`;
-  return [`The ${s.t} went through ${age} quarters ago, and ${cond.toLowerCase()}. I cannot tell whether the two are connected, and nobody in this town can.`,
+  return [`The ${s.t} went through ${spanQ(age)} ago, and ${cond.replace(/^./,x=>x.toLowerCase())}. I cannot tell whether the two are connected, and nobody in this town can.`,
    `They passed the ${s.t}. ${cond}. If that is the result, it is not enough, and if it is not, nobody has explained why.`,
-   `The ${s.t} passed ${age} quarters ago. ${cond}. People ask me what changed, and I have no answer.`,
-   `I voted for people who said the ${s.t} would help. ${cond}, ${age} quarters later. I would like somebody to check.`,
+   `The ${s.t} passed ${spanQ(age)} ago. ${cond}. People ask me what changed, and I have no answer.`,
+   `I voted for people who said the ${s.t} would help. ${cond}, ${spanQ(age)} later. I would like somebody to check.`,
    `When the ${s.t} passed, they held a ceremony. ${cond}. Nobody has come back to look.`,
-   `My sister says to give the ${s.t} time. It has been ${age} quarters, and ${cond.replace(/^./,x=>x.toLowerCase())}.`][prev%6]}
+   `My sister says to give the ${s.t} time. It has been ${spanQ(age)}, and ${cond.replace(/^./,x=>x.toLowerCase())}.`][prev%6]}
  if(k=="good")return`The ${s.t} was meant to help with ${CATS[c.iss]}. From where I sit, ${conDot((st.g||[])[0])||"it is making a difference."} I did not expect to say that.`;
  if(k=="bad")return`The ${s.t} was supposed to fix ${CATS[c.iss]}. Instead ${conDot((st.b||[])[0])||"nothing I can see has changed."}`;
  return`The ${s.t} passed, but I cannot tell yet whether it reached ${c.town}. People here are still asking when it will.`}
 // A case the office took up is worked for a quarter and then reported on. Staff decide how often the agency answers; nothing is a flat bonus: a
 // closed case moves that resident's mood, and a stalled one is reported as stalled and left open for one more quarter.
 const CASEV={hou:["a rent-assistance application stuck in review","a landlord dispute with the housing authority"],wel:["a benefits claim the agency had lost","a food-assistance recertification that was denied by mistake"],edu:["a school transfer that had been refused for a missing form","a student’s services plan that had never been filed"],hlt:["an appointment the clinic had cancelled twice","a coverage denial that was reversed on review"],inf:["a pothole report the county had closed unfixed","a bridge-closure complaint that had never been logged"]};
+// The same for a member of Congress or a President, whose office can only press federal agencies (docs/research/casework.md).
+const CASEVF={hou:["a fair-housing complaint nobody had been assigned to","a dispute over a federally insured mortgage"],wel:["an unpaid-wage complaint the agency had lost","a Social Security claim that was denied by mistake"],edu:["a student-loan payment that had never been credited","a federal student-aid form that had been refused for a missing page"],hlt:["a Medicare claim that had been denied twice","a HealthCare.gov appeal that had never been opened"],inf:["an airline refund complaint that had never been logged","a pilot’s medical certificate stuck in review"]};
 // Two cases often close in one quarter: each report takes the next wording, so they never read alike, and a case keeps its own facts from first report to last.
 const CASESAY={
  ok:[["Your office finished the case: W. N, J in T, has been told.","Casework is one of the few things a legislator can finish in a single quarter. A resident remembers it at the next election."],
@@ -724,7 +735,7 @@ const CASESAY={
   ["After two quarters there is still no decision about W. Your office called N in T to say there is nothing more it can do.","An honest no is remembered better than silence."]]};
 function caseSay(k,c,w){const L=CASESAY[k],R=(G.inbox||[]).filter(i=>i.k=="con"&&i.sub=="res"),n=R.length,x=L[n%L.length],f=t=>t.replace(/\b[WNJT]\b/g,z=>({W:w,N:c.nm,J:`${aAn(c.job)} ${c.job}`,T:c.town})[z]);return{body:f(x[0]),why:x[1]}}
 function caseTick(){if(G.off<0)return;for(const c of G.con||[]){if(!c.cs||G.n.q<=c.cs.q)continue;
- const v=CASEV[c.iss]||CASEV.inf,w=c.cs.w||(c.cs.w=v[Math.floor(hn(c.id,c.cs.q)*v.length)]),again=c.cs.again,ok=(c.id===CXO?.cid||!CXO?odds:(p,u)=>u<p)(Math.min(1,.5+.12*(G.stf||0)+(again?.25:0)),hn(c.id,c.cs.q+31));
+ const CV=sxLv()=="F"?CASEVF:CASEV,v=CV[c.iss]||CV.inf,w=c.cs.w||(c.cs.w=v[Math.floor(hn(c.id,c.cs.q)*v.length)]),again=c.cs.again,ok=(c.id===CXO?.cid||!CXO?odds:(p,u)=>u<p)(Math.min(1,.5+.12*(G.stf||0)+(again?.25:0)),hn(c.id,c.cs.q+31));
  const old=()=>{for(const i of G.inbox)if(i.k=="con"&&i.sub=="res"&&i.cid==c.id&&i.st=="open"){i.st="done";i.res="Superseded by the outcome below."}};
  if(ok){old();c.mood+=1;c.ck=1;delete c.let;delete c.lt;pub("service",.8,`Your office solved ${c.nm}’s problem in ${c.town}`);
   post("con",{key:"cr"+c.id+"q"+G.n.q,cid:c.id,sub:"res",t:`Case closed: ${c.nm} of ${c.town}`,...caseSay("ok",c,w),dl:3,nt:1,opts:[{id:"seen",l:"Noted"}]});
@@ -742,13 +753,13 @@ function genCon(){if(G.off<0)return;if(G.inbox.filter(i=>i.k=="con"&&i.st=="open
  c.lq=G.n.q;c.lc=(c.lc||0)+1;c.ll=CL?CL.s.id:null;
  // Three letters per concern, chosen by the constituent's own id and the quarter: the tenth letter about
  // welfare must not be the first one printed again.
- const L={hou:[`Rents in ${c.town} keep climbing faster than pay (statewide housing cost ratio ${f2(h.h)}).`,`My landlord raised the rent again, and the lease says it can happen every year.`,`There is nowhere in ${c.town} that a nurse or a teacher can afford to live.`,`My son works full time and still lives in our basement, because rent would take half his pay.`,`We have been on a waiting list for an apartment since before our second child was born.`],
-  wel:[`Poverty in ${sn(G.home)} is ${f1(h.pov)}%, and I see it every shift.`,`I work two jobs and still cannot cover rent and food.`,`The food bank line is longer every month, and the official numbers say things are improving.`,`My hours were cut in March, and we have been choosing which bill to pay late ever since.`,`A small raise cost me my child care help, so I ended up worse off for working more.`],
+ const L={hou:[`Rents in ${c.town} keep climbing faster than pay (a home costs about ${f1(h.h)} years of income in this state).`,`My landlord raised the rent again, and the lease says it can happen every year.`,`There is nowhere in ${c.town} that a nurse or a teacher can afford to live.`,`My son works full time and still lives in our basement, because rent would take half his pay.`,`We have been on a waiting list for an apartment since before our second child was born.`],
+  wel:[`Poverty in ${sn(G.home)} is ${f1(h.pov)}%, and I see it every shift.`,`I work two jobs and still cannot cover rent and food.`,`The food bank line is longer every month, and the official numbers say things are improving.`,`My hours were cut in March, and we have been choosing which bill to pay late ever since.`,`A small raise cost me my child care help, so I ended up worse off for working more.`,`My pension has not moved in years, and the food bank is part of my month now.`,`My check goes to rent and medicine first, and it runs out by the twentieth.`],
   edu:[`The schools here are stretched thin, and good teachers keep leaving.`,`My daughter's class has ${28+Math.floor(hn(c.id,3)*10)} children and one teacher.`,`The district cut the arts and the bus routes in the same year.`,`Our high school has not had a full-time math teacher since the fall.`,`The textbooks my kids bring home are older than they are.`],
   hlt:[`My clinic has a waiting list for basic care, and people are going without.`,`I have a treatable condition and the appointment is eight months out.`,`The nearest emergency room is 40 minutes away since the hospital cut its wing.`,`My mother splits her pills to make them last, and she will not tell the doctor.`,`I pay for insurance every month and still cannot afford to use it.`],
   inf:[`Unemployment is ${f1(h.u)}% and the roads and bridges are falling apart.`,`The bridge on my route has been down to one lane for two years.`,`There is a pothole on my street that has bent two of my wheels.`,`Our water has been brown twice this year, and the notice came after we drank it.`,`The last bus leaves ${c.town} before my shift ends.`]},
   said=G.inbox.filter(i=>i.k=="con"&&!i.sub).slice(-12).map(i=>i.body).join(" "),fresh=(L,k)=>{for(let j=0;j<L.length;j++){const x=L[(k+j)%L.length];if(!said.includes(x))return x}return L[k%L.length]},/* two letters near each other never use the same sentence */
-  T=CL?conLawQ(c,CL):fresh(L[c.iss],Math.floor(hn(c.id,G.n.q+c.iss.length)*L[c.iss].length)),Q=fresh(CONQ,Math.floor(hn(CL?c.id:c.id+7,3)*CONQ.length)+(c.lc||0)),sv=CL&&(CL.st.v||{}).k=="bad"?CL.s:null;
+  /* a retired writer has a pension, not shifts or raises, and a worker the other way round; people who work for themselves have no shifts either, and a student writes about school as one */ LJ=L[c.iss].filter(x=>!(/student/.test(c.job)&&/\bmy kids\b|^My (daughter|son)\b/i.test(x))&&(/^retired|owner|farmer/.test(c.job)?!/\bshift\b|two jobs|My hours|small raise/.test(x):!/^My (pension|check)/.test(x))),T=CL?conLawQ(c,CL):fresh(LJ,Math.floor(hn(c.id,G.n.q+c.iss.length)*LJ.length)),Q=fresh(CONQ,Math.floor(hn(CL?c.id:c.id+7,3)*CONQ.length)+(c.lc||0)),sv=CL&&(CL.st.v||{}).k=="bad"?CL.s:null;
  post("con",{key:"c"+c.id,cid:c.id,lawId:sv?sv.id:null,sid:CL?CL.s.id:null,t:LET?`${c.nm} of ${c.town} writes again`:`Letter from ${c.nm} of ${c.town}`,body:`${c.nm}, ${aAn(c.job)} ${c.job}, writes about ${CATS[c.iss]}: “${vxConPast(c)}${T} ${Q}”`,why:sv?`This resident is judging ${CL.mine!==0?"the measured result of your own law":"a law another member carried, so the result is not yours, but the answer is"}. A pledge to amend it opens the drafting desk with the law named, and the promise is due in six quarters; taking the case is a favor a resident remembers.`:LET?`You broke a pledge to them. ${plSays(c.iss,c)}`:plSays(c.iss,c),dl:3,opts:[{id:"pledge",l:LET?`Promise again to act on ${CATS[c.iss]}`:sv?`Pledge to amend the ${sv.t}`:`Pledge to act on ${CATS[c.iss]}`},{id:"help",l:"Have your office take their case"},{id:"ign",l:"Don’t reply"}]})}
 // What an interest group says when a bill reaches the calendar: the same position, told three ways, so the
 // tenth appearance is not the first paragraph again. The wording is a pure function of the bill, the group
@@ -1035,7 +1046,9 @@ function npcLawTwelve(){
   if(typeof alog=="function")alog("state",T.state==="faded"?`${sn(G.home)}: twelve quarters on, the early result of the ${r.t} has faded into the normal swing of the other states. Its sponsor is ${nm}.`:`${sn(G.home)}: twelve quarters on, the ${r.t} ${say}. Its sponsor, ${nm}, ${T.state=="held"?(T.d6>0?"keeps the credit":"carries it still"):"has to answer for the turn"}.`,{w:1,st:G.home,ids:sp&&!sp.P?[sp.id]:[]});
   news(`${r.t} twelve quarters on`,T.state==="faded"?`The six-quarter result did not hold: the twelve-quarter figures are inside the normal swing of the other states, so nothing can be confirmed or denied. ${fig.charAt(0).toUpperCase()+fig.slice(1)}.`:`Twelve quarters on, the ${r.t} ${say}. ${fig.charAt(0).toUpperCase()+fig.slice(1)}.`);
   digest(`The ${r.t}: twelve quarters on, ${T.state==="held"?"the result held":T.state==="reversed"?"the result reversed":"the early result did not hold"}.`)}}
-function objTick(){if(G.n.q%4)return;for(const c of CHALL)for(const m of members(c)){if(m.P||!m.obj)continue;
+// Nobody goes on wanting the gavel they hold: once in the chair, the goal is what they do with it. Checked every quarter and on the first day.
+function chairGoal(note){for(const c of CHALL)for(const x of(G.cm&&G.cm[c])||[]){const m=x.chair?who(x.chair):null;if(!m||m.P||!m.obj||m.obj.k!=="chair"||m.obj.com!==x.id)continue;if(note)remember(m,"note",0,`became chair of a ${CHN[c]} committee`,0);m.obj={k:"policy",cat:m.cat,t:`is using the gavel to push ${CATS[m.cat]} reform`}}}
+function objTick(){chairGoal(1);if(G.n.q%4)return;for(const c of CHALL)for(const m of members(c)){if(m.P||!m.obj)continue;
   if(m.obj.k=="chair"&&G.cm[c]&&G.cm[c].some(x=>x.chair==m.id)){remember(m,"note",0,`became chair of a ${CHN[c]} committee`,0);m.obj={k:"policy",cat:m.cat,t:`is using the gavel to push ${CATS[m.cat]} reform`}}
   else if(m.obj.k=="higher"&&m.yrs>=12){m.obj={k:"safe",t:"has made peace with staying where they are"}}
   else if(m.obj.k=="safe"&&m.amb>.6&&m.yrs>=6&&hn(m.id,G.n.q)<.2)m.obj={k:"chair",com:CAT2COM[m.cat]||"fin",t:`has started angling to chair the ${cmName(CAT2COM[m.cat]||"fin")} Committee`}}}

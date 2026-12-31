@@ -350,8 +350,14 @@ function schedule(ch,only){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==c
 function schedWhy(b,ch,L,ld){const w=whipN(b,ch);if(w.yf>=w.need)return;const s=b.sc||{},pn=ld.maj=="D"?"Democrats":"Republicans",c=`${w.yf} Yea, ${w.nf} Nay, ${w.u} undecided; ${w.need} needed`,me=L.P?"You":L.nm,pc=Math.round((s.ym||0)*100);
  const why=b.disch?"Enough members backed it to force the vote":b.lref?`${me} had agreed to bring it up`:s.ym>=.5?`${me} called it because ${pc}% of the chamber’s ${pn} back it, and ${L.P?"you do":"the leader does"} not oppose it`:b.req?`${me} called it because the ${b.lvl=="F"?"President":"Governor"} asked for it`:`${me} chose to put it to the test`;
  log(b,ch,"calendar",`${why}, though the count is short (${c}).`)}
+// Each chamber's latest roll call stays on record with its names: b.rcl is the latest of all, b.rco the other chamber's. rclView gives a bill as one chamber last voted on it (null when it never did); it is a copy to read, never to change.
+const rclView=(b,ch)=>!b?null:b.rcl&&b.rcl.ch===ch?b:b.rco&&b.rco.ch===ch?Object.assign({},b,{rcl:b.rco,rc:(b.rc||[]).filter(r=>r.ch===ch)}):null;
+// Whether the vote rclView shows carried, by the rule of its own kind: an override and a suspension of the rules need more than a majority, and the Vice President may break a Senate tie.
+function rclWon(b,ch){const v=rclView(b,ch);if(!v)return null;const c=v.rcl,N=k=>(c[k]||[]).length,r={y:N("y"),n:N("n"),p:N("p"),nv:N("nv")};r.M={length:r.y+r.n+r.p+r.nv};
+ return c.kind=="override"?overrides(ch,r):c.kind=="suspension"?suspOK(r):carried(ch,r)||ch=="USS"&&r.y==r.n&&!!(b.pass&&b.pass[ch])}
+const rclStamp=(b,ch)=>{const v=rclView(b,ch),w=rclWon(b,ch);return v.rcl.kind=="override"?w?b.st=="law"?"Veto overridden":"Voted to override":"Override failed":w?"Passed":"Failed"},rclRule=(b,ch)=>{const k=rclView(b,ch).rcl.kind;return k=="override"?ovLab(ch)+" needed":k=="suspension"?"two-thirds of those voting needed":""};
 function chamberVote(b,ch,P,kind,need){const M=members(ch),bb=bv(b,P),yes=ballots(M,bb,b),L=b._bl,y=L.y.length,n=L.n.length,p=L.p.length,nv=L.nv.length,t=tally(M,yes);
- const rc={q:dt(),ch,kind,y,n,p,nv,t:ts(t)};b.rc.push(rc);b.rcl={ch,kind,y:[...L.y],n:[...L.n],p:[...L.p],nv:[...L.nv]};if(b.rc.length>12)b.rc.shift();return{yes,y,n,p,nv,t,M,rc}}
+ const rc={q:dt(),ch,kind,y,n,p,nv,t:ts(t)};b.rc.push(rc);if(b.rcl&&b.rcl.ch!==ch)b.rco=b.rcl;b.rcl={ch,kind,y:[...L.y],n:[...L.n],p:[...L.p],nv:[...L.nv]};if(b.rc.length>12)b.rc.shift();return{yes,y,n,p,nv,t,M,rc}}
 // House floor paths (CRS 98-314, House Practice): broadly supported bills move under suspension of the rules (40 minutes, no amendments, two thirds of those voting); the rest need a special rule from the Rules Committee and then a majority
 const suspOK=r=>quorum(r)&&r.y+r.n>0&&r.y*3>=(r.y+r.n)*2,fpath=b=>b.ch=="USH"&&!b.disch?(b.sc&&b.sc.all>=.7&&!b.susp?"susp":"rule"):null;
 function floor(b){const ch=b.ch;if(G.fused)G.fused[ch]=(G.fused[ch]||0)+1;const V=b.ver[ch]||b.p,ld=G.ld[ch],path=fpath(b);b.sched=0;const r=chamberVote(b,ch,V,path=="susp"?"suspension":"passage"),tie=path=="susp"?false:vpTie(ch,r,b)&&vpYea(b,bv(b,V)),pass=path=="susp"?suspOK(r):carried(ch,r)||tie;
@@ -449,11 +455,11 @@ const chamberNeed=ch=>Math.floor(members(ch).length/2)+1,
  gutBack=(b,P)=>[...mainLost(b,P).map(m=>({...(((b.ver&&b.ver[b.org])||[]).find(p=>sameProv(p,m))||m)})),...P.map(p=>({...p}))];
 // a: "obj" force a vote, "drop" ask the leaders to set it aside, "ok" accept. like: would the sponsor still vote for what is left (named politicians only)
 function gutEnd(b,P,conf,a,like){const f=b.lvl=="F",mine=b.sp.id==0&&!b.req,nm=mine?"You":nmOf(b.sp.id),lost=gutSay(b,P);b.gk=1;delete b.gut;
- if(a=="obj"){const R=gutBack(b,P),old=b.rcl,r=chamberVote(b,b.org,R,"restore"),ok=carried(b.org,r);
+ if(a=="obj"){const R=gutBack(b,P),old=b.rcl,oldo=b.rco,r=chamberVote(b,b.org,R,"restore"),ok=carried(b.org,r);
   log(b,b.org,"objection",`${nm} objected that the bill no longer did what it was filed for, and forced a vote to restore the provision ${lost}. ${ok?"The motion carried":"The motion failed"}: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}).`);
   if(mine)digest(ok?`The ${CHN[b.org]} voted ${r.y}–${r.n} to restore the main point of ${b.t}.`:`The ${CHN[b.org]} refused, ${r.y}–${r.n}, to restore the main point of ${b.t}.`);
   if(ok)return finalVotes(b,R);
-  b.rc.pop();b.rcl=old;if(!mine&&!like)a="drop"}
+  b.rc.pop();b.rcl=old;if(oldo)b.rco=oldo;else delete b.rco;if(!mine&&!like)a="drop"}
  if(a=="drop"){const ld=G.ld[b.org];
   if(!ld||ld.maj==b.sp.p){const t=`Set aside at the sponsor’s request: the provision ${lost} had been taken out, and ${mine?"you":nm} no longer wanted it passed.`;
    b.st="dead";b.why=t;b.end=G.n.q;log(b,b.ch,"dead",t);if(b.sp.id&&!b.req)learnFrom(b);if(mine)digest(`The leaders set ${b.t} aside, as you asked. No loss is on your record, and you can file it again.`);return}
@@ -712,7 +718,7 @@ function leadBill(ch){const o=oth(ch),h=h0(),M=members(ch),O=o?members(o):[],ld=
  const ex=recentTitles(false),maj=M.filter(m=>!m.P&&m.p==ld.maj),omaj=O.filter(m=>!m.P&&m.p==(G.ld[o]||{}).maj),yes=(X,bb)=>X.length?X.filter(m=>!m.P&&V(m,bb)>0).length/X.length:1,as=maj.find(m=>m.id!==L.id)||L/* counted under another name: a sponsor always votes for their own bill */;let best=null,bs=0;
  for(const c of BL){const need=c[2](h);if(c[4]&&c[4]!="S"||ex.has(c[0])||c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(h)||need<.25||noCut(h,c[3](h)))continue;const P0=realSize(h,liveCut(h,lawfulTax(h,c[3](h))));if(!P0.length)continue;
   // as large as the votes allow: the full bill first, then half of it, then a quarter
-  for(const f of[1,.5,.25]){const P=f==1?P0:narrower(P0,f).map((p,i)=>p.t=="tax"?{...p,d:Math.sign(p.d)*Math.min(Math.abs(P0[i].d),Math.max(.05,Math.round(Math.abs(p.d)*20)/20))}:p)/* a real rate, in steps of a twentieth of a point */,b=mkB(c[0],P,{id:as.id,p:ld.maj},h,-1),bb=bv(b,P);if(V(L,bb)<=0||yes(maj,bb)<.5||yes(omaj,bb)<.5)continue; // neither majority brings up a bill most of its own members oppose
+  for(const f of[1,.5,.25]){const P=f==1?P0:narrower(P0,f).map((p,i)=>p.t=="tax"?{...p,d:Math.sign(P0[i].d)/* a quarter of a hundredth rounds to nothing, and a tax raised by zero is no provision */*Math.min(Math.abs(P0[i].d),Math.max(.05,Math.round(Math.abs(p.d)*20)/20))}:p)/* a real rate, in steps of a twentieth of a point */,b=mkB(c[0],P,{id:as.id,p:ld.maj},h,-1),bb=bv(b,P);if(V(L,bb)<=0||yes(maj,bb)<.5||yes(omaj,bb)<.5)continue; // neither majority brings up a bill most of its own members oppose
    const n=Math.min(yes(M,bb),yes(O,bb));if(n<=.52)continue;const z=Math.min(n,.65)+.1*need+.05*f;if(z>bs){bs=z;best={c,P}}break}}
  if(!best)return null;const bb=bv(mkB(best.c[0],best.P,{id:as.id,p:ld.maj},h,-1),best.P),busy=new Set(G.bills.map(b=>b.sp.id)),sp=maj.filter(m=>!busy.has(m.id)).map(m=>[V(m,bb)+.5*m.amb,m]).sort((x,y)=>y[0]-x[0]||x[1].id-y[1].id).slice(0,6).find(x=>{const b2=bv(mkB(best.c[0],best.P,{id:x[1].id,p:x[1].p},h,-1),best.P);return V(L,b2)>0&&yes(maj,b2)>=.5&&yes(omaj,b2)>=.5&&Math.min(yes(M,b2),yes(O,b2))>.5}); // counted again under the sponsor's own name, because friends and rivals of the sponsor vote with that in mind
  return sp?mkB(best.c[0],best.P,{id:sp[1].id,p:sp[1].p},h,-1):null}

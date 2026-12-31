@@ -37,11 +37,11 @@ test("when papers do share a story they do not print the same headline, or for a
 });
 test("no paper prints a figure or a name the record does not hold", () => {
   const states = CAREERS.map(r => J(r, "Object.values(STN).join(' ')+' '+G.me.nm")).join(" "); let n = 0;
-  // the sums the papers do: 53 and 47 seats are 100 and a majority of 6, 54.0% beats 46.0% by 8.0 points, $3091 million is $3.1 billion, and three quarters are nine months
-  const known = (d, src) => src.includes(d) || (src.match(/\$(\d{4,}) million/g) || []).some(m => (m.match(/\d+/)[0] / 1000).toFixed(1) === d) || (src.match(/D (\d+), R (\d+)/g) || []).some(m => { const [a, b] = m.match(/\d+/g); return [+a + +b, Math.abs(a - b)].map(String).includes(d); }) || (src.match(/[\d.]+(?=%)/g) || []).some((a, i, L) => L.some(b => (a - b).toFixed(1) === d)) || (src.match(/(\d) quarters/g) || []).some(m => String(parseInt(m) * 3) === d);
+  // the sums the papers do: 53 and 47 seats are 100 and a majority of 6, 54.0% beats 46.0% by 8.0 points, $3091 million is $3.1 billion, three quarters are nine months, and the years of members who retire together are added up
+  const known = (d, src, t = "") => src.includes(d) || (src.match(/\$(\d{4,}) million/g) || []).some(m => (m.match(/\d+/)[0] / 1000).toFixed(1) === d) || (src.match(/D (\d+), R (\d+)/g) || []).some(m => { const [a, b] = m.match(/\d+/g); return [+a + +b, Math.abs(a - b)].map(String).includes(d); }) || (src.match(/[\d.]+(?=%)/g) || []).some((a, i, L) => L.some(b => (a - b).toFixed(1) === d)) || (src.match(/(\d) quarters/g) || []).some(m => String(parseInt(m) * 3) === d) || /spent \d+ years in office/.test(t) && String((src.match(/, (\d+) years/g) || []).reduce((a, m) => a + parseInt(m.slice(2)), 0)) === d;
   for (const d of DAYS) for (const p of d.papers) for (const x of p) {
     n++; for (const t of [x.f.h, x.f.b, x.ed]) {
-      for (const f of t.match(/\d[\d,.]*\d|\d/g) || []) assert.ok(known(f, x.src), `${f} in "${t}" is not in the record "${x.src}"`);
+      for (const f of t.match(/\d[\d,.]*\d|\d/g) || []) assert.ok(known(f, x.src, t), `${f} in "${t}" is not in the record "${x.src}"`);
       for (const m of t.match(/(?:Gov\.|Justice|Judge|President) (?:[A-Z][\w’-]+ )?[A-Z][\w’-]+/g) || []) { const last = m.split(" ").pop().replace(/’s$/, ""); assert.ok((x.src + states).includes(last), `${m} in "${t}" is not in the record "${x.src}"`); }
     }
   }
