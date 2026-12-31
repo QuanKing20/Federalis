@@ -49,7 +49,8 @@
       voice("bass",c[0] + (beat===3 ? 12 : 0),at,.88,.137*shape,0);
       voice("pluck",c[beat===6 ? 2 : 1],at+.012,.76,.093,-.39);
     }
-    const line = bar%2 ? [3,0,0,4,0,5,0,0] : [3,0,4,0,0,0,5,0];
+    const line = bar>=32 ? [0,4,0,3,0,0,5,0] : bar>=16 ? [5,0,0,3,0,4,0,0] :
+      bar%2 ? [3,0,0,4,0,5,0,0] : [3,0,4,0,0,0,5,0];
     if (line[beat]) voice("reed",c[line[beat]],at,beat===6 ? .66 : .96,.081*shape,.21);
     if (beat===1 || beat===4 || (beat===7 && bar%4===3))
       voice("pluck",c[2],at+.02,.63,.062,.43);
@@ -93,7 +94,8 @@
       voice("felt",c[1],at,1.9,.063,-.27);
       voice("felt",c[2],at+.028,1.78,.059,-.14);
     }
-    const line = bar%2 ? [3,0,4,0,5,0] : [0,3,0,4,0,5];
+    const line = bar>=32 ? [4,0,0,3,0,5] : bar>=16 ? [0,5,0,3,4,0] :
+      bar%2 ? [3,0,4,0,5,0] : [0,3,0,4,0,5];
     if (line[beat] && !(beat===4 && bar%4===3))
       voice("glass",c[line[beat]],at+.042,2.64,.122*shape,.27);
   }
@@ -174,8 +176,9 @@
       voice("felt",c[beat ? 2 : 1],at,2.35,.126,-.21);
     }
     if (beat===2 || beat===8) voice("bow",c[beat===2 ? 2 : 1],at,3.13,.066,.32,4);
-    if (beat===0 || beat===5 || beat===9)
-      voice("flute",c[beat===0 ? 3 : beat===5 ? 4 : 5],at+.048,2.6,.11*shape,-.29);
+    const answer=bar>=32?7:bar>=16?4:5;
+    if (beat===0 || beat===answer || beat===9)
+      voice("flute",c[beat===0 ? 3 : beat===answer ? 4 : 5],at+.048,2.6,.11*shape,-.29);
     if (beat===11 && bar%4===3) voice("harp",c[1]+12,at,2.12,.062,.18);
   }
   // One clock for the live count. Mid-bar changes add or remove instruments
@@ -590,7 +593,7 @@
     variation=bookmark?.variation??0;
   }
   function build() {
-    engine = new AudioEngine();
+    engine = new AudioEngine({latencyHint:"playback"});
     master = engine.createGain();
     master.gain.value = 0;
     master.connect(engine.destination);
@@ -882,6 +885,32 @@
       schedule();
     });
   }
+  // Some output devices stop advancing currentTime without a statechange.
+  // Keep the same graph and queued notes. A pause invalidates pending recovery.
+  let clockWatch;
+  function watchTransport() {
+    const watch=clockWatch;
+    if(!watch || !active || away || doc.hidden || watch.pending)return;
+    const now=engine.currentTime;
+    if(now!==watch.last){
+      watch.last=now;
+      watch.still=0;
+      watch.delay=3;
+    }else if(++watch.still>=watch.delay){
+      watch.still=0;
+      watch.delay=Math.min(40,watch.delay*2);
+      watch.pending=true;
+      const live=()=>active && clockWatch===watch && !away && !doc.hidden;
+      // A running but frozen context needs a real transition. Calling resume
+      // alone in that state is a no-op. Back off if the device stays down.
+      Promise.resolve().then(()=>{
+        if(live() && engine.state==="running")return engine.suspend();
+      }).then(()=>{
+        if(live())return engine.resume();
+      }).catch(()=>{}).finally(()=>{watch.pending=false});
+    }
+    schedule();
+  }
   function schedule() {
     if(!active)return;
     const now=engine.currentTime;
@@ -896,7 +925,7 @@
       wirePhase="";
     }
     if (at < now) at = now + .02; // Do not replay missed beats after a slow render.
-    while (at < now + .24) {
+    while (at < now + .40) {
       const beat=step%current.beats, bar=Math.floor(step/current.beats);
       const part=response && at>=response.begin ? response : null;
       if (part && !beat) part.anchor=null;
@@ -996,6 +1025,7 @@
     if (!active) return;
     active = false;
     stopAnswer();
+    clockWatch=null;
     clearInterval(pulse);
     master.gain.cancelScheduledValues(engine.currentTime);
     master.gain.value = 0;
@@ -1040,7 +1070,8 @@
         active = true;
         engine.resume().catch(unavailable);
         schedule();
-        pulse = setInterval(schedule, 100);
+        clockWatch={last:engine.currentTime,still:0,delay:3,pending:false};
+        pulse = setInterval(watchTransport, 100);
       }
       master.gain.setTargetAtTime((volume/100) ** 1.25,engine.currentTime,.06);
     } catch (_) { unavailable(); }

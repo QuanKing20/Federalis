@@ -26,7 +26,14 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    const original=window.AudioContext;
    window.AudioContext=class extends original{
     constructor(){
-     super();q.ctx=this;
+     super(...arguments);q.ctx=this;
+     q.transitions=[];
+     const track=kind=>q.transitions.push([kind,performance.now()/1000,this.currentTime,this.state]);
+     this.addEventListener("statechange",()=>track("state"));
+     for(const key of ["suspend","resume"]){
+       const fn=this[key].bind(this);
+       this[key]=()=>{track(key);return fn()};
+     }
      const master=this.createGain(),meter=this.createAnalyser();
      master.connect(meter);meter.fftSize=4096;
      this.createGain=()=>{delete this.createGain;return master};
@@ -35,8 +42,8 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
        meter.getFloatTimeDomainData(samples);
        let peak=0,sum=0;
        for(const v of samples){peak=Math.max(peak,Math.abs(v));sum+=v*v}
-       q.levels.push([+this.currentTime.toFixed(3),+Math.sqrt(sum/samples.length).toFixed(6),+peak.toFixed(6),this.state]);
-     },250);
+       q.levels.push([+this.currentTime.toFixed(3),+Math.sqrt(sum/samples.length).toFixed(6),+peak.toFixed(6),this.state,performance.now()/1000]);
+     },100);
      try{
        const tap=this.createMediaStreamDestination();master.connect(tap);
        q.rec=new MediaRecorder(tap.stream,{mimeType:"audio/webm;codecs=opus",audioBitsPerSecond:96000});
@@ -73,7 +80,7 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const started=performance.now();report.start=new Date().toISOString();
  const status=()=>p.evaluate(()=>{
    const q=musicQA;
-   return {clock:q.ctx.currentTime,screen:document.querySelector(".rd-count")?.dataset.mix||document.querySelector("#main-content")?.dataset.screen||"Menu",state:q.ctx.state,notes:q.notes,synth:q.synth,buffers:q.buffers.slice(),recording:q.recording,quarter:typeof G!=="undefined"?G?.n?.q:null};
+   return {clock:q.ctx.currentTime,screen:document.querySelector(".rd-count")?.dataset.mix||document.querySelector("#main-content")?.dataset.screen||"Menu",state:q.ctx.state,notes:q.notes,synth:q.synth,buffers:q.buffers.slice(),recording:q.recording,transitions:q.transitions.slice(),quarter:typeof G!=="undefined"?G?.n?.q:null};
  });
  const mark=async label=>{
    const data=await status();report.last={label,wall:(performance.now()-started)/1000,...data};
@@ -128,7 +135,7 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  }
  await wait(1802);
  let end=await status();
- while(end.clock<1800 && end.state==="running"){await pause(5000);end=await status()}
+ while(end.clock<1800 && performance.now()-started<1950000){await pause(5000);end=await status()}
  await mark("End");
  report.end=new Date().toISOString();
  const stats=await p.evaluate(async()=>{
@@ -137,7 +144,7 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
      await new Promise(resolve=>{q.rec.onstop=resolve;q.rec.stop()});
      await q.writes;
    }
-   return {notes:q.events,levels:q.levels,buffers:q.buffers};
+   return {notes:q.events,levels:q.levels,buffers:q.buffers,transitions:q.transitions};
  });
  fs.writeFileSync(path.join(dir,"signal.json"),JSON.stringify(stats));
  store();

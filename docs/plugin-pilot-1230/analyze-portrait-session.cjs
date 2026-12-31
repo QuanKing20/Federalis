@@ -3,7 +3,7 @@
 // intentional. Exact runs here are a listening aid, not a fatigue rating.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const dir=path.resolve(process.argv[2]),read=f=>JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));
-const report=read("session.json"), {levels,notes,buffers}=read("signal.json");
+const report=read("session.json"), {levels,notes,buffers,transitions}=read("signal.json");
 const bank=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../ensemble-sources.json"),"utf8")).notes;
 const round=n=>Math.round(n*100)/100;
 const events=notes.sort((a,b)=>a[0]-b[0]).map(([t,desk,slot,rate])=>{
@@ -68,7 +68,36 @@ const holds=buffers.filter(([,phase,,loop])=>phase!=="Menu"&&loop).map(([start,p
   const handoff=events.find(e=>e.t>=expected-.2&&e.t<next&&e.desk===phase);
   return {phase,expected:round(expected),firstLiveNote:handoff?round(handoff.t):null,until:round(next)};
 }).filter(Boolean);
-const result={deskStats,holds,receipt:report.receipt,started:report.start,ended:report.end,wallSeconds:round(report.last.wall),
+// Compare independent clocks. Separate explicit suspension on the result
+// screen and device startup from playback. A late meter tick by itself
+// isn't a gap if Web Audio advanced by the same amount.
+function timing(){
+ if(!transitions || levels[0]?.length<5)return null;
+ const gaps=[],suspensions=[];
+ let prev=null,pauseAt=null,worst=0,largestTick=0;
+ for(const [clock,,,state,wall] of levels){
+   if(clock===0)continue;
+   if(state!=="running"){
+     pauseAt??=wall;
+     prev=null;
+     continue;
+   }
+   if(pauseAt!=null){
+     suspensions.push({at:round(clock),seconds:round(wall-pauseAt)});
+     pauseAt=null;
+   }
+   if(prev){
+     const elapsed=wall-prev.wall,drift=elapsed-(clock-prev.clock);
+     largestTick=Math.max(largestTick,elapsed);
+     worst=Math.max(worst,drift);
+     if(drift>.25)gaps.push({audioAt:round(prev.clock),lag:round(drift)});
+     if(clock===prev.clock)continue;
+   }
+   prev={clock,wall};
+ }
+ return {transitions,largestTick:round(largestTick),maxClockLag:round(worst),gaps,suspensions};
+}
+const result={timing:timing(),deskStats,holds,receipt:report.receipt,started:report.start,ended:report.end,wallSeconds:round(report.last.wall),
  audioSeconds:round(report.last.clock),levels:levels.length,
  peak:Math.max(...levels.map(l=>l[2])),sustainedQuiet:silent,
  portraitsLoaded:report.portraits,requests:report.requests,errors:report.errors,warnings:report.warnings,
@@ -88,3 +117,15 @@ assert.equal(buffers.filter(([,phase,,loop])=>phase==="final"&&!loop).length,1);
 assert.equal(buffers.filter(([,phase])=>phase==="final").length,1);
 assert.equal(buffers.filter(([,phase])=>phase==="Menu").length,1);
 assert.equal(report.last.recording,"on");
+
+if(process.argv.includes("--check-transport")){
+  assert(result.timing,"requires dual-clock evidence");
+  assert.deepEqual(result.timing.gaps,[],"audio clock lagged by over 250 ms during playback");
+  const final=buffers.find(([,phase])=>phase==="final");
+  const end=final[0]+final[2];
+  const suspends=result.timing.transitions.filter(([kind,,clock])=>kind==="suspend" && clock>0);
+  assert.equal(suspends.length,1,"unexpected pause or recovery during playback");
+  assert(Math.abs(suspends[0][2]-end)<.15,"pause did not follow the finale");
+  assert.equal(result.repeatedRuns,0,"review repeated sampled passages");
+  assert(deskStats.every(d=>d.entries===d.openings),"same sampled opening on a return visit");
+}

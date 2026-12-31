@@ -26,7 +26,7 @@ function transport(){
     root.run=bars=>{
       calls=[];
       for(let i=0;i<current.beats*bars;i++){
-        engine.currentTime=at;
+        engine.currentTime=at-.19;
         schedule();
       }
       return JSON.stringify(calls);
