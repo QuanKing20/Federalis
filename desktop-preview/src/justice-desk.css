@@ -8,6 +8,10 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .cpj-weak .cp-kick{font:500 15px/20px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#efcf8a!important}
  & .cpj-weak h2{font:500 clamp(28px,3vw,42px)/1.12 var(--serif)!important;margin:8px 0 12px!important;color:var(--on)!important;text-wrap:balance}
  & .cpj-weak p{font-size:16px!important;line-height:24px!important;max-width:52ch!important;color:var(--on2)!important}
+ & .cpj-do{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:16px} & .cpj-do small{flex:1 0 100%;font:400 14px/20px var(--sans);color:var(--on2)}
+ & .cpj-do button{min-height:44px;margin:0!important;padding:8px 20px!important;border-radius:8px!important;border:1px solid #f3ead652!important;background:none!important;color:var(--on)!important;font:500 16px/24px var(--sans)!important;box-shadow:none!important}
+ & .cpj-do small+button{background:#efcf8a!important;border-color:#efcf8a!important;color:#1c1508!important}
+ & .cpj-do button:hover{background:#f3ead61a!important} & .cpj-do small+button:hover{background:#f6dda3!important}
  & .cpj-hundred{margin:0;padding:16px 20px;background:#fffaf0;border-radius:4px;color:var(--ink);display:grid;gap:12px}
  & .cpj-hundred figcaption{font:500 15px/20px var(--sans);color:var(--ink2)}
  & .cpj-hundred svg{display:block;width:100%;height:auto}
@@ -49,7 +53,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 }
 @media(max-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
  & .cp-justice{grid-template-columns:minmax(0,1fr) minmax(0,372px);gap:16px 24px;padding:16px 20px!important}
- & .cpj-hundred{padding:12px 16px;gap:8px} & .cpj-s{padding:0 12px!important}
+ & .cpj-do{margin-top:8px} & .cpj-weak h2{margin:4px 0 8px!important} & .cpj-hundred{padding:12px 16px;gap:8px} & .cpj-s{padding:0 12px!important}
 }}
 @media(max-width:899px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
  & .cp-justice{grid-template-columns:minmax(0,1fr)} & .cpj-hundred{max-width:480px}

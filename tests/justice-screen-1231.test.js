@@ -22,9 +22,11 @@ for (const st of ["OH", "CA", "AL"]) for (const [name, js, field, dir] of CASES)
   const n = run(`(()=>{const J=G.S[G.home].jx;return Math.round(100*({"Offenses":J.O.v/J.V0,"Cleared by police":J.clr.v,"Convicted":J.cf!=null?J.cf:J.cr,"In prison":J.oc}[${JSON.stringify(name)}]??J.rr))})()`);
   const fig = html.match(/<figure class="cpj-hundred">.*?<\/figure>/s)[0], c = k => (fig.match(new RegExp(`class="${k}"`, "g")) || []).length;
   assert.equal(c("on") + c("over"), n); assert.equal(c("on") + c("off"), 100); assert.ok(fig.includes(`<b>${n}</b>`));
-  const ids = [...html.matchAll(/jDraft\((\d)\)/g)].map(m => +m[1]); assert.deepEqual(ids.slice().sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8], "every bill once");
+  const list = html.slice(html.indexOf('<div class="jb-lead">')), head = [...html.match(/<div class="cpj-do".*?<\/div>/s)[0].matchAll(/jDraft\((\d)\)/g)].map(m => +m[1]);
+  const ids = [...list.matchAll(/jDraft\((\d)\)/g)].map(m => +m[1]); assert.deepEqual(ids.slice().sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8], "every bill once");
   const lead = [...html.match(/<div class="jb-lead">.*?<div class="jb-rest">/s)[0].matchAll(/jDraft\((\d)\)/g)].map(m => +m[1]);
   const gain = JSON.parse(run(`JSON.stringify(jTpl(G.S[G.home]).map(t=>{const s=G.S[G.home],r=parse("Title: "+t[1]+"\\n"+t[2],s,false),{A,B}=proj(s,r.P,r.dl,r.title,false),f=x=>${field};return (f(B)-f(A))*${dir}}))`));
+  assert.deepEqual(head, lead, "the buttons by the headline are the same bills");
   const best = gain.map((g, i) => [g, i]).sort((a, b) => b[0] - a[0]).slice(0, lead.length).map(x => x[1]);
   assert.deepEqual(lead.slice().sort(), best.sort(), "projected gains " + gain.map(g => g.toFixed(3)));
   assert.equal(run("JSON.stringify(G)"), before, "drawing changes nothing");
