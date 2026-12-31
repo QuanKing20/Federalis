@@ -36,11 +36,13 @@ const CivicTools = (() => {
   function bench(view) {
     if (!G.ct?.sc) return;
     const rows = sitting(CTV);
+    const balance = [["lib","Liberal"],["mid","Centrist"],["con","Conservative"]]
+      .map(([k,label])=>label+" "+rows.filter(j=>phBand(j.ph)===k).length).join("  /  ");
     const options = Object.keys(ARGS).map(k=>[k,ARGS[k]]);
     panel(view.querySelector(".court-nav"), "Judicial approach", options, key => {
       const group = rows.filter(j=>j.me===key), count = group.length;
       const marks = rows.map((j,i)=>'<i class="'+(i<count?"hit":"")+'"></i>').join("");
-      return '<div><strong>'+count+' of '+rows.length+' sitting justices</strong><div class="civic-dots" aria-hidden="true">'+marks+'</div></div><div class="civic-names">'+(count?group.map(j=>esc(j.nm)).join(" · "):"No sitting justice favors this approach.")+'</div>';
+      return '<div><strong>'+count+' of '+rows.length+' sitting justices</strong><div class="civic-dots" aria-hidden="true">'+marks+'</div></div><div class="civic-names"><small class="bench-counts">'+balance+'</small>'+(count?group.map(j=>esc(j.nm)).join(" · "):"No sitting justice favors this approach.")+'</div>';
     });
   }
   function departments(view) {

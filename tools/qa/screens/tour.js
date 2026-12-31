@@ -5,7 +5,10 @@ const OUT=process.env.OUT||"shots",ONLY=(process.env.ONLY||"").split(",").filter
 const only=id=>!ONLY.length||ONLY.some(o=>o.endsWith("*")?id.startsWith(o.slice(0,-1)):id===o);
 const log=fs.createWriteStream(OUT+"/log-"+process.pid+".txt",{flags:"a"});const say=(...a)=>{console.log(...a);log.write(a.join(" ")+"\n")};
 async function snap(s,id){const p=s.p;if(!only(id))return;
- const save=async(w,h,suf)=>{await p.setViewportSize({width:w,height:h});await L.settle(p,350);await p.screenshot({path:`${OUT}/${id}-${suf}.png`,timeout:60000})};
+ const save=async(w,h,suf)=>{await p.setViewportSize({width:w,height:h});await L.settle(p,350);
+ if(id==="start-settings-layouts")await p.evaluate(()=>document.querySelector(".set-adv")?.scrollIntoView({block:"start",behavior:"instant"}));
+ await p.waitForFunction(()=>![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e=>e.offsetParent),null,{timeout:15000}).catch(()=>say(id,"forecast still pending"));
+ await p.screenshot({path:`${OUT}/${id}-${suf}.png`,timeout:60000})};
  try{await save(1440,900,"1440");
  const m=await p.evaluate(()=>{const vis=e=>e.offsetParent!==null||getComputedStyle(e).position==="fixed";const sc=[...document.querySelectorAll("*")].filter(e=>e.scrollHeight>e.clientHeight+24&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.clientHeight>200&&vis(e)).map(e=>[e.className||e.tagName,e.scrollHeight,e.clientHeight]);
   const de=document.documentElement;let small=0,n=0;const root=document.querySelector("[role=dialog]")||document.querySelector("main.view")||document.body;for(const e of root.querySelectorAll("*")){if([...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim())&&vis(e)){n++;if(parseFloat(getComputedStyle(e).fontSize)<12)small++}}
@@ -55,7 +58,7 @@ async start(){const s=await L.boot();await snap(s,"start-title-new");
   await go(s,"Legislature","CHV='SH'");await ev(s,()=>{const b=G.bills.find(b=>b.ch==="SH");HM="b"+b.id;render()});await snap(s,"chamber-whip-count");
   await ev(s,()=>{HM="party";const b=G.bills.find(b=>b.ch==="SH");G.foc=b.id;render()});await snap(s,"chamber-bill-open");
   await go(s,"Draft");await ev(s,()=>{starterUse(0)});await snap(s,"draft-loaded");await ev(s,()=>an());await snap(s,"draft-analysis");
-  await ev(s,()=>{DRC=1;render()});await snap(s,"draft-filing-sheet");await ev(s,()=>{DRC=0;TXT="Make everyone happy forever. Raise the minimum wage by $2.";an()});await snap(s,"draft-rejected-text");await ev(s,()=>{TXT="";DR=null;render()});await snap(s,"draft-blank");
+  await ev(s,()=>{dfReview()});await snap(s,"draft-filing-sheet");await ev(s,()=>{DRC=0;TXT="Make everyone happy forever. Raise the minimum wage by $2.";an()});await snap(s,"draft-rejected-text");await ev(s,()=>{TXT="";DR=null;render()});await snap(s,"draft-blank");
   await ev(s,()=>{starterUse(0);an();DRC=1;try{intro()}catch(e){}});await go(s,"Legislature");await ev(s,()=>{const b=G.bills.find(b=>b.sp&&b.sp.id===0);if(b){G.foc=b.id;CHV=b.ch}render()});await snap(s,"chamber-own-bill");
   await go(s,"Office");await ev(s,()=>openPro(0));await snap(s,"pop-own-dossier");
   await ev(s,()=>openPro(G.ld.SH.lead||members("SH")[3].id));await snap(s,"pop-colleague-dossier");

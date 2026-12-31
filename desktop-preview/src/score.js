@@ -32,8 +32,19 @@
     [38,53,57,74,77,81],[35,53,62,77,74,71],[36,55,64,79,76,72],[33,57,64,76,72,69],
     [29,53,60,77,72,69],[38,57,65,69,74,77],[40,56,59,80,76,71],[33,52,60,72,69,64]
   ];
+  // In Automatic, the player’s own election year adds a second picked line.
+  // Only public campaign phase drives it. Give the event response the foreground.
+  let campaignStage=0;
   function playCanvass(bar, beat, shape) {
     const c = canvass[bar % 16], accent = [0,3,6].includes(beat);
+    if (campaignStage && !response) {
+      const final=campaignStage===2;
+      if (beat===2 || beat===7 || (final && beat===5)) {
+        const note=beat===2 ? c[2] : beat===5 ? c[1]+12 : c[3]-12;
+        voice("guitar",note,at+.016,.54,final ? .067 : .046,.34);
+      }
+      if (final && beat===0) voice("felt",c[0]+12,at,1.28,.074,-.32);
+    }
     if (accent) {
       voice("bass",c[0] + (beat===3 ? 12 : 0),at,.88,.137*shape,0);
       voice("pluck",c[beat===6 ? 2 : 1],at+.012,.76,.093,-.39);
@@ -463,6 +474,9 @@
     scene = !menu && typeof tab !== "undefined" && Object.hasOwn(patterns, tab) ? tab : "Menu";
     const enabled=unlocked && volume && !away && !doc.hidden;
     const auto=!Object.hasOwn(pieces,ST.soundtrack);
+    const race=auto && scene==="Elections" && G.camp;
+    campaignStage=race && !race.out && !race.dead && typeof Y0==="function" &&
+      race.yr===Y0() && typeof inRace==="function" && inRace(race) ? (race.ph==="prim"?1:2) : 0;
     const cue=observeEvents(enabled && auto);
     if (!enabled || doc.querySelector(".night") ||
         (scene === "Legislature" && ST.amb === 1)) return pause();

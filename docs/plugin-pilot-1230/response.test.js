@@ -7,7 +7,7 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
   const browser=await chromium.launch();
   t.after(()=>browser.close());
   const results={};
-  for(const kind of ["baseline","signature","lost","crisis","cancel"]){
+  for(const kind of ["baseline","signature","lost","crisis","cancel","trail","primary","general","manual","withdrawn"]){
     const p=await browser.newPage();
     await p.evaluate(()=>{
       const ctx=new OfflineAudioContext(2,22050*18,22050);
@@ -32,12 +32,20 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
       window.G={home:"NJ",me:{nm:"Jordan",vr:[]},al:{ev:[],eid:1}};
     });
     await p.addScriptTag({path:path.resolve(__dirname,"../../desktop-preview/src/score.js")});
+    const campaign=["trail","primary","general","manual","withdrawn"].includes(kind);
+    if(campaign)await p.evaluate(kind=>{
+      tab="Elections";
+      G.camp={yr:kind==="trail"?2032:2028,ph:kind==="primary"?"prim":"gen",out:kind==="withdrawn"};
+      window.Y0=()=>2028;
+      window.inRace=c=>!c.out;
+      if(kind==="manual")ST.soundtrack="canvass";
+    },kind);
     await p.keyboard.press("Shift");
-    results[kind]=await p.evaluate(async ({kind,save})=>{
+    results[kind]=await p.evaluate(async ({kind,save,campaign})=>{
       for(let n=1;n<180;n++){
         clock=n/10;
         if(n===7&&kind==="lost"){G.en={mine:true,myShare:41,w:"Rival",seen:false};syncScore()}
-        if(n===8){
+        if(n===8&&!campaign){
           if(kind==="lost")G.en.seen=true;
           else if(kind!=="baseline")G.al.ev.push({i:G.al.eid++,k:kind==="signature"?"law":"crisis",ids:[0],w:4});
           syncScore();
@@ -54,7 +62,7 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
         pcm.push(Math.round((buf.getChannelData(0)[i]+buf.getChannelData(1)[i])*16000*ramp));
       }
       return {peak,rms:Math.sqrt(energy/buf.length),late:starts.filter(x=>x>=5&&x<14).length,tail:starts.filter(x=>x>=17).length,pcm};
-    },{kind,save:!!process.env.UNION_AUDIO&&!["baseline","cancel"].includes(kind)});
+    },{kind,campaign,save:!!process.env.UNION_AUDIO&&["lost","signature","crisis","primary","general"].includes(kind)});
     await p.close();
     const r=results[kind];
     if(r.pcm.length){
@@ -67,8 +75,11 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
     delete r.pcm;
     t.diagnostic(kind+" "+JSON.stringify(r));
     assert.ok(r.rms>.001&&r.peak<1);
-    assert.equal(r.tail,results.baseline.tail);
+    if(!campaign)assert.equal(r.tail,results.baseline.tail);
   }
+  assert.ok(results.general.late>results.primary.late);
+  assert.ok(results.primary.late>results.trail.late);
+  for(const k of ["withdrawn","manual"])assert.equal(results[k].late,results.trail.late);
   assert.ok(results.crisis.late>results.signature.late);
   assert.ok(results.signature.late>results.lost.late);
   assert.ok(results.lost.late>results.baseline.late);

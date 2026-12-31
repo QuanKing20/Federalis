@@ -328,6 +328,11 @@
     root.outerHTML=window.vN();
     const keep=mp==="metric";
     main.scrollTop=keep?scroll:0;
+    // Keep the publication switcher, tabs and results together.
+    if(mp==="filter" && v==="all" && window.innerWidth>=1050) {
+      const nav=main.querySelector(".mp-nav");
+      if(nav)nav.scrollIntoView({block:"start",behavior:"instant"});
+    }
     const target=mp==="more"?document.querySelector('[data-mp="story"][data-value="'+(limit-10)+'"]'):mp==="story"?document.getElementById("mp-headline"):mp==="back"?document.querySelector('[data-mp="filter"][aria-pressed=true]'):document.querySelector('[data-k="'+k+'"]');
     (target||document.querySelector(".mp-nav button[aria-pressed=true],.press-tabs .on")||document.getElementById("main-content")).focus({preventScroll:mp!=="more"});
   });

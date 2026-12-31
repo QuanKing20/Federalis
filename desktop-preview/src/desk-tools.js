@@ -32,7 +32,7 @@ const DeskTools = (() => {
     const host=document.createElement("section");
     host.className="pair-desk";
     host.setAttribute("aria-label","Compare state indicators");
-    host.innerHTML='<div class="pair-top"><label>'+esc(sn(G.home))+' <span>vs.</span> <select aria-label="Comparison state">'+ids.map(id=>'<option value="'+esc(id)+'">'+esc(sn(id))+'</option>').join("")+'</select></label><div class="pair-summary"></div><button type="button" aria-expanded="false">Compare figures</button></div><div class="pair-grid" hidden></div>';
+    host.innerHTML='<div class="pair-top"><span class="peer-purpose">Independent benchmark</span><label>'+esc(sn(G.home))+' <span>vs.</span> <select aria-label="Comparison state">'+ids.map(id=>'<option value="'+esc(id)+'">'+esc(sn(id))+'</option>').join("")+'</select></label><div class="pair-summary"></div><button type="button" aria-expanded="false">Compare figures</button></div><div class="pair-grid" hidden></div>';
     const select=host.querySelector("select"),button=host.querySelector("button"),grid=host.querySelector(".pair-grid");
     select.value=pref.peer;
     function paint(){
