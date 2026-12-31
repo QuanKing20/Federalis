@@ -16,7 +16,7 @@ function sxParas(t){
    if(!P.length||n>=2||/^[A-Z][^“”]{2,70}: “/.test(z)||/^[A-Z][A-Za-z ]{2,24}:\s/.test(z)){P.push([z]);n=1}else{P[P.length-1].push(z);n++}}
   return P.map(q=>q.join(" ")).filter(Boolean);
 }
-function sxDecisionBody(s,a){if(a.body===s.why)return"";const P=sxParas(a.body),H=L=>L.map(q=>`<p class="decision-body">${esc(q)}</p>`).join("");
+function sxDecisionBody(s,a){if(a.body===sxWhy(s))return"";const P=sxParas(a.body),H=L=>L.map(q=>`<p class="decision-body">${esc(q)}</p>`).join("");
  // the yearly plan opens with why it is here; where you stand in numbers is one press away, so the answers are not under four paragraphs
  return s.k=="out"&&P.length>2?H(P.slice(0,1))+`<details class="decision-more"><summary>Where you stand</summary>${H(P.slice(1))}</details>`:H(P)}
 // A decision is the page's headline, not a footnote under a timeline: what is being decided,
@@ -52,12 +52,12 @@ function sxCaseH(s,full){const c=SXC[s.k]||SXC.gen,st=sxStatus(s),a=st.a,last=s.
  return`<article class="case ${s.open?"":"closed"}" style="--k:${c[0]}" data-kind="${esc(s.k)}"><div class="story-case-meta"><div class="tab">${ic(c[1],13)} ${c[2]}</div><span class="stamp ${s.open?"":"res"}">${st.stamp}</span></div>
 
  ${storyArtH(s)} <h3>${esc(s.t||"")}</h3><small class="m">${esc((s.k==="frc"||(["pgv","pcl","pcn","pag","pcb","pvs","pnf","pns","vpa"].includes(s.k)&&G.off===2))?"National":s.sc==G.home?"Your state":sn(s.sc))} · opened ${qlab(s.q)}${s.open?"":" · closed "+qlab(s.end)}</small>
- <div class="case-pair">${last.t?`<div class="story-now"><small class="command-kicker">What happened</small><p><small class="m">${esc(last.d||qlab(G.n.q))}</small> ${esc(full&&a&&a.body===s.why&&s.why?s.why:last.t)}</p></div>`:""}
+ <div class="case-pair">${last.t?`<div class="story-now"><small class="command-kicker">What happened</small><p><small class="m">${esc(last.d||qlab(G.n.q))}</small> ${esc(full&&a&&a.body===sxWhy(s)&&s.why?sxWhy(s):last.t)}</p></div>`:""}
  ${a?`<div class="case-stakes"><small class="command-kicker">What is at stake</small><p>${esc(a.why)}</p></div>`:s.stakes?`<div class="case-stakes"><small class="command-kicker">Why it matters</small><p>${esc(s.stakes)}</p></div>`:""}</div>
  ${sxCastH(s)?`<div class="story-cast-row"><span class="story-label">People and institutions</span><div class="cast cast-strip">${sxCastH(s)}</div></div>`:""}
  ${full?sxDecH(s):""}${full?sxHomeH(s):""}${full&&s.open&&!storyArtH(s)?storySceneH(s):""}
  <details class="case-record"${!full&&s.open?" open":""}><summary>The record</summary>${sxPartH(s)}
- <div class="story-label">How this started</div><p class="cause">${esc(s.why)}</p>
+ <div class="story-label">How this started</div><p class="cause">${esc(sxWhy0(s))}</p>
  ${s.prior?`<aside class="case-history"><small class="command-kicker">Earlier case involving the same participants</small><b>${esc(s.prior.t)}</b><small class="m">${esc(qlab(s.prior.end))} · ${esc(s.prior.out)}</small><p class="m">Related history, not necessarily the cause of this new development.</p></aside>`:""}
  <div class="story-label">Developments</div><ol class="tl">${sxTimeline(s).map(e=>`<li class="${e.y?"you":""}"><small class="m">${esc(e.d)}</small> ${esc(histT(e.t))}</li>`).join("")}</ol>
  ${full?sxPressH(s):""}</details>

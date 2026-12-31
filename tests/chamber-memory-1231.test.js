@@ -27,8 +27,8 @@ test("after a shared roll call the file does not deny it", () => {
   assert.doesNotMatch(h, /have not dealt/); assert.match(h, /A roll call does not show it/);
 });
 test("the last roll call says passed or failed by the rule of its own vote: an override short of its share failed", () => {
-  const g = start("PA", "D", 3), r = J(g, `(()=>{const M=members("SH"),ids=M.map(m=>m.id),set=(y,kind)=>({id:1,t:"X",rc:[{ch:"SH",q:"Q4 2027"}],pass:{SH:1},rcl:{ch:"SH",kind,y:ids.slice(0,y),n:ids.slice(y),p:[],nv:[]}});return [M.length,rclStamp(set(126,"override"),"SH"),rclStamp(set(136,"override"),"SH"),rclStamp(set(126,"passage"),"SH"),rclStamp(set(101,"passage"),"SH"),rclRule(set(126,"override"),"SH")]})()`);
-  assert.deepEqual(r.slice(0, 5), [203, "Override failed", "Veto overridden", "Passed", "Failed"]); assert.match(r[5], /needed/); // Pennsylvania: two-thirds of the members elected to each house, Constitution art. IV, sec. 15, as in OVR
+  const g = start("PA", "D", 3), r = J(g, `(()=>{const M=members("SH"),ids=M.map(m=>m.id),set=(y,kind)=>({id:1,t:"X",rc:[{ch:"SH",q:"Q4 2027"}],pass:{SH:1},rcl:{ch:"SH",kind,y:ids.slice(0,y),n:ids.slice(y),p:[],nv:[]}});return [M.length,rclStamp(set(126,"override"),"SH"),rclStamp(set(136,"override"),"SH"),rclStamp({...set(136,"override"),st:"law"},"SH"),rclStamp(set(126,"passage"),"SH"),rclStamp(set(101,"passage"),"SH"),rclRule(set(126,"override"),"SH")]})()`);
+  assert.deepEqual(r.slice(0, 6), [203, "Override failed", "Voted to override", "Veto overridden", "Passed", "Failed"]); assert.match(r[6], /needed/); /* one chamber alone overrides nothing: the veto falls only when the bill became law */ // Pennsylvania: two-thirds of the members elected to each house, Constitution art. IV, sec. 15, as in OVR
   const all = J(g, `(()=>{for(let q=0;q<8;q++){if(G.en)enClose();G.mm=[];tick(1)}return [...G.bills,...G.done].flatMap(b=>["SH","SS","USH","USS"].filter(c=>rclView(b,c)&&rclView(b,c).rcl.kind==="passage"&&b.pass&&b.pass[c]).map(c=>rclWon(b,c)))})()`);
   assert.ok(all.length > 3 && all.every(Boolean), "a bill that passed a chamber shows as passed: " + JSON.stringify(all));
 });
