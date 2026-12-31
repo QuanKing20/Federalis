@@ -327,9 +327,6 @@
   .dk-read .sgn :is(small,p,li,button span) {font-size:15px!important;line-height:1.23!important}
   .dk-read .sgn-u {margin-top:5px!important}
   .dk-read .sgn-r {row-gap:7px!important}
-  .dfstart-grid .dfstart-card {grid-template-rows:auto 1fr auto auto!important;align-content:start!important}
-  .dfstart-card .dfs-top {min-height:48px!important;align-content:start!important}
-  .dfstart-card .dfs-chair {min-height:50px!important;align-self:end!important}
   .cp-econ-map {text-wrap:balance}
   .fs-cards:has(>.person-card:only-child) {grid-template-columns:1fr!important}
   .set-cols>section {align-self:start!important;justify-content:start!important}
@@ -469,9 +466,6 @@
   .dk-read .it:has(.chx-ns) .chx-g {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
   .dk-read .it:has(.chx-ns) .chx-g>.chx:nth-child(-n+2) {grid-column:auto!important;min-width:0!important}
   .dk-read .it:has(.chx-ns) .chx-g>.chx:nth-child(n+3) {grid-column:1/-1!important}
-  .dfstart-card:has(>.dfs-top) {justify-content:flex-start!important}
-  .dfstart-card .dfs-top {height:auto!important;flex-shrink:0!important}
-  .dfstart-card .dfs-top+* {margin-top:6px!important;min-height:2.35em!important}
   .lgx-sign .sgn-l header {padding-block:0!important}
   .lgx-sign .sgn {padding-block:10px!important;gap:7px!important}
   .lgx-sign .sgn-v {margin-block:3px!important}
@@ -584,5 +578,18 @@
   .rkv-c:has(.el-vs) .rk-stand-pair:has(.rk-alone) .rk-stat.gen.sub .rk-num {grid-area:2/1/4/2!important;font-size:20px!important}
   .rkv-c:has(.el-vs) .rk-stand-pair:has(.rk-alone) .rk-stat.gen.sub>small:first-child {grid-column:1/-1!important}
   .rkv-c:has(.el-vs) .rk-stand-pair:has(.rk-alone) {min-height:0!important;justify-content:flex-end!important}
+ }
+}
+
+@layer hall {
+ @media(min-width:1100px) {
+  /* Share natural badge, title, chair and vote heights across the three proposals. */
+  .dfstart-grid {row-gap:5px!important}
+  .dfstart-grid .dfstart-card {display:grid!important;grid-row:span 4!important;grid-template-rows:subgrid!important;row-gap:4px!important;padding-block:7px!important}
+  .dfstart-card>.dfs-top,.dfstart-card>b,.dfstart-card>.dfs-chair {grid-column:1/-1!important;margin-block:0!important}
+  .dfstart-card>.dfs-top {grid-row:1!important;align-content:start!important}
+  .dfstart-card>b {grid-row:2!important;align-self:start!important}
+  .dfstart-card>.dfs-chair {grid-row:3!important}
+  .dfstart-card>.dfs-vote,.dfstart-card>button {grid-row:4!important}
  }
 }
