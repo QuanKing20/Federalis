@@ -1,0 +1,96 @@
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
+const {chromium} = require("playwright");
+const {start} = require("../../desktop-preview/tools/runtime-profile/launch.cjs");
+test("instrumental score is opt-in, audible and continuous across the menu and all 15 screens", {timeout:120000},async t=>{
+  const game=start(path.resolve(__dirname,"../../desktop-preview"),{testPort:30665,desktop:true});
+  await game.listen();
+  t.after(()=>game.server.close());
+  const b=await chromium.launch();
+  t.after(()=>b.close());
+  const p=await b.newPage({viewport:{width:1440,height:900}});
+  const errors=[];
+  p.on("pageerror",e=>errors.push(e.message));
+  p.setDefaultTimeout(10000);
+  await p.addInitScript(()=>{
+    window.engines=[];
+    const Native=window.AudioContext;if(!Native)return;
+    window.AudioContext=class extends Native {
+      constructor(){
+        super(); engines.push(this);
+        window.meter=this.createAnalyser();
+        const gain=super.createGain();
+        gain.connect(meter);
+        this.createGain=Native.prototype.createGain.bind(this);
+        window.masterGain=gain;
+        const base=this.createGain;
+        this.createGain=()=>{this.createGain=base;return gain;};
+      }
+    };
+  });
+  await p.goto(game.origin);
+  await p.waitForFunction(()=>typeof syncScore==="function" && typeof MN!=="undefined");
+  await p.evaluate(()=>mnGo("set"));
+  const toggle=p.getByRole("switch",{name:"Instrumental music",exact:true});
+  const volume=p.getByRole("slider",{name:"Music volume",exact:true});
+  assert.equal(await toggle.getAttribute("aria-checked"),"false");
+  assert.equal(await volume.inputValue(),"35");
+  assert.equal(await p.evaluate(()=>engines.length),0);
+  await toggle.press("Space");
+  assert.equal(await toggle.getAttribute("aria-checked"),"true");
+  const running=()=>p.waitForFunction(()=>engines.length===1 && engines[0].state==="running");
+  const silent=()=>p.waitForFunction(()=>engines[0].state==="suspended");
+  await running();
+  await p.waitForFunction(()=>{
+    const data=new Float32Array(meter.fftSize);
+    meter.getFloatTimeDomainData(data);
+    return data.some(v=>Math.abs(v)>.003);
+  });
+  await volume.press("Home");await silent();
+  await volume.press("ArrowRight");await running();
+  assert.equal(await volume.inputValue(),"5");
+  await p.locator(".set-mn .back").click();await running();
+  await p.reload(); await p.waitForFunction(()=>typeof ST!=="undefined");
+  assert.deepEqual(await p.evaluate(()=>[ST.music,ST.musicVolume,engines.length]),[1,5,0]);
+  await p.keyboard.press("Shift"); await running();
+  await p.evaluate(()=>{
+    startFresh();MN.on=0;
+    newGame({st:"OH",pt:"D",sd:5,nm:"Dana Whitfield",start:"office",age:40,se:"comp",ix:-40,bg:"teacher",pri:["edu","hlt"]});
+    G.intro=0; G.run="seat"; render();
+  });
+  const names=await p.evaluate(()=>TABS.map(row=>row[0]));
+  assert.equal(names.length,15);
+  const started=await p.evaluate(()=>engines[0].currentTime);
+  for (const name of names) {
+    assert.equal(await p.evaluate(name=>{
+      tab=name;render();render();
+      return document.querySelector("#main-content")?.dataset.screen;
+    },name),name);
+    await running();
+  }
+  assert.ok(await p.evaluate(started=>engines[0].currentTime>started,started));
+  await p.evaluate(()=>{ST.amb=1;tab="Legislature";render()});await silent();
+  await p.evaluate(()=>{tab="Office";render()});await running();
+  await p.evaluate(()=>{
+    Object.defineProperty(document,"hidden",{value:true,configurable:true});
+    document.dispatchEvent(new Event("visibilitychange"));
+  });await silent();
+  await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"))});await running();
+  await p.evaluate(()=>{
+    for(let i=0;i<12 && !(G.en && !G.en.seen && G.en.fr?.length);i++){G.inbox=[];tick(1)}
+    G.mm=[];render();
+  });
+  await p.locator(".night").waitFor();await silent();
+  await p.evaluate(()=>enClose());await running();
+  await p.evaluate(()=>mnGo("set"));await toggle.click();await silent();
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.rpsSet).music),0);
+  await p.addInitScript(()=>{window.AudioContext=undefined;window.webkitAudioContext=undefined;});
+  await p.reload();
+  await p.waitForFunction(()=>typeof MN!=="undefined");
+  await p.evaluate(()=>mnGo("set"));
+  await toggle.click();
+  assert.match(await p.locator("#score-status").innerText(),/unavailable/);
+  await toggle.click();
+  assert.deepEqual(errors,[]);
+  t.diagnostic(JSON.stringify(game.receipt));
+});

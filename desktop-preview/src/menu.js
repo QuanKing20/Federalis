@@ -1,7 +1,7 @@
 // Republic — Milestone 12: main menu, character creation, load screen, settings, keyboard shortcuts, scroll/focus-safe rendering.
 // Classic script; shares the global scope. Everything here is offline and procedural.
 // ---- settings (kept in localStorage "rpsSet"; applied to <body> and CSS variables)
-const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,amb:0,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0,pst:"poster"};
+const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,amb:0,music:0,musicVolume:35,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0,pst:"poster"};
 let ST=(()=>{try{return Object.assign({},STD,JSON.parse(localStorage.getItem("rpsSet")||"{}"))}catch(e){return{...STD}}})();
 function stApply(){const d=typeof document!="undefined"?document:null;if(!d||!d.documentElement||!d.documentElement.style||!d.body)return;
  const r=d.documentElement;r.style.setProperty("--ts",ST.ts/100);const w=typeof window!="undefined"&&window.innerWidth||1920,auto=ST.au?Math.max(1,Math.min(1.4,w/1920)):1;const z=+(ST.sc/100*auto).toFixed(3);d.body.style.zoom=z;r.style.setProperty("--z",z);d.body.classList.toggle("rm",!!ST.rm||!ST.fx)}
@@ -331,7 +331,7 @@ function loadH(){return`<div class="mn" role="main"><button class="s back" oncli
  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${G?`<button class="s" onclick="exportSave()">Export career to file</button>`:""}<button class="s" onclick="$('imp').click()">Import save file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="impPick(this)"></div></div></div>`}
 const setRow=(t,sub,ctl)=>`<div class="setr"><div><b>${t}</b><small>${sub}</small></div><div class="ctl">${ctl.replace('role="switch"','role="switch" aria-label="'+esc(t)+'"')}</div></div>`;
 const swc=(on,fn)=>`<button class="sw2${on?" on":""}" role="switch" aria-checked="${!!on}" onclick="${fn}"></button>`;
-const SHORT=[["1 – 9 or 0","Open a page, in the order of the menu: 1 is Office, 0 is Justice"],["[ ]","Previous or next screen"],["N","Advance one quarter"],["Y","Advance one year"],["M","Save &amp; Load"],["H or ?","How to Play (opens the guide for the current screen)"],[",","Settings"],["F","Toggle fullscreen"],["Esc","Close a panel, or open the game menu"]];
+const SHORT=[["Ctrl + K","Find a screen by name or task"],["1 – 9 or 0","Open a page, in the order of the menu: 1 is Office, 0 is Justice"],["[ ]","Previous or next screen"],["N","Advance one quarter"],["Y","Advance one year"],["M","Save &amp; Load"],["H or ?","How to Play (opens the guide for the current screen)"],[",","Settings"],["F","Toggle fullscreen"],["Esc","Close a panel, or open the game menu"]];
 let SETADV=0;
 function setH(){/* the page address can pick a layout; read it before the lists below say which one is on */for(const f of[typeof rkUrl==="function"&&rkUrl,typeof dkUrl==="function"&&dkUrl,typeof nvUrl==="function"&&nvUrl])if(f)f();return`<div class="mn set-mn"><button class="s back" onclick="mnClose()">← Back</button><div class="pane menu-pane settings-pane"><div class="pane-eyebrow">Preferences</div><h2>Settings</h2><p class="m">Changes apply at once and are kept on this computer.</p>
  <div class="set-cols"><section><h3 class="settings-group">Display and readability</h3>${setRow("Interface scale","Makes everything larger or smaller. Try 125% on high-resolution screens.",`<input type="range" min="75" max="150" step="5" value="${ST.sc}" style="--p:${(ST.sc-75)/75*100}%" aria-label="Interface scale" oninput="stRange('sc',this)"><b id="sv-sc" style="min-width:48px">${ST.sc}%</b>`)}
@@ -344,6 +344,9 @@ function setH(){/* the page address can pick a layout; read it before the lists 
  ${setRow("Fullscreen","Fill the whole screen (the F key does the same).",`<button class="s" onclick="fsToggle()">Toggle fullscreen</button>`)}</section>
  <section><h3 class="settings-group">Sound</h3>
  <div class="sound-prefs">
+ ${setRow("Instrumental music","The score follows each screen and pauses for Chamber ambience and election night.",swc(ST.music,"toggleScore(this)"))}
+ ${setRow("Music volume","Applies only to the instrumental score.",`<input type="range" min="0" max="100" step="5" value="${Number(ST.musicVolume)}" style="--p:${Number(ST.musicVolume)}%" aria-label="Music volume" oninput="stRange('musicVolume',this);syncScore()"><b id="sv-musicVolume" style="min-width:48px">${Number(ST.musicVolume)}%</b>`)}
+ <span id="score-status" role="status"></span>
  ${setRow("Chamber ambience","Play quiet crowd sounds while you’re in the Chamber.",swc(ST.amb,"toggleAmbience(this)"))}
  <p class="sound-note"><b>Election night</b> In Broadcast view, choose <strong>Play theme</strong> to hear the Election Desk music.</p>
  </div>

@@ -1,0 +1,130 @@
+/* The shell is shared across all fifteen desks. Preserve alternative shell layouts. */
+@layer republicNavigation {
+  body:not([data-shell=b]) .shell .rail {
+    background:linear-gradient(170deg,#162535 0%,#0c1622 46%,#0b121b 100%)!important;
+    border-right:1px solid #354353!important
+  }
+  .rail .brand{position:relative!important;min-height:38px!important;flex-shrink:0!important}
+  .rail .brand button.screen-find{
+    display:flex!important;align-items:center;justify-content:center;
+    position:absolute;inset:0 0 auto auto;width:30px;height:30px;min-width:0!important;min-height:0!important;
+    color:#e6c878!important;background:#182637!important;border:1px solid #485568!important;
+    border-radius:7px!important;box-shadow:none!important;padding:0!important;cursor:pointer
+  }
+  .rail .brand .screen-find:hover{background:#334359!important}
+  .rail .brand .screen-find svg{display:block!important;width:16px!important;height:16px!important}
+  .rail .brand{container-type:inline-size}
+  @container (max-width:188px){
+    .rail .brand>.seal{display:none!important}
+    .rail .brand .screen-find{right:0}
+  }
+  @container (max-width:90px){
+    .rail .brand .screen-find{inset:0 0 auto 0!important;margin:0 auto!important;transform:none!important}
+  }
+  body:not([data-shell=b]) .rail nav .ng{color:#b2c4d7!important;letter-spacing:.075em!important}
+  body:not([data-shell=b]) .rail nav button.nv{
+    color:#dbe5ee!important;border-radius:6px!important;transition:background-color .12s ease
+  }
+  body:not([data-shell=b]) .rail nav button.nv:hover{background:#203349!important;color:#fff!important}
+
+  body:not([data-shell=b]) .rail nav button.nv[data-key]::after{color:#afc0d3!important;border-color:#405065!important}
+
+  body:not([data-shell=b]) .rail .foot{border-color:#455264!important}
+  .rail button:focus-visible,#screen-finder :focus-visible{outline:2px solid #efca7c!important;outline-offset:-2px!important}
+  body:not([data-shell=b]) #bar.cmd{background:#0f1a26!important;border-top:1px solid #435467!important}
+  body:not([data-shell=b]) .shell .main .top{border-bottom:1px solid #48566a!important}
+  @media(min-width:1100px) and (min-height:820px){
+    body:not([data-shell=b]) .rail nav button.nv{min-height:35px!important}
+    body:not([data-shell=b]) .rail nav .ng{padding-top:7px!important;margin-top:6px!important}
+  }
+  @media(prefers-reduced-motion:reduce){.rail nav button.nv{transition:none!important}}
+}
+dialog#screen-finder{
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;overflow:hidden;width:min(640px,94vw);
+  max-width:96vw;max-height:92dvh;padding:0;color:#dde6ef;background:#101b28;
+  border-radius:14px;border:1px solid #526374;border-top:3px solid #dcb766;
+  box-shadow:0 24px 100px #000a;font:14px/1.4 var(--sans)
+}
+#screen-finder[open]{display:flex;flex-direction:column}
+#screen-finder::backdrop{background:rgba(3,9,16,.76)}
+#screen-finder header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 12px}
+#screen-finder header h2{margin:0;font:600 26px/1.2 var(--serif);color:#fff1d3;text-transform:none;letter-spacing:0}
+#screen-finder button{background:transparent;color:#d8e5ef;box-shadow:none;border:1px solid transparent;cursor:pointer;text-transform:none;letter-spacing:0}
+#screen-finder header button{padding:0;width:34px;height:34px;font:24px/1 var(--sans);border-color:#435466;border-radius:6px}
+#screen-finder input{margin:0 20px 12px;padding:12px 14px;align-self:stretch;width:auto;min-width:0;color:#f3f6fa;background:#080f18;border:1px solid #556779;border-radius:7px;font:16px/1.25 var(--sans)}
+#screen-finder input::placeholder{color:#aab9cb}
+#screen-finder .finder-list{overflow:auto;min-height:0;max-height:55dvh;scrollbar-color:#526374 transparent;overscroll-behavior:contain;padding:0 12px}
+#screen-finder .finder-list button:not([hidden]){display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:10px 14px;border-radius:7px;white-space:normal}
+#screen-finder .finder-list button[hidden]{display:none}
+#screen-finder .finder-list svg{color:#daba7a;flex:none}
+#screen-finder .finder-list b{font:600 15px/1.3 var(--sans)}
+#screen-finder .finder-list small{display:block;font:13px/1.45 var(--sans);color:#b7c6d6}
+#screen-finder .finder-list button{--group-ink:#efca7c;--group-fill:#3d3323}
+#screen-finder button[data-section="Legislature"]{--group-ink:#8cd7b8;--group-fill:#1d403c}
+#screen-finder button[data-section="Government"]{--group-ink:#a5caff;--group-fill:#203853}
+#screen-finder button[data-section="The Nation"]{--group-ink:#82d6e3;--group-fill:#153b47}
+#screen-finder button[data-section="Information"]{--group-ink:#edbaa6;--group-fill:#462f2c}
+#screen-finder .finder-list button svg{color:var(--group-ink)}
+#screen-finder .finder-list button .finder-section{color:var(--group-ink);margin-left:auto;font:600 12px var(--sans)}
+#screen-finder .finder-list button[aria-current]{background:var(--group-fill);box-shadow:inset 4px 0 var(--group-ink)}
+#screen-finder .finder-list button[aria-current] .finder-section{display:none}
+@media(max-width:520px){#screen-finder .finder-list button .finder-section{display:none}}
+#screen-finder .finder-list [aria-current]::after{content:"Current";margin-left:auto;color:var(--group-ink);font:12px var(--sans)}
+#screen-finder button:hover,#screen-finder button:focus-visible{background:#253b51}
+#screen-finder .finder-count{padding:12px 22px;margin:8px 0 0;border-top:1px solid #394959;color:#bbc9d9;font:13px/1.45 var(--sans)}
+
+/* Shared landmarks on long pages, within the existing screen layouts. */
+@layer republicNavigation {
+  body:not([data-shell=b]) .shell{--desk-accent:#efca7c;--desk-shade:#3d3323}
+  body:not([data-shell=b]) .shell:has(>.rail:is([data-desk=Legislature],[data-desk=Draft],[data-desk=Laws])){--desk-accent:#8cd7b8;--desk-shade:#1d403c}
+  body:not([data-shell=b]) .shell:has(>.rail:is([data-desk=Executive],[data-desk=Courts],[data-desk=Justice])){--desk-accent:#a5caff;--desk-shade:#203853}
+  body:not([data-shell=b]) .shell:has(>.rail:is([data-desk=State],[data-desk=Economy],[data-desk=Energy])){--desk-accent:#82d6e3;--desk-shade:#153b47}
+  body:not([data-shell=b]) .shell:has(>.rail:is([data-desk=News],[data-desk=History])){--desk-accent:#edbaa6;--desk-shade:#462f2c}
+  body:not([data-shell=b]) .shell .rail nav .nv[aria-current=page]{
+    background:linear-gradient(90deg,var(--desk-shade),#172330)!important;color:#fff!important;
+    box-shadow:inset 3px 0 var(--desk-accent),inset 0 0 0 1px color-mix(in srgb,var(--desk-accent) 33%,transparent)!important
+  }
+  body:not([data-shell=b]) .shell .rail nav .nv[aria-current=page] :is(svg,path){color:var(--desk-accent)!important}
+  body:not([data-shell=b]) .shell .rail nav .nv[aria-current=page]::after{color:var(--desk-accent)!important;border-color:#53667a!important}
+  body:not([data-shell=b]) .shell .rail nav .ng:has(+.nv[aria-current=page]){color:var(--desk-accent)!important}
+  body:not([data-shell=b]) .rail .brand{border-bottom:1px solid #425469!important}
+  body:not([data-shell=b]) #bar.cmd .when{color:#f5d48e!important;font-variant-numeric:tabular-nums}
+  body:not([data-shell=b]) #bar.cmd button.dec{background:#192a3b!important;border-color:#405369!important}
+  body:not([data-shell=b]) #bar.cmd button.dec:hover{background:#273c51!important}
+  body:not([data-shell=b]) .rail nav, .shell main.view,.settings-pane,.drawer{scrollbar-color:#56677a #101b28}
+  .shell main.view :is(button,a,input,summary,select,textarea):focus-visible,
+  .drawer :is(button,a,input,summary,select,textarea):focus-visible,#bar button:focus-visible{
+    outline:2px solid #f3cc75!important;outline-offset:2px!important;box-shadow:0 0 0 2px #122233!important
+  }
+  @media(forced-colors:active){
+    .shell :focus-visible,.drawer :focus-visible,#bar button:focus-visible{outline:2px solid Highlight!important}
+  }
+}
+
+/* Use the same active marker for report tabs, layout choices and chamber selection.
+   Limit the treatment to navigation so vote, party and outcome colors keep their meaning. */
+@layer republicNavigation {
+  body:not([data-shell=b]) .shell main.view :is(.lgx-chambers,.subnav,.dk-switch,.rk-switch,.xg-switch,.press-tabs)>button:not(:disabled){
+    border-radius:6px!important;background:#152333!important;color:#dfe8f1!important;
+    border-color:#445568!important;box-shadow:none!important;text-shadow:none!important
+  }
+  body:not([data-shell=b]) .shell main.view :is(.lgx-chambers,.subnav,.dk-switch,.rk-switch,.xg-switch,.press-tabs)>button:not(:disabled):hover{
+    background:#263c51!important;color:#fff!important;border-color:#839cb2!important
+  }
+  body:not([data-shell=b]) .shell main.view :is(.lgx-chambers,.subnav,.dk-switch,.rk-switch,.xg-switch,.press-tabs)>button:not(:disabled):is([aria-pressed=true],[aria-selected=true],.on){
+    background:var(--desk-shade)!important;color:#fff!important;border-color:var(--desk-accent)!important;
+    box-shadow:inset 0 -3px var(--desk-accent)!important
+  }
+  body:not([data-shell=b]) .shell main.view :is(.scene-heading,.report-hero-heading)>h2{
+    color:#fff0d7!important;text-shadow:0 2px 5px #050e19!important;letter-spacing:-.015em!important
+  }
+  body:not([data-shell=b]) .shell main.view :is(.scene-heading,.report-hero-heading)>:is(.kicker,small,.eyebrow){
+    color:var(--desk-accent)!important
+  }
+  body:not([data-shell=b]) .shell main.view :is(.scene,.report-hero,.lgx-panel-head){
+    border-bottom-color:color-mix(in srgb,var(--desk-accent) 43%,#1b2733)!important
+  }
+  body:not([data-shell=b]) .shell main.view :is(.lgx-panel-head,.draft-workspace,.law-pending,.ch67-ws,.economic-report,.people-directory) h3>.ic{
+    color:var(--desk-accent)!important
+  }
+}
