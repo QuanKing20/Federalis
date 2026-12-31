@@ -134,5 +134,9 @@ The coordinating session keeps the test at 17 years, with one exception: Georgia
 
 `node tools/casting/long-careers.js` plays this set: GA1D GA2R TX3D OH4R FL5D PA6R CA7D TX8R MI9D NC10R VA11D AZ12R WI21D TX22D NY23R GA24D CO25D OH26D CA27R FL28R MN29D TN30R WA31D TX32R GA41R TX42D OH43D FL44R PA45D CA46R MI47R NC48D VA49R AZ50D WI51R NY52D CO53R MN54R TN55D WA56R IL57D NJ58R IL59R NJ60D MO61R IN62D MA63D SC64R.
 
-## Next-round count, 2026-12-30
-The fixed 48 careers: 13 short before quarter 68, 7 before quarter 60, 646 missing (12, 3 and 436 on 9ee91973f). A second set of 48 (same states, seeds plus 100, other party): 13, 3 and 451 new against 12, 4 and 458 old. Together 26 short against 24. The first set's rise is mostly chance: which election empties the chairs moved from quarter 63 to 55 in three Ohio careers. The strict test (tests/casting-careers.test.js, 21 careers) passes unchanged.
+## Next-round count, 2026-12-31: cause found
+The fixed 48 careers on 68b89497d: 13 short before quarter 68, 7 before quarter 60, 646 missing (12, 3 and 436 on 9ee91973f). A second set gave 13, 3 and 451 against 12, 4 and 458. The reviewer's third set (24 states, seeds 200 to 247): 16, 3 and 685 against 8, 3 and 377. Together 42 careers short against 32, so not chance.
+
+Cause: the decision to leave was read one quarter early, before a year of service was added (`servTick`), so state legislators left about one point in a hundred less often (7.6% against 9.0% an election) and 10% fewer retired. Fixed: `willRun` for a state legislator is now the old election-night chance (`retirePr`) with the years served by election day. Measured: 8.8% against 8.7%. The age rule added to members of Congress was taken out again; their rate keeps its source (Brookings, 9.9% open House seats, docs/research/moving-up.md). In the player's own state it was 24% late in a career because two chances were drawn; it is now about 12%.
+
+After the fix, 144 careers (the fixed set; seeds plus 100, other party; seeds plus 200): 29 short before quarter 68, 12 before 60, 1,116 missing, against 34, 8 and 1,132. The strict test (tests/casting-careers.test.js) is unchanged.
