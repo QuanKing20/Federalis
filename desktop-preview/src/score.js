@@ -304,6 +304,11 @@
   // Short orchestral answers. Each entry gives an instrument, a pulse in
   // seconds and semitone offsets from the current piece's home note.
   const answers={
+    roster:["mallet",.21,[0,7,12,16,14],[0,1,2,4,5],-5],
+    parley:["reed",.29,[-5,0,3,2,7,5],[0,1,2,4,5,7],-5],
+    revise:["pluck",.19,[0,2,7,5,9,7,2],[0,1,3,4,6,7,9],-10],
+    accord:["horn",.26,[0,4,7,9,12,16,19],[0,1,2,3,5,6,8],-5],
+    impasse:["felt",.32,[7,6,2,3,-2],[0,1,2,4,6],-6],
     backed:["horn",.24,[0,4,7,12,14,19],[0,1,2,3,5,6],-5],
     refused:["felt",.32,[9,7,3,2,0],[0,1,2,4,6],-9],
     benefit:["harp",.19,[0,7,12,16,19,16,24],[0,1,2,3,4,5,7],-5],
@@ -347,6 +352,8 @@
   // Follow pitches from the live arrangement so every scene keeps its harmony.
   let response=null;
   const colors={
+    roster:["harp",12,.064], parley:["felt",0,.061], revise:["mallet",12,.057],
+    accord:["horn",12,.067], impasse:["reed",0,.052],
     backed:["horn",12,.06], refused:["felt",0,.06], benefit:["harp",12,.065],
     spot:["mallet",12,.061], contrast:["pluck",0,.057], rebound:["reed",0,.05],
     rehearse:["pluck",12,.056], command:["horn",12,.06], setback:["felt",0,.058], draw:["reed",0,.053],

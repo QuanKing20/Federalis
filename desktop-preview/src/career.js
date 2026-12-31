@@ -169,7 +169,7 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;if(G.off===2){me.nid=Math.max(
  decayStock(C)
  if(C.log.length>30)C.log.length=30}
 // each state's advertising stock fades once per quarter, however many candidates there are
-function decayStock(C){for(const a in C.sa)for(const p in C.sa[a])C.sa[a][p]*=.5}
+function decayStock(C){for(const s of Object.values(C.cs))if(s.backlash)s.backlash*=.65;for(const a in C.sa)for(const p in C.sa[a])C.sa[a][p]*=.5}
 // A nomination decided in a runoff, told in order: why there was one, how the first ballot stood, and who met again. "" when one ballot settled it. Pure.
 function runTale(C,p,pr){const me=G.me,R=pr&&pr.rounds;if(!R||R.length!==2||R[1].n!=="Runoff")return"";const nm=x=>x.id==me.id?"you":(who(x.id)||{nm:"another candidate"}).nm,a=R[0].res,th=runTh(C),l=a.map(x=>`${nm(x)} ${f1(x.sh)}%`),you=a.findIndex(x=>x.id==me.id),mt=R[1].res.some(x=>x.id==me.id);
  return`Nobody ${th===50?"won a majority":`reached ${th}%`} on the first ballot (${l.join(", ")}), so ${sn(C.st)} law sent the top two to a runoff.`+(mt?you===0?" You led the first ballot.":" You came second on the first ballot.":you>=0?` You finished ${["first","second","third"][you]||"further back"} and were out.`:"")}
@@ -425,7 +425,7 @@ function campaignAdQuote(C,kind,t,scope,target){
 }
 // The effect of one ad buy on a campaign. adBuy applies it to the real race; adOutlook applies it to a copy.
 function adEffect(C,kind,a,scope,target){const me=G.me,s=cs(C,me),u=buyAds(C,me,a,scope),th=theme(),mu=1+.25*HQ().com;let r=null;
- if(kind=="rec")s.fav=cl(s.fav+4*u*th.cred*mu*(C.k=="pres"&&scope&&scope!="nat"?.3:1),-60,60);else r=hit(C,me,target,u*mu);
+ if(kind=="rec")s.fav=cl(s.fav+4*u*th.cred*mu*(C.k=="pres"&&scope&&scope!="nat"?.3:1),-60,60);else r=hit(C,me,target,u*mu,scope);
  return{u,th,r}}
 function adBuy(kind,t,scope){const C=inC();if(!C)return;
  const me=G.me,target=kind==="rec"?null:mainOpp(C),offer=campaignAdQuote(C,kind,t,scope,target);
@@ -446,7 +446,7 @@ function campaignOutlook(C,buy,scope,left=quartersToElection(C)){
  try{const me=G.me,opp=mainOpp(C),ids=[me.id,opp&&opp.id].filter(x=>x!=null);
   if(ids.some(id=>!C.cs[id]))return null;
   if(contestedPrimary(C)&&C.hop[me.p].some(c=>!C.cs[c.id]))return null;
-  const mk=()=>{const X={...C,cs:{...C.cs},sa:C.sa?structuredClone(C.sa):C.sa};for(const id of ids)X.cs[id]=structuredClone(C.cs[id]);return X};
+  const mk=()=>{const X={...C,cs:Object.fromEntries(Object.entries(C.cs).map(([k,s])=>[k,{...s}])),sa:C.sa?structuredClone(C.sa):C.sa};for(const id of ids)X.cs[id]=structuredClone(C.cs[id]);return X};
   const at=scope&&scope!=="nat"?scope:G.home,o=C.k=="pres"?{st:at,dl:G.S[at].lean,poll:1}:{poll:1},A=mk(),B=mk(),prim=contestedPrimary(C),sh=prim?(X=>primShares(X,X.hop[me.p],me.p)[me.id]):(X=>{const x=shareOf(X,o);return C.ind?100*x.V[C.ind===me?"I":me.p]:me.p==="D"?x.sh:100-x.sh});
   const b0=sh(A);buy(B);const now=sh(B)-b0;
   const gk=gndKeep(C);for(let i=0;i<left;i++)for(const X of[A,B]){decayStock(X);for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=gk;c.fav*=.85;if(c.met)c.met*=.5}}

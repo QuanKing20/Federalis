@@ -1,5 +1,5 @@
 "use strict";
-// Fixed Senate nominee scenarios. The crossover sensitivity calculation is external to the engine.
+// Fixed Senate nominees. --flows records simulated blocs instead of external transfers.
 const fs=require("fs"),path=require("path"),assert=require("node:assert/strict");
 const {Worker,isMainThread,workerData,parentPort}=require("worker_threads");
 const dir=path.resolve(process.argv[2]||"../Republic-Campaign-QA");
@@ -34,11 +34,11 @@ function experiment(cfg){
    }
    const before=shareOf(C,{}).V[cfg.pt]*100;
    blitz(C);
-   const share=shareOf(C,{}).V[cfg.pt]*100;
+   const result=shareOf(C,{}),share=result.V[cfg.pt]*100;
    if(!Number.isFinite(share)||share<0||share>100)throw Error("share");
    const transfer=p=>share+(100-share)*p;
    rows.push({state:cfg.st,seed:cfg.sd,party:cfg.pt,year:yr,lean,action,ideology:player.ideo,asked:+asked,accepted:+accepted,backfire:+backfire,raised,spent,before,share,
-   aboveLean:share-(50+lean/2),win:+(share>50),win2:+(transfer(.02)>50),win5:+(transfer(.05)>50),win10:+(transfer(.1)>50)});
+   aboveLean:share-(50+lean/2),win:+(share>50),...(cfg.flows?result.flow:{win2:+(transfer(.02)>50),win5:+(transfer(.05)>50),win10:+(transfer(.1)>50)})});
  }
  const check=rows.pop();
  if(check.share!==rows[0].share||check.before!==rows[0].before)throw Error("baseline changed");
@@ -50,7 +50,7 @@ if(!isMainThread){
  parentPort.postMessage(rows);
 }else{
  const pin=require(path.join(ROOT,"tools/runtime-profile/launch.cjs")).start(ROOT,{desktop:true,testPort:31220}).receipt;
- const jobs=states.slice(0,process.argv.includes("--smoke")?1:50).map(([st])=>Array.from({length:5},(_,j)=>["D","R"].map(pt=>({st,pt,exact:process.argv.includes("--exact"),sd:71201+j,nm:"Jordan Ellis",age:42,ix:pt==="D"?-32:32,start:"office",se:"comp",bg:"teacher",pri:["edu","hlt"]}))).flat());
+ const jobs=states.slice(0,process.argv.includes("--smoke")?1:50).map(([st])=>Array.from({length:5},(_,j)=>["D","R"].map(pt=>({st,pt,flows:process.argv.includes('--flows'),exact:process.argv.includes("--exact"),sd:71201+j,nm:"Jordan Ellis",age:42,ix:pt==="D"?-32:32,start:"office",se:"comp",bg:"teacher",pri:["edu","hlt"]}))).flat());
  const rows=[],total=jobs.length;
  async function worker(){while(jobs.length){
    const batch=jobs.shift();

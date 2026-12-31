@@ -1,0 +1,24 @@
+.fd,.fd-flow,.fd-count{font:14px/1.45 system-ui;color:#f2e8d8;background:#132432;border:1px solid #9a8055;border-radius:7px;overflow:hidden;margin:12px 0;text-align:left;letter-spacing:normal;text-transform:none}
+.fd-head{padding:15px 20px;background:linear-gradient(99deg,#102333 18%,#112431aa 65%,#13243230),repeating-linear-gradient(90deg,#d8ae6c50 0 2px,transparent 2px 5px,#09172466 6px 19px),linear-gradient(#142335,#75513c);border-bottom:2px solid #c39455}
+#main-content .fd-head h3{font:bold 25px Georgia!important;margin:4px 0!important;color:#fff1ce!important}
+.fd small,.fd-group summary b{font:600 12px/1.4 system-ui;color:#f0c884;letter-spacing:.04em}
+#main-content .fd-group{margin:0;padding:0;border:0;border-bottom:1px solid #ffffff25;background:transparent;color:inherit}
+#main-content .fd-group summary{cursor:pointer;padding:11px 14px;color:#f3ebdb;font:600 15px/1.35 system-ui}
+.fd-group summary b{display:inline-block;margin-left:10px}
+.fd-group summary:hover,.fd-group[open] summary{background:#29465a}
+.fd-group summary:focus-visible{outline:2px solid #ffd791;outline-offset:-3px}
+.fd-body{padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px;align-items:center}
+.fd-body>div:first-child{text-align:center}
+.fd-body svg{width:100%;max-width:310px;display:block;margin:auto}
+#main-content .fd-body p{border-top:1px solid #ffffff30;padding-top:7px;color:#e6dfcf;margin:6px 0}
+#main-content .fd-body button.lnk{color:#ffcf84!important}
+.fd-flow{padding:12px 16px;border-left:4px solid #e0b776;font-variant-numeric:tabular-nums}
+#main-content .meeting-heading .fd-count{padding:6px 11px;margin:5px 0 0;font:13px/1.32 system-ui;color:#fff0d6;box-shadow:inset 3px 0 #d6a458}
+.fd-count b{color:#ffd692}
+.fd-count>div{display:flex;position:relative;height:6px;margin:6px 0;background:#ce7968}
+.fd-count i{background:#5fc6ae}
+.fd-count i+i{background:#877e74}
+.fd-count em{position:absolute;top:-3px;height:12px;border-left:2px solid white}
+#main-content .mt2 .meeting-transcript .bub{border-left:3px solid #bd945d!important;padding-left:12px!important}
+#main-content .mt2 .meeting-transcript .bub.me{border-color:#6ba999!important}
+.fd-head{position:relative;isolation:isolate}.fd-head svg{position:absolute;right:0;bottom:0;width:50%;max-height:100%;z-index:-1}.fd-head small{position:relative}

@@ -328,7 +328,7 @@ const LGX = (() => {
     const myLine = st.mine ? `<p class="lgx-sub">${myCs.length ? `Your committees: ${myCs.map(c => E(c.nm) + (c.chair === 0 ? " (chair)" : "")).join(", ")}.` : "You hold no committee seat yet. Requests below are weighed with seniority and party quotas."}</p>` : "";
     return `<section class="lgx-panel lgx-committees" aria-label="Committees">
       <header class="lgx-panel-head"><div><h2>Committees of the ${E(CHN[st.ch])}</h2>${myLine}</div></header>
-      <div class="lgx-comm-grid">${cards || `<p class="lgx-note">No committees are organized in this chamber.</p>`}</div>
+      ${hearingDesk(st.ch)}<div class="lgx-comm-grid">${cards || `<p class="lgx-note">No committees are organized in this chamber.</p>`}</div>
       ${big ? `<p class="lgx-note">The game shows six of the committees here, each as large as the real one. The other members sit on committees it does not show.</p>` : ""}
       ${req}
     </section>`;

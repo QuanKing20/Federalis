@@ -49,7 +49,13 @@ function studioView(d){
  if(active==="ads"){
   const ad=rkMoves(d).filter(x=>x.k==="rec"||x.k==="att");
   const fmt=x=>(x>0?"+":"")+x.toFixed(2);
-  panel=`<h3>Media plan</h3><p>Estimated vote-share change in points, now and by ${contestedPrimary(c)?"the primary":"election day"}.${c.k==="pres"?" National buys show the effect in your home state.":""}</p>
+  const f=c.ph==="prim"?null:(c.k==="pres"?shareOf(c,{st:G.home,dl:G.S[G.home].lean,poll:1}):d.p)?.flow;
+  const pct=x=>(100*x).toFixed(1)+"%";
+  panel=`<h3>Media plan</h3>${f?`<div class="fd-flow"><strong>Two-party model · ${esc(c.k==="pres"?G.home:c.st)}</strong>
+  <div>D loyalty ${pct(f.stayD)} · D → R ${pct(1-f.stayD)}</div>
+  <div>R loyalty ${pct(f.stayR)} · R → D ${pct(1-f.stayR)}</div>
+  <div>Unaffiliated · ${pct(f.split)} D / ${pct(1-f.split)} R</div>
+  <small>Before third-party choices and polling noise. Weak attacks can cost support for several quarters.</small></div>`:""} <p>Estimated vote-share change in points, now and by ${contestedPrimary(c)?"the primary":"election day"}.${c.k==="pres"?" National buys show the effect in your home state.":""}</p>
   ${ad.map(m=>`<h4>${esc(m.t)} · ${m.k==="rec"?"Promote your record":"Challenge a rival"}</h4><div class="cs-grid">${m.tiers.map(x=>`<div><small>${esc(x.cost)}</small>
    <b>${x.see?fmt(x.see.now)+" → "+fmt(x.see.fin):"No forecast"}</b>
    <p>${x.off?esc(x.why):x.see?.fin<0?"Risk of losing support":m.k==="rec"?"Exposure fades each quarter.":"A weak attack can backfire."}</p>
