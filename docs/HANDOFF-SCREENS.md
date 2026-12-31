@@ -19,7 +19,7 @@ At `e5b98898d` (the game code; only this file came later), all 141 test files th
 ## Not tested
 - The online run had not finished when this was written. Read it on PR 1193 before any merge.
 - Not run here: `chamber-ch71-combined`, `chamber-ch73`, `chamber-ch76` (they need `dist/` files), `court-confirmation-balance` and `choices` (very long).
-- The reviewer thread had not answered on PR 1193.
+- **Not independently cleared.** The reviewer thread was stopped before a final yes. At `e5b98898d` it found no blocking fault in the pages, 60 story choices, 81 people files and 22 older careers, but it cut off its casting, office, storylines, choices and presidential race tests before they gave a result.
 - Nobody has played a whole career on this commit, and it has not been started on a real Windows PC.
 
 ## Scores
