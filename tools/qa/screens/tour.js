@@ -90,7 +90,7 @@ async start(){const s=await L.boot();await snap(s,"start-title-new");
  }
  if(r==="citizen"){await go(s,"Elections","cdAsk('seat')");await snap(s,"elections-declare");await ev(s,()=>openPro(0));await snap(s,"pop-citizen-dossier")}
  if(r==="governor"||r==="president"){const ex=await ev(s,()=>[...document.querySelectorAll(".x")].length);
-  await go(s,"Executive");await snap(s,"executive-"+r);const T=await s.p.evaluate(()=>[...document.querySelectorAll("main.view [role=tab]")].map(b=>b.id||b.innerText));say("exec tabs",JSON.stringify(T));
+  await go(s,"Executive");const T=await s.p.evaluate(()=>[...document.querySelectorAll("main.view [role=tab]")].map(b=>b.id||b.innerText));say("exec tabs",JSON.stringify(T));
   for(const t of T.filter(t=>/^xgt-/.test(t))){await go(s,"Executive",`xgGo('${t.slice(4)}')`);await snap(s,`executive-${r}-${t.slice(4)}`)}
   await go(s,"Executive");await ev(s,()=>document.querySelectorAll("main.view details").forEach(d=>d.open=true));await snap(s,`executive-${r}-all-open`);
   const lv=r==="governor"?"S":"F";await ev(s,()=>{for(const b of G.bills)if(b.st!=="desk"){}});
