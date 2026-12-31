@@ -83,17 +83,7 @@
   .bench-counts {display:none}
   @media(min-width:1020px) and (max-width:1410px) {
     .bench-counts {display:block!important;margin-bottom:5px;color:#ffda97;font-weight:700;white-space:pre-wrap}
-    main[data-screen=Courts] .judicial-bench .bench {
-      display:grid!important;grid-template-columns:108px minmax(0,1fr)!important;
-      grid-template-rows:auto!important;gap:10px!important;
-    }
-    .judicial-bench .bench > :is(.judicial-band,.jb-cards) {
-      grid-column:auto!important;grid-row:auto!important;
-    }
-    .judicial-bench .bench > .jb-cards:not(.none) {
-      display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,130px))!important;gap:8px!important
-    }
-    .judicial-bench .judicial-band {align-self:start!important;padding:9px 4px!important}
+
   }
 }
 
