@@ -176,3 +176,18 @@ test("a fatal package error ends startup without a Windows retry",async()=>{
  }),/did not start/);
  assert.equal(attempts,1);assert.equal(polls,1);
 });
+test("a clean exit during startup is respected, even on Windows",async()=>{
+ let attempts=0;
+ const spawn=()=>{
+  attempts++;
+  const child=new (require("node:events").EventEmitter)();
+  child.unref=()=>{};
+  queueMicrotask(()=>child.emit("exit",0));
+  return child;
+ };
+ const result=await D.launch([],{
+  check:()=>{},free:async()=>true,log:()=>{},spawn,open:()=>assert.fail("closed"),
+  wait:async()=>{},probeFn:async()=>null
+ });
+ assert.equal(result,null);assert.equal(attempts,1);
+});

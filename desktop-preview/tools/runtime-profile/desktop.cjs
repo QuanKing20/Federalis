@@ -169,13 +169,14 @@ async function launch(args,{root=path.resolve(__dirname,"../.."),check=r=>snapsh
  if(!(await probeFn("/__republic/status"))&&!(await free())){logLine(root,"port "+PORT+" is used by another program");throw Error(PORT_MSG)}
  const sargs=[__filename,"--serve",...(opt.rollback?["--rollback"]:[])];
  log("Starting Republic…");
- let up=false,died=false,fatal=false;
+ let up=false,died=false,exitCode=null;
  const waitUp=async n=>{for(let i=0;i<n&&!up&&!died;i++){await wait(250);const r=await probeFn("/__republic/status");try{up=!!(r&&r.status===200&&JSON.parse(r.body).build===build)}catch(e){}}};
  // Checking thousands of files can take over a minute. Never race a live supervisor with a second one.
  const child=spawn(process.execPath,sargs,{detached:true,stdio:"ignore",windowsHide:true});
- if(child.once){child.once("exit",code=>{if(!up){died=true;fatal=code===3}});child.once("error",()=>{died=true})}child.unref();
+ if(child.once){child.once("exit",code=>{if(!up){died=true;exitCode=code}});child.once("error",()=>{died=true})}child.unref();
  await waitUp(tries);
- if(!up&&died&&!fatal&&process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI){died=false;wmiStart(process.execPath,sargs,spawn);await waitUp(tries)}
+ if(!up&&exitCode===0){log("Republic closed during startup.");return null}
+ if(!up&&died&&exitCode!==3&&process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI){died=false;wmiStart(process.execPath,sargs,spawn);await waitUp(tries)}
  if(!up){const why=lastLog(root);throw Error("The game did not start."+(why?" The launcher log (launcher-log.txt, next to this program) says: "+why.replace(/^\S+\s+/,""):" Run PLAY-REPUBLIC.cmd --foreground to see the reason."))}
  log("Republic is running (build "+build+") at "+url+"\nYou can close this window: the game keeps running in the background. It stops by itself ten minutes after you close the game tab,\nwhen you use Exit in the game, or with PLAY-REPUBLIC.cmd --stop. Your saved careers live in your browser and are never moved.");
  if(!opt.noOpen)open(url);
