@@ -18,6 +18,8 @@ test("figure pages: actions in reach, readable text, honest chart scales", { ski
         await show(t, js); const bad = await p.evaluate(() => { const rgb = s => (s.match(/[\d.]+/g) || []).map(Number), lum = c => { const v = c.slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
           return [...document.querySelectorAll(".cp-tile *,.kp *,.cp-nation li *,.nation-metric-grid *,.fiscal-balance *,.ec-tb *,.ch76-legend *,.cp-econ-say,.nation-state-record *")].filter(e => e.offsetHeight && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).flatMap(e => { let b = e, g; do { g = rgb(getComputedStyle(b).backgroundColor); b = b.parentElement; } while (b && !(g.length < 4 || g[3] > .9)); const a = lum(rgb(getComputedStyle(e).webkitTextFillColor)), z = lum(g), r = (Math.max(a, z) + .05) / (Math.min(a, z) + .05); return r < 4.5 ? [e.textContent.trim().slice(0, 30) + " " + r.toFixed(1)] : []; }); });
         assert.deepEqual(bad, [], t + " " + js + " at " + w); } }
+    // In a small window the trend chart was hidden behind the map's own box (seen 2026-12-31).
+    await show("State", ""); assert.ok(await p.evaluate(() => document.querySelector(".nation-trend").getBoundingClientRect().top >= document.querySelector(".nation-atlas").getBoundingClientRect().bottom), "the trend chart stands below the map");
     // A tenth of a point on a 3.6 percent rate must not look like a cliff.
     const span = await p.evaluate(() => { const r = ecSpan([3.7, 3.7, 3.6]); return (r.max - r.min) / 3.67; }); assert.ok(span > .19 && span < .25, "span " + span);
     assert.deepEqual(s.errs, []);
