@@ -7,6 +7,7 @@ on:
       - 'art/new-portraits/**'
       - 'tools/new-portraits/**'
       - 'tools/qa/check-zip.js'
+      - 'tools/qa/windows-zip.py'
       - 'tools/qa/fetch-node.js'
       - 'tools/qa/index-file-start.cjs'
       - '.github/workflows/windows-zip-start.yml'
@@ -39,8 +40,7 @@ jobs:
         if: matrix.edition == 'regular'
         shell: pwsh
         run: |
-          node tools/qa/fetch-node.js desktop-preview
-          Compress-Archive -Path desktop-preview -DestinationPath "$env:RUNNER_TEMP\Republic.zip"
+          python tools/qa/windows-zip.py "$env:RUNNER_TEMP\Republic.zip"
       - name: Extract to a folder with a space and an accent, as a player's PC may have
         shell: pwsh
         run: |
