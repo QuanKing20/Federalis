@@ -282,12 +282,17 @@ STY.int={title:s=>`${sxWho(s,"j").nm} is writing about you`,
  auto(s){const j=sxJr(s.d.j);remember(j,"slight",-2,"never heard back about an interview",0);pub("press",-.3,`You never answered ${j.nm}`);return`${j.nm} wrote that you did not return the call.`}};
 // ============================================================ committee chair: a real contest decided by relationships and what you did for people
 STY.chr={title:s=>`The ${s.d.cm} chair`,
- step(s){const d=s.d,age=G.n.q-s.t0;if(age>=3){const M=members(d.ch),C=G.cm[d.ch].find(c=>c.id==d.cid);if(!C){sxEnd(s);return}
+ step(s){const d=s.d,age=G.n.q-s.t0;
+  // Only members of the chamber's majority can take the gavel: whoever loses the seat, moves on or loses the majority is out of the race (an official out of office was still asked to call the committee, found 2026-12-31).
+  {const maj=G.ld[d.ch]&&G.ld[d.ch].maj,in0=d.cand.includes(0),here=new Set(members(d.ch).filter(m=>m.p===maj).map(m=>m.id));d.cand=d.cand.filter(id=>here.has(id));
+   if(in0&&!d.cand.includes(0))sxLog(s,members(d.ch).some(m=>m.P)?"Your party lost the majority, so you are out of the race for the gavel.":"You left the chamber, so you are out of the race for the gavel.");
+   if(!d.cand.length){sxEnd(s,"Nobody who wanted the gavel is still in the majority, so the leaders named the chair.");return}}
+  if(age>=3){const M=members(d.ch),C=G.cm[d.ch].find(c=>c.id==d.cid);if(!C){sxEnd(s);return}
    const sc=d.cand.map(id=>{const m=who(id);if(!m)return[id,-9];const maj=M.filter(x=>x.p==m.p&&C.mem.includes(x.id));let v=0;for(const x of maj){if(x.id==id)continue;const base=m.P?x.rel/50:(x.al==id?.8:hn(x.id+id,5)*.6-.3)-Math.abs(x.ideo-m.ideo)*.5+(x.fac==m.fac?.3:0);v+=base}return[id,v/Math.max(1,maj.length)+(m.yrs||0)*.04+(m.amb||0)*.15+(d.sup[id]||0)+.05*gs()]}).sort((a,b)=>b[1]-a[1]),w=who(sc[0][0]);
    G.cmo=G.cmo||{};G.cmo[d.ch+d.cid]=w.id;C.chair=w.id;organize(d.ch);IX=null;d.win=w.id;sxLog(s,`${w.nm} wins the ${d.cm} chair${w.P?" — you":""}.`);
    news(`${w.nm} takes the ${d.cm} gavel`,`${w.nm} won the committee’s ${CHN[d.ch]} members’ vote. ${w.P?`${G.me.nm}’s coalition delivered.`:""}`,undefined,w);
    for(const id of d.cand){const m=who(id);if(!m||m.id==w.id)continue;if(!m.P){chron(m,`Lost the ${d.cm} chair race`);remember(m,"note",-1,"lost the chair race to someone else",0)}}if(w.P){milestone("chair"+d.cid,`You became chair of the ${d.cm} committee`);moment("chair"+d.cid,"Leadership",`Chair of the ${d.cm} committee`,[["The vote:",`your own party’s members on the committee chose you over ${d.cand.filter(id=>id!=0).map(id=>(who(id)||{nm:"a rival"}).nm).join(", ")}.`],["What it means:","you decide which bills get hearings and markups; every sponsor in this committee now needs you."],["The cost:","chairs are held to their pledges and are blamed when the committee stalls."]]);G.trk=(G.trk||0)+1}else if(d.sup[0]>0||d.work){const m=w;remember(m,w.rel>=0?"help":"slight",w.rel>=0?2:-3,w.rel>=0?"you were a fair rival in the chair race":"you ran against them",0)}sxEnd(s)}},
- ask(s){const d=s.d,age=G.n.q-s.t0,me=G.me;if(age>=3)return null;const opts=[],cand=d.cand.map(id=>who(id)).filter(Boolean),rivals=cand.filter(m=>!m.P);
+ ask(s){const d=s.d,age=G.n.q-s.t0,me=G.me;if(age>=3||pch()!==d.ch||!d.cand.includes(0))return null;const opts=[],cand=d.cand.map(id=>who(id)).filter(Boolean),rivals=cand.filter(m=>!m.P);
   opts.push({id:"work",l:"Work the committee’s members (1 slot)",lock:sxLock(d.cand.includes(0),"you are not a candidate")||sxLock(d.work<3,"you have called everyone")});
   opts.push({id:"pledge",l:"Pledge your first hearing to the largest faction",lock:sxLock(d.cand.includes(0),"you are not a candidate")||sxLock(!d.pl,"already pledged")});
   opts.push({id:"back",l:`Back ${rivals[0]?rivals[0].nm:"a rival"} and ask for a favor`,lock:sxLock(rivals.length>0,"")||sxLock(!d.bk,"already did")});opts.push({id:"ign",l:"Stay out of the contest"});
