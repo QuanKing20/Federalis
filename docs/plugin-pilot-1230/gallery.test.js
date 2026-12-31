@@ -43,3 +43,42 @@ test("Gallery keeps federal figures legible, archive warnings distinct and event
   }
   assert.deepEqual(s.errs,[]);
 });
+
+test("A save warning leaves each State panel in its own row or column", {timeout:150000},async t=>{
+  const s=await boot(), p=s.p;
+  t.after(()=>s.close());
+  await career(p,"legislator");
+  await adv(p,3);
+  await p.waitForFunction(()=>!SB.pending);
+  for(const width of [1440,1280]){
+    await p.setViewportSize({width,height:width===1440?900:720});
+    for(const blocked of [false,true]){
+      await p.evaluate(blocked=>{
+        QREP=null;G.mm=[];SB.keptShow="";
+        if(blocked)SBUnsavedAutosaves.set(G,1);
+        else SBUnsavedAutosaves.delete(G);
+        tab="State";render();
+      },blocked);
+      await settle(p);
+      const layout=await p.evaluate(()=>{
+        const rect=el=>el.getBoundingClientRect();
+        const panels=[...document.querySelectorAll(".cp-nation,.nation-atlas,.nation-metric-panel,.nation-trend,.nation-state-record,.nation-conditions,.nation-budget")].filter(e=>e.offsetHeight);
+        const errors=[];
+        for(let i=0;i<panels.length;i++){
+          const a=rect(panels[i]);
+          for(const other of panels.slice(i+1)){
+            const b=rect(other);
+            if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 &&
+               Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)
+              errors.push([panels[i].className,other.className]);
+          }
+        }
+        const notice=document.querySelector("main.view>.c[role=alert]");
+        if(notice && rect(notice).bottom>rect(document.querySelector("main.view header.scene")).top+1)errors.push("heading");
+        return {count:panels.length,notice:!!notice,errors};
+      });
+      assert.deepEqual(layout,{count:7,notice:blocked,errors:[]},String(width));
+    }
+  }
+  assert.deepEqual(s.errs,[]);
+});
