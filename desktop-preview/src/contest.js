@@ -110,8 +110,10 @@ const LEAVEB={ush:.01,uss:.065};
 // so few of them would be old hands ready to go and only about 5 seats in 100 came open, against a real 9.9 (Brookings, table 2-7). The missing years count toward leaving until the game's own members have served them.
 // Only in careers begun with this rule (G.opn): nobody in an older career decides to leave because of it. Their shown years, ages and faces do not change. docs/research/moving-up.md
 const TENGAP=5.1,tenGap=(k,yr)=>k==="ush"&&typeof G!=="undefined"&&G&&G.opn?Math.max(0,TENGAP-Math.max(0,yr-2028)):0;
-function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb,A=typeof ageOf=="function"&&ageOf(hd)||0,
- pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)+tenGap(k,yr)-4)+(1-amb)*.05+Math.max(0,A-68)*.012/* age counts here as it does in retirePr */)*w[0]+w[1]+(hd.sc?.1:0),A>=AGE_FORCE?cl((A-AGE_FORCE+4)*.05,0,.9):0,A>=AGE_FORCE?.9:.5))(mdLeave(hd));
+function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb;
+ // a state legislator: the very chance election night used to draw (retirePr), with the years they will have served by then (servTick counts one just before the vote), so the answer does not change as the year goes on
+ if(k==="seat"||k==="ss")return eligible(hd,k)&&!tlRace(hd,k,yr)&&hn(hd.id,yr)>=retirePr(hd,Math.max(0,yr-Y0()+(G.n.q%4===3?0:1)));
+ const pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)+tenGap(k,yr)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
  return eligible(hd,k)&&!tlRace(hd,k,yr)&&hn(hd.id,yr)>pr}
 // the sitting state legislator is barred by the state's term limit from running again in year yr
 // Why a seat is open. No count of years beside it: the page shows full years served so far, the limit counts to the end of this term, and the two read as a contradiction.

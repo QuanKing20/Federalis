@@ -57,7 +57,7 @@ const contested=m=>{const C=G.camp;if(!m||m.P||!C||C.dead||C.yr!=Y0())return fal
 // real members of Congress die in office at roughly a third of that, they are healthier than their cohort). Death is a retirement with how "died": the person keeps their id and stays in G.pool.
 const COMEBACK_AGE=78,AGE_FORCE=85;
 const diesIn=m=>{const a=ageOf(m);if(a<62)return false;const an=Math.min(.5,.0014*Math.exp(.088*(a-50))),two=1-(1-an)*(1-an);return hn(m.id,G.n.q+7)<two};
-const retirePr=m=>{const a=ageOf(m),b=mdRetire(m);if(a>=90||typeof cnLast=="function"&&cnLast(m))return 1;return a>=AGE_FORCE?Math.max(b,cl((a-AGE_FORCE+4)*.05,0,.9)):b};
+const retirePr=(m,add=0)=>{const a=ageOf(m),b=mdRetire(m,add);if(a>=90||typeof cnLast=="function"&&cnLast(m))return 1;return a>=AGE_FORCE?Math.max(b,cl((a-AGE_FORCE+4)*.05,0,.9)):b};
 // The player's endorsement in a colleague's own race: it moves them up the line for the party's nomination and counts a little in the primary (less than having held office before, see primScore).
 // The race they ran is written on the endorsement (d.ran), so it is settled as won or lost instead of "no result".
 const ENPRIM=.08,enOf=m=>m&&m.id&&(G.dl||[]).find(d=>d.k==="endorse"&&d.by==="me"&&d.st==="open"&&d.mid===m.id&&(d.yr==null||d.yr===Y0())),nomLine=m=>m.amb*(1+m.yrs/10)*(enOf(m)?1.25:1);
