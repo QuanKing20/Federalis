@@ -1,3 +1,8 @@
+## New portraits, batch by batch (2026-12-30)
+- Approved new drawings go into a test version only (docs/research/new-portraits.md): `tools/new-portraits/add.py` adds a batch, `tools/new-portraits/build.js` builds it. 67 of 256 people are in. The regular game shows the same faces as before.
+- With paintings or new drawings the portrait has no party color, so Politics shows a yard sign in each party's colors (`pzSign`, steps.js), and the name plate always takes the party color (`ppPlate`, posters.js). Both also fix the "Paintings" setting of the regular game.
+- Open: 13 retired people and the retired judges have no new drawing yet; older careers still show their paintings.
+
 ## Bills of a real size, and no answer that does nothing (2026-12-30)
 - Leaders bring bills that can pass (`leadBill`; docs/research/leaders-bills.md). State bills by others have the size of real state laws (`realSize`, parser.js; docs/research/bill-sizes.md).
 - The lawbook says in words what a law has done (`OUTW`, ui.js): a new `it.out` key needs a line there (tests/law-outcome-words-1230.test.js).

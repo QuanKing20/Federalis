@@ -1,0 +1,246 @@
+{
+  "batch": "06",
+  "approved": "2026-12-31, Republic-Style-Batch-06.pdf, finished list from the next batch plan, verified against PDF",
+  "people": {
+    "pilot3017": {
+      "h": "Sdk",
+      "g": 1,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2003": {
+      "h": "Sdk",
+      "g": 1,
+      "f": 0,
+      "ages": "deabfcg"
+    },
+    "studio2020": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdfeg"
+    },
+    "studio2028": {
+      "h": "Cmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcedfg"
+    },
+    "studio2042": {
+      "h": "Sdk",
+      "g": 1,
+      "f": 0,
+      "ages": "abcdefg"
+    },
+    "c102_29": {
+      "h": "Sdk",
+      "g": 0,
+      "f": 0,
+      "ages": "deafbcg"
+    },
+    "cast090": {
+      "h": "Sdk",
+      "g": 1,
+      "f": 30,
+      "ages": "fabgcde"
+    },
+    "cast275": {
+      "h": "Mmk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast277": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast280": {
+      "h": "Clr",
+      "g": 0,
+      "f": 30,
+      "ages": "fabgcde"
+    },
+    "cast281": {
+      "h": "Slk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast285": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast286": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast291": {
+      "h": "Mlk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast295": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast297": {
+      "h": "Ldk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast300": {
+      "h": "Blk",
+      "g": 1,
+      "f": 30,
+      "ages": "fagbcde"
+    },
+    "cast301": {
+      "h": "Mlk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast303": {
+      "h": "Mlr",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast304": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "cast306": {
+      "h": "Smk",
+      "g": 1,
+      "f": 30,
+      "ages": "fabgcde"
+    },
+    "cast307": {
+      "h": "Llr",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast308": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast310": {
+      "h": "Sdk",
+      "g": 0,
+      "f": 0,
+      "ages": "fagbcde"
+    },
+    "cast311": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast312": {
+      "h": "Slk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "civic4202": {
+      "h": "Rmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "civic4203": {
+      "h": "Mmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "civic4301": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "new09": {
+      "h": "Clk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "new22": {
+      "h": "Clk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "new23": {
+      "h": "Mlk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "pilot3001": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3002": {
+      "h": "Slk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3003": {
+      "h": "Mmk",
+      "g": 1,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3004": {
+      "h": "Smk",
+      "g": 0,
+      "f": 30,
+      "ages": "abcdefg"
+    },
+    "pilot3005": {
+      "h": "Clr",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3007": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3008": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3009": {
+      "h": "Rdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    }
+  }
+}

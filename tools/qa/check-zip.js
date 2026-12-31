@@ -1,7 +1,7 @@
 "use strict";
 // Opens a packaged build in a real browser and fails if anything it needs does not load: any script, stylesheet, picture or font (HTTP error or
 // failed request), any "Portrait unavailable" placeholder in the character creator, any file under src/ or assets/ missing from the launcher's
-// inventory, or a launcher that does not answer. Usage: node tools/qa/check-zip.js <Republic.zip | extracted folder>
+// inventory, a launcher that does not answer, or a zip without the Windows copy of Node. Usage: node tools/qa/check-zip.js <Republic.zip | extracted folder>
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 async function checkDir(dir, { log = console.log, port = 47940 } = {}) {
   const problems = [], prof = path.join(dir, "tools", "runtime-profile"), inv = JSON.parse(fs.readFileSync(path.join(prof, "inventory.json"), "utf8"));
@@ -33,7 +33,7 @@ async function checkDir(dir, { log = console.log, port = 47940 } = {}) {
     // The creator shows one painting per look, so every identity is also fetched and decoded at every age it was painted at.
     const lib = await page.evaluate(async () => {
       // both pictures of everybody: the poster that is shown and the painting the Settings switch goes back to
-      const L = PFL.flatMap(e => e.b.flatMap(b => { const f = e.i + "abcdefghij"[b]; return ["assets/portraits/" + f + ".webp", ...(typeof ppSrc === "function" ? ["assets/posters/" + f + ".svg#N"] : [])]; })), bad = []; let k = 0;
+      const L = PFL.flatMap(e => e.b.flatMap(b => { const f = e.i + "abcdefghij"[b]; return ["assets/portraits/" + f + ".webp", ...(typeof ppSrc === "function" ? ["assets/posters/" + f + ".svg#N"] : []), ...(typeof naHas === "function" && naHas(e.i) ? ["assets/portraits-new/" + f + ".webp"] : [])]; })), bad = []; let k = 0;
       await Promise.all(Array.from({ length: 12 }, async () => { while (k < L.length) { const u = L[k++], i = new Image(); i.src = u; try { await i.decode(); } catch (e) { bad.push(u); } } }));
       return { people: PFL.length, files: L.length, bad };
     });
@@ -45,6 +45,8 @@ async function checkDir(dir, { log = console.log, port = 47940 } = {}) {
   } finally { await browser.close(); game.server.close(); }
   return problems;
 }
+// A zip for a player must carry Node (tools/qa/fetch-node.js): without it the game cannot start on a PC that has none.
+function missingRuntime(dir) { const f = path.join(dir, "runtime", "node.exe"); return fs.existsSync(f) && fs.statSync(f).size > 1e6 ? [] : ["runtime/node.exe is missing: the game cannot start on a PC without Node. Run tools/qa/fetch-node.js on the build folder."]; }
 async function main() {
   const arg = process.argv[2]; if (!arg) { console.error("usage: node tools/qa/check-zip.js <zip|folder>"); process.exit(2); }
   let dir = arg;
@@ -53,8 +55,9 @@ async function main() {
     dir = tmp; for (let i = 0; i < 3 && !fs.existsSync(path.join(dir, "tools", "runtime-profile")); i++) { const sub = fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()); if (sub.length !== 1) break; dir = path.join(dir, sub[0].name); } // the one folder inside the zip, whatever it is called
   }
   const problems = await checkDir(path.resolve(dir));
+  if (/\.zip$/i.test(arg)) problems.push(...missingRuntime(dir));
   if (problems.length) { console.error("FAIL (" + problems.length + "):\n" + [...new Set(problems)].slice(0, 40).join("\n")); process.exit(1); }
   console.log("OK: everything the page needs loads.");
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { checkDir };
+module.exports = { checkDir, missingRuntime };
