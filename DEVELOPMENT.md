@@ -2342,3 +2342,6 @@ Pressing a leader: `fbAnswer`, `fbSetVote`, `fbPriceAct` (followbill.js) and `ld
 Bill ideas: `starterOpen`, `starterMine`, `STARTERS2` (drafting.js).
 Group cards: `grpCause`, `genGrp` (office.js).
 Rebuilding: `ooFit` (stories.js), `SXC` names (story.js).
+
+## Office follow-up, December 31, 2026
+On the screen draft, Office puts background text under "More on this" on short desktop windows. The six-answer presidential crisis fits at 1138 by 613. Keyboard activation and clearance of the bottom bar are tested in launcher-stage-1230. Signature issues name the outcome being measured and say how many states do better when the home state already ranks well. The model and save format are unchanged. Full acceptance and the remaining review points in HANDOFF-SCREENS.md are still open.

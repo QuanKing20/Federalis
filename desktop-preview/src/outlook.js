@@ -182,7 +182,14 @@ const CXL_PJ={edu:"Free tutoring for local children.",hlt:"Care closer to home f
 function cxlFda(it,f){const d=((G.ex&&G.ex.dis)||[]).find(x=>x.id==it.did);return d&&G.S[d.st]?f(d):""}
 const CXL_JUD={text:"goes by the words of the law",purp:"weighs what a law is for",prec:"follows earlier rulings",def:"is slow to overrule lawmakers"};
 // What sets the three causes apart is where the state stands on each; the figure is the one the cause is judged on in two years.
-function sigStand(k){const v=sigVal(k),n=v==null?0:Object.keys(G.S).filter(z=>{const x=z!==G.home&&SIGK[k].g(G.S[z]);return typeof x=="number"&&x<v}).length,w=SIGK[k].by;return`${v==null?"":n>=2?`${sn(G.home)} has ${w} than ${n} of the other 49 states. `:`Few states do better than ${sn(G.home)} here. `}In two years people will judge what you changed.`}
+function sigStand(k){
+ const v=sigVal(k),home=sn(G.home),issue=SIGK[k],goal={job:"Lower unemployment",hou:"Bring housing costs down",cri:"Reduce violent crime"}[k];
+ const others=Object.keys(G.S).filter(z=>z!==G.home).map(z=>issue.g(G.S[z])).filter(Number.isFinite);
+ const n=others.filter(x=>x<v).length;
+ const rank=!Number.isFinite(v)||!others.length?"":n>=others.length/2?`${home} has ${issue.by} than ${n} of the other ${others.length} states. `:
+ n?`Only ${n} other state${n===1?"":"s"} ${n===1?"does":"do"} better than ${home}. `:`No other state does better than ${home}. `;
+ return rank+goal+" and pass a law on it within two years.";
+}
 // Silence does what the "stay out of it" answer does, so the line under the card repeats what that answer warns of, instead of "nobody holds it against you".
 function cxlHush(k){const t=CXL[k+":ign"];return typeof t=="string"?t.split(/(?<=\.) /).slice(1).join(" "):""}
 function cxlOf(key){const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m)return"";if(m[3]=="~"&&m[1]!="i"){/* what silence does to a story, where the game knows it */const z=G.sx.st.find(x=>x.id==+m[2]),w=z&&CXL[z.k+"/"+z.stg+":~"];return typeof w=="function"?w(z):w||(z?cxlHush(z.k+"/"+z.stg):"")}let s=null,it=null,k="",oid=m[3];if(m[1]=="s"){s=G.sx.st.find(x=>x.id==+m[2])}else{it=G.inbox.find(i=>i.id==+m[2]);if(it&&it.k=="sx")s=G.sx.st.find(x=>x.id==it.sid)}if(!s&&!it)return"";
