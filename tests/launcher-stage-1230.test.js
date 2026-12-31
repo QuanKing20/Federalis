@@ -184,7 +184,7 @@ test("two bills to sign stand side by side with both answers in view, and no emp
     const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return { n: document.querySelectorAll(".xg-sheets>.xg-q").length, plates: [...document.querySelectorAll(".xg-sheets .bst-print")].filter(e => e.offsetWidth).length, ans: [...document.querySelectorAll(".xg-sheets button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar) }; });
     assert.ok(r.n >= 2, "this career has two bills to sign"); assert.equal(r.plates, 0); assert.ok(r.ans.length >= 4 && r.ans.slice(0, 4).every(Boolean), JSON.stringify(r));
     await p.setViewportSize({ width: 1138, height: 613 }); await go(p, "Executive");
-    assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true], "in a short window the first bill's answers are in view"); for (const t of await p.evaluate(() => [...document.querySelectorAll(".sgn-d li")].map(e => e.textContent))) assert.match(t, /^(The post of .+ is empty, so |An acting .+ runs the department, which can carry it out\.$|.+[’]s? department (can carry it out\.$|will be slow and uneven; |is short of staff; ))/, t); assert.deepEqual(p.errs, []);
+    assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true], "in a short window the first bill's answers are in view"); for (const t of await p.evaluate(() => [...document.querySelectorAll(".sgn-d li:not(.sgn-g)")].map(e => e.textContent))) assert.match(t, /^(The post of .+ is empty, so |An acting .+ runs the department, which can carry it out\.$|.+[’]s? department (can carry it out\.$|will be slow and uneven; |is short of staff; ))/, t); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
 
@@ -193,7 +193,7 @@ test("an unopposed primary never prints an opponent at 0%, the campaign card's b
   try {
     const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1138, 613); await Q.career(p, "legislator"); await p.evaluate(() => { TTL = ""; TXT = "Give a tax credit of $200 to every veteran."; an(); intro(); }); await Q.adv(p, 12); await p.evaluate(() => { G.mm = []; }); await go(p, "Office");
     const r = await p.evaluate(() => { const f = document.querySelector(".it-facts"), bar = document.querySelector("#bar").getBoundingClientRect().top, F = seasonFacts(G.camp); return { alone: !F.opp && !F.p.opp, text: f.innerText, low: [...f.closest(".it").querySelectorAll("button")].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect().bottom <= bar) }; });
-    assert.ok(r.alone, "nobody runs against this member yet"); assert.match(r.text, /no opponent/i); assert.doesNotMatch(r.text, /\b0%/); assert.ok(r.low.length >= 2 && r.low.every(Boolean), JSON.stringify(r));
+    assert.ok(r.alone, "nobody runs against this member yet"); assert.match(r.text, /Nobody runs against you/); assert.doesNotMatch(r.text, /\b0%/); assert.ok(r.low.length >= 2 && r.low.every(Boolean), JSON.stringify(r));
     const s = await p.evaluate(() => { const a = G.ex.ag.S.find(a => headOf(a)), h = headOf(a), t = STY.cor.mk("S", a, h); return { why: t.why, h: h.nm, j: sxJr(t.cast.j.id).nm }; });
     assert.ok(s.why.startsWith(s.j) && s.why.includes("contracts") && s.why.includes("ties to " + s.h), s.why); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
@@ -259,7 +259,7 @@ test("Stories: 'More on this' always holds the rest of the story, no sentence st
     for (const role of ["president", "governor", "legislator"]) { const p = await open(b, game, "office", 0, 1706, 919); await Q.career(p, role);
       for (const k of [4, 3, 4]) { await Q.adv(p, k); const ids = await p.evaluate(() => { G.mm = []; QREP = null; return sxOpen().map(s => s.id); });
         for (const id of ids) { await p.evaluate(id => { SXV = id; tab = "Stories"; render(); }, id); await p.waitForTimeout(160);
-          const r = await p.evaluate(id => { const s = G.sx.st.find(x => x.id === id), c = document.querySelector(".bst-story"); if (!c) return null; const n = t => String(t || "").replace(/\s+/g, " ").trim(), L = n(c.querySelector(".sty-why").textContent), d = c.querySelector(".bst-more:not(.sty-law)"), M = d ? n([...d.querySelectorAll("p")].map(p => p.textContent).join(" ")) : null;
+          const r = await p.evaluate(id => { const s = G.sx.st.find(x => x.id === id), c = document.querySelector(".bst-story"); if (!c) return null; const n = t => String(t || "").replace(/\s+/g, " ").trim(), L = n((c.querySelector(".sty-why") || {}).textContent), d = c.querySelector(".bst-more:not(.sty-law)"), M = d ? n([...d.querySelectorAll("p")].map(p => p.textContent).join(" ")) : null;
             return { t: s.t, why: n(s.why), L, M, law: [...c.querySelectorAll("p")].filter(p => /^The law: /.test(p.textContent.trim())).map(p => !!p.closest("details.sty-law")), says: c.querySelectorAll(".sty-says>p").length }; }, id);
           if (!r || !r.why.startsWith(r.L.slice(0, 20))) continue;
           assert.doesNotMatch(r.L, /\b(Gov|Sen|Rep|Dr|Lt|St)\.$/, r.t); assert.equal([r.L, r.M].filter(Boolean).join(" "), r.why, r.t + ": the lead and 'More on this' together are the whole text"); if (r.M !== null) { more++; assert.ok(r.M.length > 10, r.t + ": 'More on this' is empty"); }
@@ -324,7 +324,7 @@ test("Elections: once filing has closed the page does not say an office is open 
     const p = await open(b, game, "office", 0, 1138, 613); await p.evaluate(() => { setExec("gov", G.me, "defeated"); G.me.tm = 1; G.off = 1; syncSeat(); G.camp = null; G.run = "none"; G.mm = []; tab = "Office"; }); const head = async () => { await go(p, "Elections"); return p.evaluate(() => [filingOpen(), document.querySelector(".cdp-h").innerText]); };
     const a = await head(); assert.equal(a[0], true); assert.match(a[1], /open to you in 2028|Which office do you want in 2028/);
     await p.evaluate(() => { for (let i = 0; i < 8 && filingOpen(); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; QREP = null; });
-    const z = await head(); assert.equal(z[0], false); assert.match(z[1], /Filing for 2028 has closed/); assert.doesNotMatch(z[1], /open to you|do you want|deadline/); assert.deepEqual(p.errs, []);
+    const z = await head(); assert.equal(z[0], false); assert.match(z[1], /What a run takes/); assert.doesNotMatch(z[1], /open to you|do you want|deadline/); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
 
@@ -441,5 +441,38 @@ test("Stories: an answer that has to be read again keeps the height it had, so t
     await p.waitForFunction(() => { const L = [...document.querySelectorAll(".dec [data-chx]")].filter(e => e.offsetParent); return L.length > 1 && L.every(e => e.dataset.done); }, null, { timeout: 20000 });
     const r = await p.evaluate(() => { clearTimeout(CXT); CXT = 1; const step = chxFirst; chxFirst = () => {}; CXC.clear(); render(); chxFirst = step; return new Promise(d => setTimeout(() => d([...document.querySelectorAll(".dec .chx>.chx-r")].filter(e => e.offsetParent && e.style.minHeight).map(e => [e.style.minHeight, getComputedStyle(e).minHeight])), 100)); });
     assert.ok(r.length > 1, "answers being read again"); for (const [want, got] of r) assert.equal(got, want); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("a settled story leads with what happened, and dates, names and the player's own election are said plainly", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30995, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 12, 1138, 613);
+    // one story of the player's own, closed by events: nothing to answer
+    await p.evaluate(() => { for (const s of G.sx.st) s.open = 0; const s = sxMake("site", G.home, {}, { bid: 0 }, "Heritage Systems needs a site and is comparing Ohio and Nevada."); s.t = "Heritage Systems shops a 2,200-job plant"; s.open = 1; s.log = [{ q: G.n.q - 3, t: "Heritage Systems shortlists Ohio, Nevada." }, { q: G.n.q - 1, t: "Heritage Systems chooses Nevada." }]; globalThis.SID = s.id; });
+    const quiet = await p.evaluate(() => sxStatus(G.sx.st.find(s => s.id === SID)).a == null); assert.ok(quiet, "the story asks nothing");
+    await go(p, "Stories");
+    const r = await p.evaluate(() => { const d = document.querySelector(".sty-desk"), bar = document.querySelector("#bar").getBoundingClientRect().top; return { h: document.querySelector(".bst-story h3").textContent, steps: [...document.querySelectorAll(".sty-steps li")].map(e => e.textContent), top: document.querySelector(".ch67-counts").textContent, desk: d && d.textContent, in: d && d.getBoundingClientRect().bottom <= bar - 10, n: officeWork().total }; });
+    assert.equal(r.h, "Heritage Systems chooses Nevada"); assert.equal(r.steps.length, 1, "the headline is not listed again"); assert.match(r.steps[0], /^Q\d \d{4}Heritage Systems shortlists/); assert.match(r.top, /Nothing here needs an answer/); assert.ok(r.n > 0); assert.match(r.desk, r.n === 1 ? /the decision/ : new RegExp(`the ${r.n} decisions`)); assert.ok(r.in, "the button is in view");
+    await p.click(".sty-desk"); assert.equal(await p.evaluate(() => tab), "Office");
+    assert.doesNotMatch(await p.evaluate(() => document.querySelector("main").innerText), /So far:/);
+    // the page of colleagues opens on somebody with a painting when one is as warm as the warmest, and never on a colder one for the picture's sake
+    const face = await p.evaluate(() => { const M = [[9, 1], [7, 2], [1, 3]].map(([rel, id]) => ({ id: 900000 + id, nm: "Test Person" + id, rel, mem: [{ t: "x", q: 1 }], p: "D" })), was = pfPick, own = G.me.pos; const run = has => { pfPick = m => has.includes(m.id) ? { id: 1 } : null; const h = String(peopleCoalitionH).match(/best=(dealt\.find\([\s\S]*?\|\|dealt\[0\])/)[1]; return Function("dealt", "drawn", "return " + h)(M, m => !!pfPick(m)).id - 900000; }; try { return [run([900002, 900003]), run([900003]), run([])]; } finally { pfPick = was; } }); assert.deepEqual(face, [2, 1, 1]);
+    // a bill left alone: Stories says what the desk says
+    const pv = await p.evaluate(() => { const b = { id: 880001, st: "exec", lvl: "S", t: "Water Act" }; G.bills.push(b); const s = G.sx.st[0], k = s.k, d = s.d; s.k = "pvs"; s.d = { bid: b.id }; try { return [chxFillH(`s:${s.id}:~`, { sure: [], may: [] }, ""), unsgLine(b)]; } finally { s.k = k; s.d = d; G.bills.pop(); } }); assert.match(pv[0], /If you give no answer:<\/b> it /); assert.ok(pv[1].endsWith(pv[0].replace(/<[^>]+>/g, "").replace("If you give no answer: ", "")), pv.join(" | "));
+    // names, vote titles, the debate and the bottom bar
+    const s = await p.evaluate(() => { const y = NEXTY(), C = { yr: y, k: "x", ph: "gen", id: 1, log: [], nom: {} }; return { nm: [cpShort({ nm: "Celeste Iverson" }), cpShort({ nm: "Ana de la Cruz" }), cpShort({ nm: "Cher" })], vote: [voteT("Close vote next quarter: Water Bond Act"), voteT("Floor vote next quarter: Water Bond Act"), voteT("Anything else")], pvs: (() => { const s = { open: 1, k: "pvs", due: G.n.q + 1, act: [] }, was = sxLiveAsk; sxLiveAsk = () => ({ opts: [] }); try { return [sxStatus(s).left, sxStatus({ ...s, k: "con" }).left]; } finally { sxLiveAsk = was; } })() }; });
+    assert.deepEqual(s.nm, ["C. Iverson", "A. Cruz", "Cher"]); assert.deepEqual(s.vote, ["Close vote on “Water Bond Act”", "Floor vote on “Water Bond Act”", "Anything else"]); assert.deepEqual(s.pvs, [0, 1], "a bill on the desk is decided this quarter, other stories keep their date");
+    // the approval line is on screen in a short window
+    await go(p, "History"); const h = await p.evaluate(() => [Math.max(...[...document.querySelectorAll(".cpr-pt")].map(e => e.getBoundingClientRect().bottom)), document.querySelector("#bar").getBoundingClientRect().top, [...document.querySelectorAll(".cpr-mk")].every((e, i, L) => L.every(f => { if (f === e) return true; const T = x => [...x.querySelectorAll("b,.cpr-t")].map(z => z.getBoundingClientRect()); return !T(e).some(a => T(f).some(c => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)); }))]);
+    assert.ok(h[0] < h[1], `the line ends at ${h[0]}, bar at ${h[1]}`); assert.ok(h[2], "no two milestones write over each other");
+    // the race: plans before the calendar in a short window, and room under the buttons in a wide one
+    // the member's own seat is on the ballot this year, whatever quarter that is in this career
+    const q = await open(b, game, "office", 1, 1138, 613); await q.evaluate(() => { for (let i = 0; i < 16 && !(G.off >= 0 && G.camp && !G.camp.dead && inRace(G.camp) && G.camp.yr === NEXTY() && G.n.q % 4 < 2); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; QREP = null; }); await go(q, "Elections");
+    const e = await q.evaluate(() => [document.querySelector(".camp-plan .cp-fig").getBoundingClientRect().bottom, document.querySelector("#bar").getBoundingClientRect().top]); assert.ok(e[0] < e[1], `the first plan's gain is in view: ${e}`);
+    const btn = await q.evaluate(() => Math.max(...[...document.querySelectorAll(".camp-plan>button")].slice(0, 3).map(z => z.getBoundingClientRect().bottom))); assert.ok(btn <= e[1], `the first plans can be chosen without scrolling: ${btn}`);
+    await q.setViewportSize({ width: 1706, height: 919 }); await go(q, "Elections"); const w = await q.evaluate(() => [document.querySelector(".career-tasks").dataset.n, Math.max(...[...document.querySelectorAll(".camp-plan>button")].slice(0, 3).map(e => e.getBoundingClientRect().bottom)), document.querySelector("#bar").getBoundingClientRect().top]); assert.ok(w[0] < 5 && w[1] <= w[2] - 12, `room for a line that wraps: ${w}`);
+    const bar = await q.evaluate(() => { for (let i = 0; i < 6 && !(calendar()[0] && calendar()[0].k === "elect"); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; render(); return [!!(G.camp && inRace(G.camp)), document.querySelector("#bar .nx").textContent]; });
+    assert.ok(bar[0], "still on the ballot"); assert.match(bar[1], /^Next: Your election · Q4 20\d\d/); assert.deepEqual([...p.errs, ...q.errs], []);
   } finally { await b.close(); game.server.close(); }
 });

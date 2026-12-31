@@ -212,7 +212,7 @@ const LGX = (() => {
   // The whole chamber, not the committee, because every seat on the plan is colored.
   function countLine(b, ch) {
     const p = projected(Object.assign({}, b, { st: "calendar" }), ch), gate = ch === "USS" && !b.clo, short = p.need - p.y;
-    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed</span><p>${short > p.u ? p.u ? `Even all ${p.u} undecided would not pass it.` : "" : short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
+    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed</span><p>${short > p.u ? p.u ? `Even all ${p.u} undecided would not pass it.` : "" : short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody switches."}${gate ? " Most bills also need 60 Yeas to end debate." : ""}${short > 0 && short <= p.u || gate ? " An estimate, not a vote." : ""}</p></div>`;
   }
   // The question of the day in one line, from the same count as the seats.
   function headlineOf(b, ch) {
@@ -457,7 +457,7 @@ const LGX = (() => {
     return L.length ? `<div class="lgx-calls"><p class="lgx-note">A call from you could win a vote. Members closest to the line:</p>${L.map(({ m }) => { const free = (m.rel || 0) >= 30; return `<button type="button" class="lgx-btn secondary small" ${!free && G.cap < 1 ? `disabled title="Your schedule is full this quarter."` : ""} onclick="talk(${m.id},${b.id});proMeet(${m.id})">Call ${E(m.nm)} (${E(m.p)})${free ? "" : " · 1 slot"}</button>`; }).join(" ")}</div>` : "";
   }
   function businessList(st, limit) {
-    const all = otherBills(st), list = all.filter(b => ["committee", "calendar", "conference"].includes(b.st)).slice(0, limit || 5), more = all.length - list.length;
+    const all = otherBills(st), list = all.filter(b => ["committee", "calendar", "conference"].includes(b.st)).sort((a, b) => (b.st === "calendar") - (a.st === "calendar"))/* the bills coming to a vote first */.slice(0, limit || 5), more = all.length - list.length;
     // Each chamber may write its own bill under the same name, as in life: say whose version a row is.
     const twin = b => all.some(x => x !== b && x.t === b.t) && b.org ? `${CHN[b.org]} version · ` : "";
     if (!list.length) return `<p class="lgx-note">No other member’s bill is before this chamber.</p>`;

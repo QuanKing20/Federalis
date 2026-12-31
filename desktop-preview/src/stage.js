@@ -19,14 +19,14 @@ const stgPosterH = (m, lines) => `<aside class="bst-p p-${stgTone(m)}"><div clas
 function stgLead(t, n) { const S = String(t || "").trim().split(/(?<=[.!?][”"’)]?)(?<!\b(?:Gov|Sen|Rep|Dr|Mr|Ms|St|Jr|Sr|Lt|U\.S)\.)\s+(?=[A-Z“$\d])/); return [S.slice(0, n).join(" "), S.slice(n).join(" ")]; }
 
 // A picture for a bill or a law, by what it is about (the drawings of the setup pages, printart.js).
-const STG_ART = [[/\bplant\b/i, "factory"], [/permit|construct/i, "broker"], [/tax|budget|spend|debt/i, "cpa"], [/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr|\bplant\b/i, "factory"], [/wage|business|regulat|job/i, "owner"]];
+const STG_ART = [[/\bplant\b/i, "factory"], [/permit|construct|housing supply|building/i, "broker"], [/tax|budget|spend|debt/i, "cpa"], [/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr|\bplant\b/i, "factory"], [/wage|business|regulat|job/i, "owner"]];
 const stgArtOf = (text, more) => (STG_ART.find(x => x[0].test(text)) || more && STG_ART.find(x => x[0].test(more)) || [0, "office"])[1]; // the title decides, then what the law does
 function stgPrintH(text, name, line, kind) {
   const k = kind || stgArtOf(text);
   return `<aside class="bst-p bst-print" style="${esc(paVars(G.me && G.me.p))}"><div class="bst-pic">${paTall(k)}</div><div class="bst-n"><b>${esc(name)}</b>${line ? `<em>${esc(line)}</em>` : ""}</div></aside>`;
 }
 
-const stgDeskKind = x => { const t = x.tag; return /campaign/i.test(t) && !/endorse/i.test(x.t) ? "stump" : /endorse/i.test(t + x.t) ? "organizer" : /interest group/i.test(t) ? stgArtOf(x.t) : /constituent|letter/i.test(t) ? "porch" : /budget/i.test(x.t) ? "cpa" : /executive|cabinet|only you|governor/i.test(t) ? "office" : ""; };
+const stgDeskKind = x => { const t = x.tag; return /campaign|your election/i.test(t) && !/endorse/i.test(x.t) ? "stump" : /endorse/i.test(t + x.t) ? "organizer" : /interest group/i.test(t) ? stgArtOf(x.t) : /constituent|letter/i.test(t) ? "porch" : /budget/i.test(x.t) ? "cpa" : /executive|cabinet|only you|governor/i.test(t) ? "office" : ""; };
 const STG_JOBS = s => s.d && s.d.jobs ? `${s.d.jobs.toLocaleString("en-US")} jobs` : "A new plant";
 // The matter being read on the Office desk: who brings it, or a picture of what it is about. Shown where the window has room (stage.css).
 function stgDeskH(x) {
