@@ -15,9 +15,11 @@ const states=fs.readFileSync(path.join(ROOT,"src/data.js"),"utf8").match(/const 
 // node docs/plugin-pilot-1230/grassroots.cjs --verify TX NY DE
 // node docs/plugin-pilot-1230/grassroots.cjs --summarize
 const competitive=process.argv.includes("--competitive"),citizen=process.argv.includes("--citizen"),extended=process.argv.includes("--extended"),gov=process.argv.includes("--governor"), alternate=process.argv.includes("--house"),verify=process.argv.includes("--verify");
-const holdout=process.argv.includes("--holdout");
+// --jubilee runs a new 50-year cohort, all starting at age 26 in competitive seats.
+const jubilee=process.argv.includes("--jubilee");
+const holdout=process.argv.includes("--holdout")||jubilee;
 const union=process.argv.includes("--union")||holdout;
-const horizons=isMainThread?(union?180:extended?180:120):workerData.horizons;
+const horizons=isMainThread?(jubilee?200:union?180:extended?180:120):workerData.horizons;
 // The worker has its own JS globals. Use the native JS context instead of a cross-context
 // proxy for the simulation's heavy numerical loops. Only the shipped scripts are executed.
 function load(){
@@ -64,8 +66,8 @@ else{
  const start=Date.now(),runs=[], errors=[];
  const selected=process.argv.slice(2).filter(x=>!x.startsWith("--"));
  const rerun=process.argv.includes("--direct")||holdout;
- const prefix=holdout?"holdout-":rerun?"direct-":union?"union-":competitive?"competitive-":citizen?"citizen-":extended?"extended-":gov?"governor-":alternate?"house-":"career-";
- const queue=states.map(([st,,lean],i)=>({st,...(rerun?{route:"direct"}:union&&["ND","NE","NJ","OK"].includes(st)?{route:"ascender-house"}:gov?{route:"ascender-gov"}:alternate?{route:"ascender-house"}:{}),pt:Number(lean)>=0?"D":"R",sd:holdout?38501+i:rerun?26501+i:union?24501+i:competitive?16001+i:st==="NY"?7:15001+i,age:30,se:holdout||competitive?"comp":"safe",start:!citizen&&i%2&&st!=="NY"?"organizer":"citizen",bg:"teacher",nm:"Jordan Ellis",ix:Number(lean)>=0?-32:32})).filter(c=>!selected.length||selected.includes(c.st));
+ const prefix=jubilee?"jubilee-":holdout?"holdout-":rerun?"direct-":union?"union-":competitive?"competitive-":citizen?"citizen-":extended?"extended-":gov?"governor-":alternate?"house-":"career-";
+ const queue=states.map(([st,,lean],i)=>({st,...(rerun?{route:"direct"}:union&&["ND","NE","NJ","OK"].includes(st)?{route:"ascender-house"}:gov?{route:"ascender-gov"}:alternate?{route:"ascender-house"}:{}),pt:Number(lean)>=0?"D":"R",sd:jubilee?64001+i:holdout?38501+i:rerun?26501+i:union?24501+i:competitive?16001+i:st==="NY"?7:15001+i,age:jubilee?26:30,se:holdout||competitive?"comp":"safe",start:!citizen&&i%2&&st!=="NY"?"organizer":"citizen",bg:"teacher",nm:"Jordan Ellis",ix:Number(lean)>=0?-32:32})).filter(c=>!selected.length||selected.includes(c.st));
  const goal=queue.length;
  assert.equal(new Set(states.map(s=>s[0])).size,50);assert.ok(goal>0);assert.ok(Number.isInteger(horizons)&&horizons>0);
  async function worker(){
@@ -81,17 +83,17 @@ else{
      }catch(e){console.error(c.st,e.stack);errors.push(c.st);process.exitCode=1}
    }
  }
- Promise.all(Array.from({length:Math.min(holdout?3:6,goal)},worker)).then(()=>{
+ Promise.all(Array.from({length:Math.min(jubilee?2:holdout?3:6,goal)},worker)).then(()=>{
    runs.sort((a,b)=>a.cfg.st.localeCompare(b.cfg.st));
    const report={goal,errors,horizons,runs,seconds:(Date.now()-start)/1000};
-   fs.writeFileSync(path.join(OUT,verify?"verified-"+prefix+selected.join("-")+".json":holdout?"holdout.json":rerun?"direct.json":union?"union.json":competitive?"competitive.json":citizen?"citizen.json":extended?"extended.json":gov?"governor.json":alternate?"house.json":selected.length?"partial.json":"grassroots.json"),JSON.stringify(report,null,2));
+   fs.writeFileSync(path.join(OUT,verify?"verified-"+prefix+selected.join("-")+".json":jubilee?"jubilee.json":holdout?"holdout.json":rerun?"direct.json":union?"union.json":competitive?"competitive.json":citizen?"citizen.json":extended?"extended.json":gov?"governor.json":alternate?"house.json":selected.length?"partial.json":"grassroots.json"),JSON.stringify(report,null,2));
  });
 }
 // Keep unsuccessful first attempts in the denominator. A second route uses its own
 // recorded starting configuration and must earn the office independently.
 function summarize(){
  const read=file=>JSON.parse(fs.readFileSync(path.join(OUT,file),"utf8"));
- const first=read(holdout?"holdout.json":"grassroots.json");
+ const first=read(jubilee?"jubilee.json":holdout?"holdout.json":"grassroots.json");
  assert.deepEqual(first.errors,[]);assert.equal(first.runs.length,50);
  assert.equal(new Set(first.runs.map(r=>r.cfg.st)).size,50);
  const attempts=[...first.runs];
@@ -139,9 +141,9 @@ function summarize(){
      presidentialWins:total("presidentialWins"),presidentQuarters:total("presidentQuarters"),
      withoutPresidency:[...new Set(set.map(x=>x.state))].filter(s=>!set.some(x=>x.state===s&&x.presidentQuarters))};
  }
- const report=holdout?{engineBase:"b8742573b",player:"Age 30. Citizen or organizer, state-favored party in a competitive district. Direct presidential route. No retries, grants, browser saves or UI.",first:stats(rows)}:{engineBase:"faea93fcc",player:"Natural ascender via public game actions in an isolated desktop runtime. Age 30 teacher in a safe district (except the explicitly marked competitive follow-up), party favored by state lean. No granted offices or campaign funds. Headless, no browser rendering or persisted saves.",
+ const report=holdout?{engineBase:jubilee?"bee232fa5 + b15c5ae53":"b8742573b",player:"Age "+(jubilee?26:30)+". Citizen or organizer, state-favored party in a competitive district. Direct presidential route. No retries, grants, browser saves or UI.",first:stats(rows)}:{engineBase:"faea93fcc",player:"Natural ascender via public game actions in an isolated desktop runtime. Age 30 teacher in a safe district (except the explicitly marked competitive follow-up), party favored by state lean. No granted offices or campaign funds. Headless, no browser rendering or persisted saves.",
    first:stats(rows.slice(0,50)),withRetries:stats(rows),alternate:rows.slice(50)};
- fs.writeFileSync(path.join(OUT,holdout?"holdout-summary.json":"grassroots-summary.json"),JSON.stringify(report,null,2));
- fs.writeFileSync(path.join(OUT,holdout?"holdout.csv":"grassroots.csv"),[Object.keys(rows[0]).join(","),...rows.map(x=>Object.values(x).join(","))].join("\n")+"\n");
+ fs.writeFileSync(path.join(OUT,jubilee?"jubilee-summary.json":holdout?"holdout-summary.json":"grassroots-summary.json"),JSON.stringify(report,null,2));
+ fs.writeFileSync(path.join(OUT,jubilee?"jubilee.csv":holdout?"holdout.csv":"grassroots.csv"),[Object.keys(rows[0]).join(","),...rows.map(x=>Object.values(x).join(","))].join("\n")+"\n");
  console.log(report);
 }

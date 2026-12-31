@@ -111,7 +111,11 @@ const PresidentDesk=(()=>{
        }else jump(el);
      };
    }
-   anchor.after(nav);
+   // On small desktops the pending choice and its tab list take priority.
+   // Keep the comparison next to its toggle in visual and keyboard order.
+   const desk=view.querySelector(".xg-a .xg-desk");
+   if(desk && window.matchMedia("(max-width:900px)").matches)desk.append(nav,compare);
+   else anchor.after(nav);
  }
  return {install};
 })();

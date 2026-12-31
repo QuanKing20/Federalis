@@ -174,6 +174,33 @@
       voice("flute",c[beat===0 ? 3 : beat===5 ? 4 : 5],at+.048,2.6,.11*shape,-.29);
     if (beat===11 && bar%4===3) voice("harp",c[1]+12,at,2.12,.062,.18);
   }
+  // One clock for the live count. Mid-bar changes add or remove instruments
+  // on the next pulse without restarting the harmony.
+  let mix="";
+  const countPiece={bpm:96,beats:8,play(bar,beat,shape){
+    const finish=mix==="final", tense=mix==="close"||mix==="turn";
+    const root=(finish?[50,55,57,50]:[50,46,48,45])[bar%4];
+    const third=finish?4:3;
+    if (!beat) {
+      voice("bass",root-12,at,2.44,.11*shape,0);
+      voice("bow",root+7,at,2.65,.068*shape,.31,3);
+    }
+    if (beat%4===0) voice("felt",root+(beat?7:12),at,.98,.118*shape,-.21);
+    if (mix==="opening") return;
+    if (finish) {
+      if(beat%2===0)voice("horn",root+[12,16,19,16][beat/2],at,.96,.084*shape,-.14);
+      if(beat%2)voice("harp",root+19,at,.88,.07,.23);
+      return;
+    }
+    if (beat%2===1) voice("pluck",root+[12,7,12,third][(beat-1)/2],at,.53,.082,.17);
+    if (mix==="late"||tense) {
+      if (beat%2===0)voice("reed",root+[12,14,15,19][beat/2],at,.78,.064,-.3);
+      voice("mallet",root+(beat%2?7:0),at,.23,.056,.26);
+    }
+    if (tense)voice("felt",root+(beat%2?13:12),at+.156,.22,.061,-.26);
+    if (mix==="turn" && beat%4===0)voice("horn",root+19,at,.83,.072,.12);
+  }};
+
   const pieces = {
     record: {bpm:76, beats:8, play:playRecord},
     canvass: {bpm:102, beats:8, play:playCanvass},
@@ -207,10 +234,12 @@
     const imp=G.ex?.imp, emergency=G.ex?.em?.F;
     const expiry=emergency?.done && G.off===2 && G.inbox?.some(it=>
       it.st==="open" && it.sub==="emx" && it.l==="F" && it.emQ===emergency.q0);
-    ledger={game:G, off:G.off, emergency, expiry, end:emergency?.q1,
+    const race=G.camp, sig=G.me?.gr?.sig||0;
+    ledger={quarter:G.n?.q, race, practiced:race?.cs?.[0]?.prep||0, debated:!!race?.debated, filed:!!race?.fl, phase:race?.ph, out:race?.out,
+      missed:G.me?.nr?.missed ? G.me.nr.q : null, sig, run:G.run, game:G, off:G.off, emergency, expiry, end:emergency?.q1,
       ended:!!emergency?.done, reviews:emergency?.rvn, order:G.ex?.oid,
       articles:imp?.q, stage:imp?.st, defended:!!imp?.d,
-      next:G.al?.eid??1, vote, night, seen:!!night?.seen};
+      desk:G.me?.xr?.at(-1), next:G.al?.eid??1, vote, night, seen:!!night?.seen};
     if (!prev || prev.game!==G) { if (prev) stopAnswer(); return; }
     // The election has its own music. No hint about the result before
     // dismissal, even if the simulation already logged the change of office.
@@ -243,6 +272,12 @@
       if (G.ex?.oid>prev.order && G.ex.ord?.some(o=>
         o.id>=prev.order && o.by===0 && o.l==="F" && o.kind==="order")) return "decree";
     }
+    // The executive record rolls over after 160 entries. Use the entry
+    // identity so a second bill in the same quarter still gets an answer.
+    if (ledger.desk && ledger.desk!==prev.desk && (G.off===1||G.off===2)) {
+      if (ledger.desk.k==="v") return "sustained";
+      if (ledger.desk.k==="w") return "override";
+    }
     const events=G.al?.ev||[];
     let choice=vote && vote!==prev.vote && vote[2]<3 ? "division" : null;
     const rank={division:1,court:2,law:3,crisis:4,office:5,signature:6};
@@ -256,11 +291,49 @@
         e.k==="court" ? "court" : null;
       if (kind && (!choice || rank[kind]>rank[choice])) choice=kind;
     }
+    // Campaign milestones take priority over unrelated votes and news.
+    // Snapshot the old phase since nominations change the contest in place.
+    if (rank[choice]>=rank.crisis) return choice;
+    if (race && race===prev.race && !race.out && !race.dead) {
+      if (!prev.debated && race.debated && (race.nom?.D===G.me || race.nom?.R===G.me) &&
+          race.nom.D && race.nom.R) {
+        const edge=race.cs?.[0]?.deb;
+        if (Number.isFinite(edge)) return Math.abs(edge)<.025?"draw":edge>0?"command":"setback";
+      }
+      if (!race.debated && ledger.practiced>prev.practiced) return "rehearse";
+    }
+    if (ledger.missed!=null && ledger.missed!==prev.missed) return "deadline";
+    if (race && race===prev.race && prev.phase==="prim" && !prev.out) {
+      if (race.out==="primary") return "concede";
+      if (race.ph==="gen" && race.nom?.[G.me.p]===G.me) return "nominate";
+    }
+    if (ledger.filed && (!prev.filed || prev.race!==race) && !race.out && !race.dead) {
+      return prev.filed && !prev.out && prev.race.k!==race.k ? "switchRace" : "file";
+    }
+    if (prev.filed && !prev.out && prev.run!=="none" && G.run==="none" && !race &&
+        prev.race.yr!=null && G.n?.q===prev.quarter) return "withdraw";
+    if (sig>prev.sig && typeof grSigNeed==="function") {
+      const target=grSigNeed();
+      if (prev.sig<target && sig>=target) return "petition";
+    }
     return choice;
   }
   // Short orchestral answers. Each entry gives an instrument, a pulse in
   // seconds and semitone offsets from the current piece's home note.
   const answers={
+    sustained:["mallet",.29,[0,7,6,2,0,-5,0],[0,1,1.5,3,4,6,7],-5],
+    override:["horn",.24,[0,7,6,2,5,10,8,3],[0,1,1.5,3,4,5,6,8],-9],
+    rehearse:["pluck",.21,[0,4,7,4,9,12],[0,1,2,3,4,6],-5],
+    command:["horn",.26,[7,12,16,19,21,19,24],[0,1,2,3,5,6,8],-5],
+    setback:["felt",.33,[12,8,7,5,3,2,0],[0,1,2,4,5,6,7],-9],
+    draw:["reed",.29,[7,9,7,5,7],[0,1,3,4,6],-5],
+    petition:["pluck",.22,[0,4,7,9,7,12],[0,1,1.5,3,4,6],-5],
+    file:["reed",.26,[7,9,12,16,14,12,19],[0,1,2,3.5,4,5,7],-5],
+    switchRace:["harp",.21,[12,9,4,2,7,11,14,19],[0,1,2,3,4,5,6,8],-10],
+    nominate:["horn",.28,[0,7,7,12,16,19,21,19],[0,1,1.5,3,4,5,6,7],-5],
+    concede:["felt",.36,[12,10,7,5,3,2],[0,1,2,4,5,6],-9],
+    deadline:["mallet",.24,[7,7,6,6,2,-1,0],[0,1,2,3,5,6,8],-6],
+    withdraw:["reed",.37,[9,7,4,2,0],[0,1,3,4,6],-8],
     won:["horn",.31,[0,7,12,16,19,12]],
     lost:["felt",.42,[12,10,7,3,0]],
     returns:["reed",.29,[7,2,7,9,7]],
@@ -287,10 +360,15 @@
   // Follow pitches from the live arrangement so every scene keeps its harmony.
   let response=null;
   const colors={
+    sustained:["mallet",0,.06], override:["horn",0,.058],
+    rehearse:["pluck",12,.056], command:["horn",12,.06], setback:["felt",0,.058], draw:["reed",0,.053],
     won:["horn",12,.066], office:["horn",12,.057], signature:["harp",24,.085],
     lost:["felt",0,.082], court:["glass",12,.055], crisis:["pluck",0,.084],
     returns:["reed",12,.05], law:["harp",12,.073], division:["mallet",12,.063],
     articles:["mallet",0,.067], declined:["felt",12,.056], defense:["reed",12,.058],
+    petition:["pluck",12,.06], file:["reed",12,.055], switchRace:["harp",12,.067],
+    nominate:["horn",12,.055], concede:["felt",0,.06], deadline:["mallet",0,.06],
+    withdraw:["reed",0,.048],
     acquitted:["horn",12,.061], removed:["felt",0,.068], decree:["pluck",12,.063],
     review:["mallet",0,.065], renew:["reed",12,.05], lapse:["harp",12,.066]
   };
@@ -334,7 +412,8 @@
   }
   function arrange() {
     const key = Object.hasOwn(pieces, ST.soundtrack) ? ST.soundtrack : automatic[scene];
-    if (current===pieces[key]) return;
+    const piece=mix?countPiece:pieces[key];
+    if (current===piece) return;
     stopAnswer();
     const now=engine.currentTime;
     if (bus) {
@@ -348,7 +427,7 @@
     bus.gain.linearRampToValueAtTime(1,now+.36);
     bus.connect(master);
     bus.connect(room);
-    current=pieces[key];
+    current=piece;
     at=now+.045;
     step=0;
   }
@@ -478,8 +557,11 @@
     campaignStage=race && !race.out && !race.dead && typeof Y0==="function" &&
       race.yr===Y0() && typeof inRace==="function" && inRace(race) ? (race.ph==="prim"?1:2) : 0;
     const cue=observeEvents(enabled && auto);
-    if (!enabled || doc.querySelector(".night") ||
-        (scene === "Legislature" && ST.amb === 1)) return pause();
+    const overlay=doc.querySelector(".night");
+    mix=auto && !menu && overlay && !root.nightThemePlaying?.() ?
+      overlay.querySelector?.(".rd-count")?.dataset.mix || "" : "";
+    if (!enabled || (overlay && !mix) ||
+        (!overlay && scene === "Legislature" && ST.amb === 1)) return pause();
     try {
       if (!engine) build();
       if (!auto || menu) stopAnswer();

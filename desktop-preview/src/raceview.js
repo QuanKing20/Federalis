@@ -147,7 +147,7 @@ function rkRoot(v){
  return rkFrame(v,(G.en&&G.en.mine&&G.en.yr===d.C.yr?officialH():"")+(front?filing:"")+body+(front?"":filing)+rkFull(d,v===1&&d.inR))}
 
 // The race's result when it is over for the player: the same wording as the shipped tab.
-function rkOut(d){const C=d.C;return`<section class="rk-pane rk-out"><header><small>${esc(rkRaceName(C))}</small><h2>${C.out==="primary"?"You lost the primary.":"You are not on the November ballot."}</h2></header><p class="m">${C.nom[d.me.p]?esc(C.nom[d.me.p].nm)+" carries your party.":"The race goes on without you."}</p></section>`}
+function rkOut(d){const C=d.C;return`<section class="rk-pane rk-out"><header>${fieldPlate("primary")}<small>${esc(rkRaceName(C))}</small><h2>${C.out==="primary"?"You lost the primary.":"You are not on the November ballot."}</h2></header><p class="m">${C.nom[d.me.p]?esc(C.nom[d.me.p].nm)+" carries your party.":"The race goes on without you."}</p></section>`}
 function rkTrend(d,h){const C=d.C;if(C.ind||!(C.hist&&C.hist.length>1))return"";
  // The line ends on the figure printed at the top of the page: the readings are taken as each quarter ends, so today's estimate is its own last point.
  const pub=d.pub&&d.pub.rows&&d.pub.rows.length>1,L=pub?d.pub.rows.map(x=>[x.q,x.two]):C.hist.map(x=>[x[0],d.me.p=="D"?x[1]:100-x[1]]);
@@ -269,10 +269,11 @@ function rkPlansFirst(d){const b=campaignBriefH(d.C,d.pwhy,d.gp,1),ops=rkOps(d);
 function rkA(d){
  const {C}=d;if(!d.inR)return rkOut(d);
  const ph=d.ph,F=rkForcesH(d);
- return`<div class="rk-phase"><header class="rk-bar-head"><div><small>${esc(rkRaceName(C))}${d.pr&&!nomSure(C)/* the headline says so then */?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary&&nomSure(C)?"Nobody is running against you for the nomination":d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
+ return`<div class="rk-phase"><header class="rk-bar-head"><div>${fieldPlate(d.primary?"primary":"general")}<small>${esc(rkRaceName(C))}${d.pr&&!nomSure(C)/* the headline says so then */?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary&&nomSure(C)?"Nobody is running against you for the nomination":d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
  ${rkTrack(d)}</div>
  ${rkVsShown()?"":precinctMatch(d)}
  ${rkPlansFirst(d)}
+ ${typeof debateDesk==="function"?debateDesk(d):""}
  ${rkTerrain(d)}
  <div class="rk-board${d.primary?" rk-early":""}">
   ${rkFoldH("poll","The polls and what moves them",d.primary?"your standing over time, and what a rival could use":"the trend, the reasons and the campaign log",d.pres&&d.primary?0:1,`<div class="rk-half"><section class="rk-pane rk-stand${F?" rk-wide":""}"><h3 class="rk-h">${rkVsShown()&&!d.pres?"What is moving the race":rkVsShown()?d.primary?"If you are nominated":"How November looks today":"Where you stand"}</h3>${rkVsShown()?d.pres?rkStandH(d,0,1):"":rkStandH(d)}${F?`<div class="rk-two rf-two"><div class="rf-poll">${rkTrend(d,215)}</div>${F}</div>`:`${d.pres&&rkTrend(d,110)?`<details class="rk-home"><summary>November polling in ${esc(sn(G.home))}, your home state</summary><div>${rkTrend(d,110)}</div></details>`:rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>`}${rkGaps(d)}</section>

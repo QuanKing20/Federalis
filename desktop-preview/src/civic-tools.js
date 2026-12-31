@@ -11,7 +11,14 @@ const CivicTools = (() => {
     for (const [key, name] of options) picker.add(new Option(name, key));
     picker.onchange = () => {box.lastElementChild.innerHTML = draw(picker.value)};
     picker.onchange();
-    anchor.after(box);
+    if (tab==="People" || (tab==="Executive" && G.off!==2)) {
+      const fold=document.createElement("details");
+      fold.className="capitol-lookup";
+      const button=document.createElement("summary");
+      button.textContent=title;
+      fold.append(button,box);
+      anchor.after(fold);
+    } else anchor.after(box);
   }
   function committees(view) {
     if (!view.querySelector(".people-directory")) return;

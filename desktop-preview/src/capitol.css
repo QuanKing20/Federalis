@@ -1,0 +1,216 @@
+/* Capitol: give the live decision the first view and leave the dossier available. */
+@layer capitol {
+  main[data-screen=Office],main[data-screen=Executive] {--location:-.01}
+  main:is([data-screen=Office],[data-screen=Executive]):has(.xg):not(:has(.potus-rail)),main[data-screen=Office][style*="governor"] {--location:-1.035}
+  main[data-screen=Stories],main[data-screen=People],main[data-screen=Office][style*="citizen"] {--location:-2.06}
+  main[data-screen=Executive]:has(.potus-rail),main[data-screen=Office][style*="president"] {--location:-3.085}
+  main:is([data-screen=Office],[data-screen=Executive],[data-screen=Stories],[data-screen=People]) {
+    --canvas-w:clamp(340px,35vw,680px);
+    background-image:linear-gradient(90deg,#0b131e calc(100% - var(--canvas-w)),#0b131e24 calc(100% - var(--canvas-w)*.48)),
+      linear-gradient(transparent calc(var(--art-h) - 30px),#0b131e var(--art-h)),
+      url("../assets/chronicle/capitol.png"),var(--office-bg,none)!important;
+    background-size:auto,auto,var(--canvas-w) calc(var(--art-h)*4.1),var(--canvas-w) auto!important;
+    background-position:0 0,0 0,right calc(var(--art-h)*var(--location)),right top!important;
+    background-repeat:no-repeat!important
+  }
+  .dk-id>.scene-paint,.xhero>.scene-paint {opacity:0!important}
+  .dk-id,.xhero {background:transparent!important}
+  .capitol-lookup {grid-column:1/-1;display:block;margin:0!important;min-width:0}
+  .capitol-lookup>summary {cursor:pointer;padding:5px 12px;width:fit-content;border:1px solid #536276;border-radius:5px;background:#18283a;color:#ffdda5;font:600 14px/1.3 var(--sans)}
+  .capitol-lookup>summary:hover {border-color:#edc787}
+  .capitol-lookup[open] {margin-bottom:10px!important}
+  .capitol-lookup>.civic-panel {width:100%!important;box-sizing:border-box}
+  .capitol-record:has(details[open]) {height:auto!important;max-height:none!important;overflow:visible!important;display:block!important;padding-bottom:10px!important}
+  .capitol-record .rec-bar {position:relative!important;z-index:3;margin:0!important;min-width:0!important}
+  .capitol-record .rec-bar:not([open]) {width:min(315px,100%)!important;max-width:100%!important}
+  .capitol-record .rec-bar>summary {min-height:32px!important;padding-block:5px!important}
+  .capitol-record .rec-bar>summary strong {font-size:15px!important}
+  .capitol-record .rec-bar[open] {width:100%!important;max-height:none!important}
+  .capitol-record .rec-bar[open] .rec-body {max-height:45vh;overflow:auto}
+  @media(min-width:950px){
+    main.view .scene.capitol-record:not(:has(details[open])) {
+      display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+      justify-content:flex-start!important;gap:24px!important;
+      height:48px!important;min-height:48px!important;max-height:48px!important;
+      margin:0!important;padding-block:0!important;overflow:visible!important
+    }
+    .scene.capitol-record>.cap {flex:0 1 auto!important;width:auto!important;height:auto!important;min-height:0!important}
+    main[data-screen=News] .scene.capitol-record:not(:has(details[open])) {height:44px!important;min-height:44px!important;margin-bottom:38px!important}
+    main[data-screen=News] .mp {margin-top:0!important}
+    .mp .mp-nav {top:-38px!important;left:0!important;right:auto!important;margin:0!important;transform:none!important}
+    main[data-screen=News]:has(.rec-News[open]) .mp {margin-top:48px!important}
+    .mp .mp-nav button {min-height:32px!important;height:auto!important;padding-block:6px!important}
+  }
+  main[data-screen=Stories] .bst-story {padding-block:12px!important}
+  .bst-story .bst-t {row-gap:5px!important}
+  .bst-story .sty-why {margin-block:5px!important}
+  .bst-story .opts {margin-top:6px!important;gap:10px!important}
+  .bst-story .chx {padding-block:7px!important;border-top:3px solid #c59c57!important}
+  .bst-story .chx-f :is(ul,p),.bst-story .chx-m {margin-block:4px!important}
+  .bst-story .chx-f li {line-height:1.25!important;margin-block:2px!important}
+  main[data-screen=People] .bst {padding-block:10px!important;margin-block:0!important}
+  main[data-screen=People] .people-coalition {margin-block:6px!important;gap:8px!important}
+  main[data-screen=People] .pc-who {padding-block:5px!important}
+  main[data-screen=People] .bst-t {row-gap:5px!important}
+  main[data-screen=People] .bst-f {margin-block:5px!important}
+  main[data-screen=People] .r80-bar {margin-block:5px!important;padding-block:4px!important}
+  .dk-read .it-facts {margin-block:6px!important;padding-block:5px!important}
+  .dk-read .it:has(.it-facts) :is(.chx,.chx button,.opts) {margin-block:4px!important;padding-block:6px!important}
+  .dfstart-grid {margin-top:8px!important}
+  .draft-workspace .bill-math {margin-block:6px!important}
+  .draft-workspace .dfstart-card {padding-block:10px!important}
+  .draft-workspace .dfstart-card .dfs-top {margin-bottom:4px!important}
+  .draft-workspace .dfstart-card {border-top:3px solid #cda55a!important}
+  .draft-workspace .dfstart-card:nth-child(2) {border-top-color:#45826d!important}
+  .draft-workspace .dfstart-card:nth-child(3) {border-top-color:#52718c!important}
+  .office-head-figs {background:#0b131edb!important}
+  .xg-a .xg-sheets .xg-q {min-height:0!important}
+  .xg-a .xg-sheets .xg-q :is(.opts,.chx,.chx>button) {margin-block:4px!important;padding-block:6px!important}
+  @media(min-width:1420px) {
+    .xg-a .xg-sheets {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    main[data-screen=People] .bst-a {margin-top:4px!important}
+  }
+  @media(max-height:720px),(max-width:1050px){
+    main[data-screen=Executive] .potus-rail {margin-block:4px!important;padding:4px!important;gap:4px!important}
+    main[data-screen=Executive] .potus-rail button {padding:4px!important;min-height:0!important}
+    main[data-screen=Executive] .xhero {margin-block:0!important;padding-block:3px!important;min-height:0!important;height:auto!important}
+    main[data-screen=Executive] .xg-now {margin-top:4px!important}
+    .bst-cands {margin-block:5px!important}
+    main[data-screen=Executive] .bst {padding-block:8px!important}
+    .rec-index {padding-block:3px!important;margin-block:3px!important;gap:4px!important}
+    .rec-index button {padding:4px 7px!important;font-size:13px!important}
+    .dk-read {padding:10px!important}
+    .dk-triage {margin-top:4px!important}
+    .dk-read .chx-ns {margin-block:5px!important}
+    main[data-screen=People] .bst-f {padding-block:5px!important}
+    .bst-story .chx>button {padding-block:5px!important}
+    .bst-story .bst-t>p {margin-block:4px!important;line-height:1.26!important}
+  }
+  @media(max-width:949px){
+    .capitol-record:not(:has(details[open])) {height:auto!important;min-height:0!important;display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;overflow:visible!important}
+    .capitol-record>.cap {width:auto!important;min-height:0!important}
+    .scene.capitol-record .rec-bar {margin-bottom:4px!important}
+    .dk-id {padding-block:3px!important;height:auto!important;min-height:0!important}
+    .dk-id-t {padding-block:0!important}
+    main[data-screen=People] .bst-a {margin-block:0!important}
+    main[data-screen=People] .bst-c {padding-block:4px!important;gap:4px!important}
+  }
+}
+@layer capitol {
+  main[data-screen=News] {padding-top:7px!important}
+  .graphics-cabinet {margin-block:4px!important;padding-block:6px!important}
+  .graphics-cabinet .xm-cab {gap:9px!important;margin-top:6px!important}
+  .graphics-cabinet .xm-card {padding-block:8px!important}
+  main[data-screen=Executive] .xhero:has(.xm-role) {padding-block:5px!important;min-height:0!important;height:auto!important}
+  main[data-screen=Draft]>.scene {height:auto!important;min-height:44px!important;padding-block:2px!important;margin-bottom:4px!important}
+  main[data-screen=Draft]>.scene>.cap {min-height:40px!important;padding-block:3px!important}
+  .draft-workspace .c:has(.dfstart-grid) {padding-block:10px!important;margin-bottom:6px!important}
+  .draft-workspace .c:has(.dfstart-grid)>:is(h3,p) {margin-block:4px!important}
+  .draft-workspace .dfs-top {gap:3px!important;min-height:0!important}
+  .draft-workspace .dfs-chip {padding:3px 5px!important;font-size:12px!important}
+  .draft-workspace .doc {padding-top:10px!important}
+  .draft-workspace .bill-mast {margin-bottom:8px!important}
+  @media(min-width:1020px) and (max-width:1410px) {
+    .judicial-bench .bench>.jb-cards:not(.none) {grid-template-columns:repeat(auto-fit,minmax(128px,136px))!important;justify-content:space-evenly!important;background:linear-gradient(90deg,#122337,#192a3a,#122337)!important}
+    .judicial-bench .jus {width:100%!important;max-width:none!important;background:linear-gradient(#182737,#0d1825)!important;border:1px solid #415069!important;border-radius:7px!important}
+  }
+  @media(min-width:1100px){
+    .rk-plans {margin-block:6px!important}
+    .rk-plans .career-brief-head {display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:18px!important;margin-bottom:4px!important;padding-block:3px!important}
+    .rk-plans .cp-inst {padding-block:3px!important;margin-block:3px!important}
+    .rk-plans .camp-plan {padding-block:9px!important;row-gap:6px!important}
+    .rk-plans .cp-fig {margin-block:5px!important}
+    .rk-phase .rk-bar-head h2 {font-size:clamp(18px,1.32vw,24px)!important;line-height:1.1!important}
+    .rk-phase .rk-bar-head svg {max-width:82px!important}
+    .rk-plans .career-tasks {margin-top:4px!important}
+    .bst-c button:only-child {grid-column:1/-1!important;width:100%!important}
+  }
+  @media(max-height:780px){
+    .pair-desk:has(.pair-grid[hidden]) .pair-top {min-height:34px!important;padding-block:1px!important}
+    .pair-desk:has(.pair-grid[hidden]) .pair-top>* {margin-block:1px!important}
+    .cp-justice {padding-block:8px!important;margin-block:5px!important}
+    .cpj-weak {padding-block:3px!important;margin-bottom:7px!important}
+    .cpj-weak :is(h2,p) {margin-block:3px!important}
+    .cpj-row {margin-block:3px!important}
+    .cpj-s {padding-block:10px!important;gap:5px!important;min-height:0!important}
+    .cp-nation .cpn-g {padding-block:4px!important;min-height:0!important}
+    .cp-nation ul {gap:10px!important;margin-block:6px!important}
+    .cp-nation .cpn-key {margin-top:4px!important}
+    .ch76-lead,.ch76-stack,.ch76-act,.cpe-pipe {padding-block:9px!important}
+    .ch76-lead h2 {margin-block:4px!important}
+  }
+  @media(max-width:949px),(max-height:650px) {
+    .rec-index {flex-flow:row nowrap!important;display:flex!important;overflow-x:auto!important;scrollbar-width:thin}
+    .rec-index button {white-space:nowrap!important;flex:none!important}
+    .potus-rail button .potus-print {width:36px!important;height:42px!important;max-height:42px!important}
+    .potus-rail button span {gap:1px!important;padding:1px 0!important}
+    .potus-rail strong {font-size:15px!important}
+    .potus-rail small {font-size:12px!important;line-height:1.05!important}
+    .xg-now .bst-cab .bst-cb p {margin-block:4px!important}
+    .xg-now .bst-cab .bst-t>h2 {margin-block:2px!important}
+    .potus-rail button {display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+    main[data-screen=People] .bst-f {display:flex!important;flex-wrap:wrap!important;gap:6px 14px!important;min-height:0!important}
+    main[data-screen=People] .bst-t>* {margin-block:1px!important}
+    main[data-screen=People] .bst-a h3 {margin-block:3px!important}
+    main[data-screen=People] .bst-c button {padding:7px 10px!important;min-height:0!important}
+    main[data-screen=People] .bst-lead {line-height:1.25!important}
+  }
+}
+@layer capitol {
+  @media(max-height:660px),(max-width:949px) {
+    main:is([data-screen=Office],[data-screen=People],[data-screen=Executive]) {padding-top:6px!important}
+    .dk-read .it:has(.it-facts)>:is(p,.why,.row,div) {margin-block:3px!important;padding-block:2px!important;line-height:1.22!important}
+    .dk-read .it:has(.it-facts) .why {min-height:0!important;font-size:15px!important}
+    .dk-read .it:has(.it-facts) button {padding-block:5px!important}
+    .dk-id {margin-block:0!important}
+    .dk-read .dk-kick {margin-block:2px!important}
+    .potus-rail button {padding-block:2px!important;min-height:0!important}
+  }
+}
+@layer capitol {
+  .nva-map-frame svg path[fill="#203142"] {stroke:#71889a!important;stroke-width:.85px!important;vector-effect:non-scaling-stroke}
+  .nva-split .nva-split-who em {white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.12!important}
+  .nva-split .nva-split-who {overflow:visible!important}
+  .adv-t>p {font-size:clamp(14px,1vw,17px)!important;line-height:1.33!important}
+  .mm:has(.mmh[data-event=bench]) .mmt-bar {background:#63a597!important}
+  .mm:has(.mmh[data-event=bench]) .mmt-bar i {background:#d36f59!important}
+  .pr-herotext {background:linear-gradient(90deg,#091422ed 0%,#091422ba 73%,transparent)!important;box-shadow:-18px 0 19px #091422e0}
+  .pr-ppt b {text-wrap:balance!important;line-height:1.14!important}
+  .pr-ppt .pr-hard {letter-spacing:.045em!important}
+  main[data-screen=Legislature]:has(.lgs-M2,.lgs-M4) {background-image:none!important}
+  .court-decisions .it .opts {gap:9px!important}
+  .court-decisions .it :is(.chx,.chx>button) {margin-block:2px!important;padding-block:8px!important}
+  .court-decisions .it .chx-f {margin-top:4px!important}
+  @media(max-height:780px){
+    .court-decisions {padding-block:10px!important}
+    .court-decisions .it {padding-block:6px!important;margin-block:4px!important}
+    .court-decisions .it :is(p,.row) {margin-block:4px!important;line-height:1.26!important}
+    .nva-chart-key {margin-block:4px!important;padding-block:2px!important}
+    .nva-split>i {padding-block:6px!important}
+    .pr-ppt b {font-size:clamp(16px,1.45vw,20px)!important}
+    .mn .menu-pane:has(.slotc) {padding-block:9px!important}
+    .mn .slotc {padding-block:5px!important;margin-block:4px!important}
+  }
+}
+@layer capitol {
+  @media(max-width:900px) {
+    .xg-desk .xg-sh,.xg-desk .xg-tl {margin-block:3px!important;padding-block:1px!important}
+    .xg-desk .xg-tl {row-gap:4px!important}
+    .xg-now .bst-cab .bst-t {padding-block:0!important;row-gap:2px!important}
+    .xg-now .bst-cab .bst-t>:is(.bst-k,h2,h3,h4,.bst-cands) {margin-block:2px!important}
+    .xg-now .bst-cab .bst-cb {display:flex!important;flex-direction:column!important;gap:4px!important;padding:5px 8px!important}
+    .xg-now .bst-cab .bst-cb p {font-size:14px!important;line-height:1.18!important;margin:0!important}
+    .xg-now .bst-cab .bst-cb .bst-vote {margin-block:2px!important}
+    .xg-now .bst-cab .bst-cb button {font-size:15px!important;line-height:1.15!important;margin: auto 0 0!important;padding:7px!important;min-height:32px!important}
+  }
+}
+@layer capitol {
+  .xg-desk > .potus-rail {order:50!important;grid-area:auto/1/auto/-1!important}
+  .xg-desk > .potus-compare {order:51!important;grid-area:auto/1/auto/-1!important}
+}
+@layer capitol {
+  .draft-workspace .dfs-chip {background:#f7f2e6!important;color:#293746!important;border-color:#8e805e!important}
+  .draft-workspace .dfs-chip.dfs-ok {background:#e4f1e7!important;color:#153f31!important;border-color:#53876d!important}
+  .draft-workspace .dfs-chip.dfs-mid {background:#f9efcf!important;color:#593c0c!important}
+  .draft-workspace .dfs-chip.dfs-no {background:#fee8dc!important;color:#692e23!important;border-color:#b06e58!important}
+}

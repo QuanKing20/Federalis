@@ -49,7 +49,10 @@ const RecordTools=(()=>{
       b.type="button";b.textContent=key;b.onclick=()=>draw(key);controls.append(b);
     }
     box.ontoggle=()=>{if(box.open&&!output.childNodes.length)draw(Object.keys(options)[0])};
-    anchor.after(box);
+    if (tab==="Stories" || tab==="News") {
+      anchor.append(box);
+      anchor.classList.add("capitol-record");
+    } else anchor.after(box);
   }
   function install(){
     if(!G||MN.on||!["Office","Stories","News","History"].includes(tab))return;

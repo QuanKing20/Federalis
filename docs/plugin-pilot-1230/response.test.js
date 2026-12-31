@@ -7,7 +7,7 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
   const browser=await chromium.launch();
   t.after(()=>browser.close());
   const results={};
-  for(const kind of ["baseline","signature","lost","crisis","cancel","trail","primary","general","manual","withdrawn"]){
+  for(const kind of ["baseline","sustained","override","signature","lost","crisis","cancel","trail","primary","general","manual","withdrawn"]){
     const p=await browser.newPage();
     await p.evaluate(()=>{
       const ctx=new OfflineAudioContext(2,22050*18,22050);
@@ -47,6 +47,10 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
         if(n===7&&kind==="lost"){G.en={mine:true,myShare:41,w:"Rival",seen:false};syncScore()}
         if(n===8&&!campaign){
           if(kind==="lost")G.en.seen=true;
+          else if(kind==="sustained"||kind==="override"){
+            G.off=1;
+            G.me.xr=[{k:kind==="sustained"?"v":"w",q:1}];
+          }
           else if(kind!=="baseline")G.al.ev.push({i:G.al.eid++,k:kind==="signature"?"law":"crisis",ids:[0],w:4});
           syncScore();
         }
@@ -62,7 +66,7 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
         pcm.push(Math.round((buf.getChannelData(0)[i]+buf.getChannelData(1)[i])*16000*ramp));
       }
       return {peak,rms:Math.sqrt(energy/buf.length),late:starts.filter(x=>x>=5&&x<14).length,tail:starts.filter(x=>x>=17).length,pcm};
-    },{kind,campaign,save:!!process.env.UNION_AUDIO&&["lost","signature","crisis","primary","general"].includes(kind)});
+    },{kind,campaign,save:!!process.env.UNION_AUDIO&&["sustained","override","lost","signature","crisis","primary","general"].includes(kind)});
     await p.close();
     const r=results[kind];
     if(r.pcm.length){
@@ -77,6 +81,8 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
     assert.ok(r.rms>.001&&r.peak<1);
     if(!campaign)assert.equal(r.tail,results.baseline.tail);
   }
+  for(const k of ["sustained","override"])assert.ok(results[k].late>results.baseline.late);
+  assert.notEqual(results.override.rms,results.sustained.rms);
   assert.ok(results.general.late>results.primary.late);
   assert.ok(results.primary.late>results.trail.late);
   for(const k of ["withdrawn","manual"])assert.equal(results[k].late,results.trail.late);

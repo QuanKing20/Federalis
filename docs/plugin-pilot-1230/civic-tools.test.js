@@ -17,6 +17,8 @@ test("committee, agency and judicial selectors work by keyboard without changing
     for(const name of ["Executive","Courts","People"]){
       await p.locator(".rail nav").getByRole("button",{name,exact:true}).click();
       await p.waitForTimeout(300);
+      const overview=p.locator(".capitol-lookup:not([open]) summary");
+      if(await overview.count())await overview.click();
       const before=await snapshot(),picker=p.locator(".civic-panel select"),panel=p.locator(".civic-panel");
       await picker.press("ArrowDown",{timeout:5000});
       assert.equal(await picker.evaluate(el=>el.selectedIndex),1);

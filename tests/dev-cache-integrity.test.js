@@ -13,7 +13,15 @@ function fixture(t, {runner=false, script="require('node:test')('true',()=>{});"
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "republic-cache-integrity-"));
   const root = path.join(tmp,"repo"), resources = path.join(tmp,"resources");
   fs.mkdirSync(root); fs.mkdirSync(resources);
-  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
+  // Windows keeps a child process's working directory open until it exits.
+  const guards=new Set();
+  t.after(async()=>{
+    await Promise.all([...guards].map(c=>new Promise(resolve=>{
+      c.once("close",resolve);
+      if(c.exitCode===null&&c.signalCode===null)c.kill();
+    })));
+    fs.rmSync(tmp,{recursive:true,force:true,maxRetries:5,retryDelay:100});
+  });
   write(root,"tracked.txt","original\n");
   write(root,".gitignore","node_modules/\nignored/\n");
   if (runner) {
@@ -23,7 +31,7 @@ function fixture(t, {runner=false, script="require('node:test')('true',()=>{});"
   git(root,"init","-q");
   git(root,"add",".");
   git(root,"-c","user.name=Test","-c","user.email=test@example.invalid","commit","-qm","fixture");
-  return {tmp,root,resources};
+  return {tmp,root,resources,guards};
 }
 function run(f, overrides={}, root=f.root, workers=1) {
   const env={...process.env,REPUBLIC_RESOURCES:f.resources};delete env.NODE_TEST_CONTEXT;
@@ -120,6 +128,7 @@ test("project-local runner metadata does not invalidate an otherwise unchanged p
 function launchGuard(f, script) {
   const env={...process.env,REPUBLIC_RESOURCES:f.resources};delete env.NODE_TEST_CONTEXT;
   const child=cp.spawn(process.execPath,["-e",script],{cwd:f.root,env,windowsHide:true,stdio:["pipe","pipe","pipe"]});
+  f.guards.add(child);child.once("close",()=>f.guards.delete(child));
   child.stdin.on("error",()=>{});return child;
 }
 function guardChild(f, script, observe=()=>{}) {
