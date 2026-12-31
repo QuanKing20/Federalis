@@ -116,6 +116,17 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Each is drawn by hand in flat shapes after a real place (`tools/scenes/draw.js`, `draw-rooms.js`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
 - **Economy** no longer says "the highest in 1 quarters" in the first year of figures.
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
+### ROUND ELEVEN (2026-12-30): a settled story says how it ended
+
+- Stories: a story that asks nothing leads with the last thing that happened ("Heritage Systems chooses South Dakota"), the dated steps before it, and a button to the decisions waiting in Office. `now(s)` in `chamber-ch67.js` keeps the opening title when the last entry is the player's own, is longer than 90 letters or names nobody from the title. Rows of the list use the same words.
+- One date for one thing: a bill on the executive's desk is due this quarter everywhere (`sxStatus`, kind `pvs`); the debate is named by its quarter in the text and on the race calendar; a floor vote's card no longer names a second date (`voteT`).
+- The bottom bar says "Next: Your election" when the player is on that ballot, and the warning that the player trails is filed under "Your election".
+- Elections: in windows up to 780 px high the plans come before the calendar of the race; wide windows keep at least 12 px under a row of three or four plans. A closed filing year is said once.
+- History: no second "Your career" label; in short windows the approval line is in the first view.
+- People: chips in "Your circle" carry the first initial. The groups for and against a bill stand on the left of the signing card.
+- A second fresh review then found: Stories said a bill left alone "still needs your decision" while the desk said it becomes law (now `unsgLine` in both); year-old home news led the page (after half a year, newer news from elsewhere leads); stories without a painted person show a picture of the matter; bills coming to a vote stand first in the Chamber's list; the player's losing race is marked and dated in Office.
+- Tested by the last test of `tests/launcher-stage-1230.test.js`.
+
 ## ROUND TEN (12-30): one fact once
 
 - Chamber: the counts above the seats carry the seat colors and replace the key; the well shows the number of seats; the card of the bill on the seats does not repeat the count; headline and figures each fit one line at 1138x613.
