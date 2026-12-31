@@ -17,7 +17,7 @@ test("Tennessee votes when twelve months or more are left, and the county appoin
   assert.deepEqual([0, 3, 4, 7, 8, 11].map(at), [true, true, false, false, true, true]);
 });
 test("a state with elections never offers an appointment, and an appointing state never offers an election", () => {
-  const a = out("FL"), b = out("OH");
+  const a = out("FL"), b = out("OH"); for (const r of [a, b]) r("G.n.q=7");
   assert.equal(a("STY.spe.scan().length"), 1); assert.equal(a("STY.vac.scan().length"), 0);
   assert.equal(b("STY.spe.scan().length"), 0); assert.equal(b("STY.vac.scan().length"), 1);
 });
@@ -31,7 +31,7 @@ test("chosen, you take the oath next quarter without a campaign; the chamber kee
   assert.match(run("STY.vac.ask(VS).body"), /Voters do not fill the seat: in Ohio, the House members of the departed member’s party choose/); assert.doesNotMatch(run("STY.vac.ask(VS).body"), /special election/i);
   run("for(const m of CHALL.flatMap(members))if(m.p===G.me.p)m.rel=30;G.me.oo.org=20;for(let i=0;i<40&&VS.d.run!==1;i++){VS.d.run=0;G.cap=9;STY.vac.act(VS,'run')}");
   assert.equal(run("VS.d.run"), 1); assert.equal(run("STY.vac.ask(VS)"), null); run("STY.vac.step(VS)"); assert.equal(run("G.off"), -1, "not before the next quarter");
-  run("G.n.q++;STY.vac.step(VS)"); assert.deepEqual(J(run, "[members('SH').length,G.me.dl]"), was); assert.equal(run("G.off"), 0); assert.equal(run("members('SH').filter(m=>m.P).length"), 1); assert.equal(run("!!G.camp"), false); assert.equal(run("!!who(VS.d.mid)&&!members('SH').some(m=>m.id===VS.d.mid)"), true);
+  run("G.n.q++;STY.vac.step(VS)"); assert.deepEqual(J(run, "[members('SH').length,G.me.dl]"), was); assert.equal(run("G.off"), 0); assert.equal(run("members('SH').filter(m=>m.P).length"), 1); assert.equal(run("!!G.camp"), false); assert.ok(run("G.bud") >= run("OFFB[0]"), "the office opens with its money"); assert.equal(run("!!who(VS.d.mid)&&!members('SH').some(m=>m.id===VS.d.mid)"), true);
   const said = run("JSON.stringify([G.me.car,G.news,G.ms,VS])"); assert.match(said, /Appointed to/); assert.doesNotMatch(said, /Won a special election/);
   run("for(let i=0;i<3;i++){if(G.en)enClose();tick(1)}"); assert.equal(run("G.off"), 0, "the seat is kept");
 });
@@ -44,4 +44,12 @@ test("support from colleagues and party work raise the chance; a race of your ow
   const run = out("OH"); open(run); const p = () => run("(()=>{const o=CXO;CXO={};VS.d.run=0;G.cap=9;STY.vac.act(VS,'run');const v=CXO.p;CXO=o;return v})()");
   run("for(const m of CHALL.flatMap(members))m.rel=0;oo().org=0"); const low = p(); run("for(const m of CHALL.flatMap(members).filter(m=>m.p===G.me.p).slice(0,8))m.rel=20;oo().org=10"); const high = p(); assert.ok(high > low + .2, `${low} to ${high}`);
   run("VS.d.run=0;G.camp={k:'gov'}"); assert.equal(run("STY.vac.ask(VS)"), null); assert.equal(run("STY.vac.scan().length"), 0);
+});
+test("no vacancy is offered when the regular election would fill the seat", () => {
+  const a = out("OH"), b = out("FL"), at = (r, k) => [4, 5, 6, 7, 8, 11, 12, 13, 14, 15].filter(q => r(`G.n.q=${q};STY.${k}.scan().length`) === 0);
+  assert.deepEqual(at(a, "vac"), [6, 14]); assert.deepEqual(at(b, "spe"), [5, 6, 13, 14]);
+});
+test("once they have chosen, the page says so and promises nothing more", () => {
+  const run = out("OH"); open(run); run("VS.d.run=1"); assert.match(run("sxWhy(VS)"), /^You were chosen to take .+ You take the oath next quarter\.$/); run("VS.d.run=-1"); assert.match(run("sxWhy(VS)"), /^Somebody else was chosen/);
+  assert.equal(run("chxSaid({src:'s',id:VS.id})"), true); run("VS.d.run=0"); assert.equal(run("chxSaid({src:'s',id:VS.id})"), false);
 });

@@ -177,7 +177,7 @@
       const L = s.log.slice().reverse().filter(e => e.t), ask = st.k === "decide" ? sxDecH(s) : "", nA = st.a && st.a.opts ? st.a.opts.length : 0;
       const act = st.k === "decide" ? ask
         : st.k === "read" && st.a ? `<details class="ch67-rec ch67-extra"${typeof OODESK !== "undefined" && OODESK ? " open" : ""} ontoggle="OODESK=this.open"><summary>${s.plan ? "Your plan is running. Do something else too, or change it" : "Choose what to do this quarter"} · ${G.cap} slot${G.cap === 1 ? "" : "s"} free</summary>${sxDecH(s)}</details>`
-        : st.k === "wait" ? `<p class="sty-note">You have answered. The people involved reply in the coming quarters.</p>` : "";
+        : st.k === "wait" && !(s.k === "vac" && s.d.run) ? `<p class="sty-note">You have answered. The people involved reply in the coming quarters.</p>` : "";
       const stake = st.a && st.a.why ? st.a.why : s.stakes, face = s.k === "out" ? G.me : s.k !== "pns" && s.k !== "site" ? (m => m && PIC[s.k] && /pf-plate/.test(portrait(m, 48)) ? null/* a picture of the matter says more than a plate with initials */ : m)(lead(s)) : null, pair = ["pcl", "pcn"].includes(s.k), people = castCards(s, pair ? null : face);
       // Nothing to answer: the steps that led here stand on the stage with their dates, and the page says where the work is.
       const quiet = told(s), head = now(s), moved1 = head !== tt(s), steps = !quiet ? [] : L.filter((e, i) => !(i === 0 && histT(e.t).replace(/\.$/, "") === head)).slice(0, 3);

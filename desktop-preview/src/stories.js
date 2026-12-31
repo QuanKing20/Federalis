@@ -606,20 +606,20 @@ function speFinish(s,m){const d=s.d,C=G.camp,me=G.me;if(!C||!C.sp||C.dead)return
  aiAct(C,.4);blitz(C);resolve(C);const pub=typeof pwPub=="function"?pwPub(C):null,out=[],won=applyContest(C,out),r=C.res,w=r.winner,pv=contestPopularShares(C,r),sh=me.p=="D"?pv.D*100:pv.R*100;
  s.d.res={sh:Math.round((me.p=="D"?r.sh:100-r.sh)*10)/10,w:w.nm,p:r.w};
  out.unshift([won?"You win the special election":"You lose the special election",raceStory(C,r,won,true)]);
- if(won){G.run="seat";G.camp=null;G.cst={};IX=null;syncSeat();organize("SH");milestone("spe"+G.n.q,"Won a special election and returned to office");pchron("Won a special election");chron(me,"Won a special election");me.lost=0;
+ if(won){G.run="seat";G.camp=null;G.cst={};IX=null;syncSeat();organize("SH");officeStaffing();milestone("spe"+G.n.q,"Won a special election and returned to office");pchron("Won a special election");chron(me,"Won a special election");me.lost=0;
   moment("spe"+G.n.q,"Special election","You won the special election",[["The result:",`${f1(sh)}% of a low-turnout electorate chose you over ${d.opp.nm}.`],["What it means:","You are back in office, ahead of the regular calendar. The next general election will be a defense of this seat."]])}
  else{pchron(`Lost the special election for ${m.nm}’s seat`);remember(w,"rival",-1,"you ran against them in the special election",0)}
  news(won?`${me.nm} wins special election`:`${w.nm} wins special election`,`${w.nm} (${r.w}) won the ${CHN.SH} seat${won?" over "+d.opp.nm:", defeating "+me.nm}.`);
  campStaffEnd();G.camp=null;G.en=mkNight(C,[],{SH:{ev:[]}},Y0(),out);G.en.title=`${Y0()} special election for ${m.nm}’s ${CHN.SH} seat`;G.en.sp=1;
  sxEnd(s,won?"You won the special election and returned to office.":`You lost the special election to ${w.nm}, ${f1(Math.max(sh,100-sh))}% to ${f1(Math.min(sh,100-sh))}%.${pub?` The last published poll had you at ${pub.you}% to ${pub.opp}%, ±${pub.moe}.`:""}`);return true}
 // The player takes the place of a member who left: the seat, its district and the office that comes with it.
-function speTake(m,i){const me=G.me,dl=m.dl||0;members("SH")[i]=me;me.dl=dl;me.ar=m.ar;me.dst={ar:m.ar,dl,inc:1,ind:0,nm:me.dst&&me.dst.nm||"",no:me.dst&&me.dst.no};G.off=0;G.run="seat";G.camp=null;G.cst={};IX=null;syncSeat();organize("SH")}
+function speTake(m,i){const me=G.me,dl=m.dl||0;members("SH")[i]=me;me.dl=dl;me.ar=m.ar;me.dst={ar:m.ar,dl,inc:1,ind:0,nm:me.dst&&me.dst.nm||"",no:me.dst&&me.dst.no};G.off=0;G.run="seat";G.camp=null;G.cst={};IX=null;syncSeat();organize("SH");officeStaffing()}
 function spePoll(s){const d=s.d,me=G.me;if(d.run!=1||!d.opp||!speMember(s))return null;const x=speCalc(s,d.opp,0),mine=me.p=="D"?x.sh:100-x.sh,n=400,moe=Math.round(196*Math.sqrt(.25/n)*10)/10,
  und=3+Math.max(0,s.t0+2-G.n.q)*3,sam=(hn(s.t0*3+7,G.n.q+11)-.5)*1.4*moe,sh=cl(mine+sam,5,95);
  return{you:Math.round(sh*(100-und))/100,opp:Math.round((100-sh)*(100-und))/100,und,moe,n}}
 const spePollTxt=s=>{let p=s.d.hq&&G.camp&&G.camp.sp&&typeof pwPub=="function"?pwPub(G.camp):null;if(p)p={n:p.n,moe:p.moe,you:p.you,opp:p.opp,und:p.und};else p=s.d.hq?null:spePoll(s);if(s.d.hq&&!p)return"No poll has been published yet. ";return p?`Poll of ${p.n} likely voters, ±${p.moe} points: you ${p.you}%, ${s.d.opp.nm} ${p.opp}%, ${p.und}% undecided.${Math.abs(p.you-p.opp)<=2*p.moe?` The margin of error on a lead is about ±${(2*p.moe).toFixed(1)} points, so either of you could be ahead.`:` ${p.you>p.opp?"Your":"Their"} lead is outside the margin of error on a lead (about ±${(2*p.moe).toFixed(1)} points), but about one poll in twenty misses by more.`}`:""};
 STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a vacant seat"),
- scan(){if(G.off>=0||G.n.q<4||vacRule()||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
+ scan(){if(G.off>=0||G.n.q<4||vacRule()||seatVoteIn(2)||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
  mk(){const M=members("SH").filter(m=>!m.P);if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
   const t=sxMake("spe",G.home,{p:{k:"p",id:m.id}},{mid:m.id,run:0,bk:0,why},`${m.nm} (${m.p}), who represented ${dAn(m.ar?distAdj(DK.find(k=>k.k==m.ar)):"district")} seat in the ${CHN.SH}, ${why}. The governor has called a special election for ${qlab(G.n.q+2)}. ${Math.round(m.dl)?`The seat leans ${m.dl>0?"Democratic":"Republican"} by ${nn(Math.abs(Math.round(m.dl)),"point")}`:"The seat leans to neither party"}, and turnout in specials is low, so organization counts for more than name recognition.`,{});
   sxLog(t,`The governor called a special election for ${m.nm}’s seat`);news(`Special election to replace ${m.nm}`,`${m.nm} ${why}. Both parties are looking for nominees.`,undefined,m);return t},
@@ -685,14 +685,17 @@ const SEATV={
  WY:{by:"The county commissioners",h:"the county commissioners appoint one of three people named by the party’s precinct committee members"}};
 // The home state's rule, or null when voters fill the seat. Tennessee holds an election unless less than twelve months remain before the next one. Pure.
 function vacRule(){const r=SEATV[G.home];if(!r)return null;if(r.late){const y=2027+Math.floor(G.n.q/4),left=(y%2?4:0)+3-G.n.q%4;if(left>=4)return null}return r}
+// Is the whole chamber up for election within n quarters? Then the regular vote fills the seat, and nobody bothers with a vacancy. Pure.
+function seatVoteIn(n){for(let q=G.n.q+1;q<=G.n.q+n;q++)if(q%4==3&&chUpC(G.home,"SH",2027+Math.floor(q/4)))return true;return false}
 const vacParty=(m,r)=>r.p=="gov"?G.gov.p:r.p=="lean"&&Math.round(m.dl||0)?(m.dl>0?"D":"R"):m.p;
 STY.vac={gap:6,once:0,title:s=>"Vacant seat: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a seat in the "+CHN.SH),
  pool(){const r=vacRule();return r?members("SH").filter(m=>!m.P&&vacParty(m,r)==G.me.p):[]},
- scan(){if(G.off>=0||G.n.q<4||G.camp&&!G.camp.dead||sxOpen().some(x=>x.k=="vac")||!STY.vac.pool().length)return[];return[{key:"vac",sc:G.home,w:1.6,cool:14,go:()=>STY.vac.mk()}]},
+ scan(){if(G.off>=0||G.n.q<4||G.camp&&!G.camp.dead||seatVoteIn(1)||sxOpen().some(x=>x.k=="vac")||!STY.vac.pool().length)return[];return[{key:"vac",sc:G.home,w:1.6,cool:14,go:()=>STY.vac.mk()}]},
  mk(){const M=STY.vac.pool(),r=vacRule();if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
   const t=sxMake("vac",G.home,{p:{k:"p",id:m.id}},{mid:m.id,run:0,why,p:vacParty(m,r)},`${m.nm} (${m.p}), who represented ${dAn(m.ar?distAdj(DK.find(k=>k.k==m.ar)):"district")} seat in the ${CHN.SH}, ${why}. Voters do not fill the seat: in ${sn(G.home)}, ${r.h}. The new member takes the oath next quarter.`,{});
   sxLog(t,`${r.by} will fill ${m.nm}’s seat`);news(`${m.nm}’s seat is empty`,`${m.nm} ${why}. In ${sn(G.home)}, ${r.h}.`,undefined,m);return t},
  urgent:()=>false,
+ whyNow(s){const m=who(s.d.mid),nm=m?m.nm+"’s":"the";return !s.open||!s.d.run?s.why:s.d.run==1?`You were chosen to take ${nm} seat in the ${CHN.SH}. You take the oath next quarter.`:`Somebody else was chosen for ${nm} seat in the ${CHN.SH}. The new member takes the oath next quarter.`},
  step(s){const d=s.d,m=speMember(s),me=G.me;if(!m){sxEnd(s,"The seat was filled by the regular cycle.");return}if(G.n.q-s.t0<1)return;
   if(d.run==1&&(G.off>=0||G.camp&&!G.camp.dead||eligP("seat"))){d.run=0;sxLog(s,G.off>=0?"You returned to office by another route, so the seat went to somebody else.":G.camp&&!G.camp.dead?"You stayed in your race, so the seat went to somebody else.":"You could not take the seat, so it went to somebody else.")}
   const i=members("SH").indexOf(m),dl=m.dl||0;retire(m,"resigned",`Left the ${CHN.SH}`);

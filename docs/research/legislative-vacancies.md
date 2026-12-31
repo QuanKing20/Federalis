@@ -42,5 +42,6 @@ Source for the full list: Ballotpedia's count, quoted at https://capitolfax.com/
 - Nebraska and South Dakota: the governor is taken to pick from their own party. No law says so.
 - Vermont: the governor is taken to follow the custom of keeping the seat with its party. The law does not bind them.
 - The player may be appointed to any district in the state, as in the game's special elections. Real laws ask for residence in the district.
+- A vacancy that would only be filled as the whole chamber is voted on is not offered: the regular election fills it.
 - While a campaign of the player's is running, no such vacancy is offered: the game follows one race at a time.
 - The chance of being chosen rests on work for the party and on colleagues' support. That is a judgement; no source gives rates.
