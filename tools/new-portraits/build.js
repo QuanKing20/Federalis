@@ -5,9 +5,13 @@
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const ROOT = path.join(__dirname, "../.."), ART = path.join(ROOT, "art/new-portraits");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex"), idOf = f => f.replace(/[a-g]\.webp$/, "");
-function batches() {
-  const people = {};
-  for (const f of fs.readdirSync(ART).filter(f => /^batch-\d+\.json$/.test(f)).sort()) Object.assign(people, JSON.parse(fs.readFileSync(path.join(ART, f), "utf8")).people);
+function batches(field = "people") {
+  const people = field === "judges" ? [] : {};
+  for (const f of fs.readdirSync(ART).filter(f => /^batch-\d+\.json$/.test(f)).sort()) {
+    const batch = JSON.parse(fs.readFileSync(path.join(ART, f), "utf8"));
+    if (field === "judges") people.push(...(batch.judges || []));
+    else Object.assign(people, batch.people);
+  }
   return people;
 }
 // stand: a folder with the earlier drawings, or null for none (tests use null).
@@ -15,7 +19,7 @@ function build(out, { stand } = {}) {
   if (fs.existsSync(out) && fs.readdirSync(out).length) throw Error("The folder is not empty: " + out);
   fs.cpSync(path.join(ROOT, "desktop-preview"), out, { recursive: true, filter: f => path.basename(f) !== "launcher-log.txt" });
   const to = path.join(out, "assets/portraits-new"), people = batches(), done = Object.keys(people), has = new Set(done), standIds = new Set();
-  const judges = require("../../art/new-portraits/batch-08.json").judges;
+  const judges = batches("judges");
   for (const id of judges) has.add(id);
   fs.mkdirSync(to);
   if (stand) for (const f of fs.readdirSync(stand)) if (/^[a-z0-9_]+[a-g]\.webp$/.test(f) && !has.has(idOf(f))) { fs.copyFileSync(path.join(stand, f), path.join(to, f)); standIds.add(idOf(f)); }
@@ -36,7 +40,7 @@ function build(out, { stand } = {}) {
   if (html.split(tag).length !== 2) throw Error("index.html does not load src/newart.js once");
   fs.writeFileSync(page, html.replace(tag, '<script src="assets/portraits-new/index.js"></script>\n' + tag));
   const rm = path.join(out, "READ-ME.txt"), nl = /\r\n/.test(fs.readFileSync(rm, "utf8")) ? "\r\n" : "\n";
-  fs.writeFileSync(rm, ["THIS IS A TEST VERSION", `It shows the new portraits: ${done.length} of ${total} people are finished on the portrait wall. Some judges still use earlier drawings.`,
+  fs.writeFileSync(rm, ["THIS IS A TEST VERSION", `It shows the new portraits: ${done.length} of ${total} people are finished on the portrait wall. All 15 active judges have four ages each.`,
     "Close the regular game before you start this one. Both use the same saved careers, and nobody in them changes.", "", ""].join(nl) + fs.readFileSync(rm, "utf8"));
   // The launcher serves only files on its list, with their checksums.
   const prof = path.join(out, "tools/runtime-profile"), inv = JSON.parse(fs.readFileSync(path.join(prof, "inventory.json"), "utf8"));

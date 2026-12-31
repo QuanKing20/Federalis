@@ -125,7 +125,7 @@ test("batch 08 uses the reviewed age order, corrections and judge pictures", () 
   assert.equal(run("naFacial(pfKnown('studio0002'),30)"), true);
   assert.equal(run("naHas('bench0014')"), true);
   assert.equal(run("naDone.has('bench0014')"), false);
-  for (const [folder,count] of [["revisions",19],["judges",4]]) {
+  for (const [folder,count] of [["revisions",19],["judges",60]]) {
     const dir = path.join(files, "..", folder);
     assert.equal(fs.readdirSync(dir).length, count);
     for (const file of fs.readdirSync(dir)) {
@@ -133,4 +133,16 @@ test("batch 08 uses the reviewed age order, corrections and judge pictures", () 
     }
   }
   assert.equal(fs.readdirSync(path.join(files, "..", "standins")).length, 56);
+});
+
+test("all 15 active judges have their four final ages in the test game only", () => {
+  const judges = batches("judges"), run = start(out), regular = start(ROOT);
+  assert.equal(new Set(judges).size, 15);
+  assert.equal(judges.length, 15);
+  for (const id of judges) {
+    assert.equal(run(`naHas('${id}')`), true);
+    assert.equal(regular(`naHas('${id}')`), false);
+    assert.equal(run(`[50,60,70,80].map(a=>pfBand(a,{i:'${id}',bench:true})).join('')`), "defg");
+    for (const age of "defg") assert.ok(fs.existsSync(path.join(out, "assets/portraits-new", id + age + ".webp")));
+  }
 });

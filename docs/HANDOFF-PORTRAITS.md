@@ -9,7 +9,7 @@ For whoever continues this work. Branch `claude/project-thread-p9zb1i`, draft pu
 
 Each has seven ages in `art/new-portraits/files`.
 
-## Batches 04–07, December 31, 2026
+## Batches 04â€“07, December 31, 2026
 
 - Batch 04 (59) cast196, cast108, cast130, c102_13, cast278, civic4201, pilot3019, studio2004, studio2006, studio2012, studio2022, studio2032, studio2034, studio2039, c102_01, c102_05, c102_07, c102_08, c102_10, c102_11, c102_15, c102_17, c102_19, c102_20, c102_24, c102_25, c102_32, c102_34, cast025, cast031, cast046, cast047, cast049, cast055, cast063, cast065, cast066, cast075, cast097, cast100, cast102, cast103, cast105, cast109, cast120, cast121, cast124, cast126, cast127, cast135, cast140, cast145, cast146, cast151, cast161, cast171, cast172, cast173, cast179
 - Batch 05 (41) pilot3006, studio0001, studio2044, studio2061, studio2142, studio4101, cast107, cast184, cast185, cast189, cast193, cast194, cast195, cast198, cast200, cast203, cast206, cast211, cast214, cast215, cast220, cast223, cast225, cast234, cast235, cast237, cast241, cast242, cast243, cast249, cast253, cast255, cast258, cast259, cast261, cast262, cast263, cast265, cast267, cast269, cast272
@@ -25,7 +25,11 @@ All 179 pairs matched Republic-Style-Batch-08.pdf (SHA256 4f4d49fded5acc455616d3
 - Accepted studio0002. At 50 the mustache now stays brown before going gray at 60. It remains fuller than the painting at 30 and 40.
 - Accepted studio2031, studio2035, studio2036, studio2037, studio2040, studio2041, studio2043, studio2062, studio2063, studio2064 and unique05.
 - Revised studio0020, studio2017, studio2005, studio2021 and studio2027. The 19 replacement pictures are in revisions. Prior drawings remain in files.
-- Accepted bench0014. Hold bench0008, bench0012, bench0013, bench0025, bench0027, bench0033, bench0035, bench0037, bench0040, bench0041, bench1123, bench1181, bench1190 and bench1296. Hair goes white too soon or faces stay too young compared with the older originals. Keep their 56 earlier test drawings from PR 1186 until reviewed again.
+- Accepted bench0014. Initially held bench0008, bench0012, bench0013, bench0025, bench0027, bench0033, bench0035, bench0037, bench0040, bench0041, bench1123, bench1181, bench1190 and bench1296. Hair goes white too soon or faces stay too young compared with the older originals. The 56 earlier test drawings from PR 1186 are preserved in standins.
+
+## Batch 09 corrections to batch 08, December 31, 2026
+
+Republic-Style-Batch-09.pdf (SHA256 08e2b14cafed80e81dcfb01c48c00a7658b048b9ad4f116194c5b687ca96815c) revised 32 pictures. All 56 original and redraw pairs matched. All 14 held judges listed above passed after review at 50, 60, 70 and 80. Their faces now age along with the change in hair color. All 15 active judges are in the portrait test only.
 
 ## Add a batch
 1. Get the batch's review PDF approved by name, person by person. Put the 768 x 960 WebP masters in one folder. On the owner's PC they are in `D:\Documents\Republic\Trial1186\B0N\Masters`, named `<person><a-g>.webp`.
