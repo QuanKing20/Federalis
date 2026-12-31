@@ -11,7 +11,7 @@
 //  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),out:1 (PF_OUT paintings are not given out, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:92,OFFICE:35,STRANGER:98,HEAD:50,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,FRONT:60,CHAIRS:32,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:92,OFFICE:35,STRANGER:98,HEAD:50,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,CHAIRS:32,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 // With judges drawing on a separate collection, keep at least 100 ordinary portraits per presentation.
 // A new career has thirteen paintings fewer (PF_OUT). They come off the reserve, or ordinary colleagues would pay for them: 18 to 25 painted in the player's chamber after ten quarters instead of 26 to 34.
@@ -19,8 +19,6 @@ const castReserve=()=>CAST.RESERVE-(G.cast.out?PF_OUT.size:0);
 // Men's and women's paintings are separate stocks, so each keeps half of the reserve. Without this, colleagues who are only seated could draw mostly on the women's paintings (27 to 9 still held after three years in one career),
 // and by year 12 there was none left for a woman the player dealt with while more than thirty of the men's lay unused.
 const castHalf=()=>Math.ceil(castReserve()/2);
-// With a smaller reserve two more faces of each presentation wait for the people who matter for good; without them a rival went two quarters without a face in one 25-year career.
-const castKeep=()=>CAST.KEEP+(G.cast.out?2:0);
 const castMax=(a,b)=>a>b?a:b;
 function castHold(){const C=G.cast;if(C._k===C.f&&C._n===Object.keys(C.f).length&&C._h)return C._h;const h=new Map();for(const id of Object.keys(C.f).map(Number).sort((a,b)=>a-b))if(!h.has(C.f[id]))h.set(C.f[id],id);
  Object.defineProperty(C,"_h",{value:h,enumerable:false,configurable:true,writable:true});Object.defineProperty(C,"_k",{value:C.f,enumerable:false,configurable:true,writable:true});Object.defineProperty(C,"_n",{value:Object.keys(C.f).length,enumerable:false,configurable:true,writable:true});return h}
@@ -213,15 +211,13 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<reserve)break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
-// After three presidential terms, preserve stock for turnover before
-// released portraits can return (15 years). The four chambers have 24
-// chairs and eight floor leaders. Returning holders may reclaim their
-// own available portraits even when new acquaintances have to wait.
+// Leaders, chairs and lifelong people come first: from the first day CHAIRS men's and CHAIRS women's paintings are kept back for them, because turnover among
+// about 34 posts uses some 105 paintings in 17 years and none comes back before the 15 years are over (docs/research/portrait-casting.md, "Leaders and chairs first").
+// Somebody new may wait behind a nameplate from about year 8; before 2026-12-31 that began after year 12, and leaders went without instead.
+// A person who had a painting before gets it back in any case, and no painting already given out is touched.
 function castSpare(m,hold){
  const C=G.cast;
- if(C.old[m.id]&&!hold.has(C.old[m.id]))return true;
- const free=castFree(lookOf(m).g,CAST.CHAIRS+1,hold);
- return free>CAST.CHAIRS||(free>castKeep()&&(G.n.q<=48||castAvail()>=CAST.FRONT))
+ return !!C.old[m.id]&&!hold.has(C.old[m.id])||castFree(lookOf(m).g,CAST.CHAIRS+1,hold)>CAST.CHAIRS;
 }
 // When the 15 years of a released painting began: the last quarter its holder had a post or a seat, or was in the player's story, whichever came last. While they hold a post the years do not run at all, and
 // they start again whenever somebody comes back to office and leaves (rel[f][4], written by castSync, is the last quarter they were seen in one). A holder of whom nothing is known counts from the day it was put away.
