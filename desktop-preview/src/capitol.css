@@ -894,3 +894,95 @@
   .rk-stand-pair .rk-lad {padding-block:6px!important}
  }
 }
+
+/* Separate legislative requests, votes and signature records. */
+@layer hall {
+ body:has(.mn.set-mn) #rp-build {--rp-by:calc(100vh - 40px);--rp-bx:24px}
+ .slot-ask .slot-del {display:grid!important;grid-template-columns:minmax(96px,1fr) minmax(0,1.35fr);gap:10px}
+ .slot-ask .slot-del button.s {background:#eed29a!important;color:#151e25!important;border-color:#f1d8a5!important;font-weight:700}
+ .slot-ask .slot-del .danger {background:#381e25!important;color:#ffccc1!important;border:1px solid #c06b68!important}
+ .slotc.empty {padding-block:5px!important;min-height:31px!important;margin-block:2px!important}
+ .ask-t .ask-now {border-left:3px solid #d7aa61;padding-left:12px}
+ .ask-t .ask-to {border-left:3px solid #78aeb3!important}
+ .mmc-cine .mmh-t small {letter-spacing:.1em!important;color:#ffe1a4!important;font-weight:750!important}
+ .mmc-cine .mmh[data-event=veto] {border-block:3px solid #d77765}
+ .mmc-cine .mmh[data-event=veto] .mmh-t small {background:#7a3232;padding:4px 10px;border-radius:4px}
+ @media(min-width:1100px) and (min-height:650px) {
+  .xg-levers .xg-acc-b:has(.potus-votes) {position:relative}
+  .xg-levers .xg-acc-b .potus-back {position:absolute!important;top:-61px!important;right:45px!important;margin:0!important}
+  .xg-levers .xg-acc:has(.potus-votes)>summary {padding-right:245px!important}
+  .xg-levers .xg-acc-b .potus-votes {margin-block:3px 10px!important}
+  .xg-levers .xg-acc-b>.c:has(>.n .path),.xg-levers .xg-acc-b>.c:has(>p.m:first-of-type+.n+.n) {display:grid!important;grid-template-columns:1fr 1fr;gap:10px 14px!important;padding:6px!important}
+  .xg-levers .xg-acc-b>.c>* {grid-column:1/-1}
+  .xg-levers .xg-acc-b>.c>p.m {margin:0!important;line-height:1.35!important;font-size:16px!important}
+  .xg-levers .xg-acc-b>.c>p.m+.n:has(+.n):not(:has(.path)),.xg-levers .xg-acc-b>.c>p.m+.n+.n:not(:has(.path)) {grid-column:auto!important;background:#1d3446!important;padding:10px 14px!important;border:1px solid #36556a!important;border-left:3px solid #7daeb6!important;border-radius:5px}
+  .xg-levers .xg-acc-b>.c>.n:not(:has(.path))>b:first-child {color:#f7d99d!important}
+  .xg-levers .xg-acc-b>.c>h4 {font-size:21px!important;color:#f4d39b!important;padding:9px 0 0!important;border-top:1px solid #786342;margin:4px 0 0!important}
+  .xg-levers .xg-acc-b>.c>.n:has(.path) {background:#101d29!important;padding:13px!important;border:1px solid #384e5f!important;border-radius:6px}
+  .xg-levers .xg-acc-b .path {display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:7px;border-left:3px solid #b9975f!important;padding:8px 14px!important}
+  .xg-levers .xg-acc-b .path>div:not(.pk) {font-size:15px!important;line-height:1.3!important}
+  .xg-levers .xg-acc-b .path>.pk,.xg-levers .xg-acc-b .path>div:first-child+div {grid-column:1/-1}
+  .court-report .chx-g .chx button:has(.opt-fit) {display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:start!important;gap:5px!important;padding:7px 12px!important;line-height:1.17!important}
+  .court-report .chx .opt-fit {float:none!important;position:static!important;white-space:normal!important;margin:0!important;font-size:14px!important;padding:2px 7px!important;color:#f5d79c!important;background:#183548!important;border-radius:4px!important}
+  .court-report .judicial-bench h4>.lnk {display:block!important;text-align:center!important;width:100%!important;line-height:1.12!important}
+  .court-report .judicial-bench h4 {width:100%!important;min-height:36px!important;align-items:center!important}
+  .court-report .judicial-bench .jus .jus-mark {min-height:3.42em!important;color:#f6d79e!important;font-weight:600!important}
+  .court-report .judicial-bench .jus .jus-how {border-top:1px solid #435060!important;padding-top:4px!important}
+  .court-report .judicial-bench .jus .jus-more summary {background:#23394b!important;border-radius:4px;padding:4px!important;letter-spacing:0!important}
+  .lgx-plan[data-large] .floor-zoom {background:#f1cf8b!important;color:#131f2c!important;font-weight:700!important;border:1px solid #f5d7a0!important;padding:6px 9px!important;border-radius:5px}
+  .lgx-plan[data-large] .floor-zoom:focus-within {outline:3px solid #79c4ed!important;outline-offset:2px}
+  .lg1-planhead .lg1-legend {font-size:13px!important}
+  .lg1-planhead {min-height:36px!important}
+  .lg-table.lg-biz td {padding:7px 6px!important;vertical-align:middle!important;line-height:1.25!important}
+  .lg-table.lg-biz .lg-biz-stage {font-size:14px!important;line-height:1.22!important;color:#c2d4e1!important}
+  .lg-table.lg-biz .lg-biz-proj {font-size:14px!important;background:#172735!important;font-variant-numeric:tabular-nums}
+  .bc:has(.stg) {border-left:3px solid #b39867!important;margin-bottom:12px!important}
+  .bc .stg>span {border-top-width:4px!important;font-size:14px!important;padding-top:4px!important}
+  .bc .row small,.bc .row .m {font-size:14px!important}
+  .bc button[onclick*="vote" i] {min-width:119px!important}
+  .bc details[open]:has(.n) {padding:10px 14px;background:#0c1925;border:1px solid #425363;border-radius:5px}
+  .bc details[open] summary {color:#edd097!important;font-weight:700}
+  .nv-dotsrow:has(.nv-dots) {grid-template-columns:128px 1fr!important;gap:15px!important;align-items:center!important}
+  .nv-dotsrow .nv-dots {width:100%!important;height:auto!important;aspect-ratio:1;gap:3px!important}
+  .nv-dotsrow .nv-dots>* {width:auto!important;height:auto!important;aspect-ratio:1!important}
+  .nv-dotsrow .m {font-size:15px!important;line-height:1.32!important}
+  .nv-instr .nv-in {display:flex!important;flex-direction:column;align-items:stretch}
+  .nv-instr .nv-in svg {margin-top:auto!important}
+  .j109-pair .j109-mapside>svg.usmap,.c107-energy .c107-map>svg.usmap {display:block!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:975/610!important}
+  :is(.j109-pair,.c107-energy) .usmap .sl {font-size:22px!important;font-weight:750!important;paint-order:stroke fill;stroke-width:1.4px!important}
+  .c107-energy .c107-legend {font-size:15px!important;color:#e4edf4!important}
+  .c107-energy .c107-map .m,.j109-pair .j109-mapside .m {color:#d6e2ec!important;font-size:15px!important}
+  .c107-energy .c107-map,.j109-pair .j109-mapside {padding-inline:10px!important}
+  .drawer.nw:has(.pro-dept) .pro-act {grid-template-columns:1fr auto!important;column-gap:10px!important;align-items:center!important}
+  .drawer.nw:has(.pro-dept) .pro-act .command-kicker {grid-column:1!important}
+  .drawer.nw:has(.pro-dept) .pro-act p {grid-column:1!important;margin:0!important;font-size:15px!important;line-height:1.2!important}
+  .drawer.nw:has(.pro-dept) .pro-act button {grid-column:2!important;grid-row:1/3!important;max-width:164px}
+  .drawer.nw:has(.pro-dept) :is(.memo,.pro-want,.pro-stand,.pro-act) {padding-block:7px!important;margin-block:5px!important}
+  .drawer.nw:has(.pro-dept) .pro-want p {margin:0!important}
+ }
+}
+
+@layer hall {
+ .xp-L2-memo {background:#f6eedc!important;color:#2a211b!important}
+ .xp-L2-memo :is(.xp-L2-copy,.xp-L2-mhead h3,.xp-L2-due,.xp-L2-why,.xp-L2-why span,.xp-L2-folio,.xp-L2-folio span) {color:#31271f!important;text-shadow:none!important}
+ .xp-L2-memo .xp-L2-copy {font-size:16px!important;line-height:1.38!important}
+ .xp-L2-memo .xp-L2-flag {color:#fff6dc!important;background:#883f28!important;padding:3px 6px!important}
+ @media(min-width:1100px) and (min-height:650px) {
+  .nv-dotsrow .nv-dots {grid-template-columns:repeat(10,minmax(0,1fr))!important;grid-template-rows:repeat(10,minmax(0,1fr))!important}
+  .nv-dotsrow .nv-dots i {min-width:0!important;min-height:0!important;width:100%!important;height:100%!important}
+  .lg-table.lg-biz td.lg-biz-stage,.lg-table.lg-biz td.lg-biz-proj {white-space:normal!important;overflow-wrap:anywhere!important}
+  .lg-table.lg-biz .lg-biz-stage>* {white-space:normal!important}
+  .court-report .judicial-bench .jus .jus-mark {min-height:0!important}
+  .court-report .judicial-bench .jus .jus-how {padding-top:1px!important}
+  .court-report .judicial-bench .jus .jus-more summary {padding-block:2px!important}
+  .court-report .judicial-bench .jus .judicial-profile-meta {gap:1px!important}
+ }
+ @media(min-width:1100px) and (min-height:650px) and (max-height:810px) {
+  .court-report .judicial-bench .bench {margin-top:10px!important}
+  .court-report .judicial-bench .jus {padding-block:0!important}
+  .court-report .judicial-bench .jus .jus-mark,.court-report .judicial-bench .jus .jus-how {margin-block:1px!important}
+  .court-report .judicial-bench h4 {min-height:34px!important}
+  .set-cols .set-keys>.setr {padding-block:4px!important}
+  .c107-energy .c107-map>svg.usmap {max-height:267px!important}
+ }
+}

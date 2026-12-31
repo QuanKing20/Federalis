@@ -49,10 +49,16 @@ async start(){const s=await L.boot();await snap(s,"start-title-new");
  await ev(s,()=>{MN.ask=null;MN.v="load";MN.importError="That save is damaged. Your current game is safe.";render()});await snap(s,"start-import-error");
  await ev(s,()=>{SB.busy="Saving your career";render()});await snap(s,"start-busy");await ev(s,()=>{SB.busy="";MN.v="bye";render()});await snap(s,"start-goodbye");
  await ev(s,()=>{MN.on=0;render();Preview.open()});await snap(s,"start-designs");await s.close()},
-...Object.fromEntries(["citizen","organizer","legislator","governor","president","senator"].map(r=>["role_"+r,async()=>{const s=await L.boot();await L.career(s.p,r);await L.adv(s.p,3);
+...Object.fromEntries(["citizen","organizer","legislator","governor","president","senator"].map(r=>["role_"+r,async()=>{const s=await L.boot();await L.career(s.p,r);
+ const early=r==="governor"||r==="president";
+ if(early){
+  await L.adv(s.p,1);
+  for(const t of ["Office","Executive"]){await go(s,t);await snap(s,t.toLowerCase()+"-"+r)}
+ }
+ await L.adv(s.p,early?2:3);
  const all=await ev(s,()=>TABS.map(t=>t[0]));
  const tabs=r==="citizen"||r==="president"||r==="legislator"?all:r==="governor"?["Office","Stories","Elections","Executive","Legislature","Draft","Courts","Economy","State","Justice","History"]:["Office","Elections","Stories","Legislature"];
- for(const t of tabs){await go(s,t);await snap(s,`${t.toLowerCase()}-${r}`)}
+ for(const t of tabs){if(early&&(t==="Office"||t==="Executive"))continue;await go(s,t);await snap(s,`${t.toLowerCase()}-${r}`)}
  const sub=async(id,t,f)=>{if(!only(id))return;await go(s,t,f);await snap(s,id)};
  if(r==="legislator"){
   await sub("economy-nation","Economy","ESUB='ov'");await sub("economy-state","Economy","ESUB='st'");await sub("economy-federal-budget","Economy","ESUB='fed'");
@@ -113,5 +119,5 @@ async layouts(){const s=await L.boot();await L.career(s.p,"legislator");await L.
  for(const [k,t,n] of [["lg","Legislature",5],["elx","Elections",6],["ofx","Office",6]])for(let v=0;v<n;v++){if(v===base[k])continue;const okv=await ev(s,([k,v])=>k==="elx"?v<RKN.length:k==="ofx"?v<DKN.length:true,[k,v]);if(!okv)continue;await set(k,v);await go(s,t);await snap(s,`old-${t.toLowerCase()}-${v}`);await set(k,base[k])}
  for(let v=0;v<3;v++){if(v===base.nat)continue;await set("nat",v);for(const t of ["State","Economy","Energy","Justice","History"]){await go(s,t);await snap(s,`old-${t.toLowerCase()}-nat${v}`)}}await set("nat",base.nat);
  for(let v=0;v<3;v++){if(v===(+base.shell||0))continue;await set("shell",v);await go(s,"Office");await snap(s,"old-shell-"+v)}await set("shell",base.shell||0);await s.close();
- const g=await L.boot();await L.career(g.p,"governor");await L.adv(g.p,3);await ev(g,()=>stSet("ex2",1));await go(g,"Executive");await snap(g,"old-executive-desk");await g.close()}};
+ const g=await L.boot();await L.career(g.p,"governor");await L.adv(g.p,3);await ev(g,()=>{stSet("exg","");stSet("ex2",1)});await go(g,"Executive");await snap(g,"old-executive-desk");await g.close()}};
 (async()=>{const w=process.argv.slice(2);for(const k of w.length?w:Object.keys(parts)){try{await parts[k]()}catch(e){say(k,"PART FAIL",e.stack.slice(0,400))}}process.exit(0)})();

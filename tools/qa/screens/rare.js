@@ -14,7 +14,7 @@ const snap=async(id,sel)=>{
   await p.waitForFunction(()=>![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e=>e.offsetParent),null,{timeout:12000}).catch(()=>{});
   if(id===14){await p.locator(".chip[data-t],.dossier-metric").first().hover();await p.waitForTimeout(950)}
   // Resizing re-renders the chamber and resets native disclosure state.
-  if(id===17)await p.locator("summary").filter({hasText:/^History \(\d+ events/}).first().evaluate(e=>{for(let n=e;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;e.scrollIntoView({block:"start",behavior:"instant"})});
+  if(id===17)await p.locator("summary").filter({hasText:/^History \(\d+ events/}).first().evaluate(e=>{for(let n=e;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;(e.closest(".bc")||e).scrollIntoView({block:"start",behavior:"instant"})});
   if(sel&&id!==17)await p.locator(sel).first().evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"})).catch(e=>console.log("selector",key,sel));
   await p.waitForTimeout(150);
   const txt=await ev(()=>document.body.innerText);
@@ -68,9 +68,9 @@ await run("moments",async()=>{
  [7,"pass","Passed the House","Clean Rivers Act",[["Final vote","62 to 37"],["Next","The bill goes to the State Senate."]]],
  [8,"veto","Veto","Housing Access Act",[["Final vote","62 to 37"],["Next","The House can vote to override."]]],
  [9,"removed","Removed from office","Your term has ended",[["Senate","29 to convict, 4 to acquit"],["Next","The lieutenant governor takes office."]]],
- [10,"primlose","Lost the primary","A challenger won your seat",[["Your vote","43%"],["Next","Serve out the rest of your term."]]],
+ [10,"primlose","Lost the primary","A challenger won the nomination",[["Your vote","43%"],["Next","Serve out the rest of your term."]]],
  [12,"project","Project complete","The library opens",[["What it took","Three quarters of work"],["Who remembers","Families in your district"]]]
- ]){await ev(([k,h,title,lines])=>{G.mm=[];moment(k+"42",h,title,lines);render()},[k,h,title,lines]);await snap(id)}
+ ]){if(id===9)await career("governor");if(id===10)await career("legislator");await ev(([k,h,title,lines])=>{G.mm=[];moment(k+"42",h,title,lines);render()},[k,h,title,lines]);await snap(id)}
  await career("president");await ev(()=>{G.inbox=[];G.n.q=20;G.yrs=7;G.me.tm=2;ltLimitCard();tab="Office";render()});await p.locator(".dk-q").filter({hasText:/last term|term limit/i}).first().click().catch(()=>{});await snap(11);
 });
 await run("files",async()=>{
@@ -79,7 +79,7 @@ await run("files",async()=>{
 });
 await run("kept",async()=>{
  await ev(()=>{G=null;SB.keptShow="";SB.metas={A:null,1:null,2:null,3:null};MN.on=1;MN.v="load";MN.del="R1";SB.metas.R1={nm:"Dana Whitfield",off:"State Representative",home:"OH",when:"Q3 2028"};render()});await snap(31,".slot-ask");
- await ev(()=>{MN.del="";MN.importError="Storage is full. Your last save is still safe. Export a copy before closing the game.";render()});await snap(32);
+ await career("legislator");await ev(()=>{MN.on=1;MN.v="load";MN.del="";MN.importError="Storage is full. Your last save is still safe. Export a copy before closing the game.";render()});await snap(32);
 });
 await run("other",async()=>{
  await career("legislator");await L.adv(p,4);await go("News");
