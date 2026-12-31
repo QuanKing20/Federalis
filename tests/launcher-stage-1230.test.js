@@ -519,6 +519,8 @@ test("small windows: the President's race says who leads, People's three answers
       assert.equal(r.all[0], r.ev); assert.equal(r.say, gap ? `You ${gap > 0 ? "lead" : "trail"} by ${Math.abs(gap)} electoral vote${Math.abs(gap) === 1 ? "" : "s"}` : "A tie today"); assert.equal(r.need, r.ev < 270 ? `270 needed to win; you are ${270 - r.ev} short` : "270 needed to win");
       assert.ok(r.arc <= r.top + 1, `the headline stands under the dots at ${w}`); assert.ok(r.btn <= r.bar - 10, `plans in view at ${w}: ${r.btn} of ${r.bar}`);
     }
+    // the cabinet, a speech and an order each have a picture of their own, and none of them is the chamber's
+    const art = await p.evaluate(() => [["Your cabinet", "Fill your cabinet: 7 posts are empty"], ["Executive", "The annual address"], ["Optional", "Orders you may sign"], ["Signature issue", "What will you be known for?"]].map(([tag, t]) => [stgDeskKind({ tag, t }), paArt(stgDeskKind({ tag, t }))])); assert.deepEqual(art.map(x => x[0]), ["table", "podium", "order", "organizer"]); assert.ok(art.every(x => x[1].length > 400));
     // the adviser's poster gives the post held now, the same as the quotes beside it
     const post = await p.evaluate(() => { const n = pnsNow(), v = vpOf(), sp = who(G.ld.SH.lead); return [n ? sxPost(n) : "National Security Adviser", v ? sxPost(v) : "Vice President", sxPost(sp), sxPost(G.me)]; }); assert.equal(post[0], "National Security Adviser"); assert.equal(post[1], "Vice President"); assert.equal(post[3], ""); if (post[2]) assert.match(post[2], /^Speaker of the State House$/);
     const q = await open(b, game, "office", 0, 1138, 613); await lib.career(q, "legislator"); await lib.adv(q, 10);
@@ -526,6 +528,9 @@ test("small windows: the President's race says who leads, People's three answers
     assert.equal(c.n, 3); assert.ok(c.low <= c.bar - 10, `${c.low} of ${c.bar}`); assert.equal(c.tops, 1, "the three titles stand on one line");
     await go(q, "Office"); const o = await q.evaluate(() => { const H = document.querySelector(".dk-hero"), W = [...H.querySelectorAll("h2,dd,dt")].map(e => e.getBoundingClientRect()), h = H.getBoundingClientRect(); return { h: h.height, out: W.some(r => r.height && (r.top < h.top - 4 || r.bottom > h.bottom + 4)), read: document.querySelector(".dk-read").getBoundingClientRect().top }; });
     assert.ok(o.h <= 50 && !o.out && o.read <= 145, JSON.stringify(o));
+    const nom = await p.evaluate(async () => { G.inbox.length = 0; tab = "Office"; render(); await new Promise(r => setTimeout(r, 600)); const L = [...document.querySelectorAll(".office-choice small.m")]; return L.map(e => { const y = [...e.querySelectorAll(".oc-w,.oc-good,.oc-bad")].map(x => Math.round(x.getBoundingClientRect().top)); return [y.length, y[1] < y[2]]; }); });
+    const pill = await p.evaluate(() => { const f = document.querySelector(".office-head-figs"); if (!f) return true; const r = f.getBoundingClientRect(); return [...f.querySelectorAll("dt,dd")].every(e => { const g = document.createRange(); g.selectNodeContents(e); const x = g.getBoundingClientRect(); return x.left >= r.left - 1 && x.right <= r.right + 1; }); }); assert.ok(pill, "the figure in the head stays inside its box");
+    for (const [n, two] of nom) assert.ok(n >= 4 && two, "job and years first, then what they are like: " + nom);
     // what sets three causes apart is where the state stands, counted from the model
     const g = await q.evaluate(() => Object.keys(SIGK).map(k => { const v = sigVal(k); return [sigStand(k), Object.keys(G.S).filter(z => z !== G.home && SIGK[k].g(G.S[z]) < v).length]; })); for (const [t, n] of g) assert.ok(n >= 2 ? t.startsWith(`Ohio has `) && t.includes(`than ${n} of the other 49 states`) : /^Few states do better than Ohio/.test(t), t); assert.equal(new Set(g.map(x => x[0])).size, g.length);
     // stories with several open questions add up to the badge
@@ -534,3 +539,5 @@ test("small windows: the President's race says who leads, People's three answers
     assert.deepEqual([...p.errs, ...q.errs], []);
   } finally { await b.close(); game.server.close(); }
 });
+
+// each kind of matter has its own picture, and a nominee's facts stand on two lines"

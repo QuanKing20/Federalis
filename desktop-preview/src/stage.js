@@ -26,7 +26,7 @@ function stgPrintH(text, name, line, kind) {
   return `<aside class="bst-p bst-print" style="${esc(paVars(G.me && G.me.p))}"><div class="bst-pic">${paTall(k)}</div><div class="bst-n"><b>${esc(name)}</b>${line ? `<em>${esc(line)}</em>` : ""}</div></aside>`;
 }
 
-const stgDeskKind = x => { const t = x.tag; return /campaign|your election/i.test(t) && !/endorse/i.test(x.t) ? "stump" : /endorse/i.test(t + x.t) ? "organizer" : /interest group/i.test(t) ? stgArtOf(x.t) : /constituent|letter/i.test(t) ? "porch" : /budget/i.test(x.t) ? "cpa" : /executive|cabinet|only you|governor/i.test(t) ? "office" : ""; };
+const stgDeskKind = x => { const t = x.tag; return /campaign|your election/i.test(t) && !/endorse/i.test(x.t) ? "stump" : /endorse/i.test(t + x.t) ? "organizer" : /interest group/i.test(t) ? stgArtOf(x.t) : /constituent|letter/i.test(t) ? "porch" : /budget/i.test(x.t) ? "cpa" : /cabinet/i.test(t + x.t) ? "table" : /\baddress\b|state of the/i.test(x.t) ? "podium" : /signature issue/i.test(t) ? "organizer" : /^orders you may sign/i.test(x.t) ? "order" : /executive|cabinet|only you|governor/i.test(t) ? "office" : ""; };
 const STG_JOBS = s => s.d && s.d.jobs ? `${s.d.jobs.toLocaleString("en-US")} jobs` : "A new plant";
 // The matter being read on the Office desk: who brings it, or a picture of what it is about. Shown where the window has room (stage.css).
 function stgDeskH(x) {
