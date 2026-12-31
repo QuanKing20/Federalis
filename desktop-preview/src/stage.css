@@ -903,3 +903,12 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 @media(min-width:900px) and (max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .dk-hero .office-head-figs{width:max-content!important;max-width:none!important;& dt{max-width:none!important}}}
 @media(max-width:820px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .office-choice .oc-w{white-space:normal}}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){& .office-choice .oc-br+*{display:inline-block!important} & .office-choice .oc-br+*::first-letter{text-transform:uppercase}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .dk-clear .dk-row :is(b,span>b){color:#1b2430!important;font-size:17px!important;line-height:1.35!important}
+  & .dk-clear .dk-row em{color:#4c4636!important;font-size:15px!important}
+  & .dk-clear .dk-row .dk-tag{color:#7a4a00!important;font:650 14px/1.35 var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
+}
+@media(min-width:1100px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .dk-triage:has(.dk-first) .dk-list{display:block!important}
+  & .dk-triage:has(.dk-first) .dk-list>h3{margin-top:0!important} & .dk-triage:has(.dk-first) .dk-list>.dk-ahead+.office-recent{margin-top:18px!important}
+}}

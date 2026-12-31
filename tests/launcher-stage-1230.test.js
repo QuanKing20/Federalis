@@ -541,3 +541,17 @@ test("small windows: the President's race says who leads, People's three answers
 });
 
 // each kind of matter has its own picture, and a nominee's facts stand on two lines"
+
+test("Office before the first bill: a file to read can be read on the cream card, and what happened lately has the whole side column", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 31001, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 0, 1440, 900);
+    await p.evaluate(() => { for (const s of G.sx.st) s.open = 0; const s = sxMake("pcl", G.home, {}, { bid: 0 }, "A treaty ally asks for help."); s.t = "An ally asks for help"; s.open = 1; s.log = [{ q: G.n.q, t: "The ally sent a second letter." }]; G.inbox.length = 0; G.inbox.push(...["Andre Shaw is building a following", "Vacant seat: the seat of Alex Gomez"].map((t, i) => ({ id: 99000 + i, k: "note", st: "done", q: G.n.q, end: G.n.q, t, res: "You are the choice. You take the oath next quarter." }))); });
+    for (const [w, h] of [[1440, 900], [1706, 919], [1138, 613]]) {
+      await p.setViewportSize({ width: w, height: h }); await go(p, "Office");
+      const r = await p.evaluate(() => { const L = s => { const c = s.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }, cream = L("rgb(240,230,212)"), row = document.querySelector(".dk-first .dk-row"), side = document.querySelector(".dk-list"), H = [...side.querySelectorAll(".dk-ahead,.office-recent")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().width); return { n: row ? row.querySelectorAll(".dk-tag,b,em").length : 0, con: row ? [...row.querySelectorAll(".dk-tag,b,em")].map(e => { const a = L(getComputedStyle(e).color); return (Math.max(a, cream) + .05) / (Math.min(a, cream) + .05); }) : [], lists: H, side: side.clientWidth }; });
+      assert.equal(r.n, 3); assert.ok(Math.min(...r.con) >= 4.5, `${w}: ${r.con}`); assert.equal(r.lists.length, 2, JSON.stringify(r)); assert.ok(r.lists.every(x => x >= r.side - 60), `${w}: ${JSON.stringify(r)}`);
+    }
+    assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
