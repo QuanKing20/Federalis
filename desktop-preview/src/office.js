@@ -296,7 +296,7 @@ function talk(mid,bid){const b=G.bills.find(x=>x.id==bid),m=who(mid);if(m&&!m.P&
   if(v>-.9){cv.lines.push(`${m.nm}: “I still owe you for ${owed}.”`);cv.opts.unshift({id:"callfav",l:"Call in the favor they owe you"})}
   else cv.lines.push(`${m.nm}: “I still owe you for ${owed}, but I could not vote for this bill even to settle it. Save the favor for another one.”`)}}
  {const cx=ctxLines(m,b,bb);if(cx.length)cv.lines.splice(1,0,`${m.nm}: “${cx.join(" ")}”`)}
- chTalk(cv,m,b,v);G.cv=cv;render();const am=typeof appMain=="function"?appMain():null;if(am)am.scrollTop=0;else if(typeof scrollTo=="function")scrollTo(0,0)}
+ chTalk(cv,m,b,v);G.cv=cv;render();if(typeof campaignAnswer==="function")campaignAnswer("parley");const am=typeof appMain=="function"?appMain():null;if(am)am.scrollTop=0;else if(typeof scrollTo=="function")scrollTo(0,0)}
 // A bill whose committee chair has refused a hearing cannot reach any vote, so a promise about the floor vote on it can never be tested.
 // It is judged on the chair's own test (chairOK), not only on a refusal already recorded: the chair has not yet said no to a bill they will never hear.
 const bottled=b=>{if(b.st!="committee"||b.hd||b.hn)return false;if((b.hs||0)>0)return true;
@@ -344,10 +344,18 @@ function amend(b,aid,by,mid){const ch=b.ch,P=b.ver[ch]||b.p,a=amendOpts(b,P).fin
  for(const d of G.dl||[])if(d.st=="open"&&d.k=="sign"&&d.bill==b.id&&dist(b,P,Q)>.12){d.st="void";d.end=G.n.q;d.why="The bill changed after the promise."}
  return a}
 function cvAct(oid,arg){const cv=G.cv;if(!cv)return;const b=G.bills.find(x=>x.id==cv.bid),m=who(cv.mid);if(!b||!m){G.cv=null;return render()}
+ const promised=b.cmt?.[m.id]>0;
+ function finish(){
+  render();
+  if(typeof campaignAnswer!=="function"||oid==="leave"||oid==="back")return;
+  if(!promised&&b.cmt?.[m.id]>0)campaignAnswer("accord");
+  else if(oid==="counter")campaignAnswer("revise");
+  else if(oid==="offer"||oid.startsWith("fix:")||oid==="trade")campaignAnswer("impasse");
+ }
  const say=t=>cv.lines.push(t),P=()=>b.ver[b.ch]||b.p;
  if(!cv.opts.length&&oid!="leave")return render(); // a finished conversation cannot be replayed for free relationship gains
  if(oid=="ask"||["trade","tradepress","ch:owe","ch:cause","ch:hold"].includes(oid)){const t=vxMoment(m,oid=="ask"?"ask":"give");if(t)say(`${m.nm}: “${t}”`)}
- if(chAct(oid,cv,m,b)){chAfter(cv,m,b);return render()} // temperament: what a promise costs and how pressure lands (character.js)
+ if(chAct(oid,cv,m,b)){chAfter(cv,m,b);return finish()} // temperament: what a promise costs and how pressure lands (character.js)
  if(oid=="thanks"){remember(m,"help",1,"you thanked them for working with you",b.id);say("You: “Thank you. I appreciate it.”");say(`${m.nm}: “${chVoice(m,"thx",b.id)}”`);cv.opts=[]}
  else if(oid=="soft"){const ok=hn(m.id,b.id+7)<.35+.004*m.rel;remember(m,"slight",ok?0:-1,ok?"":"you kept pushing after they said no",b.id);say("You: “Then at least do not work against it.”");say(`${m.nm}: “${chVoice(m,ok?"softY":"softN",b.id)}”`);cv.opts=[]}
  else if(oid=="leave"){G.cv=null}
@@ -367,7 +375,7 @@ function cvAct(oid,arg){const cv=G.cv;if(!cv)return;const b=G.bills.find(x=>x.id
    const need=V(m,bv(b,P()));if(need>-.9){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t});say(`${m.nm}: “Then you have my vote.”`)}else say(`${m.nm}: “That helps my bill, but I still can’t vote for yours.”`)}cv.opts=[]}
  else if(oid=="trade"){const tb=tradeFor(m),xs=!!exLv();if(tb){const offered=mkDeal(xs?{k:"sign",by:"me",mid:m.id,bill:tb.id,t:`sign ${tb.t}`}:{k:"trade",by:"me",mid:m.id,bill:tb.id,t:`vote for ${tb.t}`,side:1});b.cmt=b.cmt||{};
    const need=V(m,bv(b,P())),bar=xs&&typeof pmBar=="function"?pmBar(m,tb):-.9;if(need>bar){b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t});if(xs&&typeof pmHeard=="function")pmHeard(tb);say(xs?`You: “If it reaches my desk, I will sign your ${tb.t}.”`:`You: “I’ll back your ${tb.t}.”`);say(`${m.nm}: “Then you have my vote.”`);remember(m,"help",3,xs?"promised to sign their bill in return for their support":"struck a vote trade with you",b.id)}else{say(`${m.nm}: “${need>-.9&&bar>-.9?"That is not enough for this one. "+(pmOpen(tb).length?"You have promised your signature to others already, and I know what one is worth now.":"My vote on this bill would cost me more than your signature is worth."):"I appreciate it, but I can’t vote for this bill even so."}”`);offered.st="void";offered.end=G.n.q;offered.why="The other member declined the proposed trade."}}cv.opts=[]}
- if(oid!="thanks")chAfter(cv,m,b);render()}
+ if(oid!="thanks")chAfter(cv,m,b);finish()}
 // ---- hearings: witnesses, testimony, objections
 function evidence(b,V0){if(b.ev)return b.ev;const h=h0();let ev={du:0,dpov:0,dh:0,have:0};
  try{const{A,B}=proj(h,V0,0,b.t);ev={du:B.u-A.u,dpov:B.pov-A.pov,dh:B.h-A.h,have:1}}catch(e){}ev.good=ev.du<-.05||ev.dpov<-.1||ev.dh<-.02;ev.bad=ev.du>.05||ev.dpov>.1||ev.dh>.02;return ev}
@@ -541,7 +549,7 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
  else if(it.k=="exec"){exAct(it,oid,0)}
  else if(it.k=="chair"){const left=b&&b.st=="committee"&&typeof dieIn=="function"?dieIn(b):null;done(b?(left!=null?`You noted it. ${b.t} has about ${left} quarter${left==1?"":"s"} left in committee. Meeting the chair or winning members is how it moves.`:`You noted it. ${b.t} stays where it is until someone acts; its standing is on the Chamber tab.`):"You noted it.");msg=it.res}
  else if(it.k=="fail"){if(oid=="refile"&&b){const r=refile(b);if(r==null)return render();done(r)}else done("You moved on. The bill stays dead, and the failure weighs on your record until you pass one.")}
- render()}
+ render();if(it.k==="vote"&&["y","n","p"].includes(oid)&&typeof campaignAnswer==="function")campaignAnswer("ballot")}
 // when you do nothing, the item resolves by default (and sometimes that has a cost)
 // The answer to "Supporters urge you to run again". Both answers go through the same rules as the Elections tab (setRun/legal/filing deadline),
 // and say what actually happened: a nominee cannot leave the race, a live primary is withdrawn from, and nothing is promised that did not happen.
