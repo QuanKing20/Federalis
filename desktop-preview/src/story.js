@@ -62,9 +62,13 @@ function sxReceiptMatches(s,it){return !!(s&&s.open&&s.pend&&it&&it.k==="sx"&&it
  (it.stage==null?it.key==="sx"+s.id+"-"+s.stg:it.stage===s.stg)&&
  sxReceiptDue(it)===s.due&&(s.askId==null||it.id===s.askId))}
 // Out of office from election night on: a decision that came with the office (an embassy, a bill to sign) leaves the desk at once, not a quarter later. Matters a private citizen can act on stay.
-function sxLeftOffice(){if(G.off>=0||!G.sx)return;for(const it of G.inbox)if(it.k==="sx"&&it.st==="open"&&it.of>=0){const s=G.sx.st.find(x=>x.id==it.sid);if(!s||OUTK.includes(s.k))continue;sxRetire(s,"You left office before you answered; the matter passed to your successor.");s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}}
+function sxLeftOffice(){if(G.off>=0||!G.sx)return;for(const it of G.inbox)if(it.k==="sx"&&it.st==="open"&&it.of>=0){const s=G.sx.st.find(x=>x.id==it.sid);if(!s||OUTK.includes(s.k))continue;sxRetire(s,"You left office before you answered; the matter passed to your successor.");s.pend=0;delete s.askId;s.suc=1;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}
+ for(const s of sxOpen())if(s.k==="con")sxEnd(s,`You left office; your successor’s staff took over ${who(s.cast.c.id)?.nm||"the"}’s case.`)}
 function sxRetire(s,reason){for(const it of G.inbox)if(it.k==="sx"&&it.sid==s.id&&it.st==="open"){it.st="done";it.res=reason;it.end=G.n.q}
  if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null}
+// How the matter stands now, in the words the page opens with. Most stories keep the reason they began with; a waiting case goes on waiting (STY[k].whyNow). The record of how it began ("Opened", "How this started") keeps s.why.
+function sxWhy(s){const T=STY[s.k];return T&&T.whyNow?T.whyNow(s):s.why}
+const sxWhy0=s=>{const T=STY[s.k];return T&&T.whyNow?String(s.why).replace("has waited","had waited"):s.why};
 function sxStage(s,n){sxRetire(s,"The situation moved to a new stage.");s.stg=n;s.t0=G.n.q;s.pend=0;delete s.askId}
 // Some choices close their story before the handler returns. Credit the action in progress, also in the player's career history.
 let sxActing=null;

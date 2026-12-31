@@ -27,7 +27,7 @@ const legView = (() => {
   }
   const mode = () => { const m = HM; return typeof m === "string" && m ? m : "party"; };
   const billsIn = ch => G.bills.filter(b => b.ch === ch);
-  const allBills = ch => [...G.bills, ...(G.done || [])].filter(b => b.rcl?.ch === ch);
+  const allBills = ch => [...G.bills, ...(G.done || [])].map(b => rclView(b, ch)).filter(Boolean);
 
   /** The player's own bills that are still in motion, in the order a member would work them. */
   function own(ch) {

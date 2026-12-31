@@ -146,9 +146,11 @@ function platformActions(){
  }
  return {acted:issues,mine,xl};
 }
+// A pledge to a group names its own date. Until that date nobody can say the promise on that issue was broken.
+const platDue=c=>(G.dl||[]).some(d=>d.k==="pledge"&&d.by==="me"&&d.st==="open"&&d.iss===c&&d.due>=G.n.q);
 function platTick(){if(G.off<0||!G.plat||!G.plat.length||G.n.q%4!=3)return;const {acted,mine,xl}=platformActions(),did=mine.length;
  const miss=[];
- G.pls=G.pls||{};for(const c of Object.keys(G.pls))if(!G.plat.map(String).includes(c))delete G.pls[c];for(const c of G.plat){if(acted.has(c)||xl&&adrKept({l:xl,k:c,q:G.n.q-3})/* an executive also acts by order and by signature: the same test the annual address uses, so the two never contradict each other */){delete G.pls[c];pub("platform",.5,`You acted on ${CATS[c]}, as you promised`)}else{miss.push(c);G.pls[c]=(G.pls[c]||0)+1}}
+ G.pls=G.pls||{};for(const c of Object.keys(G.pls))if(!G.plat.map(String).includes(c))delete G.pls[c];for(const c of G.plat){if(acted.has(c)||xl&&adrKept({l:xl,k:c,q:G.n.q-3})/* an executive also acts by order and by signature: the same test the annual address uses, so the two never contradict each other */){delete G.pls[c];pub("platform",.5,`You acted on ${CATS[c]}, as you promised`)}else if(!platDue(c)){miss.push(c);G.pls[c]=(G.pls[c]||0)+1}}
  if(!miss.length)return;
  for(const c of miss)pub("platform",-.6,`You promised to focus on ${CATS[c]} and did nothing this year`);
  const run=Math.max(...miss.map(c=>G.pls[c]||1)),names=miss.filter(c=>(G.pls[c]||1)==run)/* only the promises that waited that long */.map(c=>CATS[c]),one=names.length==1,list=one?names[0]:names.slice(0,-1).join(", ")+" and "+names[names.length-1];
