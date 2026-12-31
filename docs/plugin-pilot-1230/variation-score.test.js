@@ -46,9 +46,9 @@ test("brief visits, redraws and new careers preserve the intended phrase boundar
   assert.equal(visit("Office")[0],8*beats);
   run(39);
   visit("News");
-  assert.deepEqual([...visit("Office")],[0,beats,true]);
+  assert.deepEqual([...visit("Office")],[0,beats,1]);
   ctx.G={};
-  assert.deepEqual([...visit("Office")],[0,beats,false]);
+  assert.deepEqual([...visit("Office")],[0,beats,0]);
 });
 test("successive 48-bar arrangements differ across ten cycles per desk",()=>{
   for(const name of ["Office","Legislature","Draft","Laws","Elections","News","Executive",
@@ -56,6 +56,7 @@ test("successive 48-bar arrangements differ across ten cycles per desk",()=>{
     const {visit,run}=transport();
     visit(name);
     const cycles=Array.from({length:10},()=>run(48));
+    if(name==="Office")assert.equal(new Set(cycles.slice(0,4)).size,4);
     assert.ok(cycles.every((v,i)=>v!=="[]" && v!==cycles[i-1]),name);
   }
 });

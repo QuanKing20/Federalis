@@ -72,7 +72,7 @@
     }
     if (beat===3) voice("flute",c[4],at,.98,.08*shape,-.19);
     if (beat===5 && bar%2===0) voice("flute",c[5],at,.74,.058,-.19);
-    const arp = [1,2,1,2,1,2][beat];
+    const arp = [[1,2,1,2,1,2],[2,1,2,1,2,1],[2,1,1,2,2,1]][Math.floor(bar/16)][beat];
     if (beat!==5 || bar%4===3) voice("harp",c[arp]+(beat===2||beat===3 ? 12 : 0),at,1.62,beat%3===0 ? .096 : .056,.32);
   }
 
@@ -114,7 +114,7 @@
       voice("horn",c[3],at+.026,1.93,.116*shape,-.09);
     }
     if (beat===3 || beat===4) {
-      const lead=beat===3 ? 4 : 5;
+      const lead=(beat===3)!==(bar>=32) ? 4 : 5;
       voice("horn",c[lead],at,beat===3 ? .83 : 2.32,.105*shape,-.09);
       if (bar%4===2) voice("horn",c[lead]-12,at+.03,1.45,.038,.22);
     }
@@ -222,7 +222,8 @@
     if(line%4===0 && !(b%2))voice("felt",signature[b/2],at,1.9,.14*level,-.16);
     else if(!b)voice("felt",h[3],at,2.1,.106*level,-.16);
     if(mix==="opening")return;
-    if([0,3,6].includes(b))voice("pluck",h[b===3?2:1],at+.016,.68,.086*level,.28);
+    const pulse=[[0,3,6],[0,2,5],[0,4,7]][Math.floor(bar/8)%3];
+    if(pulse.includes(b))voice("pluck",h[b===pulse[1]?2:1],at+.016,.68,.086*level,.28);
     if(tense||mix==="late"){
       if(b===0||b===4)voice("bow",h[3],at,2.06,.046*level,.13,3);
       if(line%4!==3 && b%2)voice("mallet",h[b===5?2:1],at,.43,.052*level,-.31);
@@ -539,7 +540,7 @@
     if(half)return;
     const notes={
       writing:[1,0,0,0,3,0,0,0], review:[1,0,3,0,4,0,2,0],
-      floor:[2,0,0,1,3,0,4,0], meeting:[0,0,1,0,0,3,0,0],
+      floor:[[2,0,0,1,3,0,4,0],[1,0,3,0,0,4,0,2],[0,2,0,3,1,0,0,0]][Math.floor(bar/16)], meeting:[0,0,1,0,0,3,0,0],
       ballot:[1,0,2,0,1,3,2,0]
     };
     const i=notes[texture]?.[beat];
@@ -552,7 +553,7 @@
   // Resume at a phrase boundary on returning to a desk. Ignore a quick
   // pass through a tab. No bookmarks enter saves or cross career loads.
   const phrases=new Map();
-  let career, entryStep=0, variation=false;
+  let career, entryStep=0, variation=0;
   function arrange() {
     const game=scene==="Menu"?null:G;
     const changed=career!==game;
@@ -565,7 +566,7 @@
       const beats=current.beats;
       if(step!==entryStep && (step<entryStep || step-entryStep>=beats)){
         const next=Math.ceil(step/(4*beats))*4;
-        phrases.set(current,{step:(next%48)*beats,variation:next===48?!variation:variation});
+        phrases.set(current,{step:(next%48)*beats,variation:next===48?(variation+1)%4:variation});
       }
     }
     stopAnswer();
@@ -586,7 +587,7 @@
     at=now+.045;
     const bookmark=Object.hasOwn(pieces,ST.soundtrack)?null:phrases.get(piece);
     entryStep=step=bookmark?.step??0;
-    variation=bookmark?.variation??false;
+    variation=bookmark?.variation??0;
   }
   function build() {
     engine = new AudioEngine();
@@ -660,7 +661,7 @@
       if(kind==="horn" && note>78)return "violin";
       if(kind==="reed" && note>77)return "flute";
     }
-    if(variation && !foreground){
+    if(variation%2 && !foreground){
       if(kind==="mallet" || kind==="pluck")return "felt";
       if(kind==="reed" && note>=60)return "flute";
       if(kind==="flute")return "reed";
@@ -921,7 +922,7 @@
       }
       at += 30/current.bpm;
       step = (step + 1) % (48*current.beats);
-      if(!step && current!==menuPiece && current!==countPiece)variation=!variation;
+      if(!step && current!==menuPiece && current!==countPiece)variation=(variation+1)%4;
     }
   }
   // Title, 48 bars. A solo piano statement, an orchestral reply,
@@ -957,6 +958,14 @@
       voice("harp",h[beat===3?2:3],at+.028,1.83,.079*level,.39);
     if(full&&beat===5)voice("bass",h[0]+12,at,1.21,.047,0);
   }
+  // Keep the harmony but vary the entrance, contour and space of the
+  // piano or harp line every 16 bars. Four cycles before the opening returns.
+  const recordLines=[
+    patterns.Office,[0,2,0,3,5,0,0,1],[3,0,0,1,0,4,0,0],
+    [2,0,4,0,0,3,1,0],[1,3,0,0,5,0,2,0],[0,0,3,0,2,0,5,0],
+    [2,0,0,4,3,0,0,1],[3,0,2,0,0,5,0,1],[1,0,0,0,3,0,4,0],
+    [0,1,0,4,2,0,3,0],[2,3,0,0,4,0,1,0],[3,0,1,0,0,2,0,0]
+  ];
   function playRecord(bar,beat,intensity) {
 
     const chord = harmony[bar % harmony.length];
@@ -970,7 +979,8 @@
         voice("bow",chord[4],at+.08,3.35,.024,.27,4);
     }
     if (brisk && beat === 4) voice("bass",chord[0]+12,at,1.38,.061,-.12);
-    const index = patterns[scene][beat];
+    const line=scene==="Office"?recordLines[variation*3+Math.floor(bar/16)]:patterns[scene];
+    const index=line[beat];
     if (index) {
       const pitch = index >= 4 && bar % 3 === 1 ? chord[9-index] : chord[index];
       voice("felt",pitch,at+(beat%2)*.017,2.2,(index >= 4 ? .129 : .082)*intensity,-.23);
