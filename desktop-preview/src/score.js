@@ -1,5 +1,5 @@
 "use strict";
-// Four original scores. Music follows the interface and never touches
+// Eight original scores. Music follows the interface and never touches
 // campaign state or its random stream. The transport runs on the audio clock.
 (function (root) {
   if (!root || !root.document?.addEventListener) return;
@@ -86,17 +86,98 @@
     if (line[beat] && !(beat===4 && bar%4===3))
       voice("glass",c[line[beat]],at+.042,2.64,.122*shape,.27);
   }
+  // Oath of Office. F major. The horn's rising fourth returns above a
+  // descending bass. Lower strings answer the call on alternate bars.
+  const oath = [
+    [41,53,57,60,65,69],[40,55,60,67,64,62],[38,53,57,65,69,72],[34,53,62,70,69,65],
+    [31,50,58,62,67,70],[33,52,60,69,67,64],[34,53,62,65,62,58],[36,55,64,60,62,64],
+    [38,53,57,69,74,72],[36,53,57,69,65,60],[34,53,62,65,70,74],[33,53,60,72,69,65],
+    [31,50,58,67,70,74],[34,53,62,70,69,65],[36,55,64,67,64,60],[41,53,57,65,60,65]
+  ];
+  function playOath(bar,beat,shape) {
+    const c=oath[bar%16];
+    if (!beat) {
+      voice("bass",c[0],at,4,.143,0);
+      voice("bow",c[1],at,4.2,.052,-.34,-4);
+      voice("bow",c[2],at+.035,4.1,.051,.29,3);
+      voice("horn",c[3],at+.026,1.93,.116*shape,-.09);
+    }
+    if (beat===3 || beat===4) {
+      const lead=beat===3 ? 4 : 5;
+      voice("horn",c[lead],at,beat===3 ? .83 : 2.32,.105*shape,-.09);
+      if (bar%4===2) voice("horn",c[lead]-12,at+.03,1.45,.038,.22);
+    }
+    if (bar%2 && beat>=6) voice("felt",c[beat-5],at,1.35,.084,.3);
+  }
+  // Late Edition. E minor, five beats divided 3+2. A typewriter-like
+  // mallet figure gives way to a longer woodwind line in the second half.
+  const edition = [
+    [40,55,59,66,67,71],[36,52,55,64,67,72],[33,55,60,69,72,76],[35,54,63,71,75,78],
+    [40,55,59,76,71,67],[38,54,57,74,69,66],[36,52,55,72,67,64],[35,54,63,71,66,63],
+    [31,55,59,74,71,67],[38,54,57,69,74,78],[40,55,59,76,71,67],[36,55,64,72,76,79],
+    [33,52,60,76,72,69],[38,54,57,74,69,66],[35,54,63,71,75,78],[40,55,59,76,71,64]
+  ];
+  function playEdition(bar,beat,shape) {
+    const c=edition[bar%16];
+    if (!beat || beat===6) voice("bass",c[0]+(beat ? 12 : 0),at,1.16,.133,0);
+    const riff=[1,2,0,1,2,0,1,2,0,2][beat];
+    if (riff) voice("mallet",c[riff],at,.71,beat%3 ? .071 : .104,beat%2 ? .28 : -.28);
+    const lead=[0,0,3,0,0,4,0,0,5,0][beat];
+    if (lead) voice(bar%16<8 ? "pluck" : "reed",c[lead],at,1.19,.089*shape,.11);
+  }
+  // Front Porch. A thumb-picked alternating bass and gently delayed
+  // upstrokes trade two-bar phrases with a reed in B flat.
+  const porch = [
+    [34,53,62,65,70,72],[38,53,57,69,65,62],[39,55,58,67,70,75],[41,57,60,72,69,65],
+    [31,50,58,67,70,74],[36,55,63,75,72,67],[41,57,60,69,72,77],[34,53,62,74,70,65],
+    [39,55,58,70,75,79],[38,53,57,77,74,69],[36,55,63,75,72,67],[41,57,60,69,72,65],
+    [34,53,62,70,74,77],[39,55,58,75,70,67],[41,57,60,65,69,72],[34,53,62,70,65,62]
+  ];
+  function playPorch(bar,beat,shape) {
+    const c=porch[bar%16], pick=at+(beat%2 ? .049 : 0);
+    if (beat%4===0) voice("guitar",c[0]+(beat ? 7 : 0),at,2,.176,0);
+    if (beat%4===2) {
+      voice("guitar",c[1],at,1.29,.079,-.31);
+      voice("guitar",c[2],at+.026,1.43,.077,-.16);
+    }
+    if (beat===1 || beat===5 || beat===7) voice("guitar",c[beat===5 ? 1 : 2]+12,pick,1.08,.063,-.23);
+    const lead=(bar%2 ? [3,0,0,4,0,5,0,0] : [0,3,0,4,5,0,0,0])[beat];
+    if (lead) voice("reed",c[lead],pick,1.82,.104*shape,.23);
+  }
+  // In Chambers. A slow ground bass in C sharp minor, six quarter
+  // notes to the bar. The viola enters a beat after the low strings.
+  const chambers = [
+    [37,56,61,64,68,73],[35,54,59,66,71,69],[33,52,61,69,68,64],[32,56,60,63,68,72],
+    [37,52,56,73,76,75],[35,54,59,71,66,63],[33,52,61,64,69,73],[32,51,60,72,68,63],
+    [37,56,64,68,73,76],[35,54,63,75,71,66],[33,52,61,69,73,76],[32,56,60,75,72,68],
+    [37,52,61,76,73,68],[35,54,59,71,75,78],[33,52,61,76,73,69],[32,51,60,72,68,63]
+  ];
+  function playChambers(bar,beat,shape) {
+    const c=chambers[bar%16];
+    if (beat%6===0) {
+      voice("bow",c[0]+(beat ? 12 : 0),at,3.05,.126,0);
+      voice("felt",c[beat ? 2 : 1],at,2.35,.126,-.21);
+    }
+    if (beat===2 || beat===8) voice("bow",c[beat===2 ? 2 : 1],at,3.13,.066,.32,4);
+    if (beat===0 || beat===5 || beat===9)
+      voice("flute",c[beat===0 ? 3 : beat===5 ? 4 : 5],at+.048,2.6,.11*shape,-.29);
+    if (beat===11 && bar%4===3) voice("harp",c[1]+12,at,2.12,.062,.18);
+  }
   const pieces = {
     record: {bpm:76, beats:8, play:playRecord},
     canvass: {bpm:102, beats:8, play:playCanvass},
     river: {bpm:82, beats:6, play:playRiver},
-    hours: {bpm:64, beats:6, play:playHours}
+    hours: {bpm:64, beats:6, play:playHours},
+    oath: {bpm:72, beats:8, play:playOath},
+    edition: {bpm:120, beats:10, play:playEdition},
+    porch: {bpm:90, beats:8, play:playPorch},
+    chambers: {bpm:84, beats:12, play:playChambers}
   };
   const automatic = {
     Menu:"record",Office:"record",Legislature:"record",Laws:"record",
-    Elections:"canvass",News:"canvass",Executive:"canvass",Economy:"canvass",
-    People:"river",State:"river",Energy:"river",Stories:"river",
-    Draft:"hours",History:"hours",Courts:"hours",Justice:"hours"
+    Elections:"canvass",News:"edition",Executive:"oath",Economy:"edition",
+    People:"porch",State:"river",Energy:"river",Stories:"porch",
+    Draft:"hours",History:"hours",Courts:"chambers",Justice:"chambers"
   };
   // Repeated renders within a piece leave its transport untouched. A change
   // releases the old voices together while the next ensemble fades up.
@@ -149,6 +230,9 @@
       reed: wave([0,1,.04,.32,.018,.082,.008,.021]),
       flute: wave([0,1,.112,.03,.004]),
       harp: wave([0,1,.26,.05,.16,.016,.01]),
+      guitar: wave([0,1,.32,.28,.06,.014,.084,.02,.011]),
+      mallet: wave([0,1,.022,.018,.46,.007,.008,.003,.009,.071]),
+      horn: wave([0,1,.69,.44,.29,.18,.12,.062,.023]),
       glass: wave([0,1,.094,.045,.21,.006,.014,.021])
     };
   }
@@ -158,7 +242,7 @@
     osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
     osc.detune.value = detune;
     stereo.pan.value = pan;
-    const attack = kind === "bow" ? .47 : ["felt","pluck","harp","glass"].includes(kind) ? .009 : .09;
+    const attack = kind === "bow" ? .47 : ["felt","pluck","harp","glass","guitar","mallet"].includes(kind) ? .009 : .09;
     env.gain.setValueAtTime(0, when);
     env.gain.linearRampToValueAtTime(level, when + attack);
     if (kind === "bow") env.gain.linearRampToValueAtTime(level * .75, when + seconds - 1.1);

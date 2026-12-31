@@ -345,7 +345,7 @@ function setH(){/* the page address can pick a layout; read it before the lists 
  <section><h3 class="settings-group">Sound</h3>
  <div class="sound-prefs">
  ${setRow("Instrumental music","Music pauses for Chamber ambience and election night.",swc(ST.music,"toggleScore(this)"))}
- ${setRow("Soundtrack","Automatic changes the music as you move between screens.",`<select aria-label="Soundtrack" id="score-selection" onchange="stSet('soundtrack',this.value,1);syncScore()">${[["auto","Automatic"],["record","The Record"],["canvass","Canvass"],["river","Riverlight"],["hours","After Hours"]].map(([key,title])=>`<option value="${key}"${ST.soundtrack===key?" selected":""}>${title}</option>`).join("")}</select>`)}
+ ${setRow("Soundtrack","Automatic changes the music as you move between screens.",`<select aria-label="Soundtrack" id="score-selection" onchange="stSet('soundtrack',this.value,1);syncScore()">${[["auto","Automatic"],["record","The Record"],["canvass","Canvass"],["river","Riverlight"],["hours","After Hours"],["oath","Oath of Office"],["edition","Late Edition"],["porch","Front Porch"],["chambers","In Chambers"]].map(([key,title])=>`<option value="${key}"${ST.soundtrack===key?" selected":""}>${title}</option>`).join("")}</select>`)}
  ${setRow("Music volume","Applies only to the instrumental score.",`<input type="range" min="0" max="100" step="5" value="${Number(ST.musicVolume)}" style="--p:${Number(ST.musicVolume)}%" aria-label="Music volume" oninput="stRange('musicVolume',this);syncScore()"><b id="sv-musicVolume" style="min-width:48px">${Number(ST.musicVolume)}%</b>`)}
  <span id="score-status" role="status"></span>
  ${setRow("Chamber ambience","Play quiet crowd sounds while you’re in the Chamber.",swc(ST.amb,"toggleAmbience(this)"))}

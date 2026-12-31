@@ -55,17 +55,21 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
   // A new selection starts with its own tonic, timing and audible output.
   const select=p.getByRole("combobox",{name:"Soundtrack",exact:true});
   assert.equal(await select.inputValue(),"auto");
-  for(const [piece,tonic] of [["canvass",33],["river",31],["hours",36],["record",38]]) {
+  for(const [piece,tonic] of [["canvass",33],["river",31],["hours",36],["oath",41],["edition",40],["porch",34],["chambers",37],["record",38]]) {
     await p.evaluate(()=>notes.length=0);
     await select.selectOption(piece);
     await running();
     await p.waitForFunction(tonic=>notes.some(([note])=>note===tonic),tonic);
-    await p.waitForTimeout(1100);
-    const heard=await p.evaluate(()=>{
-      const signal=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(signal);
-      return {audible:signal.some(v=>Math.abs(v)>.001),piece:JSON.parse(localStorage.rpsSet).soundtrack};
-    });
-    assert.deepEqual(heard,{audible:true,piece});
+    // Sample on the audio clock after the old bus has faded. Sparse phrases
+    // can include rests, so allow another note to arrive before failing.
+    const switched=await p.evaluate(()=>engines[0].currentTime);
+    await p.waitForFunction(switched=>{
+      if(engines[0].currentTime-switched<1.1)return false;
+      const signal=new Float32Array(meter.fftSize);
+      meter.getFloatTimeDomainData(signal);
+      return signal.some(v=>Math.abs(v)>.001);
+    },switched);
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.rpsSet).soundtrack),piece);
   }
   await select.selectOption("hours");
   await volume.press("Home");await silent();
@@ -96,7 +100,7 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
     await running();
   }
   assert.ok(await p.evaluate(started=>engines[0].currentTime>started,started));
-  for(const [screen,tonic] of [["Elections",33],["Stories",31],["Courts",36],["Office",38]]) {
+  for(const [screen,tonic] of [["Elections",33],["Stories",34],["Courts",37],["Executive",41],["News",40],["State",31],["History",36],["Office",38],["People",34],["Economy",40],["Justice",37]]) {
     await p.evaluate(screen=>{notes.length=0;tab=screen;render();render()},screen);
     await p.waitForFunction(()=>notes.length>0);
     assert.equal(await p.evaluate(()=>notes[0][0]),tonic);
