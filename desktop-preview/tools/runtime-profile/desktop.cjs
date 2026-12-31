@@ -146,8 +146,8 @@ function wmiCommand(exe,args){
  const q=x=>'"'+String(x).replace(/"/g,'\\"')+'"',cmdline=[exe,...args].map(q).join(" ");
  return {file:"powershell.exe",args:["-NoProfile","-WindowStyle","Hidden","-Command","$r=Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='"+cmdline.replace(/'/g,"''")+"'}; if($r.ReturnValue -ne 0){exit 1}"]};
 }
-function wmiStart(exe,args,spawn){
- try{const c=wmiCommand(exe,args),child=spawn(c.file,c.args,{stdio:"ignore",windowsHide:true});child.once("error",()=>{});child.unref();return true}catch(e){return false}
+function wmiStart(exe,args,spawn,failed){
+ try{const c=wmiCommand(exe,args),child=spawn(c.file,c.args,{stdio:"ignore",windowsHide:true});child.once("error",failed);child.once("exit",code=>{if(code!==0)failed()});child.unref()}catch(e){failed()}
 }
 // Normal start: the game runs in a hidden background process, so closing this window by accident never breaks an open tab. It ends by itself when
 // the tab has been gone for ten minutes, when Exit is used in the game, or with PLAY-REPUBLIC.cmd --stop. Saves live in the browser and are never touched.
@@ -176,7 +176,7 @@ async function launch(args,{root=path.resolve(__dirname,"../.."),check=r=>snapsh
  if(child.once){child.once("exit",code=>{if(!up){died=true;exitCode=code}});child.once("error",()=>{died=true})}child.unref();
  await waitUp(tries);
  if(!up&&exitCode===0){log("Republic closed during startup.");return null}
- if(!up&&died&&exitCode!==3&&process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI){died=false;wmiStart(process.execPath,sargs,spawn);await waitUp(tries)}
+ if(!up&&died&&exitCode!==3&&process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI){died=false;wmiStart(process.execPath,sargs,spawn,()=>{died=true});await waitUp(tries)}
  if(!up){const why=lastLog(root);throw Error("The game did not start."+(why?" The launcher log (launcher-log.txt, next to this program) says: "+why.replace(/^\S+\s+/,""):" Run PLAY-REPUBLIC.cmd --foreground to see the reason."))}
  log("Republic is running (build "+build+") at "+url+"\nYou can close this window: the game keeps running in the background. It stops by itself ten minutes after you close the game tab,\nwhen you use Exit in the game, or with PLAY-REPUBLIC.cmd --stop. Your saved careers live in your browser and are never moved.");
  if(!opt.noOpen)open(url);

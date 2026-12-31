@@ -191,3 +191,23 @@ test("a clean exit during startup is respected, even on Windows",async()=>{
  });
  assert.equal(result,null);assert.equal(attempts,1);
 });
+test("a failed Windows fallback does not wait for a game that never started",{skip:process.platform!=="win32"||!!process.env.REPUBLIC_NO_WMI},async()=>{
+ for(const mode of ["error","exit","throw","success"]){
+  let attempts=0,polls=0;
+  const spawn=()=>{
+   attempts++;
+   if(attempts===2&&mode==="throw")throw Error("unavailable");
+   const child=new (require("node:events").EventEmitter)();
+   child.unref=()=>{};
+   queueMicrotask(()=>child.emit(attempts===2&&mode==="error"?"error":"exit",attempts===2&&mode==="success"?0:1));
+   return child;
+  };
+  const started=D.launch(["--no-open"],{
+   check:()=>{},free:async()=>true,log:()=>{},spawn,wait:async()=>{polls++},
+   probeFn:async()=>mode==="success"&&polls===4?{status:200,body:JSON.stringify({build:INVENTORY_SHA.slice(0,8)})}:null
+  });
+  if(mode==="success")assert.equal((await started).build,INVENTORY_SHA.slice(0,8));
+  else{await assert.rejects(started,/did not start/);assert.ok(polls<=2)}
+  assert.equal(attempts,2);
+ }
+});
