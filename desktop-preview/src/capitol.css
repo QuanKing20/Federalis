@@ -1095,7 +1095,12 @@ body:has(.drawer .svp) main.view,body:has(.gdw) .shell .rail {filter:brightness(
 .adv-ask .adv-go button.s {border-color:#ad8073!important;color:#ffcfbb!important}
 .mn:has(.menu-pane .slotc) .menu-pane .slotc.empty:not(:focus-within,:hover) button.s {background:#162432!important;border-color:#4b5a61!important}
 @media(min-width:1100px) and (min-height:650px){
-.mn:has(.menu-pane .slotc)>.back {left:18px!important;top:clamp(65px,9vh,84px)!important}
+.op-load .mn:has(.menu-pane .slotc)>.back {left:7%!important;top:6px!important;margin:0!important}
+.lgx-sign .sgn-r .sgn-v>div {display:flex!important;align-items:baseline!important;justify-content:space-between!important;flex-wrap:wrap!important;column-gap:4px!important}
+.lgx-sign .sgn-r .sgn-v>div>:is(b,span:not(.sgn-b)) {font-size:14px!important}
+.lgx-sign .sgn-r .sgn-v>div>.sgn-b {margin-block:3px!important}
+.lgx-sign .sgn-c button span {line-height:1.14!important}
+.lgx-sign .sgn-l :is(ul,p) {margin-block:2px!important}
 .sgn-r .sgn-v:has(>div:nth-of-type(2)) {display:grid!important;grid-template-columns:1fr 1fr!important;align-items:start!important}
 .sgn-r .sgn-v>p {grid-column:1/-1!important}
 .sgn-r .sgn-v>div {font-variant-numeric:tabular-nums}
