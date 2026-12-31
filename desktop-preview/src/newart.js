@@ -4,7 +4,7 @@
 //   {done:[ids drawn in the final style], stand:[ids shown by an earlier drawing until theirs is done], labels:{id:{h,g,f}}, total}
 // Display only: who owns which face, saves and the seeded random stream are never touched, and a picture that is missing falls back to the same person's painting.
 const NA=typeof NEW_PORTRAITS!=="undefined"&&NEW_PORTRAITS&&NEW_PORTRAITS.done.length?NEW_PORTRAITS:null;
-const NA_ROOT="assets/portraits-new/",naDone=new Set(NA?NA.done:[]),naAll=new Set(NA?[...NA.done,...NA.stand]:[]);
+const NA_ROOT="assets/portraits-new/",naDone=new Set(NA?NA.done:[]),naAll=new Set(NA?[...NA.done,...NA.stand,...(NA.judges||[])]:[]);
 const naOn=()=>!!NA,naHas=id=>naAll.has(id);
 // What the new drawing shows, where it differs from the painting. h: hair, skin and color as in CW_LOOKS; g: glasses; f: first age with facial hair, or null for none.
 const naLab=id=>NA&&NA.labels[id]||{};

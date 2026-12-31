@@ -2,7 +2,7 @@
 
 For whoever continues this work. Branch `claude/project-thread-p9zb1i`, draft pull request 1191 into `claude/casting-preview-next`. Not merged. The owner has been told that the regular game keeps its current faces until everybody is redrawn; only the test version shows the new art.
 
-## Finished and in the test version: 244 of 256 people
+## Finished and in the test version: 256 of 256 people
 - Batch 01 (19): cast302, cast305, cast133, cast028, cast032, cast041, cast054, cast057, cast068, cast080, cast116, cast169, c102_30, c102_21, c102_22, c102_26, c102_31, c102_35, studio2033
 - Batch 02 (32): c102_02, c102_03, c102_04, c102_06, c102_09, c102_12, c102_14, c102_23, c102_27, c102_28, c102_33, studio2038, cast282, cast071, cast093, cast095, cast104, cast106, cast110, cast111, cast114, cast115, cast134, cast136, cast158, cast176, cast208, cast216, cast228, cast230, cast256, cast257
 - Batch 03 (16): c102_16, c102_18, c102_36, cast076, cast089, cast098, cast099, cast112, cast118, cast137, cast138, cast155, cast156, cast175, cast188, cast238
@@ -18,12 +18,14 @@ Each has seven ages in `art/new-portraits/files`.
 
 Batch plans 05, 06 and 07 mark 59, 41 and 40 people finished in the preceding batches. For batch 07, the review compared all 38 people with the original paintings at 22, 30, 40, 50, 60, 70 and 80. The PDF images matched the source files across all four batches, including the held set. The three returning people cast197, cast299 and cast292 passed.
 
-## Still using earlier drawings
+## Batch 08, December 31, 2026
 
-- studio0002 needs a thinner mustache from 30 onward. It turns white too early at 50. Keep it brown through 50 and let it gray gradually against the original at 60, 70 and 80. Hold the whole set until reviewed again.
-- Eleven more cast members still need an approved set (studio2031, studio2035, studio2036, studio2037, studio2040, studio2041, studio2043, studio2062, studio2063, studio2064 and unique05). The 15 judges are separate.
+All 179 pairs matched Republic-Style-Batch-08.pdf (SHA256 4f4d49fded5acc455616d3be72caa57636d2a1c5a436a9df4804d346a3978e2e). The 17 cast members have seven ages each. Judges have four, starting at 50.
 
-These changes apply only to the PR 1191 portrait build. Use the batch files for the approved list. The regular game keeps its current art.
+- Accepted studio0002. At 50 the mustache now stays brown before going gray at 60. It remains fuller than the painting at 30 and 40.
+- Accepted studio2031, studio2035, studio2036, studio2037, studio2040, studio2041, studio2043, studio2062, studio2063, studio2064 and unique05.
+- Revised studio0020, studio2017, studio2005, studio2021 and studio2027. The 19 replacement pictures are in revisions. Prior drawings remain in files.
+- Accepted bench0014. Hold bench0008, bench0012, bench0013, bench0025, bench0027, bench0033, bench0035, bench0037, bench0040, bench0041, bench1123, bench1181, bench1190 and bench1296. Hair goes white too soon or faces stay too young compared with the older originals. Keep their 56 earlier test drawings from PR 1186 until reviewed again.
 
 ## Add a batch
 1. Get the batch's review PDF approved by name, person by person. Put the 768 x 960 WebP masters in one folder. On the owner's PC they are in `D:\Documents\Republic\Trial1186\B0N\Masters`, named `<person><a-g>.webp`.

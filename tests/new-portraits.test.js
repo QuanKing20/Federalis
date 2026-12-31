@@ -31,7 +31,9 @@ test("every finished person has seven full-size pictures, in the age order the g
     }
     assert.equal(run(`PF_OUT.has('${id}')`), false, id + " is retired");
   }
-  const first = JSON.parse(run("JSON.stringify(cwLooks().map(m=>m[0].i))")), n = first.findIndex(i => !people[i]);
+  const first = JSON.parse(run("JSON.stringify(cwLooks().map(m=>m[0].i))")), n = [...first, null].findIndex(i => !people[i]);
+  assert.equal(n, first.length);
+  assert.equal(ids.length, 256);
   assert.ok(n >= 10); assert.ok(first.slice(n).every(i => !people[i]), "a finished face stands behind an unfinished one");
   assert.equal(run("new Set(cwLooks().flat().map(e=>e.i)).size"), 256);
 });
@@ -111,4 +113,24 @@ test("batches 04 through 07 keep distinct approvals and reviewed age order", () 
   assert.equal(latest.cast299.ages, "fabgced");
   assert.equal(latest.studio2019.ages, "abdcfeg");
   assert.equal(latest.pilot3016.f, 30);
+});
+
+test("batch 08 uses the reviewed age order, corrections and judge pictures", () => {
+  const batch = require("../art/new-portraits/batch-08.json");
+  assert.equal(Object.keys(batch.people).length, 17);
+  assert.equal(people.studio0002.ages, "deabfcg");
+  assert.equal(people.unique05.ages, "fgabcde");
+  const run = start(out);
+  assert.equal(run("naFacial(pfKnown('studio0002'),22)"), false);
+  assert.equal(run("naFacial(pfKnown('studio0002'),30)"), true);
+  assert.equal(run("naHas('bench0014')"), true);
+  assert.equal(run("naDone.has('bench0014')"), false);
+  for (const [folder,count] of [["revisions",19],["judges",4]]) {
+    const dir = path.join(files, "..", folder);
+    assert.equal(fs.readdirSync(dir).length, count);
+    for (const file of fs.readdirSync(dir)) {
+      assert.deepEqual(fs.readFileSync(path.join(out, "assets/portraits-new", file)), fs.readFileSync(path.join(dir, file)));
+    }
+  }
+  assert.equal(fs.readdirSync(path.join(files, "..", "standins")).length, 56);
 });

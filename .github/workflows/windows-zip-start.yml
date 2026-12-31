@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'desktop-preview/**'
+      - 'art/new-portraits/**'
+      - 'tools/new-portraits/**'
       - 'tools/qa/check-zip.js'
       - 'tools/qa/fetch-node.js'
       - 'tools/qa/index-file-start.cjs'
@@ -16,6 +18,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   windows-zip-start:
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [regular, portraits]
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -25,7 +31,12 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: 22}
+      - name: Package portrait test with bundled Node
+        if: matrix.edition == 'portraits'
+        shell: pwsh
+        run: python tools/new-portraits/windows-zip.py "$env:RUNNER_TEMP\Republic.zip"
       - name: Package like a release (zip with bundled Node)
+        if: matrix.edition == 'regular'
         shell: pwsh
         run: |
           node tools/qa/fetch-node.js desktop-preview
@@ -157,7 +168,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: windows-zip-start-log
+          name: windows-zip-start-log-${{ matrix.edition }}
           path: ${{ env.REPUBLIC_DIR }}\launcher-log.txt
           if-no-files-found: ignore
           retention-days: 7

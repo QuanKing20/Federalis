@@ -1,0 +1,111 @@
+{
+  "batch": "08",
+  "approved": "2026-12-31 Republic-Style-Batch-08.pdf",
+  "people": {
+    "studio0020": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2017": {
+      "h": "Smk",
+      "g": 1,
+      "f": null,
+      "ages": "abcdfeg"
+    },
+    "studio2005": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "deafbcg"
+    },
+    "studio2021": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdfeg"
+    },
+    "studio2027": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio0002": {
+      "h": "Slr",
+      "g": 0,
+      "f": 30,
+      "ages": "deabfcg"
+    },
+    "studio2031": {
+      "h": "Ulr",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2035": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2036": {
+      "h": "Mmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2037": {
+      "h": "Ulr",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2040": {
+      "h": "Mmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2041": {
+      "h": "Slb",
+      "g": 1,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2043": {
+      "h": "Mlr",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2062": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2063": {
+      "h": "Lmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2064": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "unique05": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fgabcde"
+    }
+  },
+  "judges": [
+    "bench0014"
+  ]
+}

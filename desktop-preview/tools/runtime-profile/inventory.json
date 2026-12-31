@@ -3947,7 +3947,7 @@
   "src/casting.css": "a99b2cfa482ec550da99debdbb6f5be19ca564f3495512dd4b3e0eddf91f40e2",
   "src/casting.js": "e6656044cf0a7eeb4fd0e89638d648efd11c9a184794d2ef4b033c18e3f6e579",
   "src/castwall.css": "a7be554f3b77159bc4a077d7c91430805fd061e3bd8c9261a04ce47952ea1180",
-  "src/castwall.js": "ce8fd7437b6870add78c3925cbc3cfc743d8eaeab8aba15ac56e469aa3754535",
+  "src/castwall.js": "ca371b3139b08e6b9b9d8155306e9eeff54351010a414f0894a4ae69b4a01737",
   "src/ch101-visual.css": "fc0e8f7d45ca975484d22a068e114f34121986806a41e4e6e4f47e60e2548314",
   "src/ch102-art-catalog.js": "7dfc03c28748a520385433e03d0195cff76b8dbcdb1226cfbc80d815b30e0941",
   "src/ch102-visual.css": "981aafc86b35afb9c715672e131ebd47ff73d9a0de6e570843f88d70037173a2",
@@ -4158,5 +4158,5 @@
   "src/world.js": "dcb9c6d190b422604e098846ebfe09b9ebcc34db35c58bf34728207a659d6d4e",
   "src/stage.js": "106cc7ab1dfde8bdaa7621c4bb0d35eb53a1efcad5393e68aba352762e289f1f",
   "src/stage.css": "1d01b126c67168ebb81200907054d73da9dcbdf782fadbf1bb8086304683204e",
-  "src/newart.js": "b7b19411494e5854c3ca4297e336fdd657eb6d44dea6c5c1a1bd97b03f52a77e"
+  "src/newart.js": "988ec118a250f6ce8b336f389b95d10b21bb50645324f28f7aad025a8893a474"
 }

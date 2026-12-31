@@ -151,7 +151,7 @@ function pfFilterH(){const f=pffOf(),off=(k,v)=>cwNone(k,v)?" disabled":"",chip=
  ${chip("gl",1,"Glasses")}${chip("fh",1,"Facial hair")}<span class="sp"></span><button type="button" class="cw-pick" data-k="cw-pick" onclick="pfPickForMe()">Pick for me</button></div>`}
 function pfGridH(){let L=cwLooks();const n=L.reduce((a,m)=>a+m.length,0),cur=cwPid(),has=L.some(m=>m.some(e=>e.i===cur));
  const f=pfAny()?`<p class="cw-n"><span role="status">${n?`${n} of ${pfList(PFF_DEF()).length} portraits, ${L.length} different ${L.length===1?"look":"looks"}`:"No portrait matches all of those. Remove a filter to see more."}</span><button type="button" class="cw-x" data-k="cw-clear" onclick="pfClear()">Clear filters</button></p>`:"";
- const na=naOn()&&!pfAny()?`<p class="cw-n"><span>Test version: ${naDone.size} of ${NA.total} new portraits are finished. They come first. The others still show an earlier drawing.</span></p>`:"";
+ const na=naOn()&&!pfAny()?`<p class="cw-n"><span>Test version: ${naDone.size} of ${NA.total} portraits are finished. Each has seven ages.</span></p>`:"";
  return pfFilterH()+f+na+(L.length?`<div class="cw-wall" role="group" aria-label="Portraits" onkeydown="cwKey(event)">${L.map((m,i)=>cwTile(m,i,has?cur:null)).join("")}</div>`:"")}
 // Choosing never rebuilds the wall: only the two tiles that changed are redrawn, so nothing flickers and the scroll position stays.
 function cwMark(){if(!hasDom())return;const w=document.querySelector(".cw-wall");if(!w)return;const L=cwLooks(),cur=cwPid();
