@@ -775,3 +775,14 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 /* People: a headline with a long bill title keeps to the height of a short one, so the list of colleagues still begins in the window. */
 @media(min-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-t>h2.bst-long{font-size:28px!important;line-height:1.15!important;max-width:none!important;min-height:43px}}
 @media(max-width:1299px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-t>h2.bst-long{font-size:23px!important;line-height:1.15!important;max-width:none!important;min-height:30px}}
+
+/* Settings use the dossier palette and a shared keyboard focus treatment. */
+.set-mn .settings-pane .sound-prefs{background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:0 16px}
+.set-mn .sound-prefs .setr{padding:13px 0;gap:12px}
+.set-mn .sound-prefs .setr .ctl{min-width:0}
+.set-mn .sound-note{margin:0;padding:11px 0 13px;color:#c6d1da;font:400 calc(13px * var(--ts,1))/1.5 var(--sans)}
+.set-mn .sound-note b{color:var(--br2);margin-right:.55em}
+.set-mn .sound-note strong{color:var(--tx)}
+.set-mn .settings-pane .setr:focus-within{border-bottom-color:var(--br)}
+.set-mn .settings-pane .setr :is(button,select,input):focus-visible{outline:2px solid var(--br2);outline-offset:3px}
+@media(max-width:480px){.set-mn .settings-pane .sound-prefs{padding:0 12px}}

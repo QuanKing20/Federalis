@@ -343,7 +343,10 @@ function setH(){/* the page address can pick a layout; read it before the lists 
  ${setRow("Reduce motion","Turns off all animation and transitions, whatever the setting above.",swc(ST.rm,"stSet('rm',"+(ST.rm?0:1)+")"))}
  ${setRow("Fullscreen","Fill the whole screen (the F key does the same).",`<button class="s" onclick="fsToggle()">Toggle fullscreen</button>`)}</section>
  <section><h3 class="settings-group">Sound</h3>
+ <div class="sound-prefs">
  ${setRow("Chamber ambience","Play quiet crowd sounds while you’re in the Chamber.",swc(ST.amb,"toggleAmbience(this)"))}
+ <p class="sound-note"><b>Election night</b> In Broadcast view, choose <strong>Play theme</strong> to hear the Election Desk music.</p>
+ </div>
  <h3 class="settings-group">Gameplay and notifications</h3>${setRow("Pop-up notices","Show short notices in the corner after actions.",swc(ST.toast,"stSet('toast',"+(ST.toast?0:1)+")"))}
  ${setRow("Report after advancing","A full report with what changed and what mattered, or just a short notice in the corner.",`<select aria-label="Report after advancing" onchange="stSet('qr',this.value)"><option value="full"${ST.qr!="brief"?" selected":""}>Full report</option><option value="brief"${ST.qr=="brief"?" selected":""}>Short notice</option></select>`)}
  ${setRow("Stop advancing time for","Multi-quarter advances always stop for votes, hearings and elections. Choose how much else interrupts you.",`<select aria-label="Interruptions" onchange="stSet('nt',this.value)"><option value="urgent"${ST.nt=="urgent"?" selected":""}>Only urgent matters</option><option value="all"${ST.nt=="all"?" selected":""}>Any new inbox item</option></select>`)}

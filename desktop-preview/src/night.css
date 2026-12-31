@@ -296,3 +296,15 @@
 /* The night is already on screen: a redraw for the next batch plays no entrance again (nightview.js). */
 .night.nv-up{animation:none !important}
 .night.nv-told :is(.nva-result,.nva-result *){animation:none !important}
+
+.nv-a #night-theme{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#11283c;border:1px solid #58738a;color:#f3e3bf;border-radius:5px;font:600 12px/1.25 var(--sans);letter-spacing:normal;text-transform:none;padding:5px 9px;min-width:106px;min-height:30px;margin:0;cursor:pointer}
+.nv-a #night-theme i{font:16px/1 Georgia,serif;color:#e8cc97}
+.nv-a #night-theme:hover{background:#25465f}
+.nv-a #night-theme:focus-visible{outline:2px solid #f6d798;outline-offset:3px}
+
+/* Give the winner a whole line before the portrait and final stamp on small screens. */
+@media(max-width:560px){
+ html body .night.nv-a .nva-result .nva-result-head{gap:14px;align-items:center}
+ html body .night.nv-a .nva-result .nva-result-head>div:first-child{flex:1 0 100%}
+ html body .night.nv-a .nva-result .nva-result-head>.nva-face{width:84px!important;height:84px!important}
+}
