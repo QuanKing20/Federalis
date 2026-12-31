@@ -10,6 +10,9 @@ const DecisionArt=(()=>{
   const page=shape(slate,"M0 0h45l10 11v55H0z")+shape(paper,"M2 2h42l9 10v52H2z")+shape(light,"M44 2v11h9z")+block(9,18,rules(5,36));
   const envelope=shape(slate,"M0 0h74v48H0z")+shape(light,"M2 2h70v43H2z")+shape(paper,"M2 46l30-26h10l30 26z")+shape(blue,"M0 0h74L37 31z")+shape(paper,"M2 2h70L37 27z")+dot(red,37,27,8)+dot(gold,37,27,4);
   const plate={
+    // Neighborhood canvass route and a marked-up bill.
+    organize:shape(slate,"M7 21l40-11 42 12 42-10v58l-42 11-42-12L7 80z")+shape(paper,"M10 23l37-10v53L10 76zM89 25l39-10v53L89 78z")+shape(light,"M47 13l42 12v53L47 66z")+shape(red,"M17 57l16-17 29 8 12-12 21 7 15-17 3 3-17 19-21-7-12 12-29-8-14 15z")+[18,62,111].map((x,i)=>dot(slate,x,[58,50,28][i],7)+dot(gold,x,[58,50,28][i],4)).join(""),
+    markup:block(26,14,page,-8)+block(81,12,shape(slate,"M0 0h16v60L8 76 0 60z")+shape(gold,"M2 11h12v48H2z")+shape(red,"M2 2h12v7H2z")+shape(paper,"M3 61h10L8 70z"),26)+shape(red,"M37 53h27v3H37z"),
     budget:block(24,13,page,-8)+block(78,19,shape(slate,"M0 0h45v58H0z")+shape(light,"M5 5h35v11H5z")+[0,1,2].map(j=>block(5,21+j*12,shape(paper,"M0 0h9v8H0zM13 0h9v8h-9z")+shape(j===2?red:gold,"M26 0h9v8h-9z"))).join(""),6)+coin(61,63)+coin(44,69),
     justice:shape(slate,"M23 73h98v7H23zM35 66h74v7H35zM69 18h7v51h-7zM23 22l100-12v6L23 28z")+dot(gold,72,16,9)+dot(slate,72,16,4)+[block(36,24,pan()),block(108,15,pan())].join(""),
     power:shape(slate,"M46 6L19 78h7l20-59 20 59h8zM22 25l24-13 24 13zM13 43l33-15 33 15zM19 40l45 32H58L22 47zM68 41L26 73h7l33-25z")+shape(blue,"M1 31Q13 39 24 25v3Q14 43 1 34zM1 54Q8 56 18 43v4Q10 61 1 57z")+dot(slate,103,42,32)+shape(gold,"M109 13L81 47h19l-5 25 29-38h-19z"),
@@ -24,6 +27,8 @@ const DecisionArt=(()=>{
   function pan(){return shape(slate,"M-1 0h2l18 29h-3L0 4l-16 25h-3zM-21 28h42q-21 28-42 0z")+shape(gold,"M-16 30h32q-16 16-32 0z")}
   function topic(t){
     for(const [k,re] of [
+      ["organize",/volunteer|neighborhood|organizer|rival|building a (?:base|team|following)/],
+      ["markup",/objection|markup/],
       ["power",/energy|grid|rate hike|utility|power |electric|renewable|blackout/],
       ["housing",/property tax|rent|housing|mortgage|home price/],
       ["health",/hospital|medical|health|medicare|medicaid|clinic/],
@@ -55,7 +60,7 @@ const DecisionArt=(()=>{
     for(const receipt of view.querySelectorAll(".chr"))print(receipt,"receipt");
     for(const card of view.querySelectorAll(".ch67-card.decide .bst-t")){
       const title=card.querySelector("h3");
-      if(title)print(card,topic(title.textContent.toLowerCase()));
+      if(title)print(card,topic((title.textContent+" "+(card.querySelector(".bst-lead")?.textContent||"")).toLowerCase()));
     }
   }
   function report(){

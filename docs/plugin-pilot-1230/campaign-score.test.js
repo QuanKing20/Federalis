@@ -38,6 +38,8 @@ test("Campaign reactions track actual changes only and respect manual mode", {ti
   ST.soundtrack="record";syncScore();
   G.me.xr.push({q:2,k:"v"});log.manualDesk=collect();
   ST.soundtrack="auto";log.back=collect();
+  G.me.gr.sig=39;log.nearHalf=collect();
+  G.me.gr.sig=40;log.halfway=collect();
   G.me.gr.sig=79;log.short=collect();
   G.me.gr.sig=81;log.petition=collect();
   G.me.gr.sig=82;log.extra=collect();
@@ -57,7 +59,9 @@ test("Campaign reactions track actual changes only and respect manual mode", {ti
   G={...G,camp:{...G.camp,ph:"gen",nom:{D:G.me}}};log.reload=collect();
   return log;
  });
- for(const key of ["manualDesk","back","short","extra","unfiled","manual","resume","reload"])assert.deepEqual(result[key],[],key);
+ for(const key of ["manualDesk","back","nearHalf","short","extra","unfiled","manual","resume","reload"])assert.deepEqual(result[key],[],key);
+ assert.equal(result.halfway.length,10);
+ assert.notDeepEqual(result.halfway,result.petition);
  assert.equal(result.sustained.length,11);
  assert.equal(result.override.length,12);
  assert.notDeepEqual(result.sustained,result.override);

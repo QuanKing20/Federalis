@@ -377,9 +377,15 @@ function gEnter(e){
  const first=gResults(GQ)[0];
  if(first){gGo(first.id,"search");const l=$("gl");if(l)l.scrollTop=0}
 }
-function helpH(){return`<h2 class="gh">Republic Handbook</h2><button class="s ghome" onclick="gHome()">First page</button><div class="gw${!G||MN.on?" gnog":""}"><nav class="gl" aria-label="Guide topics"><input id="gq" type="search" placeholder="Search the handbook" aria-label="Search the handbook" value="${esc(GQ)}" oninput="gSearch(this.value)" onkeydown="gEnter(event)" autocomplete="off"><div id="gl">${gListH()}</div></nav><article id="gb" class="gb">${gBodyH(GCUR,GMODE)}</article></div>`}
+// A viewport change rebuilds the handbook and resets the list scroll position.
+function helpH(){
+ if(GMODE && !GQ && typeof requestAnimationFrame==="function") requestAnimationFrame(()=>{
+  const active=document.querySelector?.("#gl .gi.on");
+  if(active && active.offsetHeight)active.scrollIntoView?.({block:"nearest",behavior:"instant"});
+ });
+ return`<h2 class="gh">Republic Handbook</h2><button class="s ghome" onclick="gHome()">First page</button><div class="gw${!G||MN.on?" gnog":""}"><nav class="gl" aria-label="Guide topics"><input id="gq" type="search" placeholder="Search the handbook" aria-label="Search the handbook" value="${esc(GQ)}" oninput="gSearch(this.value)" onkeydown="gEnter(event)" autocomplete="off"><div id="gl">${gListH()}</div></nav><article id="gb" class="gb">${gBodyH(GCUR,GMODE)}</article></div>`}
 // The room painting at the head of a page, by category.
 const GART={ask:"archives",start:"archives",path:"people-hall",cit:"citizen-office",res:"drafting-room",law:"legislative-chamber",ppl:"people-hall",poll:"news-room",elec:"campaign-hq",proc:"law-library",gov:"governor-office",eco:"economic-office",scr:"legislative-office",ref:"law-library"};
 let GMODE=0;// how the page on the right is shown: 0 closed, "ctx" for this screen, "search", "none" when a search finds nothing
 // openGuide() is contextual help for the current screen (its sections open); openGuide("welcome",0) is the plain handbook index (everything closed)
-function openGuide(id,mode){HLP=1;PRO=null;MNU=0;GQ="";GMODE=mode===undefined?(id?0:"ctx"):mode;GCUR=id||GTAB[tab]||GCUR;GOPEN={};if(GMODE)GOPEN[gCatOf(GCUR)]=true;render();if(typeof setTimeout=="function")setTimeout(()=>{const e=document.querySelector&&document.querySelector(".gi.on");if(e&&e.scrollIntoView)e.scrollIntoView({block:"center"})},30)}
+function openGuide(id,mode){HLP=1;PRO=null;MNU=0;GQ="";GMODE=mode===undefined?(id?0:"ctx"):mode;GCUR=id||GTAB[tab]||GCUR;GOPEN={};if(GMODE)GOPEN[gCatOf(GCUR)]=true;render();if(typeof setTimeout=="function")setTimeout(()=>{const e=document.querySelector&&document.querySelector(".gi.on");if(e&&e.scrollIntoView)e.scrollIntoView({block:"center",behavior:"instant"})},30)}

@@ -315,12 +315,19 @@
     if (sig>prev.sig && typeof grSigNeed==="function") {
       const target=grSigNeed();
       if (prev.sig<target && sig>=target) return "petition";
+      // The first canvass and the midpoint are quieter than qualifying.
+      if (!choice && target>0) {
+        if (prev.sig*2<target && sig*2>=target) return "halfway";
+        if (!prev.sig) return "canvassStart";
+      }
     }
     return choice;
   }
   // Short orchestral answers. Each entry gives an instrument, a pulse in
   // seconds and semitone offsets from the current piece's home note.
   const answers={
+    canvassStart:["felt",.28,[0,2,7,9],[0,1,2.5,4],-5],
+    halfway:["pluck",.24,[0,2,7,9,12,14],[0,1,2.5,4,5,7],-5],
     sustained:["mallet",.29,[0,7,6,2,0,-5,0],[0,1,1.5,3,4,6,7],-5],
     override:["horn",.24,[0,7,6,2,5,10,8,3],[0,1,1.5,3,4,5,6,8],-9],
     rehearse:["pluck",.21,[0,4,7,4,9,12],[0,1,2,3,4,6],-5],
@@ -360,6 +367,7 @@
   // Follow pitches from the live arrangement so every scene keeps its harmony.
   let response=null;
   const colors={
+    canvassStart:["felt",12,.048], halfway:["pluck",12,.053],
     sustained:["mallet",0,.06], override:["horn",0,.058],
     rehearse:["pluck",12,.056], command:["horn",12,.06], setback:["felt",0,.058], draw:["reed",0,.053],
     won:["horn",12,.066], office:["horn",12,.057], signature:["harp",24,.085],

@@ -13,7 +13,9 @@ const snap=async(id,sel)=>{
   await L.settle(p,400);
   await p.waitForFunction(()=>![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e=>e.offsetParent),null,{timeout:12000}).catch(()=>{});
   if(id===14){await p.locator(".chip[data-t],.dossier-metric").first().hover();await p.waitForTimeout(950)}
-  if(sel)await p.locator(sel).first().evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"})).catch(e=>console.log("selector",key,sel));
+  // Resizing re-renders the chamber and resets native disclosure state.
+  if(id===17)await p.locator("summary").filter({hasText:/^History \(\d+ events/}).first().evaluate(e=>{for(let n=e;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;e.scrollIntoView({block:"center",behavior:"instant"})});
+  if(sel&&id!==17)await p.locator(sel).first().evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"})).catch(e=>console.log("selector",key,sel));
   await p.waitForTimeout(150);
   const txt=await ev(()=>document.body.innerText);
   fs.writeFileSync(path.join(OUT,key+"-"+width+".txt"),txt);

@@ -32,6 +32,8 @@ test("an initials card is a pale poster card with dark, readable initials on eve
 });
 test("with the painted portraits chosen, the initials cards keep the dark painted look", async () => {
   const p = await open(); await p.evaluate(() => { ST.pst = "paint"; render(); });
+  await p.waitForFunction(() => ST.pst === "paint" && [...document.querySelectorAll("#main-content .pf-plate")].filter(e => e.getClientRects().length && e.querySelector("b")).length >= 5);
+  await p.evaluate(() => document.fonts.ready.then(() => true));
   const L = await plates(p); assert.ok(L.length >= 5); for (const x of L) { assert.equal(x.pp, ""); assert.ok(!(x.solid && x.bg > .4), "dark card"); }
   await p.close();
 });
