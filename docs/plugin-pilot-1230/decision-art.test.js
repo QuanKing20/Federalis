@@ -29,8 +29,6 @@ test("illustrated vote, requests, story, receipt and actual quarter changes",{ti
      await subject(".dk-staged",name);
    }
    const go=name=>p.locator(".rail nav").getByRole("button",{name,exact:true}).click();
-   
-   await go("Office");
    await p.locator(".dk-q").filter({hasText:"Property Tax"}).first().click();
    await p.locator(".dk-staged button[onclick^='inboxAct']").first().press("Enter");
    await subject(".chr","Receipt");
