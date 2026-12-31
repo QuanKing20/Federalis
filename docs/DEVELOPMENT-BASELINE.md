@@ -18,6 +18,8 @@ The ancestry check should exit zero. The verification command compares the unmod
 
 Use a full checkout and Node.js 22 or newer. Run npm run dev or the repository root START-REPUBLIC.cmd. Close any other Republic edition first because they share save storage. The generated .republic-dev folder is disposable build output. Make changes in desktop-preview and art/new-portraits. The raw source tree omits the assembled portrait bundle. For Windows packaging use python tools/new-portraits/windows-zip.py with a fresh ZIP path.
 
-The approved runtime comes from fbf2133ae2be4cda1f6bb8c40ac9aec2a993b322. The desktop inventory is 714e8c625687181e6b134519ec6339f344e2fd9c27164ee8d66ff2f61e865d27 with 6,054 files and 1,852 new portrait images. It includes 256 current people at seven ages each and 15 judges at four ages each. Retired identities can keep older paintings in existing saves.
+The current runtime includes the owner-approved committee chair correction from commit 958f648db. A candidate standing alone cannot back an absent rival. Its inventory is 9ab0654015591115281684ae3120352296e664c7bc8d8d7ac760b07655e2ab06. The five chair regression tests are in tests/chair-race-1231.test.js.
+
+The original approved runtime comes from fbf2133ae2be4cda1f6bb8c40ac9aec2a993b322. Its original desktop inventory is 714e8c625687181e6b134519ec6339f344e2fd9c27164ee8d66ff2f61e865d27 with 6,054 files and 1,852 new portrait images. It includes 256 current people at seven ages each and 15 judges at four ages each. Retired identities can keep older paintings in existing saves.
 
 For a 3,000-career run set REPUBLIC_ENGINE to the absolute output directory shown by --build-only. Run node docs/plugin-pilot-1230/balance.cjs with a new output directory and then node docs/plugin-pilot-1230/balance-report.cjs with the same directory. Check the receipt. Do not mix different runs.
