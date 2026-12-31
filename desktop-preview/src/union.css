@@ -1,0 +1,88 @@
+/* Four 6:1 scenic plates, inset slightly to keep their edges out of view. */
+@layer union {
+  :root {
+    --union-scenes:url("../assets/chronicle/union.png");
+    --union-archive:1%;
+    --union-field:33.6%;
+    --union-ballot:66.4%;
+    --union-dome:99%;
+  }
+  /* The clerk's ink illustrations and the player's record stay in the foreground. */
+  .mmh[data-event=win],.mmh[data-event=loss],.cd-step,.gph[data-room=ballot] {--plate-y:var(--union-ballot)}
+  .mmh[data-event=bench],.mmh[data-event=veto],.mmh[data-event=signed],.qr-shade,.gph[data-room=state] {--plate-y:var(--union-dome)}
+  .gph[data-room=desk],.settings-pane {--plate-y:var(--union-field)}
+  .mmh-shade,.qr-shade,.gph[data-room] {
+    background:linear-gradient(90deg,#09121dfc 3%,#09121dd9 35%,#09121d25 90%),
+      var(--union-scenes) center var(--plate-y,1%)/100% 410% no-repeat,#09121d!important;
+  }
+  .mmh-shade {background-size:auto,auto 409%,auto!important;background-position:center,right var(--plate-y,1%),center!important}
+  .mmh-shade:after {content:"";position:absolute;inset:0;background:linear-gradient(transparent 28%,#07101adb)}
+  .mmh-t,.qr-ht {text-shadow:0 2px 5px #000}
+  .mmc .mmb {background:linear-gradient(115deg,#182c3a,#101a27)!important}
+  .mmc .mmf,.qr footer {border-top:1px solid #a68752!important}
+  .mmh[data-event=loss],.mmh[data-event=bench],.mmh[data-event=veto] {box-shadow:inset 0 4px #dc9071}
+  .qr .qr-fig {background:linear-gradient(110deg,#192838,#223f4c)!important;border-color:#475f6b!important}
+  .qr .qr-fig .da-chart {height:8px!important;background:#475d6e!important}
+  .qr .qr-ev>li {border-left:3px solid #c8a469!important}
+  .qr .qr-camp {color:#ffdfa4!important}
+  .gdw .gph[data-room] img {opacity:0!important}
+  .gdw .gph[data-room]>div {background:linear-gradient(0deg,#07111dc9,transparent 90%)!important}
+  .gdw .folio-links {border-block:1px solid #aa854a!important;background:linear-gradient(105deg,#fff7e4,#e8d5ad)!important}
+  .gdw .gbd h3 {text-wrap:balance}
+  .gdw .gbd {font-variant-numeric:tabular-nums}
+  /* Scenic backgrounds stop at the first row of controls. */
+  .settings-pane,.svp,.load-none,.cd-step {
+    --frame-h:clamp(86px,8vw,116px);
+    background-color:#0d1926!important;
+    background-repeat:no-repeat!important;
+    background-position:center,top,right calc(var(--frame-h)*var(--frame-offset,-.012))!important;
+  }
+  .settings-pane {--frame-offset:-1.04}
+  .cd-step {--frame-offset:-2.07;--frame-h:140px}
+  .svp,.settings-pane,.load-none,.cd-step {
+    background-image:linear-gradient(90deg,#0d1926 12%,#0d1926eb 39%,#0d192633 89%),
+      linear-gradient(transparent calc(var(--frame-h)*.43),#0d1926 var(--frame-h)),var(--union-scenes)!important;
+    background-size:auto,auto,auto calc(var(--frame-h)*4.1)!important;
+  }
+  .cd-step-t :is(h3,small,p) {text-shadow:0 1px 5px #000}
+  .svp .svc,.settings-pane fieldset {border-color:#425565!important}
+  .svp .svc {background:#101f2fec!important;box-shadow:inset 3px 0 #a88753}
+  .svp .svp-file {border-top:1px solid #9e814a!important}
+  .svc-ask,.slot-ask {box-shadow:inset 4px 0 #db9067}
+  .dfconf {background:linear-gradient(110deg,#fffcf1,#f4e7cd)!important;box-shadow:inset 0 4px #bd9454!important}
+  .dfconf .dff-g {background:#eadbb9a6!important;border-block:1px solid #b99b62!important}
+  .dfconf .dff-bar {border-radius:3px!important}
+  .dfconf .folio-path {background:#efe2c6!important}
+  .dk-q.on {box-shadow:inset 3px 0 #efc882!important;background:#21364a!important}
+  .dk-staged .dec button,.ch67-card.decide .dec button {border-radius:5px!important}
+  .ch67-card.decide .bst-t {text-shadow:0 1px 4px #0008}
+  .ch67-card.decide .bst-t .dec {text-shadow:none}
+  .dk-staged .dec button:hover,.ch67-card.decide .dec button:hover {outline:2px solid #bc893b!important}
+  :is(.ch67-card.decide,.dk-staged,.mmc,.qr,.cd-step,.dfconf,.gdw,.svp) button:focus-visible {
+    outline:2px solid #fff4d3!important;outline-offset:1px!important;box-shadow:0 0 0 5px #236695!important
+  }
+  @media(max-width:800px) {
+    .mmh-shade,.qr-shade,.gph[data-room] {background-size:auto,auto 410%,auto!important;background-position:center,right var(--plate-y,1%),center!important}
+    .cd-step-t {background:#0a1420af}
+  }
+
+  /* Reserve full-size art for the non-character document plates. */
+  .dk-staged .bst-print[data-subject=porch] .bst-pic:after,
+  .dk-staged .bst-print[data-subject=stump] .bst-pic:after {
+    background:var(--union-scenes) 93% var(--union-field)/auto 410% no-repeat!important
+  }
+  .dk-staged .bst-print[data-subject=stump] .bst-pic:after {background-position:91% var(--union-ballot)!important}
+  .dk-staged .chx-n {border-block:1px solid #b5a582!important;background:#fff7e455!important}
+  .dk-staged .chx-n dd {font-variant-numeric:tabular-nums}
+  .dk-staged .chx-bar {border-radius:3px!important}
+  .ch67-card.decide:has(.da-print) {background:#0d1825!important;isolation:isolate}
+  .ch67-card.decide:has(.da-print) .bst-art {opacity:0!important}
+  .ch67-card.decide:has(.da-print) .bst-t {
+    background:linear-gradient(90deg,#0d1825 15%,#0d1825cc 57%,#0d182585),
+      linear-gradient(transparent,#0d1825 145px),
+      var(--story-scene,var(--union-scenes)) right var(--story-offset,-149px)/870px 594px no-repeat!important
+  }
+  .ch67-card.decide:has(.da-print[data-subject=power]) {--story-scene:url("../assets/chronicle/civic.png");--story-offset:-299px}
+  .ch67-card.decide:has(.da-print[data-subject=campaign]) {--story-offset:-299px}
+  .ch67-card.decide:has(.da-print[data-subject=justice]) {--story-offset:-447px}
+}

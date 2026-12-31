@@ -1,0 +1,76 @@
+"use strict";
+// Schedule the production score against an offline Web Audio clock for repeatable listening tests.
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const path=require("node:path"),fs=require("node:fs");
+const {chromium}=require("playwright");
+test("Four-bar responses follow the cue, resolve, and yield to manual selection", {timeout:90000},async t=>{
+  const browser=await chromium.launch();
+  t.after(()=>browser.close());
+  const results={};
+  for(const kind of ["baseline","signature","lost","crisis","cancel"]){
+    const p=await browser.newPage();
+    await p.evaluate(()=>{
+      const ctx=new OfflineAudioContext(2,22050*18,22050);
+      window.ctx=ctx;
+      window.starts=[];
+      window.clock=0;
+      window.AudioContext=function(){
+        return new Proxy(ctx,{get(obj,k){
+          if(k==="currentTime")return clock;
+          if(k==="resume"||k==="suspend")return ()=>Promise.resolve();
+          if(k==="createOscillator")return ()=>{
+            const o=obj.createOscillator(),start=o.start.bind(o);
+            o.start=when=>{starts.push(when);start(when)};
+            return o;
+          };
+          const v=obj[k];return typeof v==="function"?v.bind(obj):v;
+        }});
+      };
+      window.setInterval=fn=>{window.pulse=fn;return 1};
+      window.ST={music:1,musicVolume:65,soundtrack:"auto"};
+      window.MN={on:0};window.tab="Office";
+      window.G={home:"NJ",me:{nm:"Jordan",vr:[]},al:{ev:[],eid:1}};
+    });
+    await p.addScriptTag({path:path.resolve(__dirname,"../../desktop-preview/src/score.js")});
+    await p.keyboard.press("Shift");
+    results[kind]=await p.evaluate(async ({kind,save})=>{
+      for(let n=1;n<180;n++){
+        clock=n/10;
+        if(n===7&&kind==="lost"){G.en={mine:true,myShare:41,w:"Rival",seen:false};syncScore()}
+        if(n===8){
+          if(kind==="lost")G.en.seen=true;
+          else if(kind!=="baseline")G.al.ev.push({i:G.al.eid++,k:kind==="signature"?"law":"crisis",ids:[0],w:4});
+          syncScore();
+        }
+        if(n===40&&kind==="cancel"){ST.soundtrack="record";syncScore()}
+        pulse();
+      }
+      const buf=await ctx.startRendering();
+      let peak=0,energy=0;
+      for(const v of buf.getChannelData(0)){peak=Math.max(peak,Math.abs(v));energy+=v*v}
+      const pcm=[];
+      if(save)for(let i=0;i<buf.length;i++){
+        const ramp=Math.min(1,(buf.length-i)/11025);
+        pcm.push(Math.round((buf.getChannelData(0)[i]+buf.getChannelData(1)[i])*16000*ramp));
+      }
+      return {peak,rms:Math.sqrt(energy/buf.length),late:starts.filter(x=>x>=5&&x<14).length,tail:starts.filter(x=>x>=17).length,pcm};
+    },{kind,save:!!process.env.UNION_AUDIO&&!["baseline","cancel"].includes(kind)});
+    await p.close();
+    const r=results[kind];
+    if(r.pcm.length){
+      const data=Buffer.alloc(44+r.pcm.length*2);
+      data.write("RIFF");data.writeUInt32LE(data.length-8,4);data.write("WAVEfmt ",8);
+      for(const [i,n] of [[16,16],[20,65537],[24,22050],[28,44100],[32,1048578],[40,data.length-44]])data.writeUInt32LE(n,i);
+      data.write("data",36);r.pcm.forEach((v,i)=>data.writeInt16LE(v,44+i*2));
+      fs.writeFileSync(path.join(process.env.UNION_AUDIO,kind+".wav"),data);
+    }
+    delete r.pcm;
+    t.diagnostic(kind+" "+JSON.stringify(r));
+    assert.ok(r.rms>.001&&r.peak<1);
+    assert.equal(r.tail,results.baseline.tail);
+  }
+  assert.ok(results.crisis.late>results.signature.late);
+  assert.ok(results.signature.late>results.lost.late);
+  assert.ok(results.lost.late>results.baseline.late);
+  assert.equal(results.cancel.late,results.baseline.late);
+});

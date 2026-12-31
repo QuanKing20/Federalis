@@ -191,14 +191,46 @@
       return;
     }
     const prev=ledger, night=G.en, vote=G.me?.vr?.at(-1);
-    ledger={game:G, off:G.off, emergency:G.ex?.em?.F, next:G.al?.eid??1, vote, night, seen:!!night?.seen};
-    if (!prev || prev.game!==G) return;
+    // Snapshot the fields changed in place by exImpeachTick, exImpAct and
+    // exNatReview. Reading the old object again would erase the transition.
+    const imp=G.ex?.imp, emergency=G.ex?.em?.F;
+    const expiry=emergency?.done && G.off===2 && G.inbox?.some(it=>
+      it.st==="open" && it.sub==="emx" && it.l==="F" && it.emQ===emergency.q0);
+    ledger={game:G, off:G.off, emergency, expiry, end:emergency?.q1,
+      ended:!!emergency?.done, reviews:emergency?.rvn, order:G.ex?.oid,
+      articles:imp?.q, stage:imp?.st, defended:!!imp?.d,
+      next:G.al?.eid??1, vote, night, seen:!!night?.seen};
+    if (!prev || prev.game!==G) { if (prev) stopAnswer(); return; }
     // The election has its own music. No hint about the result before
     // dismissal, even if the simulation already logged the change of office.
     if (night && !night.none && !night.seen) return;
     if (night?.seen && prev.night===night && !prev.seen && !night.none) {
       if (!night.mine || night.myShare==null) return "returns";
       return night.w===G.me.nm ? "won" : "lost";
+    }
+    // The game records rejected articles as done without a trial date.
+    // A trial result outranks concurrent legislative or executive business.
+    if (imp && imp.q!=null) {
+      if (imp.st==="done" && (prev.stage!=="done" || prev.articles!==imp.q)) {
+        if (imp.tq==null) return "declined";
+        if (G.off===-1) return "removed";
+        if (G.off===(imp.l==="F"?2:1)) return "acquitted";
+      }
+      if (imp.st==="trial") {
+        if (prev.stage!=="trial" || prev.articles!==imp.q) return "articles";
+        if (imp.d && !prev.defended) return "defense";
+      }
+    }
+    if (G.off===2 && prev.off===2) {
+      if (emergency?.nat && emergency===prev.emergency) {
+        // Reaching the anniversary only prompts the player. Wait until
+        // they decline renewal, or Congress actually terminates the order.
+        if (emergency.done && !expiry && (!prev.ended || prev.expiry)) return "lapse";
+        if (!emergency.done && emergency.q1>prev.end) return "renew";
+        if (!emergency.done && emergency.rvn>prev.reviews) return "review";
+      }
+      if (G.ex?.oid>prev.order && G.ex.ord?.some(o=>
+        o.id>=prev.order && o.by===0 && o.l==="F" && o.kind==="order")) return "decree";
     }
     const events=G.al?.ev||[];
     let choice=vote && vote!==prev.vote && vote[2]<3 ? "division" : null;
@@ -226,10 +258,33 @@
     law:["harp",.26,[0,4,7,12,16]],
     signature:["horn",.28,[0,4,7,9,12,16,12]],
     crisis:["pluck",.23,[-12,-5,-12,-4,-12,-5,-6,-5]],
-    office:["horn",.35,[7,12,14,16,12]]
+    office:["horn",.35,[7,12,14,16,12]],
+    // A repeated low call links the articles, defense and both endings.
+    // The fourth field gives the rhythm in pulses, the fifth the string pedal.
+    articles:["mallet",.26,[-12,-12,-5,-6,-12,-6],[0,1,3,4,6,8],-6],
+    declined:["felt",.32,[7,5,2,0,7],[0,1,2,4,5],-5],
+    defense:["reed",.29,[-12,-12,0,2,5,2,7],[0,1,2.5,3,4,5,7],-5],
+    acquitted:["horn",.28,[-12,-12,0,4,7,12,14,12],[0,1,3,4,5,6,7,9],-5],
+    removed:["felt",.35,[-12,-12,3,2,-2,-5,-12],[0,1,3,4,5,6,8],-9],
+    decree:["pluck",.25,[0,7,12,7,9,16,12],[0,.5,1,3,4,5,7],-5],
+    review:["mallet",.25,[7,0,7,2,7,0,5],[0,1,2,4,5,6,8],-10],
+    renew:["reed",.29,[0,5,7,0,5,9,7],[0,1,2,3.5,4.5,5.5,7],-5],
+    lapse:["harp",.31,[12,7,4,2,0,7,12],[0,1,2,3,5,6,7],-5]
   };
   const tonics={record:62,canvass:57,river:55,hours:60,oath:65,edition:64,porch:58,chambers:61};
+  // After the short cue, re-orchestrate four bars of the current theme.
+  // Follow pitches from the live arrangement so every scene keeps its harmony.
+  let response=null;
+  const colors={
+    won:["horn",12,.066], office:["horn",12,.057], signature:["harp",24,.085],
+    lost:["felt",0,.082], court:["glass",12,.055], crisis:["pluck",0,.084],
+    returns:["reed",12,.05], law:["harp",12,.073], division:["mallet",12,.063],
+    articles:["mallet",0,.067], declined:["felt",12,.056], defense:["reed",12,.058],
+    acquitted:["horn",12,.061], removed:["felt",0,.068], decree:["pluck",12,.063],
+    review:["mallet",0,.065], renew:["reed",12,.05], lapse:["harp",12,.066]
+  };
   function stopAnswer() {
+    response=null;
     if (!cueBus) return;
     const now=engine.currentTime;
     cueBus.gain.setTargetAtTime(0,now,.023);
@@ -240,11 +295,12 @@
   }
   function answer(kind) {
     const now=engine.currentTime;
-    if (now<cueUntil && !["won","lost","returns","office","signature"].includes(kind)) return;
+    if (now<cueUntil && !answers[kind][3] && !["won","lost","returns","office","signature"].includes(kind)) return;
     stopAnswer();
-    const [instrument,spacing,notes]=answers[kind], base=tonics[automatic[scene]];
-    const start=now+.12, end=start+spacing*(notes.length-1);
+    const [instrument,spacing,notes,beats,pedal]=answers[kind], base=tonics[automatic[scene]];
+    const start=now+.12, end=start+spacing*(beats?beats.at(-1):notes.length-1);
     cueUntil=end+1.15;
+    response={kind,begin:cueUntil,left:4*current.beats};
     cueBus=engine.createGain();
     cueBus.connect(master);
     cueBus.connect(room);
@@ -255,12 +311,14 @@
     bus.gain.setValueAtTime(.15,end+.36);
     bus.gain.linearRampToValueAtTime(1,cueUntil);
     voice("bass",base-24,start,2.3,.111,0,0,cueBus);
-    voice("bow",base+(kind==="crisis"?-6:-5),start,2.9,.061,.29,4,cueBus);
+    voice("bow",base+(pedal??(kind==="crisis"?-6:-5)),start,2.9,.061,.29,4,cueBus);
     notes.forEach((offset,i)=>{
       const last=i===notes.length-1;
-      voice(instrument,base+offset,start+i*spacing,last?1.41:spacing*1.85,
+      const time=start+(beats?beats[i]:i)*spacing;
+      if (beats && i===2) voice("bow",base+offset-12,time,2.3,.048,.34,-3,cueBus);
+      voice(instrument,base+offset,time,last?1.41:spacing*1.85,
         last ? .164 : .134,-.16,0,cueBus);
-      if (last) voice("felt",base,start+i*spacing+.025,1.72,.092,.27,0,cueBus);
+      if (last) voice("felt",base,time+.025,1.72,.092,.27,0,cueBus);
     });
   }
   function arrange() {
@@ -319,6 +377,8 @@
     };
   }
   function voice(kind, note, when, seconds, level, pan, detune = 0, output = bus) {
+    if (output===bus && response && when>=response.begin && response.anchor==null)
+      response.anchor=note;
     const osc = engine.createOscillator(), env = engine.createGain(), stereo = engine.createStereoPanner();
     osc.setPeriodicWave(waves[kind]);
     osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
@@ -341,7 +401,22 @@
     if (at < now) at = now + .02; // Do not replay missed beats after a slow render.
     while (at < now + .24) {
       const beat=step%current.beats, bar=Math.floor(step/current.beats);
-      current.play(bar,beat,.82+.14*Math.sin(step*Math.PI/(4*current.beats)));
+      const part=response && at>=response.begin ? response : null;
+      if (part && !beat) part.anchor=null;
+      const shape=.82+.14*Math.sin(step*Math.PI/(4*current.beats));
+      current.play(bar,beat,part && part.kind==="lost" ? shape*.66 : shape);
+      if (part) {
+        const [instrument,interval,level]=colors[part.kind];
+        const half=current.beats/2, urgent=part.kind==="crisis" || part.kind==="articles";
+        // A low repeated pulse for emergencies, a single downbeat for defeat.
+        if (part.anchor!=null && (!beat || (urgent ? beat%2===0 :
+            part.kind!=="lost" && part.kind!=="removed" && beat===half))) {
+          const fade=Math.min(1,part.left/(current.beats*1.5));
+          voice(instrument,Math.min(84,part.anchor+interval),at+.028,
+            urgent ? .56 : 1.65,level*fade,beat ? .24 : -.24);
+        }
+        if (--part.left<=0) response=null;
+      }
       at += 30/current.bpm;
       step = (step + 1) % (48*current.beats);
     }
@@ -393,7 +468,7 @@
         (scene === "Legislature" && ST.amb === 1)) return pause();
     try {
       if (!engine) build();
-      if (!auto) stopAnswer();
+      if (!auto || menu) stopAnswer();
       arrange();
       if (cue) answer(cue);
       if (!active) {

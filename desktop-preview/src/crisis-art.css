@@ -1,0 +1,46 @@
+@layer crisisArt {
+.view .ca-card,.view .ca-live {
+  background:#122738!important;color:#fff3d6!important;
+  min-width:0;letter-spacing:normal;text-align:left;
+  font:14px/1.25 var(--sans)!important;
+}
+.view .ca-paper.ca-paper {padding:0!important;align-self:start!important;height:auto!important;overflow:visible!important}
+.view .ca-card .ca-ink {width:100%;height:auto;display:block}
+.view .ca-title {padding:9px 12px 3px;font:bold 18px/1.1 Georgia,serif;color:#fff3d6!important;overflow-wrap:anywhere}
+.view .ca-data {padding:2px 12px 12px}
+.view .ca-datum {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;justify-content:space-between;padding-top:7px}
+.view .ca-datum span {font:500 13px/1.2 var(--sans)!important;color:#d1e4eb!important}
+.view .ca-datum strong {font:700 15px/1.25 var(--sans)!important;color:#ffd182!important}
+.view .ca-cost {height:5px;background:#345067;margin-top:4px;border-radius:2px;overflow:hidden}
+.view .ca-cost i {display:block;height:100%;background:#8ad2c2}
+.view .ca-votes {display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:9px}
+.view .ca-votes i {background:#49677a;height:5px;border-radius:1px}
+.view .ca-votes .ca-needed {background:#f5c267}
+.view .ca-status {grid-column:1/-1;margin:6px 0 8px}
+.view .ca-live,.view .ca-wide {
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;
+ padding:6px 12px;border:1px solid #526e82;border-left:4px solid #f2b45c;border-radius:6px}
+.view :is(.ca-live,.ca-wide) .ca-ink {flex:none;width:92px!important;height:65px!important}
+.view :is(.ca-live,.ca-wide) .ca-title {padding:0;flex:1 1 140px}
+.view .ca-live .ca-datum {display:grid;gap:2px;padding:0}
+.view .ca-wide .ca-data {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0}
+.view .ca-wide .ca-datum {display:grid;padding:0}
+.view .ca-wide .ca-votes {width:140px;margin:0}
+.view .ca-wide .ca-cost {display:none}
+@media(max-width:1050px),(max-height:760px) {
+.view .ca-data {padding:0 8px 8px}
+.view .ca-title {font-size:16px;padding:6px 8px 2px}
+.view .ca-votes i {height:4px}
+.view .ca-datum strong {font-size:14px!important}
+}
+}
+
+@layer crisisArt {
+.ca-verdict {clear:both;color:#f3e9d2;background:#14293b;border:1px solid #425a70;border-radius:7px;padding:12px 16px;margin:10px 0;grid-column:1/-1}
+.ca-verdict>div:first-child {display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;font:15px var(--sans)}
+.ca-verdict strong{font:700 20px Georgia,serif;color:#ffcf82}
+.ca-verdict span:last-child{margin-left:auto;color:#ffcf82}
+.ca-roll {position:relative;height:10px;background:#79b7ce;margin:12px 0 4px}
+.ca-roll i{display:block;height:100%;background:#db8064}
+.ca-roll b{position:absolute;top:-4px;width:3px;height:18px;background:#fff0be;box-shadow:0 0 0 1px #213040}
+}

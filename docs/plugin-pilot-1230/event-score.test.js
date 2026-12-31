@@ -62,6 +62,33 @@ test("Automatic interprets political records once, after results, without changi
     ST.musicVolume=40;result.unmute=capture();
     G=JSON.parse(JSON.stringify(G));result.reload=capture();
     log("law",{ids:[0]});log("court");result.batched=capture();
+    // Follow mutable exec.js records, including an anniversary with a
+    // renewal request still on the player's desk. It is not a lapse.
+    G.ex={oid:1,ord:[],em:{}};G.off=2;G.inbox=[];
+    reset();
+    const play=(name,change)=>{
+      change();result[name]=capture();
+      if(capture().length)throw Error("repeated cue "+name);
+    };
+    const trial=q=>({q,tq:q+1,l:"F",st:"trial",d:0});
+    play("declined",()=>G.ex.imp={q:4,end:4,st:"done"});
+    play("articles",()=>G.ex.imp=trial(12));
+    play("defense",()=>G.ex.imp.d=1);
+    play("acquitted",()=>Object.assign(G.ex.imp,{st:"done",end:13}));
+    play("decree",()=>G.ex.ord.push({id:G.ex.oid++,by:0,l:"F",kind:"order"}));
+    play("npcOrder",()=>G.ex.ord.push({id:G.ex.oid++,by:3,l:"F",kind:"order"}));
+    const em=G.ex.em.F={nat:"trade",q0:14,q1:18,rvn:0};
+    reset();
+    play("review",()=>em.rvn++);
+    play("pending",()=>{em.done=1;G.inbox=[{st:"open",sub:"emx",l:"F",emQ:14}]});
+    play("renew",()=>{em.done=0;em.q1=22;G.inbox[0].st="done"});
+    play("pendingAgain",()=>{em.done=1;G.inbox[0].st="open"});
+    play("lapse",()=>G.inbox[0].st="done");
+    play("anotherTrial",()=>G.ex.imp=trial(24));
+    play("removed",()=>{G.ex.imp.st="done";G.off=-1});
+    play("hiddenTrial",()=>{G.off=2;G.en={seen:0};G.ex.imp=trial(36)});
+    play("hiddenVerdict",()=>G.ex.imp.st="done");
+    play("showResults",()=>G.en.seen=1);
     ST.music=0;syncScore();
     return result;
   });
@@ -82,5 +109,19 @@ test("Automatic interprets political records once, after results, without changi
   // Resume can schedule one ordinary beat, but must not replay a muted law.
   assert.notDeepEqual(results.unmute.slice(0,results.law.length),results.law);
   assert.deepEqual(results.batched,results.signature);
+  for(const k of ["npcOrder","pending","pendingAgain","hiddenTrial","hiddenVerdict"])assert.deepEqual(results[k],[],k);
+  assert.deepEqual(results.articles,results.anotherTrial);
+  assert.deepEqual(results.showResults,results.returns.slice(0,8));
+  const expected={
+    declined:[7,5,2,0,7],articles:[-12,-12,-5,-6,-12,-6],
+    defense:[-12,-12,0,2,5,2,7],acquitted:[-12,-12,0,4,7,12,14,12],
+    removed:[-12,-12,3,2,-2,-5,-12],decree:[0,7,12,7,9,16,12],
+    review:[7,0,7,2,7,0,5],renew:[0,5,7,0,5,9,7],lapse:[12,7,4,2,0,7,12]
+  };
+  for(const [key,steps] of Object.entries(expected)){
+    const notes=steps.map(x=>62+x);
+    notes.splice(2,0,notes[2]-12);
+    assert.deepEqual(results[key].slice(2),[...notes,62],key);
+  }
   assert.deepEqual(errors,[]);
 });

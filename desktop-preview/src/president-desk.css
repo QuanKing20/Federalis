@@ -1,0 +1,26 @@
+@layer presidentDesk {
+.view .potus-rail {display:grid;grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-width:0;margin:8px 0 14px}
+.view .potus-rail button {display:flex!important;align-items:center;gap:9px;background:#142538!important;border:1px solid #455a6f!important;border-radius:8px!important;box-shadow:none!important;min-width:0;padding:0!important;text-align:left;color:#ffefce!important;overflow:hidden}
+.view .potus-rail button:is(:hover,:focus-visible,[aria-expanded=true]) {background:#213e57!important;border-color:#eac07a!important}
+.view .potus-rail button:disabled {opacity:1!important;background:#0e1b29!important;color:#c3d3da!important}
+.view .potus-rail button:disabled svg {filter:saturate(.35)}
+.view .potus-rail button span {display:grid;gap:4px;min-width:0;padding:6px 5px 6px 0}
+.view .potus-rail strong {font:700 18px/1.1 Georgia,serif;letter-spacing:0}
+.view .potus-rail small {font:13px/1.2 var(--sans);color:#c5d9e6;letter-spacing:0}
+.view .potus-rail .potus-print {display:block!important;flex:none;width:43%!important;height:80px!important}
+.view .potus-compare[hidden]{display:none!important}
+.view .potus-votes{display:grid;grid-template-columns:1fr 1fr;clear:both;gap:9px;margin:8px 0}
+.potus-votes>div{background:#142536;padding:10px 14px;border:1px solid #3d5264;border-radius:6px;color:#ecf2fb;display:grid;gap:5px;font:14px/1.3 var(--sans)}
+.potus-votes i,.potus-change{display:block;position:relative;height:8px;background:#52667b;border-radius:3px}
+.potus-votes i u,.potus-change u{display:block;height:100%;background:#7fcebc;border-radius:3px}
+.potus-votes em,.potus-change:before{content:"";position:absolute;top:-3px;height:14px;width:2px;background:#ffdb8a}
+.potus-votes small{font-size:13px;color:#ffdb8a}
+.potus-change{width:clamp(60px,9vw,150px);margin-left:8px;flex-shrink:1}
+.potus-change:before{left:50%}.potus-change u{position:absolute}
+.view .potus-gauge{float:right;display:grid;align-content:center;justify-items:center;background:radial-gradient(closest-side,#132536 81%,transparent 83%),conic-gradient(#7cd3c3 var(--level),#425568 0);color:#fff2ce;font:16px var(--sans);height:86px;width:86px;border-radius:50%;margin:4px 4px 6px 12px}
+.view .potus-gauge small{color:#d6e2ef;font-size:12px}
+.potus-back {float:right;margin:4px!important}
+@media(max-width:1400px){.view .potus-rail{gap:6px}.view .potus-rail button{gap:6px}.view .potus-rail strong{font-size:16px}.view .potus-rail small{font-size:12px}.view .potus-rail .potus-print{height:68px!important;width:41%!important}}
+@media(max-width:1150px){.view .potus-rail button{display:block!important}.view .potus-rail .potus-print{width:100%!important;height:46px!important}.view .potus-rail button span{padding:5px 8px}.view .potus-rail small{line-height:1.1}}
+@media(max-width:750px){.view .potus-rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
+}

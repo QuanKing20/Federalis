@@ -2,7 +2,7 @@
 // Natural careers. One worker per career, using desktop-preview scripts and real player actions.
 const {Worker, isMainThread, workerData, parentPort}=require("node:worker_threads");
 const fs=require("node:fs"), path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
-const ROOT=path.resolve(__dirname,"../../desktop-preview"), OUT=process.env.GRASS_OUT?path.resolve(process.env.GRASS_OUT):path.resolve(__dirname,"../../../Republic-Events-QA");
+const ROOT=path.resolve(__dirname,"../../desktop-preview"), OUT=process.env.GRASS_OUT?path.resolve(process.env.GRASS_OUT):path.resolve(__dirname,"../../../Republic-Union-QA/careers");
 const states=fs.readFileSync(path.join(ROOT,"src/data.js"),"utf8").match(/const RAW="([^"]+)"/)[1].split(",").map(s=>s.split(":"));
 // Default reaches state Senate first. --house selects the U.S. House path for states
 // without a separate state senate or for a second, explicitly recorded attempt.
@@ -15,7 +15,8 @@ const states=fs.readFileSync(path.join(ROOT,"src/data.js"),"utf8").match(/const 
 // node docs/plugin-pilot-1230/grassroots.cjs --verify TX NY DE
 // node docs/plugin-pilot-1230/grassroots.cjs --summarize
 const competitive=process.argv.includes("--competitive"),citizen=process.argv.includes("--citizen"),extended=process.argv.includes("--extended"),gov=process.argv.includes("--governor"), alternate=process.argv.includes("--house"),verify=process.argv.includes("--verify");
-const horizons=isMainThread?(extended?180:120):workerData.horizons;
+const union=process.argv.includes("--union");
+const horizons=isMainThread?(union?180:extended?180:120):workerData.horizons;
 // The worker has its own JS globals. Use the native JS context instead of a cross-context
 // proxy for the simulation's heavy numerical loops. Only the shipped scripts are executed.
 function load(){
@@ -34,6 +35,11 @@ function play(cfg){
  const {Bot}=require("../../tools/qa/play/bot"),{STRATEGIES:S}=require("../../tools/qa/play/strategies");
  const b=new Bot(cfg,{load}), snapshots=[],campaigns=[];
  assert.equal(b.errors.length,0,JSON.stringify(b.errors));assert.equal(b.state().off,-1);
+ // A direct challenge is still subject to the game's ordinary ballot and viability checks.
+ if(cfg.route==="direct") {
+   S["ascender-house"].route[4]=["pres","uss","gov"];
+   S.direct=S["ascender-house"];
+ }
  let presQ=0;
  for(let i=0;i<horizons;i++){
    S[cfg.route||"ascender"].quarter(b,i);
@@ -56,8 +62,9 @@ else{
  fs.mkdirSync(OUT,{recursive:true});
  const start=Date.now(),runs=[], errors=[];
  const selected=process.argv.slice(2).filter(x=>!x.startsWith("--"));
- const prefix=competitive?"competitive-":citizen?"citizen-":extended?"extended-":gov?"governor-":alternate?"house-":"career-";
- const queue=states.map(([st,,lean],i)=>({st,...(gov?{route:"ascender-gov"}:alternate?{route:"ascender-house"}:{}),pt:Number(lean)>=0?"D":"R",sd:competitive?16001+i:st==="NY"?7:15001+i,age:30,se:competitive?"comp":"safe",start:!citizen&&i%2&&st!=="NY"?"organizer":"citizen",bg:"teacher",nm:"Jordan Ellis",ix:Number(lean)>=0?-32:32})).filter(c=>!selected.length||selected.includes(c.st));
+ const rerun=process.argv.includes("--direct");
+ const prefix=rerun?"direct-":union?"union-":competitive?"competitive-":citizen?"citizen-":extended?"extended-":gov?"governor-":alternate?"house-":"career-";
+ const queue=states.map(([st,,lean],i)=>({st,...(rerun?{route:"direct"}:union&&["ND","NE","NJ","OK"].includes(st)?{route:"ascender-house"}:gov?{route:"ascender-gov"}:alternate?{route:"ascender-house"}:{}),pt:Number(lean)>=0?"D":"R",sd:rerun?26501+i:union?24501+i:competitive?16001+i:st==="NY"?7:15001+i,age:30,se:competitive?"comp":"safe",start:!citizen&&i%2&&st!=="NY"?"organizer":"citizen",bg:"teacher",nm:"Jordan Ellis",ix:Number(lean)>=0?-32:32})).filter(c=>!selected.length||selected.includes(c.st));
  const goal=queue.length;
  assert.equal(new Set(states.map(s=>s[0])).size,50);assert.ok(goal>0);assert.ok(Number.isInteger(horizons)&&horizons>0);
  async function worker(){
@@ -76,7 +83,7 @@ else{
  Promise.all(Array.from({length:Math.min(6,goal)},worker)).then(()=>{
    runs.sort((a,b)=>a.cfg.st.localeCompare(b.cfg.st));
    const report={goal,errors,horizons,runs,seconds:(Date.now()-start)/1000};
-   fs.writeFileSync(path.join(OUT,verify?"verified-"+prefix+selected.join("-")+".json":competitive?"competitive.json":citizen?"citizen.json":extended?"extended.json":gov?"governor.json":alternate?"house.json":selected.length?"partial.json":"grassroots.json"),JSON.stringify(report,null,2));
+   fs.writeFileSync(path.join(OUT,verify?"verified-"+prefix+selected.join("-")+".json":rerun?"direct.json":union?"union.json":competitive?"competitive.json":citizen?"citizen.json":extended?"extended.json":gov?"governor.json":alternate?"house.json":selected.length?"partial.json":"grassroots.json"),JSON.stringify(report,null,2));
  });
 }
 // Keep unsuccessful first attempts in the denominator. A second route uses its own

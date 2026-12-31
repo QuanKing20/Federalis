@@ -289,6 +289,8 @@ function render(){
  if(typeof CivicTools!=="undefined")CivicTools.install();
  if(typeof Folio!=="undefined")Folio.install();
  if(typeof DecisionArt!=="undefined")DecisionArt.install();
+ if(typeof PresidentDesk!=="undefined")PresidentDesk.install();
+ if(typeof CrisisArt!=="undefined")CrisisArt.install();
  restore(s);hdrPad();
  if(typeof syncChamberAmbience==="function")syncChamberAmbience();
  if(typeof syncScore==="function")syncScore()

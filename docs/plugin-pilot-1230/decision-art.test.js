@@ -3,14 +3,16 @@ const path=require("node:path"),assert=require("node:assert/strict"),test=requir
 const {chromium}=require("playwright");
 const {start}=require("../../desktop-preview/tools/runtime-profile/launch.cjs");
 test("illustrated vote, requests, story, receipt and actual quarter changes",{timeout:210000},async t=>{
- const game=start(path.resolve(__dirname,"../../desktop-preview"),{desktop:true,testPort:30781});
+ const game=start(path.resolve(__dirname,"../../desktop-preview"),{desktop:true,testPort:32631});
  await game.listen();t.after(()=>game.server.close());
  const browser=await chromium.launch();t.after(()=>browser.close());
  const p=await browser.newPage({reducedMotion:"reduce"});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.goto(game.origin);await p.waitForFunction(()=>typeof newGame==="function"&&SB.ready&&!SB.busy);
  p.setDefaultTimeout(12000);
- const shot=async(name,width)=>{await p.waitForTimeout(320);if(process.env.PILOT_SHOTS)await p.screenshot({path:path.join(process.env.PILOT_SHOTS,name+width+".png")})};
+ const shot=async(name,width)=>{await p.waitForTimeout(320);
+   if(process.env.PILOT_SHOTS)await p.waitForFunction(()=>![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e=>e.offsetParent),null,{timeout:30000});
+   if(process.env.PILOT_SHOTS)await p.screenshot({path:path.join(process.env.PILOT_SHOTS,name+width+".png")})};
  for(const [width,height] of [[1280,720],[1440,900],[960,600]]){
    await p.setViewportSize({width,height});
    await p.evaluate(()=>{MN.on=0;startFresh();newGame({st:"OH",pt:"D",sd:9,ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});
