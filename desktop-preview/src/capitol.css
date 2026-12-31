@@ -4,17 +4,17 @@
   main:is([data-screen=Office],[data-screen=Executive]):has(.xg):not(:has(.potus-rail)),main[data-screen=Office][style*="governor"] {--location:-1.035}
   main[data-screen=Stories],main[data-screen=People],main[data-screen=Office][style*="citizen"] {--location:-2.06}
   main[data-screen=Executive]:has(.potus-rail),main[data-screen=Office][style*="president"] {--location:-3.085}
-  main:is([data-screen=Office],[data-screen=Executive],[data-screen=Stories],[data-screen=People]) {
+  main:is([data-screen=Executive],[data-screen=Stories],[data-screen=People]),main[data-screen=Office]:has(>.rec-index:first-child):not(:has(.arrival)) {
     --canvas-w:clamp(340px,35vw,680px);
     background-image:linear-gradient(90deg,#0b131e calc(100% - var(--canvas-w)),#0b131e24 calc(100% - var(--canvas-w)*.48)),
       linear-gradient(transparent calc(var(--art-h) - 30px),#0b131e var(--art-h)),
       url("../assets/chronicle/capitol.png"),var(--office-bg,none)!important;
     background-size:auto,auto,var(--canvas-w) calc(var(--art-h)*4.1),var(--canvas-w) auto!important;
-    background-position:0 0,0 0,right calc(var(--art-h)*var(--location)),right top!important;
+    background-position:0 0,0 0,right calc(var(--art-h)*var(--location)),right 0px!important;
     background-repeat:no-repeat!important
   }
-  .dk-id>.scene-paint,.xhero>.scene-paint {opacity:0!important}
-  .dk-id,.xhero {background:transparent!important}
+  .xhero>.scene-paint {opacity:0!important}
+  .xhero {background:transparent!important}
   .capitol-lookup {grid-column:1/-1;display:block;margin:0!important;min-width:0}
   .capitol-lookup>summary {cursor:pointer;padding:5px 12px;width:fit-content;border:1px solid #536276;border-radius:5px;background:#18283a;color:#ffdda5;font:600 14px/1.3 var(--sans)}
   .capitol-lookup>summary:hover {border-color:#edc787}
@@ -97,7 +97,7 @@
   }
 }
 @layer capitol {
-  main[data-screen=News] {padding-top:7px!important}
+  main[data-screen=News] {padding-top:7px!important;--art-h:102px!important}
   .graphics-cabinet {margin-block:4px!important;padding-block:6px!important}
   .graphics-cabinet .xm-cab {gap:9px!important;margin-top:6px!important}
   .graphics-cabinet .xm-card {padding-block:8px!important}

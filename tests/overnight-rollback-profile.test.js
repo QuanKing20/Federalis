@@ -4,7 +4,7 @@ const {run}=require("../tools/runtime-profile/desktop.cjs");
 const {snapshot,start}=require("../tools/runtime-profile/launch.cjs");
 const root=path.resolve(__dirname,"..");
 test("desktop rollback overrides a restored worker bookmark but keeps the view and origin",async()=>{
- const game=await run(["--rollback","--no-open"],{root,log:()=>{}});
+ const game=await run(["--rollback","--no-open"],{root,log:()=>{},startRuntime:(dir,options)=>start(dir,{...options,desktop:true,testPort:37921})});
  try{
   for(const query of ["storage=idb&saveworker=1&tfui=1","storage=idb","tfui=1&storage=idb&saveworker=0","storage=idb&saveworker=0&tfpower=hybrid"]){
    const res=await fetch(game.origin+"/index.html?"+query+"&nat=2");

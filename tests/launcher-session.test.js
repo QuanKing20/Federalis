@@ -119,7 +119,7 @@ test("launch starts the game and opens it once the right build answers (tab or a
  const opened=[],spawned=[],logs=[];let up=false;const build=INVENTORY_SHA.slice(0,8);
  const spawn=(f,a)=>{spawned.push(a);up=true;const {EventEmitter}=require("events"),c=new EventEmitter();c.unref=()=>{};return c};
  const probeFn=async()=>up?{status:200,body:JSON.stringify({app:"republic",build,stop:true})}:null;
- await D.launch(["--tab"],{spawn,probeFn,open:u=>opened.push(u),log:m=>logs.push(m),wait:async()=>{}});
+ await D.launch(["--tab"],{spawn,probeFn,free:async()=>true,open:u=>opened.push(u),log:m=>logs.push(m),wait:async()=>{}});
  assert.deepEqual(opened,["http://127.0.0.1:47725/"]);assert.ok(spawned[0].includes("--serve"));
 });
 test("a start that cannot work says why in plain words, never silently",async()=>{

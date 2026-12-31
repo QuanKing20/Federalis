@@ -10,7 +10,7 @@
       linear-gradient(#0b131e09 calc(var(--art-h) - 24px),#0b131e var(--art-h)),
       url("../assets/chronicle/places.png"),var(--office-bg,none)!important;
     background-size:auto,auto,var(--art-w) calc(var(--art-h)*4.10),var(--art-w) auto!important;
-    background-position:0 0,0 0,right calc(var(--art-h)*var(--place-y)),right top!important;
+    background-position:0 0,0 0,right calc(var(--art-h)*var(--place-y)),right 0px!important;
   }
   main:has(> :is(.nvr,.lgs-M1,.rec-index + .office-head)) {background-image:none!important}
   .fiscal-balance {
