@@ -161,3 +161,18 @@ test("the checkout shortcut forwards options to the playable desktop launcher",{
  assert.match(help,/--foreground/);
  assert.match(help,/--stop/);
 });
+test("a fatal package error ends startup without a Windows retry",async()=>{
+ let attempts=0,polls=0;
+ const spawn=()=>{
+  attempts++;
+  const child=new (require("node:events").EventEmitter)();
+  child.unref=()=>{};
+  queueMicrotask(()=>child.emit("exit",3));
+  return child;
+ };
+ await assert.rejects(D.launch(["--no-open"],{
+  check:()=>{},free:async()=>true,log:()=>{},spawn,
+  wait:async()=>{polls++},probeFn:async()=>null
+ }),/did not start/);
+ assert.equal(attempts,1);assert.equal(polls,1);
+});
