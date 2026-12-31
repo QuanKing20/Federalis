@@ -192,7 +192,7 @@ function msgTerms(C,D,R,iss,s1){if(!C.msg||!ISSN[C.msg])return[];const o=[["Camp
 // poll of a general election carries the advertising still to come. Without it the polls looked back at spending that had already happened and every passive candidate whose
 // opponent held the money read about three points better in the poll than at the count (measured on 14 passive Ohio careers: advertising moved 0.75 points against the player after the last poll).
 // Pure: same arithmetic as blitz() and buyAds(), no state changed.
-function lateAds(C,D,R){const k=contestOffice(C);if(k=="pres")return 0;const ad=c=>{if(!c)return 0;const s=cs(C,c),amt=c.P?G.cash:s.cash;return amt>0?amt/RUSH/UNT(k,C.st):0};
+function lateAds(C,D,R){const k=contestOffice(C);if(k=="pres")return 0;const ad=c=>{if(!c)return 0;const s=cs(C,c),amt=c.P?(C.forecastCash??G.cash):s.cash;return amt>0?amt/RUSH/UNT(k,C.st):0};
  const sa=C.sa[C.st]||{D:0,R:0},d=cs(C,D),r=cs(C,R);return A_(d.ad+(sa.D||0)+ad(D))-A_(r.ad+(sa.R||0)+ad(R))-(A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0)))}
 // Recognition beyond about 65% adds little: everyone has an opinion by then, and for an incumbent the votes follow approval (Cuomo in Sept 2021 was known to 89% of New Yorkers and rated 34% favorable, 55% unfavorable: Siena College Poll). The weight of approval is calibrated in candidate-qa/reelection-calibration.cjs.
 // A sitting U.S. senator is known to about 78% of voters in the state: Marquette Law School Poll, Wisconsin, Oct 2021 (Johnson and Baldwin 22% did not know enough), Siena College Poll, New York, Sep 2021 (Schumer 85%, Gillibrand 67%). The game's own senators start a race between 67 and 81.
@@ -214,9 +214,33 @@ const doorShare=(C,s)=>s&&s.met&&doorRace(C)?Math.min(DOORMAX,s.met/doorVoters(C
 // A newcomer is marked down for a short record. Someone defending the office they hold is not: they are never less experienced in it than a challenger, and the
 // vote they gain for holding it (vs(), 2.5 points each way) is what was measured: about 5.3 points and 30 points more likely to win (docs/research/incumbents.md). The national race keeps its own rule (expLine).
 const holdExp=(C,x)=>C.seat&&C.seat===G.me&&C.k!=="pres"?Math.max(0,x):x;
+// Reach belongs to one campaign. Spending in the final rush creates exposure,
+// but cannot buy the relationships built at events or by field organizers.
+function campaignReach(s){
+ const visits=cl(s.contacts||0,0,5),field=cl(s.gnd||0,0,100)/100;
+ const audience=1-Math.exp(-.46*visits);
+ const reinforcement=Math.min(1,Math.log2(1+Math.max(0,s.ad||0)));
+ return 3.6*audience+1.3*field+1.1*audience*reinforcement;
+}
+function campaignContact(s,amount){
+ s.contacts=cl((s.contacts||0)+amount,0,5);
+}
+// Only the disadvantaged side can build a cross-party coalition. Issue
+// credibility, broad local presence and voter contact must earn it.
+// Leave at least 60% of the state's underlying lean intact.
+function senateCoalition(dl,d,r){
+ const s=dl<0?d:r;
+ const presence=((s.pr?.u||0)+(s.pr?.s||0)+(s.pr?.r||0))/3;
+ const trust=cl((s.fav||0)/40,0,1)*.22+cl((s.end||0)/3,0,1)*.23+
+   cl(presence,0,1)*.20+cl(campaignReach(s)/4,0,1)*.35;
+ return -Math.sign(dl)*Math.min(8,Math.abs(dl)*.2)*trust;
+}
 function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];{const dm=doorShare(C,d)-doorShare(C,r);if(dm)ex.push(["Voters you met",DOORPTS*dm])}if(C.away&&(D.P||R.P))ex.push(["Local roots",(D.P?-1:1)*AWAYPTS]);
+ const contact=campaignReach(d)-campaignReach(r);
+ if(contact)ex.push(["Campaign reach",contact]);
+ if(k==="uss"){const bonus=senateCoalition(dl,d,r);if(bonus)ex.push(["Statewide crossover",bonus])}
  {const ag=ageGap(D,R);if(ag)ex.push(["Age and stamina",ag])}
  if(D&&R){const td=natTide();ex.push(["National tide",+((D.p===td.pp?-1:1)*td.s*(TWS[k]||.45)).toFixed(2)]);const tc=changeTerm(k);if(tc)ex.push(["Time for a change",tc]);
   const ic=C.seat&&(C.seat===D||C.seat===R)?C.seat:null;
@@ -230,7 +254,7 @@ function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),
  if(penalty)ex.push(["Ad backlash",penalty]);
  const nz=o.poll?0:(k=="pres"?C.hid.sw+(hn(st.charCodeAt(0)*31+st.charCodeAt(1),C.hid.sd)-.5)*3.4:C.hid.nz);
  return{D,R,x:vs({dl,ci:D.ideo,oi:R.ideo,mood,ps,iD:C.seat===D,iR:C.seat===R,sD:0,sR:0,ex,nz})}}
-function indT(C,x,D,R,st=C.st){const I=C.ind,i=cs(C,I),sa=C.k==="pres"?(C.sa?.[st]?.I||0):0,dis=cl(-(cs(C,D).fav+cs(C,R).fav)/60,0,1),t=cl(.012-.018*Math.log2(1+(i.backlash||0)+(C.sa?.[st]?.backI||0))+.0011*i.nid+.0006*i.gnd+.012*A_(i.ad+sa)+.025*dis+.2*dis*i.nid/100*(i.gnd/100+.4)+(I.P?.015:0)+(C.seat===I?.1:0),.01,I.P||I===G.me?.62:.42),pD=1/(.2+Math.abs(I.ideo-D.ideo)),pR=1/(.2+Math.abs(I.ideo-R.ideo));return{t:I.mnr?cl(t*.25,.004,.03):t,wD:pD/(pD+pR)}}
+function indT(C,x,D,R,st=C.st){const I=C.ind,i=cs(C,I),sa=C.k==="pres"?(C.sa?.[st]?.I||0):0,dis=cl(-(cs(C,D).fav+cs(C,R).fav)/60,0,1),t=cl(.012-.018*Math.log2(1+(i.backlash||0)+(C.sa?.[st]?.backI||0))+.0011*i.nid+.0006*i.gnd+.009*campaignReach(i)+.012*A_(i.ad+sa)+.025*dis+.2*dis*i.nid/100*(i.gnd/100+.4)+(I.P?.015:0)+(C.seat===I?.1:0),.01,I.P||I===G.me?.62:.42),pD=1/(.2+Math.abs(I.ideo-D.ideo)),pR=1/(.2+Math.abs(I.ideo-R.ideo));return{t:I.mnr?cl(t*.25,.004,.03):t,wD:pD/(pD+pR)}}
 // An independent or minor-party candidate draws from each party's voters in proportion to the votes that party would have had and to how close
 // the candidate stands to it, and a party's nominee always keeps a core of its own voters (partisans who vote the party line): real
 // governor races show it. Colorado 2010: the Republican nominee kept 11% against a 36% independent; no nominee has finished near 2% in a statewide race.
@@ -267,11 +291,11 @@ const prepTerm=s=>Math.min(2,s.prep||0)*.06;
 // A record helps, but each further law adds less than the one before (a primary voter knows a candidate for a few things, not for a list), and rivals for governor or President run on records of their own.
 const recLaws=n=>.45*(1-Math.pow(.6,Math.max(0,n)));
 const recTerm=(C,c)=>c.P?(appr()-50)/40+recLaws((G.me.acc||[]).length):C.k==="pres"||C.k==="gov"?+((C.k==="pres"?1:.25)*(1-Math.pow(.85,c.yrs||0))).toFixed(3):0;
-function pScore(C,c,p){const s=cs(C,c);return primScore(c,p)*.8+s.nid/100*1.4+s.fav/50+Math.log10(1+s.ad)*1.2+s.gnd/100*1.3+s.end*.5+(C.seat===c?incHold(c,C):0)+recTerm(C,c)+(c.P?stdTerm(C)-(C.away?AWAYPRIM:0):0)+(c.mo||0)-ageDoubt(c)*.4+prepTerm(s)-(psys(C)?1.2*Math.abs(c.ideo+C.dl/40*.6):0)}
+function pScore(C,c,p){const s=cs(C,c);return primScore(c,p)*.8+s.nid/100*1.4+s.fav/50+Math.log10(1+s.ad)*1.2+s.gnd/100*1.3+campaignReach(s)*.105+s.end*.5+(C.seat===c?incHold(c,C):0)+recTerm(C,c)+(c.P?stdTerm(C)-(C.away?AWAYPRIM:0):0)+(c.mo||0)-ageDoubt(c)*.4+prepTerm(s)-(psys(C)?1.2*Math.abs(c.ideo+C.dl/40*.6):0)}
 // The primary, explained: the same factors pScore weighs, without the quarterly noise, so a player can see what to change.
 // A row's `gain` is a counterfactual on the real model: the player's share if they were level with the leader on that measure today.
 const PTERM={roots:["Local roots","You do not live in this district. Voters there know you less, and some hold it against you."],fit:["Fit with the whole electorate","In a top-two or top-four primary every voter chooses, so a candidate close to the district's center does better than the party's base favorite."],prep:["Debate preparation","Sessions held before the primary show on the debate stage."],nid:["Name recognition","Town halls and appearances put your name in front of voters."],fav:["Favorability","Voters who like you turn out for you."],ad:["Advertising","Ads buy exposure, and it fades each quarter."],gnd:["Organization","Field work and volunteer leaders build a ground game."],end:["Endorsements","Officials and groups who back you lend their people."],party:["Party standing","Your votes and your platform decide how the party sees you."],inc:["Holding the seat","An incumbent starts with the party's advantage."],rec:["Record in office","Your approval and enacted laws are your record."],age:["Age","Past 72, party leaders doubt a nominee's stamina; the doubt grows each year."],std:["Qualifications","Party leaders weigh the offices you have held, your laws, your allies, your standing with leaders and your national profile: the checklist on the candidacy screen."],mo:["Momentum","A won round or a good headline carries into the next."]};
-function pTerms(C,c,p){const s=cs(C,c);return{nid:s.nid/100*1.4,fav:s.fav/50,ad:Math.log10(1+s.ad)*1.2,gnd:s.gnd/100*1.3,end:s.end*.5,party:(primScore(c,p)-hn(c.id,G.n.q)*.7)*.8,inc:C.seat===c?incHold(c,C):0,rec:recTerm(C,c),roots:C.away&&c.P?-AWAYPRIM:0,std:c.P?stdTerm(C):0,age:-ageDoubt(c)*.4,prep:prepTerm(s),fit:-(psys(C)?1.2*Math.abs(c.ideo+C.dl/40*.6):0),mo:c.mo||0}}
+function pTerms(C,c,p){const s=cs(C,c);return{nid:s.nid/100*1.4,fav:s.fav/50,ad:Math.log10(1+s.ad)*1.2,gnd:s.gnd/100*1.3+campaignReach(s)*.105,end:s.end*.5,party:(primScore(c,p)-hn(c.id,G.n.q)*.7)*.8,inc:C.seat===c?incHold(c,C):0,rec:recTerm(C,c),roots:C.away&&c.P?-AWAYPRIM:0,std:c.P?stdTerm(C):0,age:-ageDoubt(c)*.4,prep:prepTerm(s),fit:-(psys(C)?1.2*Math.abs(c.ideo+C.dl/40*.6):0),mo:c.mo||0}}
 function primShares(C,L,p){const sc=L.map(c=>[c,pScore(C,c,p)]),T=sc.reduce((a,x)=>a+Math.exp(x[1]/1.5),0);return Object.fromEntries(sc.map(x=>[x[0].id,100*Math.exp(x[1]/1.5)/T]))}
 function whyPrimary(C,p){const me=G.me,L=(C.hop[p]||[]).filter(x=>x!==me);if(!L.length)return null;
  const lead=L.slice().sort((a,b)=>pScore(C,b,p)-pScore(C,a,p))[0],base=primShares(C,C.hop[p],p)[me.id]||0,mine=pTerms(C,me,p),theirs=pTerms(C,lead,p),rows=[];
@@ -350,7 +374,7 @@ function endSettle(C,w){if(!C.player||C.endSettled)return;endLedger(C);C.endSett
 function buyAds(C,c,amt,scope,att){const s=cs(C,c),side=c===C.ind?"I":c.p,u0=C.k=="pres"?amt/(2.5*totPop()):amt/UNT(contestOffice(C),C.st);s.sp+=amt;s.cash-=c.P?0:amt;
  let u=u0;if(C.k=="pres"&&scope&&scope!="nat"){u=amt/UNT("pres",scope);const a=C.sa[scope]||(C.sa[scope]={D:0,R:0,I:0});a[side]=(a[side]||0)+u}else s.ad+=u0;
  s.nid=cl(s.nid+6*u0*(1-s.nid/100)+(scope&&scope!="nat"?u*1.5:0),0,100);return u}
-function buyField(C,c,amt,bonus){const s=cs(C,c),u=C.k=="pres"?amt/(2.5*totPop())*8:amt/UNT(contestOffice(C),C.st);s.sp+=amt;s.cash-=c.P?0:amt;s.gnd=cl(s.gnd+22*u*(1+(bonus||0)),0,100)}
+function buyField(C,c,amt,bonus){const s=cs(C,c),u=C.k=="pres"?amt/(2.5*totPop())*8:amt/UNT(contestOffice(C),C.st);s.sp+=amt;s.cash-=c.P?0:amt;const prev=s.gnd;s.gnd=cl(s.gnd+22*u*(1+(bonus||0)),0,100);campaignContact(s,(s.gnd-prev)/42)}
 function hit(C,from,to,u,scope){const w=weak(C,to),t=cs(C,to),f=cs(C,from);const g=u*6*w[0]*(w[0]<.4?.25:1);t.fav=cl(t.fav-g,-60,60);if(w[0]<.4){const local=C.k==="pres"&&scope&&scope!=="nat";
  const stock=local?C.sa[scope]:f,key=local?"back"+(from===C.ind?"I":from.p):"backlash";
  stock[key]=(stock[key]||0)+u;

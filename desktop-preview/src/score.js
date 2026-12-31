@@ -34,16 +34,31 @@
   ];
   // In Automatic, the player’s own election year adds a second picked line.
   // Only public campaign phase drives it. Give the event response the foreground.
+  // The first half asks a rising third. In the reply, the line falls through
+  // the dominant to A. Keep rests between the candidate and ensemble voices.
+  const canvassReply=[
+    [69,72,76],[76,72,67],[69,74,77],[76,71,68],
+    [72,76,69],[71,74,67],[69,72,65],[68,71,76],
+    [74,77,69],[71,74,65],[72,76,67],[76,72,69],
+    [72,69,65],[69,74,77],[76,71,68],[69,64,57]
+  ];
   let campaignStage=0;
   function playCanvass(bar, beat, shape) {
     const c = canvass[bar % 16], accent = [0,3,6].includes(beat);
     if (campaignStage && !response) {
       const final=campaignStage===2;
-      if (beat===2 || beat===7 || (final && beat===5)) {
-        const note=beat===2 ? c[2] : beat===5 ? c[1]+12 : c[3]-12;
-        voice("guitar",note,at+.016,.54,final ? .067 : .046,.34);
+      const phrase=bar%16, notes=canvassReply[phrase];
+      const answer=(bar%4>=2)!==!!(variation%2);
+      const cadence=phrase===7 || phrase===15;
+      const slots=answer?[1,4,6]:[0,3,5];
+      const index=slots.indexOf(beat);
+      if(index>=0 && (!cadence || index===0) && (final || index!==1)){
+        const pitch=notes[index]-(answer?12:0);
+        voice(answer?"reed":"guitar",pitch,at+.014,cadence?1.6:index===2?.81:.48,
+              (final?.070:.056)*shape,answer?-.31:.31);
       }
-      if (final && beat===0) voice("felt",c[0]+12,at,1.28,.074,-.32);
+      if(final && beat===2 && !cadence)voice("felt",c[0]+12,at,.96,.066,-.18);
+      if(cadence && beat===4)voice("bow",notes[2],at,1.32,.049,.08);
     }
     if (accent) {
       voice("bass",c[0] + (beat===3 ? 12 : 0),at,.88,.137*shape,0);
@@ -51,7 +66,7 @@
     }
     const line = bar>=32 ? [0,4,0,3,0,0,5,0] : bar>=16 ? [5,0,0,3,0,4,0,0] :
       bar%2 ? [3,0,0,4,0,5,0,0] : [3,0,4,0,0,0,5,0];
-    if (line[beat]) voice("reed",c[line[beat]],at,beat===6 ? .66 : .96,.081*shape,.21);
+    if (line[beat] && !(campaignStage && !response && bar%4===3)) voice("reed",c[line[beat]],at,beat===6 ? .66 : .96,(campaignStage?.052:.081)*shape,.21);
     if (beat===1 || beat===4 || (beat===7 && bar%4===3))
       voice("pluck",c[2],at+.02,.63,.062,.43);
     if (beat===0 && bar%4>=2) voice("bow",c[1]+12,at,2.8,.033,-.18,-4);

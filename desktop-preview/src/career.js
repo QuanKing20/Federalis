@@ -442,18 +442,18 @@ const quartersToElection=C=>Math.max(0,((C.yr-2027)*4+(contestedPrimary(C)?1:3))
 // The race model counts the Democratic share, so a Republican's is the rest; with an independent on the ballot each has a share of three. A presidential buy in one state is measured in that state, a national one in the home state.
 // It works on a copy of the race, creates nobody, draws no random numbers and never touches G.
 // `left` overrides how many quarters are left, to ask what the same buy would be worth later.
-function campaignOutlook(C,buy,scope,left=quartersToElection(C)){
+function campaignOutlook(C,buy,scope,left=quartersToElection(C),cost=0){
  try{const me=G.me,opp=mainOpp(C),ids=[me.id,opp&&opp.id].filter(x=>x!=null);
   if(ids.some(id=>!C.cs[id]))return null;
   if(contestedPrimary(C)&&C.hop[me.p].some(c=>!C.cs[c.id]))return null;
   const mk=()=>{const X={...C,cs:Object.fromEntries(Object.entries(C.cs).map(([k,s])=>[k,{...s}])),sa:C.sa?structuredClone(C.sa):C.sa};for(const id of ids)X.cs[id]=structuredClone(C.cs[id]);return X};
   const at=scope&&scope!=="nat"?scope:G.home,o=C.k=="pres"?{st:at,dl:G.S[at].lean,poll:1}:{poll:1},A=mk(),B=mk(),prim=contestedPrimary(C),sh=prim?(X=>primShares(X,X.hop[me.p],me.p)[me.id]):(X=>{const x=shareOf(X,o);return C.ind?100*x.V[C.ind===me?"I":me.p]:me.p==="D"?x.sh:100-x.sh});
-  const b0=sh(A);buy(B);const now=sh(B)-b0;
+  const b0=sh(A);if(cost>0)B.forecastCash=Math.max(0,G.cash-cost);buy(B);const now=sh(B)-b0;
   const gk=gndKeep(C);for(let i=0;i<left;i++)for(const X of[A,B]){decayStock(X);for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=gk;c.fav*=.85;if(c.met)c.met*=.5}}
   return{now,fin:sh(B)-sh(A),prim}}catch(e){return null}}
 function adOutlook(C,kind,t,scope,target,left){const q=campaignAdQuote(C,kind,t,scope,target);if(q.reason&&!/fundraise first/i.test(q.reason))return null;
- return campaignOutlook(C,X=>adEffect(X,kind,(t===3?q.cost*SMALLEFF:q.cost)*adEffK(C,scope),scope,target),scope,left)}
-function fieldOutlook(C,t,left){const p=fieldOffer(C,cs(C,G.me),t);if(!(p.cost>0))return null;return campaignOutlook(C,X=>buyField(X,G.me,p.cost*fldEffK(C),HQ().fld?.4:0),null,left)}
+ return campaignOutlook(C,X=>adEffect(X,kind,(t===3?q.cost*SMALLEFF:q.cost)*adEffK(C,scope),scope,target),scope,left,q.cost)}
+function fieldOutlook(C,t,left){const p=fieldOffer(C,cs(C,G.me),t);if(!(p.cost>0))return null;return campaignOutlook(C,X=>buyField(X,G.me,p.cost*fldEffK(C),HQ().fld?.4:0),null,left,p.cost)}
 // What money can do for the player's race: the ad and organizer buys still worth at least two tenths of a point on the day voters decide, best first; `ok` marks the ones the account can pay for.
 // A state buy for president counts by the state's electoral votes and by how close it is. With `left`, the same buys as if only that many quarters remained. `gp0` is the state-by-state projection the page has already worked out. Pure, like the forecasts it reads.
 const BUYMIN=.2;
@@ -552,7 +552,7 @@ function trainLeaders(){const C=inC();if(!C)return;const s=cs(C,G.me);if(leaders
 function pressGain(s){const rec=(G.me.acc||[]).length;return{dn:Math.min(100-s.nid,2+2*(1-s.nid/100)),df:1+Math.min(3,rec*.7)}}
 function nidGain(C,kind,t,scope,target){try{const q=campaignAdQuote(C,kind,t,scope,target);if(q.reason&&!/fundraise first/i.test(q.reason))return null;const me=G.me,X={...C,cs:{...C.cs}};X.cs[me.id]=structuredClone(C.cs[me.id]);if(target&&C.cs[target.id])X.cs[target.id]=structuredClone(C.cs[target.id]);const n0=X.cs[me.id].nid;adEffect(X,kind,t===3?q.cost*SMALLEFF:q.cost,scope,target);return X.cs[me.id].nid-n0}catch(e){return null}}
 // One weekend at the doors: volunteers build the organization, and in a race for a legislature the candidate goes too and meets voters. Applies it to the real race, or to a copy for a forecast.
-function driveOn(C,s,g=driveGain()){s.gnd=cl(s.gnd+g,0,100);if(doorRace(C))s.met=(s.met||0)+Math.min(DOORN,doorVoters(C)*DOORMAX)}
+function driveOn(C,s,g=driveGain()){campaignContact(s,Math.min(1,g/14));s.gnd=cl(s.gnd+g,0,100);if(doorRace(C))s.met=(s.met||0)+Math.min(DOORN,doorVoters(C)*DOORMAX)}
 const doorRound=C=>(Math.round(doorVoters(C)/100)*100).toLocaleString("en-US");
 // What a move adds up to if it is made now and in every quarter left before the vote. A forecast on copies of the race, so it changes nothing.
 function campKeep(C,f){let t=0;for(let l=quartersToElection(C);l>=0;l--){const o=campaignOutlook(C,f,null,l);if(!o||!Number.isFinite(o.fin))return null;t+=o.fin}return t}
@@ -572,9 +572,10 @@ function outreach(){const C=inC();if(!C||!campSlot(C))return;const me=G.me,s=cs(
  else if(filed){f=2.5;t=`Voters pressed you on ${nm}. You had a bill moving but nothing enacted; they gave you credit for trying and said they would watch.`}
  else if(pledged){f=-2;pub("platform",-.4,`You were pressed on ${nm}, a platform promise, with nothing to show`);t=`Voters pressed you on ${nm}, which you promised to work on, and you had no bill and no result. It was an uncomfortable evening.`}
  else{f=1;t=`${nm[0].toUpperCase()+nm.slice(1)} dominated the questions. You had no record on it; you listened and took notes.`}
+ const beforeReach=campaignReach(s);campaignContact(s,laws?1.25:filed?.95:pledged?-.45:.65);
  C.th=n0+1;s.fav=cl(s.fav+f,-60,60);C.rev++;G.sal=G.sal||{};G.sal[k]=cl((G.sal[k]||0)+.4,0,3);
  if(f<=1&&opp&&opp!==me){cs(C,opp).fav=cl(cs(C,opp).fav+1.2,-60,60);C.tho=(C.tho||0)+1;t+=C.tho===1?` ${opp.nm}’s campaign noticed and has started talking about it.`:C.tho===2?` ${opp.nm}’s campaign is now using it in mailers.`:` ${opp.nm} brought it up again.`;C.log.unshift({q:G.n.q,t:`${opp.nm} attacks you on ${nm}`})}
- msg=t;render()}
+ const reach=campaignReach(s)-beforeReach;msg=t+(Math.abs(reach)>.01?" Campaign reach "+(reach>0?"+":"")+f1(reach)+" before voter loyalty.":"");render()}
 // Field offices retain local coverage over the next two quarter changes.
 // Only the player's candidate state carries this optional, per-race field.
 function precinctPlan(C,s,b){
