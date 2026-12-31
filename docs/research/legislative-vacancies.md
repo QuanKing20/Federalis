@@ -11,8 +11,8 @@ Source for the full list: Ballotpedia's count, quoted at https://capitolfax.com/
 |---|---|---|
 | AK | governor, same party, confirmed by that party's members of the chamber | AS 15.40.320-330 |
 | AZ | county supervisors, from three named by the party's precinct committeemen | A.R.S. 41-1202 |
-| CO | vacancy committee of the same party | constitution, art. V |
-| HI | governor, from the party's list of three | HRS 17-3, 17-4: search extract only, the page refused |
+| CO | initial vacancy committee appointment, sometimes followed by a party election | Colorado Revised Statutes 1-12-203(1.5) |
+| HI | governor, from the party's list of three | HRS 17-4, state House, opened 2026-12-31 |
 | ID | governor, from the district committee's list of three | Idaho Code 59-904A |
 | IL | appointment, same party, by the party's district committee | constitution, art. IV sec. 2(d); who decides: the list above |
 | IN | party caucus for a party member, special election for an independent | IC 3-13-5-0.1, see below |
@@ -47,4 +47,34 @@ Source for the full list: Ballotpedia's count, quoted at https://capitolfax.com/
 - The chance of being chosen rests on work for the party and on colleagues' support. That is a judgement; no source gives rates.
 
 ### Indiana and Tennessee correction, checked 2026-12-31 UTC
-[National Conference of State Legislatures, Filling Legislative Vacancies](https://www.ncsl.org/elections-and-campaigns/filling-legislative-vacancies) lists 25 special-election states, 23 appointment states and two with mixed rules. Indiana uses a party appointment for a party seat and a special election for an independent seat. See also [Indiana Code 3-13-5-0.1](https://codes.findlaw.com/in/title-3-elections/in-code-sect-3-13-5-0-1/). The game uses the member's current independent status as a proxy for status at election. It has no separate minor-party committee procedure. The existing two-quarter election cutoff approximates election timing and does not model the 74-day cutoff exactly. Tennessee's split at twelve months is unchanged. Tested in tests/vacant-seat-1231.test.js.
+[National Conference of State Legislatures, Filling Legislative Vacancies](https://www.ncsl.org/elections-and-campaigns/filling-legislative-vacancies) lists 25 special-election states, 22 appointment states and three with mixed rules in its overview. Its detailed appointment list includes Colorado. The game models the initial committee appointment there. It omits the later party election required in some cases. Indiana uses a party appointment for a party seat and a special election for an independent seat. See also [Indiana Code 3-13-5-0.1](https://codes.findlaw.com/in/title-3-elections/in-code-sect-3-13-5-0-1/). The game uses the member's current independent status as a proxy for status at election. It has no separate minor-party committee procedure. The existing two-quarter election cutoff approximates election timing and does not model the 74-day cutoff exactly. Tennessee's split at twelve months is unchanged. Tested in tests/vacant-seat-1231.test.js.
+
+## Additional sources opened 2026-12-31 UTC
+
+- [AK](https://law.justia.com/codes/alaska/title-15/chapter-40/article-3/section-15-40-320/)
+- [AK additional provision](https://law.justia.com/codes/alaska/title-15/chapter-40/article-3/section-15-40-330/)
+- [AZ](https://www.azleg.gov/viewdocument/?docName=https%3A%2F%2Fwww.azleg.gov%2Fars%2F41%2F01202.htm)
+- [CO](https://olls.info/crs/crs2026-title-01.htm)
+- [HI](https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0017/HRS_0017-0004.htm)
+- [ID](https://legislature.idaho.gov/statutesrules/idstat/title59/t59ch9/sect59-904a/)
+- [IL](https://codes.findlaw.com/il/chapter-10-elections/il-st-sect-10-5-25-6/)
+- [IN](https://codes.findlaw.com/in/title-3-elections/in-code-sect-3-13-5-0-1/)
+- [KS](https://kslegislature.gov/b2025_26/laws/025_000_0000_chapter/025_039_0000_article/025_039_0003_section/025_039_0003_k)
+- [MD](https://msa.maryland.gov/msa/mdmanual/43const/html/03art3.html)
+- [MT](https://mca.legmt.gov/bills/mca/title_0050/chapter_0020/part_0040/section_0020/0050-0020-0040-0020.html)
+- [NC](https://ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-11.html)
+- [ND](https://ndlegis.gov/cencode/t44c02.pdf#page=2)
+- [NE](https://nebraskalegislature.gov/laws/statutes.php?print=true&statute=32-566)
+- [NJ](https://www.njleg.state.nj.us/constitution)
+- [NM](https://law.justia.com/constitution/new-mexico/article-iv/section-4/)
+- [NV](https://codes.findlaw.com/nv/title-17-state-legislative-department/nv-rev-st-218a-260/)
+- [OH](https://codes.ohio.gov/ohio-constitution/section-2.11)
+- [OR](https://oregon.public.law/statutes/ors_171.060)
+- [OR additional provision](https://law.justia.com/codes/oregon/volume-05/chapter-171/section-171-051/)
+- [SD](https://law.justia.com/constitution/south-dakota/article-3/section-10/)
+- [TN](https://www.ncsl.org/elections-and-campaigns/filling-legislative-vacancies)
+- [UT](https://law.justia.com/codes/utah/title-20a/chapter-1/part-5/section-503/)
+- [VT](https://legislature.vermont.gov/statutes/section/17/053/02623)
+- [WA](https://lawfilesext.leg.wa.gov/Law/Constitution/Articles/Article%20%202/Article%20%202.15.htm)
+- [WV](https://code.wvlegislature.gov/3-10-5/)
+- [WY](https://law.justia.com/codes/wyoming/title-22/chapter-18/section-22-18-111/)

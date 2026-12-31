@@ -926,4 +926,9 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .office-ask .chx>button{font-size:14px!important;line-height:1.2!important;min-height:34px!important;padding:5px 7px!important}
  & .office-ask .chx .chx-f{margin:4px 2px 0!important;padding:0!important}
  & .office-ask .chx .chx-f :is(p,li){font-size:14px!important;line-height:1.22!important;margin:0!important}
+ /* Six choices need room for names and consequences when system fonts wrap differently. */
+ & .dk-triage:has(.office-ask .opts>.chx:nth-child(6)){grid-template-columns:196px minmax(0,1fr)!important;gap:10px!important}
+ & .dk-read:has(.office-ask .opts>.chx:nth-child(6)){padding-inline:10px!important}
+ & .office-ask .opts:has(>.chx:nth-child(6))>.chx>button{margin:0!important;width:100%!important}
+ & .office-ask .opts:has(>.chx:nth-child(6))>.chx{display:flex!important;flex-direction:column!important;gap:0!important;justify-content:flex-start!important}
 }}

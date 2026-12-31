@@ -12,6 +12,12 @@ test("each state follows the rule on the research page", () => {
   assert.deepEqual(J(run, "Object.keys(SEATV)").sort(), ap.sort());
   for (const s of ["AK", "AZ", "CO", "HI", "ID", "IL", "IN", "KS", "MD", "MT", "NV", "NJ", "NC", "ND", "OH", "OR", "UT", "WA", "WV", "WY"]) assert.equal(run(`SEATV.${s}.p||""`), "", s + " keeps the seat with its party");
 });
+test("Colorado begins with a vacancy committee in both years of the election cycle", () => {
+  const { run } = newGame("CO", "D", 5);
+  for (let q = 0; q < 8; q++) assert.match(run("G.n.q=" + q + ";vacRule().by"), /party.s vacancy committee/i);
+  assert.ok(run("STY.vac.pool().length > 0 && STY.vac.pool().every(m => m.p === G.me.p)"));
+});
+
 test("Tennessee votes when twelve months or more are left, and the county appoints after that", () => {
   const run = out("TN"), at = q => run(`G.n.q=${q};!vacRule()`);
   assert.deepEqual([0, 3, 4, 7, 8, 11].map(at), [true, true, false, false, true, true]);
