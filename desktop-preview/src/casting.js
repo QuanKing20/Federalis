@@ -210,7 +210,7 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
   ||(peers.get(b)?.party||0)-(peers.get(a)?.party||0)
   ||(peers.get(b)?.years||0)-(peers.get(a)?.years||0);
  const order=pending.sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?peerOrder(a[0],b[0]):(options.get(a[0])||0)-(options.get(b[0])||0))||a[0]-b[0]);
- for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<reserve)break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;let f=castPick(m,hold,legN,q,t,K);if(!f&&(t==="pin"||front.has(id))&&castRecycle(lookOf(m).g,K,seated)){hold=castHold();f=castPick(m,hold,legN,q,t,K)}if(f){C.f[id]=f;hold=castHold()}}
+ for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<reserve)break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;let f=castPick(m,hold,legN,q,t,K);if(!f&&why==="quarter"/* only as time passes: opening a career or a page changes no face */&&(t==="pin"||front.has(id))&&castRecycle(lookOf(m).g,K,seated)){hold=castHold();f=castPick(m,hold,legN,q,t,K)}if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
 // The last resort for a leader or chair when no painting is left: a minor figure's comes back, once they have been out of every post and out of the player's story for the full 15 years.
