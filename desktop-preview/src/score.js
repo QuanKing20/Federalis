@@ -196,7 +196,9 @@
     const imp=G.ex?.imp, emergency=G.ex?.em?.F;
     const expiry=emergency?.done && G.off===2 && G.inbox?.some(it=>
       it.st==="open" && it.sub==="emx" && it.l==="F" && it.emQ===emergency.q0);
-    ledger={game:G, off:G.off, emergency, expiry, end:emergency?.q1,
+    const race=G.camp, sig=G.me?.gr?.sig||0;
+    ledger={quarter:G.n?.q, race, filed:!!race?.fl, phase:race?.ph, out:race?.out,
+      missed:G.me?.nr?.missed ? G.me.nr.q : null, sig, run:G.run, game:G, off:G.off, emergency, expiry, end:emergency?.q1,
       ended:!!emergency?.done, reviews:emergency?.rvn, order:G.ex?.oid,
       articles:imp?.q, stage:imp?.st, defended:!!imp?.d,
       next:G.al?.eid??1, vote, night, seen:!!night?.seen};
@@ -245,11 +247,35 @@
         e.k==="court" ? "court" : null;
       if (kind && (!choice || rank[kind]>rank[choice])) choice=kind;
     }
+    // Campaign milestones take priority over unrelated votes and news.
+    // Snapshot the old phase since nominations change the contest in place.
+    if (rank[choice]>=rank.crisis) return choice;
+    if (ledger.missed!=null && ledger.missed!==prev.missed) return "deadline";
+    if (race && race===prev.race && prev.phase==="prim" && !prev.out) {
+      if (race.out==="primary") return "concede";
+      if (race.ph==="gen" && race.nom?.[G.me.p]===G.me) return "nominate";
+    }
+    if (ledger.filed && (!prev.filed || prev.race!==race) && !race.out && !race.dead) {
+      return prev.filed && !prev.out && prev.race.k!==race.k ? "switchRace" : "file";
+    }
+    if (prev.filed && !prev.out && prev.run!=="none" && G.run==="none" && !race &&
+        prev.race.yr!=null && G.n?.q===prev.quarter) return "withdraw";
+    if (sig>prev.sig && typeof grSigNeed==="function") {
+      const target=grSigNeed();
+      if (prev.sig<target && sig>=target) return "petition";
+    }
     return choice;
   }
   // Short orchestral answers. Each entry gives an instrument, a pulse in
   // seconds and semitone offsets from the current piece's home note.
   const answers={
+    petition:["pluck",.22,[0,4,7,9,7,12],[0,1,1.5,3,4,6],-5],
+    file:["reed",.26,[7,9,12,16,14,12,19],[0,1,2,3.5,4,5,7],-5],
+    switchRace:["harp",.21,[12,9,4,2,7,11,14,19],[0,1,2,3,4,5,6,8],-10],
+    nominate:["horn",.28,[0,7,7,12,16,19,21,19],[0,1,1.5,3,4,5,6,7],-5],
+    concede:["felt",.36,[12,10,7,5,3,2],[0,1,2,4,5,6],-9],
+    deadline:["mallet",.24,[7,7,6,6,2,-1,0],[0,1,2,3,5,6,8],-6],
+    withdraw:["reed",.37,[9,7,4,2,0],[0,1,3,4,6],-8],
     won:["horn",.31,[0,7,12,16,19,12]],
     lost:["felt",.42,[12,10,7,3,0]],
     returns:["reed",.29,[7,2,7,9,7]],
@@ -280,6 +306,9 @@
     lost:["felt",0,.082], court:["glass",12,.055], crisis:["pluck",0,.084],
     returns:["reed",12,.05], law:["harp",12,.073], division:["mallet",12,.063],
     articles:["mallet",0,.067], declined:["felt",12,.056], defense:["reed",12,.058],
+    petition:["pluck",12,.06], file:["reed",12,.055], switchRace:["harp",12,.067],
+    nominate:["horn",12,.055], concede:["felt",0,.06], deadline:["mallet",0,.06],
+    withdraw:["reed",0,.048],
     acquitted:["horn",12,.061], removed:["felt",0,.068], decree:["pluck",12,.063],
     review:["mallet",0,.065], renew:["reed",12,.05], lapse:["harp",12,.066]
   };

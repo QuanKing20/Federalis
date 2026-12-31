@@ -108,7 +108,7 @@ function grPetitionH(){
  };
  return `<section class="pet-card fd" id="petition" aria-label="Petition drive">
   <div class="fd-top"><small class="command-kicker">Your next step</small><span${left===0?' class="fd-last"':""}>${timing}</span></div>
-  <div class="fd-head"><div><h3>${gap?`Collect ${need} signatures to run for the state legislature`:"You have enough signatures to run"}</h3><span>${gap?`${esc(sn(G.home))} asks for them before your name goes on the ballot.${left===0?" Do this before you advance.":""}`:"File as a candidate to put your name on the ballot."}</span></div>
+  <div class="fd-head"><div>${fieldPlate("petition")}<h3>${gap?`Collect ${need} signatures to run for the state legislature`:"You have enough signatures to run"}</h3><span>${gap?`${esc(sn(G.home))} asks for them before your name goes on the ballot.${left===0?" Do this before you advance.":""}`:"File as a candidate to put your name on the ballot."}</span></div>
    <span class="fd-dial" style="--fill:${pct}%"><strong>${Math.floor(pct)}%</strong></span></div>
   <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span${gap?' class="fd-short"':""}>${gap?gap+" still needed":"Target reached"}</span></div>
   <div class="fd-track" role="progressbar" aria-label="Valid signatures" aria-valuenow="${Math.min(have,need)}" aria-valuemax="${need}"><div style="width:${pct}%"></div></div>
