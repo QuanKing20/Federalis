@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dev": "node tools/dev/portrait-desktop.cjs",
+    "verify:baseline": "node tools/dev/portrait-desktop.cjs --verify-baseline",
     "test": "node --test \"tests/*.test.js\"",
     "qa": "node tools/qa/qa.js quick",
     "qa:full": "node tools/qa/qa.js full --gui",

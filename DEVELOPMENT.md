@@ -1,5 +1,5 @@
-## New portraits, batch by batch (2026-12-30)
-- Approved new drawings go into a test version only (docs/research/new-portraits.md): `tools/new-portraits/add.py` adds a batch, `tools/new-portraits/build.js` builds it. 67 of 256 people are in. The regular game shows the same faces as before.
+## Portrait development baseline (2026-12-31)
+- [Start here](docs/DEVELOPMENT-BASELINE.md). All 256 cast members and 15 judges are complete. Use the assembled portrait build for development and QA.
 - With paintings or new drawings the portrait has no party color, so Politics shows a yard sign in each party's colors (`pzSign`, steps.js), and the name plate always takes the party color (`ppPlate`, posters.js). Both also fix the "Paintings" setting of the regular game.
 - Open: 13 retired people and the retired judges have no new drawing yet; older careers still show their paintings.
 
