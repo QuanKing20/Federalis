@@ -476,3 +476,19 @@ test("a settled story leads with what happened, and dates, names and the player'
     assert.ok(bar[0], "still on the ballot"); assert.match(bar[1], /^Next: Your election · Q4 20\d\d/); assert.deepEqual([...p.errs, ...q.errs], []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("the plan buttons and a long story's button are in the first view", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30997, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 1, 1440, 900);
+    await p.evaluate(() => { for (let i = 0; i < 16 && !(G.off >= 0 && G.camp && !G.camp.dead && inRace(G.camp) && G.camp.yr === NEXTY() && G.n.q % 4 < 2); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; QREP = null; }); await go(p, "Elections");
+    const e = await p.evaluate(() => { const R = z => z.getBoundingClientRect(), L = [...document.querySelectorAll(".career-tasks>.camp-plan")]; return { n: L.length, low: Math.max(...L.map(c => R(c.querySelector(":scope>button")).bottom)), bar: R(document.querySelector("#bar")).top, over: L.filter(c => { const a = c.querySelector(".cp-art"); return !a || R(a).right > R(c.querySelector("small")).left; }).length, out: L.filter(c => { const o = R(c); return [...c.querySelectorAll(".cp-dn,button")].some(x => R(x).left < o.left || R(x).right > o.right); }).length }; });
+    assert.ok(e.n >= 3); assert.ok(e.low <= e.bar - 10, `the lowest button ends at ${e.low}, bar at ${e.bar}`); assert.equal(e.over, 0, "no picture covers words"); assert.equal(e.out, 0, "nothing leaves its card");
+    // a story with long steps, in a small window
+    await p.setViewportSize({ width: 1138, height: 613 });
+    await p.evaluate(() => { for (const s of G.sx.st) s.open = 0; const s = sxMake("con", G.home, {}, { bid: 0 }, "A review of the state highway office finds that three contracts went to one company without the bids the law asks for."); s.t = "Highway contracts under review after an audit"; s.open = 1; s.log = [{ q: G.n.q - 3, t: "The state auditor asks the highway office for the records of three road contracts signed last year." }, { q: G.n.q - 2, t: "The highway office hands over the records of two contracts and says that the third file is missing." }, { q: G.n.q - 1, t: "The auditor reports that the third contract went to a company whose owner once ran the office." }]; });
+    await go(p, "Stories");
+    const r = await p.evaluate(() => { const d = document.querySelector(".sty-desk"); return [!!d, d && d.getBoundingClientRect().bottom, document.querySelector("#bar").getBoundingClientRect().top, document.querySelectorAll(".sty-steps li").length, parseFloat(getComputedStyle(document.querySelector(".sty-steps li")).fontSize)]; });
+    assert.ok(r[0] && r[3] > 1, `a story with steps and the button: ${r}`); assert.ok(r[1] <= r[2] - 10, `the button is in view: ${r}`); assert.ok(r[4] >= 16, "the words stay large"); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});

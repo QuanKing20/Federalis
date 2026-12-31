@@ -817,3 +817,20 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .el-vs .vs-mid{padding-top:6px!important}
   & .cp-more:not([open]){position:absolute!important;right:0;top:4px}
 }}
+
+/* ROUND TWELVE: four plans with their buttons in the first view of a middle-sized window; a long story keeps its button in view in a short one. */
+@media(min-width:1300px) and (max-width:1699px) and (max-height:960px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .career-brief-head{position:relative!important;padding-bottom:4px!important;margin-bottom:4px!important}
+  & .cp-more:not([open]){position:absolute!important;right:0;top:4px}
+  & .career-tasks:not([data-n="5"])>.camp-plan{padding-left:112px!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan>button,& .career-tasks:not([data-n="5"])>.camp-plan .cp-dn{margin-left:-98px!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan>button{width:calc(100% + 98px)!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan .cp-art{width:84px!important;height:88px!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan .cp-art svg{width:100%!important;height:100%!important}
+}}
+@media(max-height:660px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .sty-steps{margin-top:8px!important}
+  & .sty-steps li{padding:5px 0!important;font-size:16px!important;line-height:1.35!important}
+  & .bst-story .bst-more{margin-top:6px!important}
+  & .sty-to{margin-top:8px!important}
+}}
