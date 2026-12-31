@@ -42,6 +42,18 @@ test("Automatic interprets political records once, after results, without changi
       result[key]=capture();
       if(capture().length)throw Error("repeated cue "+key);
     }
+    const budget={l:"F",st:"open",fy:2028};
+    G.ex={bud:budget};reset();
+    for(const [st,out,key] of [["talks",null,"bargain"],["done","passed","funded"]]){
+      Object.assign(budget,{st,out});result[key]=capture();
+      if(capture().length)throw Error("repeated budget cue");
+    }
+    reset();if(capture().length)throw Error("historic budget played");
+    G.off=1;G.ex.bud={l:"S",st:"talks"};reset();
+    Object.assign(G.ex.bud,{st:"done",out:"stalled"});result.stalled=capture();
+    G.ex.bud={l:"F",st:"open"};reset();G.ex.bud.st="talks";
+    if(capture().length)throw Error("governor heard congressional talks");
+    G.off=2;delete G.ex;reset();
     const c={id:1,src:"law",sp:0,st:"trial"};
     G.ct={cs:[c]};
     for(const outcome of ["upheld","partial","struck"]){
@@ -105,6 +117,8 @@ test("Automatic interprets political records once, after results, without changi
   });
   assert.deepEqual(results.law,[38,57,62,66,69,74,78,62]);
   assert.deepEqual(results.signature,[38,57,62,66,69,71,74,78,74,62]);
+  for(const k of ["bargain","funded","stalled"])assert.ok(results[k].length,k);
+  assert.equal(new Set(["bargain","funded","stalled"].map(k=>results[k].join(","))).size,3);
   assert.deepEqual(results.unrelated,results.court);
   assert.equal(new Set(["court","upheld","partial","struck"].map(k=>results[k].join(","))).size,4);
   assert.deepEqual(results.court,[38,57,69,74,67,69,62]);

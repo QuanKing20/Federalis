@@ -353,7 +353,7 @@ function gListH(){if(gNorm(GQ))return gResultsH(GQ);return GCAT.map(c=>{const ts
 }
 function gTog(e){if(!GQ.trim())GOPEN[e.dataset.c]=e.open}
 // Nothing matched: the page says so and offers the first questions, so no old article stands beside a search it has nothing to do with.
-function gNoneH(){return`<header class="gph" data-room="archive"><img src="assets/scenes/archives.webp" alt=""><div><div class="gk">Search</div><h2>No page about “${esc(GQ.trim().slice(0,60))}”</h2></div></header><div class="gbd"><p>Try one plain word, such as <b>vote</b>, <b>tax</b> or <b>court</b>. Or start with one of these questions.</p>${gAskGrid()}</div>`}
+function gNoneH(){return`<header class="gph g-empty" data-room="archive"><img src="assets/scenes/archives.webp" alt=""><div><div class="gk">Search</div><h2>No page about “${esc(GQ.trim().slice(0,60))}”</h2></div></header><div class="gbd"><p>Try one plain word, such as <b>vote</b>, <b>tax</b> or <b>court</b>. Or start with one of these questions.</p>${gAskGrid()}</div>`}
 const gMiss=()=>gNorm(GQ)!==""&&!gResults(GQ).length;
 function gBodyH(id,mode){if(mode==="none")return gNoneH();const t=GT.find(x=>x.id==id)||GT[0],c=GCAT.find(x=>x[0]==t.c)[1],i=GT.indexOf(t),pv=GT[i-1],nx=GT[i+1],w=gNorm(GQ).split(/\s+/).filter(Boolean);
  const body=t.h.replace(/<details( open)?>([\s\S]*?)<\/details>/g,(m,o,inner)=>{const open=mode=="ctx"||(mode=="search"&&(!w.length||w.some(a=>gPlain(inner).includes(a))));return`<details${open?" open":""}>${open?inner:inner.replace("</summary>",`<small class="g-gist">${gGist(inner)}</small></summary>`)}</details>`});

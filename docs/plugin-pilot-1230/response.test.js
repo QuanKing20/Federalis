@@ -7,7 +7,7 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
   const browser=await chromium.launch();
   t.after(()=>browser.close());
   const results={};
-  for(const kind of ["baseline","upheld","partial","struck","canvassStart","halfway","sustained","override","signature","lost","crisis","cancel","trail","primary","general","manual","withdrawn"]){
+  for(const kind of ["baseline","bargain","funded","stalled","upheld","partial","struck","canvassStart","halfway","sustained","override","signature","lost","crisis","cancel","trail","primary","general","manual","withdrawn"]){
     const p=await browser.newPage();
     await p.evaluate(()=>{
       const ctx=new OfflineAudioContext(2,22050*18,22050);
@@ -33,6 +33,9 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
     });
     await p.addScriptTag({path:path.resolve(__dirname,"../../desktop-preview/src/score.js")});
     const campaign=["trail","primary","general","manual","withdrawn"].includes(kind);
+    if(["bargain","funded","stalled"].includes(kind))await p.evaluate(()=>{
+      G.off=1;G.ex={bud:{l:"S",fy:2028,st:"open"}};syncScore();
+    });
     if(campaign)await p.evaluate(kind=>{
       tab="Elections";
       G.camp={yr:kind==="trail"?2032:2028,ph:kind==="primary"?"prim":"gen",out:kind==="withdrawn"};
@@ -52,6 +55,10 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
             G.me.xr=[{k:kind==="sustained"?"v":"w",q:1}];
           }
           else if(["canvassStart","halfway"].includes(kind)){window.grSigNeed=()=>100;G.me.gr={sig:kind==="halfway"?50:8}}
+          else if(["bargain","funded","stalled"].includes(kind)){
+            G.ex.bud.st=kind==="bargain"?"talks":"done";
+            G.ex.bud.out=kind==="funded"?"passed":kind==="stalled"?"stalled":undefined;
+          }
           else if(["upheld","partial","struck"].includes(kind)){
             G.ct={cs:[{id:3,st:"closed",sp:0,src:"law",res:kind}]};
             G.al.ev.push({i:G.al.eid++,k:"court"});
@@ -71,7 +78,7 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
         pcm.push(Math.round((buf.getChannelData(0)[i]+buf.getChannelData(1)[i])*16000*ramp));
       }
       return {peak,rms:Math.sqrt(energy/buf.length),late:starts.filter(x=>x>=5&&x<14).length,tail:starts.filter(x=>x>=17).length,pcm};
-    },{kind,campaign,save:!!process.env.UNION_AUDIO&&["upheld","partial","struck","canvassStart","halfway","sustained","override","lost","signature","crisis","primary","general"].includes(kind)});
+    },{kind,campaign,save:!!process.env.UNION_AUDIO&&["bargain","funded","stalled","upheld","partial","struck","canvassStart","halfway","sustained","override","lost","signature","crisis","primary","general"].includes(kind)});
     await p.close();
     const r=results[kind];
     if(r.pcm.length){
@@ -88,6 +95,7 @@ test("Four-bar responses follow the cue, resolve, and yield to manual selection"
   }
   for(const k of ["sustained","override"])assert.ok(results[k].late>results.baseline.late);
   assert.equal(new Set(["baseline","upheld","partial","struck"].map(k=>results[k].rms)).size,4);
+  assert.equal(new Set(["baseline","bargain","funded","stalled"].map(k=>results[k].rms)).size,4);
   assert.notEqual(results.halfway.rms,results.canvassStart.rms);
   for(const k of ["halfway","canvassStart"])assert.notEqual(results[k].rms,results.baseline.rms);
   assert.notEqual(results.override.rms,results.sustained.rms);

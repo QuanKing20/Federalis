@@ -270,10 +270,16 @@
     const frames = env.fr.slice(0, env.T);
     const W = wide ? 640 : 340, H = wide ? 130 : 156, L = 34, R = 12, TOP = 10, BOT = 24;
     const px = function(p){ return L + (clampPct(p) / 100) * (W - L - R); };
-    const py = function(v){ return TOP + (1 - clampPct(v) / 100) * (H - TOP - BOT); };
+
     const colors = { D: "#82b5ee", R: "#e9968f", I: "#dcc38d" };
     const parties = list.map(function(c){ return c.p; }).filter(function(p){ return frames.some(function(f){ return f && num(f[p]) != null; }); });
     if (!parties.length) return '<div class="nva-chart-empty"><span>Trend</span><p>The line starts with the first report.</p></div>';
+    // Keep 50% centered. Only reported frames may affect the axis.
+    let radius = 10;
+    for (const f of frames) for (const p of parties) {
+      if (f && num(f[p]) != null) radius = Math.max(radius, Math.ceil(Math.abs(clampPct(f[p]) - 50) / 10) * 10);
+    }
+    const py = v => TOP + (50 + radius - clampPct(v)) / (2 * radius) * (H - TOP - BOT);
     const series = parties.map(function(p){
       const pts = frames.map(function(f){
         if (!f || num(f[p]) == null) return null;
@@ -285,7 +291,7 @@
     const ariaPts = series.map(function(s){ return (PARTY[s.p] || s.p) + " from " + f1H(s.pts[0][2]) + "% to " + f1H(s.pts[s.pts.length - 1][2]) + "%"; }).join(", ");
     const svg = '<svg class="nva-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Vote-share trend by reporting progress: ' + escH(ariaPts) + '">' +
       '<line x1="' + L + '" y1="' + py(50) + '" x2="' + (W - R) + '" y2="' + py(50) + '" class="nva-chart-mid"/>' +
-      '<text x="' + (L - 4) + '" y="' + (py(50) + 3) + '" text-anchor="end" class="nva-axis">50</text>' +
+      [50 + radius, 50, 50 - radius].map(v => '<text x="' + (L - 4) + '" y="' + (py(v) + 3) + '" text-anchor="end" class="nva-axis">' + v + '</text>').join("") +
       '<line x1="' + L + '" y1="' + TOP + '" x2="' + L + '" y2="' + (H - BOT) + '" class="nva-axis-line"/>' +
       '<line x1="' + L + '" y1="' + (H - BOT) + '" x2="' + (W - R) + '" y2="' + (H - BOT) + '" class="nva-axis-line"/>' +
       '<text x="' + L + '" y="' + (H - 7) + '" class="nva-axis">0%</text><text x="' + (W - R) + '" y="' + (H - 7) + '" text-anchor="end" class="nva-axis">100% reported</text>' +

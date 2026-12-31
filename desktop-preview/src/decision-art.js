@@ -10,6 +10,10 @@ const DecisionArt=(()=>{
   const page=shape(slate,"M0 0h45l10 11v55H0z")+shape(paper,"M2 2h42l9 10v52H2z")+shape(light,"M44 2v11h9z")+block(9,18,rules(5,36));
   const envelope=shape(slate,"M0 0h74v48H0z")+shape(light,"M2 2h70v43H2z")+shape(paper,"M2 46l30-26h10l30 26z")+shape(blue,"M0 0h74L37 31z")+shape(paper,"M2 2h70L37 27z")+dot(red,37,27,8)+dot(gold,37,27,4);
   const plate={
+    diplomacy:dot(slate,61,43,37)+dot(blue,61,43,34)+shape(light,"M30 30L44 15L53 19L54 29L63 35L54 41L43 39L41 46L34 40ZM47 47L59 46L69 53L56 69L52 59ZM65 18L83 23L87 33L80 38L76 32L68 37L66 43L79 42L75 59L68 56L61 40L66 31L61 25Z")+shape(slate,"M91 14H96V77H91ZM84 72H104V79H84Z")+shape(paper,"M96 16Q105 10 115 16T134 16V42Q125 48 115 42T96 42Z")+shape(red,"M96 33Q105 27 115 33T134 33V42Q125 48 115 42T96 42Z")+dot(gold,93,13,5),
+    interview:block(10,27,page,-15)+shape(slate,"M75 28a16 16 0 0 1 32 0v15a16 16 0 0 1-32 0ZM88 61h6v16h-6zM71 75h40v5H71z")+shape(gold,"M79 28a12 12 0 0 1 24 0v14a12 12 0 0 1-24 0Z")+shape(slate,"M66 37h5v6a20 20 0 0 0 40 0v-6h5v6a25 25 0 0 1-50 0ZM77 27h13v3H77zM77 35h13v3H77zM77 43h13v3H77z")+dot(red,121,19,6),
+    works:shape(blue,"M4 68H140V78H4Z")+shape(slate,"M5 51H139V60H5ZM31 15H40V75H31ZM104 15H113V75H104Z")+shape(red,"M31 16H39Q72 68 105 16H113Q72 80 31 16Z")+[0,1,2,3,4].map(i=>block(46+i*12,32+Math.min(i,4-i)*6,shape(slate,"M0 0H2V19H0Z"))).join("")+shape(paper,"M8 69h18v2H8zM50 73h31v2H50zM89 69h8v2H89z")+dot(gold,20,24,9),
+    appointment:block(21,14,page,-5)+shape(slate,"M70 40H119V74H70ZM82 31H107V43H102V36H87V43H82Z")+shape(green,"M73 43H116V71H73Z")+shape(slate,"M71 54H118V57H71Z")+shape(gold,"M90 51H99V61H90Z")+dot(slate,109,22,16)+dot(gold,109,22,13)+shape(slate,"M100 22L106 27L117 15L120 18L106 32L97 24Z"),
     // Neighborhood canvass route and a marked-up bill.
     sympathy:block(31,26,envelope,-5)+shape(green,"M104 74Q87 52 99 20L102 21Q93 53 108 72Z")+shape(green,"M96 53Q75 51 78 35Q95 40 96 53M98 43Q101 28 118 33Q112 48 98 43")+[0,1,2,3,4].map(i=>dot(paper,100+Math.cos(i*1.257)*8,19+Math.sin(i*1.257)*8,7)).join("")+dot(gold,100,19,6),
     organize:shape(slate,"M7 21l40-11 42 12 42-10v58l-42 11-42-12L7 80z")+shape(paper,"M10 23l37-10v53L10 76zM89 25l39-10v53L89 78z")+shape(light,"M47 13l42 12v53L47 66z")+shape(red,"M17 57l16-17 29 8 12-12 21 7 15-17 3 3-17 19-21-7-12 12-29-8-14 15z")+[18,62,111].map((x,i)=>dot(slate,x,[58,50,28][i],7)+dot(gold,x,[58,50,28][i],4)).join(""),
@@ -29,6 +33,10 @@ const DecisionArt=(()=>{
   function topic(t){
     for(const [k,re] of [
       ["sympathy",/funeral|has lost (?:his|her|their)|bereavement|condolence/],
+      ["diplomacy",/treaty|diploma(?:t|cy)|foreign policy|ambassador|alliance|an ally/],
+      ["interview",/interview|reporter|newsroom|journalist|press conference/],
+      ["works",/infrastructure|transit|bridge|highway|railroad|transportation/],
+      ["appointment",/cabinet|appointment|appoint a|department head|staff vacancy/],
       ["organize",/volunteer|neighborhood|organizer|rival|building a (?:base|team|following)/],
       ["markup",/objection|markup/],
       ["power",/energy|grid|rate hike|utility|power |electric|renewable|blackout/],
