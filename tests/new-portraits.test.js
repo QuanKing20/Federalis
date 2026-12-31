@@ -93,3 +93,22 @@ test("the test version says so in its READ-ME, and a zip that cannot start on a 
   assert.equal(missingRuntime(out).length, 1);
   fs.mkdirSync(path.join(out, "runtime")); fs.writeFileSync(path.join(out, "runtime/node.exe"), Buffer.alloc(2e6)); assert.deepEqual(missingRuntime(out), []);
 });
+
+test("batches 04 through 07 keep distinct approvals and reviewed age order", () => {
+  const seen = new Set();
+  for (const [n, count] of [[4,59],[5,41],[6,40],[7,37]]) {
+    const batch = require("../art/new-portraits/batch-0" + n + ".json").people;
+    assert.equal(Object.keys(batch).length, count);
+    for (const [id, entry] of Object.entries(batch)) {
+      assert.ok(!seen.has(id), id);
+      seen.add(id);
+      assert.equal([...entry.ages].sort().join(""), "abcdefg", id);
+    }
+  }
+  assert.equal(seen.size, 177);
+  const latest = require("../art/new-portraits/batch-07.json").people;
+  assert.equal(latest.studio0002, undefined);
+  assert.equal(latest.cast299.ages, "fabgced");
+  assert.equal(latest.studio2019.ages, "abdcfeg");
+  assert.equal(latest.pilot3016.f, 30);
+});

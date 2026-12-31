@@ -2,22 +2,28 @@
 
 For whoever continues this work. Branch `claude/project-thread-p9zb1i`, draft pull request 1191 into `claude/casting-preview-next`. Not merged. The owner has been told that the regular game keeps its current faces until everybody is redrawn; only the test version shows the new art.
 
-## Finished and in the test version: 67 of 256 people
+## Finished and in the test version: 244 of 256 people
 - Batch 01 (19): cast302, cast305, cast133, cast028, cast032, cast041, cast054, cast057, cast068, cast080, cast116, cast169, c102_30, c102_21, c102_22, c102_26, c102_31, c102_35, studio2033
 - Batch 02 (32): c102_02, c102_03, c102_04, c102_06, c102_09, c102_12, c102_14, c102_23, c102_27, c102_28, c102_33, studio2038, cast282, cast071, cast093, cast095, cast104, cast106, cast110, cast111, cast114, cast115, cast134, cast136, cast158, cast176, cast208, cast216, cast228, cast230, cast256, cast257
 - Batch 03 (16): c102_16, c102_18, c102_36, cast076, cast089, cast098, cast099, cast112, cast118, cast137, cast138, cast155, cast156, cast175, cast188, cast238
 
 Each has seven ages in `art/new-portraits/files`.
 
-## Approved but not in yet
-Nobody. Every approved person is in.
+## Batches 04–07, December 31, 2026
 
-## Not approved yet: do not add
-- One picture each to fix: cast196 at 30 (beard is a flat black patch), cast108 at 70 (beard darker than at 60), cast130 at 60 (goatee darker than at 50).
-- The 35 new people of batch 03: 22 to 50 are right; 60, 70 and 80 need redoing because of too many fine wrinkles (c102_13 only at 60). cast278, civic4201, pilot3006, pilot3017, pilot3019, studio0001, studio2003, studio2004, studio2006, studio2012, studio2020, studio2022, studio2028, studio2032, studio2034, studio2039, studio2042, studio2044, studio2061, studio2142, studio4101, c102_01, c102_05, c102_07, c102_08, c102_10, c102_11, c102_13, c102_15, c102_17, c102_19, c102_20, c102_24, c102_25, c102_29
-- Not redrawn yet: 151 cast members and 15 judges.
+- Batch 04 (59) cast196, cast108, cast130, c102_13, cast278, civic4201, pilot3019, studio2004, studio2006, studio2012, studio2022, studio2032, studio2034, studio2039, c102_01, c102_05, c102_07, c102_08, c102_10, c102_11, c102_15, c102_17, c102_19, c102_20, c102_24, c102_25, c102_32, c102_34, cast025, cast031, cast046, cast047, cast049, cast055, cast063, cast065, cast066, cast075, cast097, cast100, cast102, cast103, cast105, cast109, cast120, cast121, cast124, cast126, cast127, cast135, cast140, cast145, cast146, cast151, cast161, cast171, cast172, cast173, cast179
+- Batch 05 (41) pilot3006, studio0001, studio2044, studio2061, studio2142, studio4101, cast107, cast184, cast185, cast189, cast193, cast194, cast195, cast198, cast200, cast203, cast206, cast211, cast214, cast215, cast220, cast223, cast225, cast234, cast235, cast237, cast241, cast242, cast243, cast249, cast253, cast255, cast258, cast259, cast261, cast262, cast263, cast265, cast267, cast269, cast272
+- Batch 06 (40) pilot3017, studio2003, studio2020, studio2028, studio2042, c102_29, cast090, cast275, cast277, cast280, cast281, cast285, cast286, cast291, cast295, cast297, cast300, cast301, cast303, cast304, cast306, cast307, cast308, cast310, cast311, cast312, civic4202, civic4203, civic4301, new09, new22, new23, pilot3001, pilot3002, pilot3003, pilot3004, pilot3005, pilot3007, pilot3008, pilot3009
+- Batch 07 (37) cast197, cast299, cast292, pilot3010, pilot3011, pilot3012, pilot3013, pilot3014, pilot3015, pilot3016, pilot3018, pilot3020, studio0020, studio0022, studio0023, studio2001, studio2002, studio2005, studio2007, studio2008, studio2010, studio2011, studio2013, studio2014, studio2015, studio2016, studio2017, studio2018, studio2019, studio2021, studio2023, studio2024, studio2025, studio2026, studio2027, studio2029, studio2030
 
-All of these show an earlier drawing (a stand-in from pull request 1186) in the test version.
+Batch plans 05, 06 and 07 mark 59, 41 and 40 people finished in the preceding batches. For batch 07, the review compared all 38 people with the original paintings at 22, 30, 40, 50, 60, 70 and 80. The PDF images matched the source files across all four batches, including the held set. The three returning people cast197, cast299 and cast292 passed.
+
+## Still using earlier drawings
+
+- studio0002 needs a thinner mustache from 30 onward. It turns white too early at 50. Keep it brown through 50 and let it gray gradually against the original at 60, 70 and 80. Hold the whole set until reviewed again.
+- Eleven more cast members still need an approved set (studio2031, studio2035, studio2036, studio2037, studio2040, studio2041, studio2043, studio2062, studio2063, studio2064 and unique05). The 15 judges are separate.
+
+These changes apply only to the PR 1191 portrait build. Use the batch files for the approved list. The regular game keeps its current art.
 
 ## Add a batch
 1. Get the batch's review PDF approved by name, person by person. Put the 768 x 960 WebP masters in one folder. On the owner's PC they are in `D:\Documents\Republic\Trial1186\B0N\Masters`, named `<person><a-g>.webp`.
@@ -34,7 +40,7 @@ A corrected picture uses the same name and steps. After any edit under `desktop-
 - Checked: all 378 batch 03 files match the PDF; 152 tests in the portrait, casting, launcher and newly joined files pass; a zip was built, passes `check-zip.js`, and was played (setup by clicks, eight pages at two window sizes, two filters, a 72-quarter Georgia career) with no page errors or missing files.
 - That zip is `Republic-new-portraits-test-3a4b7c4a.zip`, SHA-256 2b38e4f0f2d3989d9edb9d2c93dc6f6bfeac94f24fac7cfd36266ca85d5029eb. It has **not** been sent to the owner.
 
-## Not tested, not finished
+## Historical gaps at batch 03
 - When this was written, the online run for 3a4b7c4a had not ended and the independent review of its zip had not been given.
 - The full test suite was not run locally. The new portraits test version has not been confirmed on a real Windows PC.
 - Skin labels of cast099, cast112 and cast089 sit between two groups. Most stand-in labels were not checked by eye.
