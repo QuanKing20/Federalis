@@ -676,7 +676,9 @@ function electionPrep(){
  if(!short)return null;
  const fil=own&&yr===NEXTY()&&typeof filingOpen=="function"&&typeof filTxt=="function"?{open:filingOpen(),left:typeof filingLeft=="function"?filingLeft():null,txt:filTxt(G.home,yr,filKey(key))}:null;
  return{k:k0,key,yr,qs,well,have,per,slots:Math.ceil(short/per),perQ:slotMax(),day:elDay(yr),fil,bar:lg&&!lg.ok?lg.bar:"",name:officeFor(k0)?officeFor(k0).t:"your seat"}}
-function fundRaise(){const C=G.camp,k=C?contestOffice(C):"seat",a=fundAmt(k,rnd());G.cash+=a;if(C&&G.off>=0&&pch())C.abs+=0;return a}
+// Whose donors answer: the race under way, else the office held (a sitting governor raises what a governor raises, as the Office desk's election card says). Somebody barred from another term, or without office, raises what a candidate for the legislature does.
+function fundFor(){const C=G.camp;if(C)return contestOffice(C);const k=G.off===2?"pres":G.off===1?"gov":G.off>=0?balKey("seat"):"seat";if(k==="seat")return k;try{const l=legal(k==="pres"||k==="gov"?k:"seat");return l&&!l.ok&&l.perm?"seat":k}catch(e){return"seat"}}
+function fundRaise(){const C=G.camp,k=fundFor(),a=fundAmt(k,rnd());G.cash+=a;if(C&&G.off>=0&&pch())C.abs+=0;return a}
 // ---- the election itself
 function npcRun(k,yr){const C=buildContest(k,yr,{npc:1});C.ph="prim";aiAct(C,.15);aiAct(C,.25);primStage(C);for(const c of[C.nom.D,C.nom.R])if(c)cs(C,c).deb=gs()*.5;aiAct(C,.3);blitz(C);resolve(C);return C}
 // The contest was built when the campaign began; the incumbent it names can have left the seat since (resigned in scandal, been replaced). The seat belongs to whoever sits in it now, so a result retires,

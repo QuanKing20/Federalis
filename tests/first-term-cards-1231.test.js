@@ -63,3 +63,9 @@ test("a dam or a levee protects homes and carries no traffic; a bridge carries t
     seen.add(r.w); assert.equal(/Dam|Levee/.test(r.nm), r.w); if (r.w) { assert.match(r.why, /protects about \d+,000 homes/); assert.doesNotMatch(r.why + r.L, /vehicles|Traffic|reroute/); } else assert.match(r.why, /vehicles a day/); assert.match(r.L, r.w ? /homes and shops downstream/ : /Traffic and freight reroute/); }
   assert.equal(seen.size, 2);
 });
+test("raising money without a campaign uses the office you hold, and the button says the same amount", () => {
+  // A governor without a declared campaign raised what a state representative raises (found by the screens thread, 2026-12-31), while the Office desk's election card promised a governor's amount.
+  for (const [off, k] of [["gov", "gov"], ["pres", "pres"]]) { const g = start(off), r = J(g, `(()=>{G.camp=null;const lo=fundAmt("${k}",0),hi=fundAmt("${k}",1),c=G.cash,k=fundFor();G.cap=4;fund();return{k,lo,hi,got:G.cash-c,seat:fundAmt("seat",1)}})()`);
+    assert.equal(r.k, k); assert.ok(r.got >= r.lo - .01 && r.got <= r.hi + .01, JSON.stringify(r)); assert.ok(r.got > r.seat, "more than a legislator's donors give"); }
+  const g = start(); assert.equal(g.run("G.camp=null;fundFor()"), "seat"); assert.equal(g.run("G.off=-1;fundFor()"), "seat");
+});
