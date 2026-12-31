@@ -508,3 +508,29 @@ test("the plan buttons and a long story's button are in the first view", async (
     const said = await z.evaluate(() => { const c = document.querySelector(".ch67-card"), w = stgLead(G.sx.st.find(x => x.open && x.k === "out").why, 2)[0]; return c.innerText.split(w).length - 1; }); assert.equal(said, 1); await z.close();
   } finally { await b.close(); game.server.close(); }
 });
+
+test("small windows: the President's race says who leads, People's three answers are whole, and Office shows what a choice does", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30999, desktop: true }), lib = require("../tools/qa/screens/lib.js"); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 0, 1138, 613); await lib.career(p, "president"); await lib.adv(p, 5);
+    const R = () => { const z = q => document.querySelector(q).getBoundingClientRect(); return { say: document.querySelector(".pc-ev .pc-arc strong").textContent, need: document.querySelector(".pc-ev .pc-arc small").textContent, ev: presPoll(G.camp).ev, all: [...document.querySelectorAll(".pc-ev .pc-person strong")].map(e => +e.textContent), arc: z(".pc-ev .pc-arc svg").bottom, top: z(".pc-ev .pc-arc strong").top, btn: Math.max(...[...document.querySelectorAll(".career-tasks>.camp-plan>button")].slice(0, 3).map(e => e.getBoundingClientRect().bottom)), bar: z("#bar").top }; };
+    for (const [w, h] of [[1138, 613], [1440, 900], [1706, 919]]) {
+      await p.setViewportSize({ width: w, height: h }); await go(p, "Elections"); const r = await p.evaluate(R), gap = r.all[0] - r.all[1];
+      assert.equal(r.all[0], r.ev); assert.equal(r.say, gap ? `You ${gap > 0 ? "lead" : "trail"} by ${Math.abs(gap)} electoral vote${Math.abs(gap) === 1 ? "" : "s"}` : "A tie today"); assert.equal(r.need, r.ev < 270 ? `270 needed to win; you are ${270 - r.ev} short` : "270 needed to win");
+      assert.ok(r.arc <= r.top + 1, `the headline stands under the dots at ${w}`); assert.ok(r.btn <= r.bar - 10, `plans in view at ${w}: ${r.btn} of ${r.bar}`);
+    }
+    // the adviser's poster gives the post held now, the same as the quotes beside it
+    const post = await p.evaluate(() => { const n = pnsNow(), v = vpOf(), sp = who(G.ld.SH.lead); return [n ? sxPost(n) : "National Security Adviser", v ? sxPost(v) : "Vice President", sxPost(sp), sxPost(G.me)]; }); assert.equal(post[0], "National Security Adviser"); assert.equal(post[1], "Vice President"); assert.equal(post[3], ""); if (post[2]) assert.match(post[2], /^Speaker of the State House$/);
+    const q = await open(b, game, "office", 0, 1138, 613); await lib.career(q, "legislator"); await lib.adv(q, 10);
+    await go(q, "People"); const c = await q.evaluate(() => { const B = [...document.querySelectorAll(".bst-people .bst-c>button")]; return { n: B.length, low: Math.max(...B.map(e => e.getBoundingClientRect().bottom)), tops: new Set(B.map(e => Math.round(e.querySelector("b").getBoundingClientRect().top))).size, bar: document.querySelector("#bar").getBoundingClientRect().top }; });
+    assert.equal(c.n, 3); assert.ok(c.low <= c.bar - 10, `${c.low} of ${c.bar}`); assert.equal(c.tops, 1, "the three titles stand on one line");
+    await go(q, "Office"); const o = await q.evaluate(() => { const H = document.querySelector(".dk-hero"), W = [...H.querySelectorAll("h2,dd,dt")].map(e => e.getBoundingClientRect()), h = H.getBoundingClientRect(); return { h: h.height, out: W.some(r => r.height && (r.top < h.top - 4 || r.bottom > h.bottom + 4)), read: document.querySelector(".dk-read").getBoundingClientRect().top }; });
+    assert.ok(o.h <= 50 && !o.out && o.read <= 145, JSON.stringify(o));
+    // what sets three causes apart is where the state stands, counted from the model
+    const g = await q.evaluate(() => Object.keys(SIGK).map(k => { const v = sigVal(k); return [sigStand(k), Object.keys(G.S).filter(z => z !== G.home && SIGK[k].g(G.S[z]) < v).length]; })); for (const [t, n] of g) assert.ok(n >= 2 ? t.startsWith(`Ohio has `) && t.includes(`than ${n} of the other 49 states`) : /^Few states do better than Ohio/.test(t), t); assert.equal(new Set(g.map(x => x[0])).size, g.length);
+    // stories with several open questions add up to the badge
+    await go(q, "Stories"); const s = await q.evaluate(() => { return [document.querySelector(".ch67-counts").textContent, officeWork().total, sxOpen().filter(x => x.sc === G.home && sxStatus(x).k === "decide").length]; });
+    if (s[2]) assert.equal((s[0].replace(/\d+ more stor.*/, "").match(/\d+/g) || []).reduce((a, x) => a + +x, 0) + 1, Math.max(s[1], s[2]), s.join(" | "));
+    assert.deepEqual([...p.errs, ...q.errs], []);
+  } finally { await b.close(); game.server.close(); }
+});

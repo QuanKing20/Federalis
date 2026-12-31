@@ -103,7 +103,7 @@ function rkNext(){
   const o=filingOpen()?["pres","gov","uss","ush","ss"].find(k=>k!==held&&avail(k,nx).ok&&legal(k).ok):null;
   if(o&&y&&y!==nx&&far(o))return card(`Build for ${y}, when your seat is next on the ballot.`,`Laws, allies and money made now decide that race. You could run for ${say(o)} in ${nx}, but today it would be a long shot. ${when}`,raise()+look(o));
   if(o&&y&&y!==nx)return card(`You could run for ${say(o)} in ${nx}.`,`Your term runs until the ${y} election, so you can also wait and build a war chest. ${when}`,look(o).replace(' class="s"','')+raise("s"));
-  return card(y&&y!==nx?`Get ready for ${y}.`:L.ok?`Filing for ${nx} has closed.`:"The law does not let you run for this office again.",o?`You could run for ${say(o)} in ${nx} instead. ${when}`:y&&y!==nx?`Your seat is next on the ballot in November ${y}. The money you raise and the laws you pass before then are what you will run on.`:"Your record and your money still count for a later race.",raise()+(o?look(o):""))}
+  return card(y&&y!==nx?`Get ready for ${y}.`:L.ok?`Filing for ${nx} has closed.`:"The law does not let you run for this office again.",o?`You could run for ${say(o)} in ${nx} instead. ${when}`:y&&y!==nx?`Your ${G.off===1?"office":"seat"} is next on the ballot in November ${y}. The money you raise and the laws you pass before then are what you will run on.`:"Your record and your money still count for a later race.",raise()+(o?look(o):""))}
  const fix=k=>{const l=legal(k);return l.ok||!l.perm&&/^you need /.test(l.bar||"")},k=filingOpen()?["seat","ss","ush","uss","gov","pres"].find(k=>avail(k,nx).ok&&fix(k)):null;
  if(!k){const y=calNext("seat",null,filingOpen()?nx:nx+1);return card(filingOpen()?"No race is open to you right now.":`Filing for ${nx} has closed.`,`${y?`The next state legislative race is in ${y}. `:""}Until then, meet people, build your name and raise money.`,raise())}
  const b=legal(k).ok?null:balRoute(k);
@@ -246,11 +246,11 @@ function precinctMatch(d){
   rival=d.riv.slice().sort((a,b)=>value(b)-value(a))[0];
   if(rival)other=value(rival)
  }
- const label=d.primary?"Primary standing":d.pres?d.gp.majority+" needed to win":d.pub?"Last published poll":d.C.ind?"Three-way estimate":"Polling estimate";
- const gap=mine-other,verdict=electoral?d.gp.ev>=d.gp.majority?"Ahead today":d.gp.majority-d.gp.ev+" votes short":!rival?d.primary?"Unopposed":"Projected share":Math.abs(gap)<.05?"Level":f1(Math.abs(gap))+" points "+(gap>0?"ahead":"behind");
+ const label=d.primary?"Primary standing":d.pres?`${d.gp.majority} needed to win${d.gp.ev<d.gp.majority?`; you are ${d.gp.majority-d.gp.ev} short`:""}`:d.pub?"Last published poll":d.C.ind?"Three-way estimate":"Polling estimate";
+ const gap=mine-other,evd=electoral?2*d.gp.ev-d.gp.total:0,verdict=electoral?evd===0?"A tie today":`You ${evd>0?"lead":"trail"} by ${Math.abs(evd)} electoral vote${Math.abs(evd)===1?"":"s"}`:!rival?d.primary?"Unopposed":"Projected share":Math.abs(gap)<.05?"Level":f1(Math.abs(gap))+" points "+(gap>0?"ahead":"behind");
  const fallback=d.primary?"No challenger":d.pres?"Winning threshold":"Other candidates";
- return `<section class="pc-match" aria-label="Race standings">
- ${candidate(d.me,"pc-home",electoral?"Projected electoral votes":"Your campaign",electoral?d.gp.ev:rkPct(mine))}
+ return `<section class="pc-match${electoral?" pc-ev":""}" aria-label="Race standings">
+ ${candidate(d.me,"pc-home",electoral?"You, projected":"Your campaign",electoral?d.gp.ev:rkPct(mine))}
  <div class="pc-arc">${precinctGauge(mine,other)}<div><small>${label}</small><strong>${verdict}</strong></div></div>
  ${candidate(rival,"pc-away",rival?(d.riv.length>1?"Top rival":"Opponent"):fallback,rival?electoral?d.gp.total-d.gp.ev:rkPct(other):d.primary?"—":d.pres?d.gp.majority+" EV":rkPct(100-mine))}
  </section>`
