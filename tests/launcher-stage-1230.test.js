@@ -497,6 +497,11 @@ test("the plan buttons and a long story's button are in the first view", async (
       const c = await q.evaluate(() => { const R = z => document.querySelector(z).getBoundingClientRect(); return { cond: R(".vs-cond").top, track: R(".rk-phase .rk-track").bottom, head: R(".rk-phase h2").bottom, sure: R(".vs-sure").bottom, top: R(".rk-phase .rk-track").top, end: R(".vs-cond").bottom, brief: R(".camp-brief").top, btn: Math.max(...[...document.querySelectorAll(".career-tasks>.camp-plan>button")].map(e => e.getBoundingClientRect().bottom)), bar: R("#bar").top }; });
       assert.ok(c.track <= c.cond && c.head <= c.cond && c.sure <= c.top && c.end <= c.brief, `no words over words at ${w}: ${JSON.stringify(c)}`); assert.ok(c.btn <= c.bar - 10, `plans in view at ${w}: ${JSON.stringify(c)}`); await q.close();
     }
+    // "bills or allies may use your time better" leads to both
+    const u = await open(b, game, "office", 1, 1440, 900); await u.evaluate(() => { document.body.insertAdjacentHTML("beforeend", `<div id="cpw">${cpWays("You are well ahead here, so any plan is safe, and bills or allies may use your time better.")}</div>`); });
+    assert.equal(await u.evaluate(() => document.querySelector("#cpw").textContent), "You are well ahead here, so any plan is safe, and bills or allies may use your time better.");
+    for (const [i, t] of [[0, "Draft"], [1, "People"]]) assert.equal(await u.evaluate(i => { tab = "Elections"; document.querySelectorAll("#cpw .cp-way")[i].click(); return tab; }, i), t);
+    assert.equal(await u.evaluate(() => { const o = G.off; G.off = -1; try { return cpWays("bills or allies may use"); } finally { G.off = o; } }), "bills or allies may use", "out of office there is no bill to write"); await u.close();
     // out of office: the opening is said once
     const z = await open(b, game, "office", 0, 1440, 900), lib = require("../tools/qa/screens/lib.js"); await lib.career(z, "president"); await lib.adv(z, 10);
     const twice = await z.evaluate(() => { const s = G.sx.st.find(x => x.open && x.k === "out"), a = s && sxStatus(s).a; return !!a && sxDecisionBody(s, a).includes(stgLead(s.why, 2)[0]); }); assert.ok(twice, "the question opens with the same words as the story"); await go(z, "Stories");
