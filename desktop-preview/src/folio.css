@@ -1,0 +1,28 @@
+@layer folio {
+.folio-art {width:108px!important;height:auto!important;display:block!important;flex:none;pointer-events:none}
+.folio-links {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;border-block:1px solid #bca574;background:#f2e4c7;color:#302619}
+.folio-links .folio-art {width:78px!important}
+.folio-links strong {font:700 18px/1.15 Georgia,serif;margin-right:auto;color:#302619!important}
+.folio-links button.s {background:#18344b!important;color:#fff6e1!important;font:600 14px/1.25 var(--sans)!important;border:1px solid #18344b!important;padding:8px 12px!important;border-radius:5px!important}
+.folio-links button.s:hover,.folio-links button.s:focus-visible {background:#305671!important;outline:2px solid #896126;outline-offset:2px}
+.folio-host>.folio-art {float:right;margin:0 0 4px 12px}
+.settings-pane>.folio-host>.folio-art {width:138px!important;margin-top:-24px}
+.svp>.folio-host>.folio-art {width:90px!important;margin:-18px 32px 0 6px}
+.adv-t>.folio-art,.svc-ask>.folio-art,.slot-ask>.folio-art {width:70px!important}
+.cd-step-t>.folio-art {width:clamp(88px,11vw,160px)!important}
+.folio-path {display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:0!important;padding:4px 0!important;margin:5px auto 0!important;list-style:none!important;color:#41331e!important;background:#ede2ca;border-radius:6px}
+.cd-step-t .folio-path {justify-content:flex-start;background:#15283a;color:#f6edda!important;margin-top:12px!important}
+.folio-path li {display:flex!important;align-items:center;list-style:none!important;gap:6px;padding:2px 8px!important;margin:0!important;font:600 14px/1.25 var(--sans)!important;color:inherit!important}
+.folio-path li+li:before {content:"→"!important;position:static!important;margin:0 4px 0 0!important;color:inherit;font-size:17px}
+.folio-path .folio-art{width:54px!important}
+@media(max-width:1100px),(max-height:760px){.folio-path .folio-art{width:38px!important}.folio-path li{font-size:13px!important;padding:2px 4px!important}}
+.mmh .folio-mark {position:absolute;z-index:3;top:5%;left:4%;height:43%;aspect-ratio:120/84;pointer-events:none}
+.mmh .folio-mark .folio-art {height:100%!important;width:auto!important}
+@media(max-height:760px){.folio-links .folio-art{width:56px!important}.folio-links{padding-block:4px}.settings-pane>.folio-host>.folio-art{width:105px!important}}
+@media(max-width:1000px){.cd-step-t>.folio-art{width:78px!important}.folio-links strong{font-size:16px}.folio-links{gap:6px}.folio-links button.s{padding:6px!important}}
+}
+
+@layer folio {
+.mn:has(.load-none) .pane.menu-pane>p.m {background:#101e2e!important;color:#e7eff6!important;padding:8px 12px!important;border-radius:5px;max-width:65ch!important}
+@media(max-width:1000px){.mn:has(.load-none) {box-sizing:border-box!important;max-width:100vw!important;overflow-x:clip!important}}
+}

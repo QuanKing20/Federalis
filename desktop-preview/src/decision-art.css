@@ -1,0 +1,32 @@
+@layer decisionArt {
+.view .da-print {display:block;float:right;width:clamp(112px,19%,165px);margin:0 0 3px 14px;pointer-events:none}
+.view .da-print svg {display:block;width:100%;height:auto}
+.view .bst-t > .da-print {width:clamp(108px,17%,164px);margin-top:3px}
+.view .dk-staged:has(.da-print) .chx-ns,.view .bst-t:has(.da-print) .dec {clear:right}
+.view .chr > .da-print {width:100px}
+.qr .qr-fig .da-chart {position:relative;display:block!important;min-width:95px;flex:1 1 130px;height:6px;margin:6px 1px 7px;overflow:visible;background:#465869;border-radius:4px}
+.qr .da-chart::before,.qr .da-chart::after {content:"";position:absolute}
+.qr .da-chart::before {left:var(--from);width:var(--amount);inset-block:0;background:#a9cbdc;border-radius:4px}
+.qr .da-chart::after {left:clamp(0%,var(--before),100%);top:-2px;height:10px;width:2px;background:#142535;box-shadow:0 0 0 1px #fff6df}
+.qr .qr-up .da-chart::before {background:#7fe3a0}
+.qr .qr-down .da-chart::before {background:#ff9a8c}
+@media(max-height:760px),(max-width:1099px){.view .da-print,.view .bst-t > .da-print{width:107px;margin-left:10px}}
+@media(max-width:700px){.view .da-print,.view .bst-t > .da-print{width:74px}}
+}
+@layer decisionArt {
+.view .bst-t:has(> .da-print){position:relative!important}
+.view .bst-t > .da-print{position:absolute!important;top:0;right:0;width:clamp(90px,14%,132px)}
+.view .bst-t:has(> .da-print) > :is(header,h3){padding-right:clamp(98px,16%,146px)!important;box-sizing:border-box}
+.view .bst-t:has(> .da-print) > p.bst-lead{max-width:84%!important}
+.view .dk-staged .it > .da-print{width:clamp(80px,15%,135px)}
+@media(max-height:760px),(max-width:1099px){.view .dk-staged .it > .da-print{width:88px}}
+}
+@layer decisionArt {
+.view .dk-staged .it:has(> .da-print) {position:relative!important}
+.view .dk-staged .it > .da-print {position:absolute!important;top:-26px;right:0;width:92px}
+.view .dk-staged .it:has(> .da-print) > .row {padding-right:103px!important;box-sizing:border-box;min-height:34px}
+@media(max-height:760px),(max-width:1099px){
+.view .dk-staged .it > .da-print {width:80px;top:-24px}
+.view .dk-staged .it:has(> .da-print) > .row {padding-right:90px!important}
+}
+}

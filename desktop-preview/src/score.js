@@ -182,9 +182,91 @@
   // Repeated renders within a piece leave its transport untouched. A change
   // releases the old voices together while the next ensemble fades up.
   let current, bus;
+  // Listen to existing records only. Never replay the log when a game loads,
+  // music is enabled, or a manual selection returns to Automatic.
+  let ledger, cueBus, cueUntil = 0;
+  function observeEvents(automaticMode) {
+    if (typeof G==="undefined" || !G || scene==="Menu" || !automaticMode) {
+      ledger = null;
+      return;
+    }
+    const prev=ledger, night=G.en, vote=G.me?.vr?.at(-1);
+    ledger={game:G, off:G.off, emergency:G.ex?.em?.F, next:G.al?.eid??1, vote, night, seen:!!night?.seen};
+    if (!prev || prev.game!==G) return;
+    // The election has its own music. No hint about the result before
+    // dismissal, even if the simulation already logged the change of office.
+    if (night && !night.none && !night.seen) return;
+    if (night?.seen && prev.night===night && !prev.seen && !night.none) {
+      if (!night.mine || night.myShare==null) return "returns";
+      return night.w===G.me.nm ? "won" : "lost";
+    }
+    const events=G.al?.ev||[];
+    let choice=vote && vote!==prev.vote && vote[2]<3 ? "division" : null;
+    const rank={division:1,court:2,law:3,crisis:4,office:5,signature:6};
+    for (let i=events.length-1;i>=0 && events[i].i>=prev.next;i--) {
+      const e=events[i], player=e.ids?.includes(0);
+      // Story closures are also filed as "crisis", even for routine casework.
+      const kind=e.k==="crisis" && (!e.st || e.w>=3) ? "crisis" :
+        e.k==="exec" && player && ledger.emergency && ledger.emergency!==prev.emergency ? "crisis" :
+        e.k==="exec" && player && prev.off!==G.off && (G.off===1||G.off===2) ? "office" :
+        e.k==="law" ? (player ? "signature" : "law") :
+        e.k==="court" ? "court" : null;
+      if (kind && (!choice || rank[kind]>rank[choice])) choice=kind;
+    }
+    return choice;
+  }
+  // Short orchestral answers. Each entry gives an instrument, a pulse in
+  // seconds and semitone offsets from the current piece's home note.
+  const answers={
+    won:["horn",.31,[0,7,12,16,19,12]],
+    lost:["felt",.42,[12,10,7,3,0]],
+    returns:["reed",.29,[7,2,7,9,7]],
+    division:["mallet",.22,[0,7,0,7,12]],
+    court:["glass",.44,[7,12,5,7]],
+    law:["harp",.26,[0,4,7,12,16]],
+    signature:["horn",.28,[0,4,7,9,12,16,12]],
+    crisis:["pluck",.23,[-12,-5,-12,-4,-12,-5,-6,-5]],
+    office:["horn",.35,[7,12,14,16,12]]
+  };
+  const tonics={record:62,canvass:57,river:55,hours:60,oath:65,edition:64,porch:58,chambers:61};
+  function stopAnswer() {
+    if (!cueBus) return;
+    const now=engine.currentTime;
+    cueBus.gain.setTargetAtTime(0,now,.023);
+    cueBus=null;
+    cueUntil=0;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setTargetAtTime(1,now,.12);
+  }
+  function answer(kind) {
+    const now=engine.currentTime;
+    if (now<cueUntil && !["won","lost","returns","office","signature"].includes(kind)) return;
+    stopAnswer();
+    const [instrument,spacing,notes]=answers[kind], base=tonics[automatic[scene]];
+    const start=now+.12, end=start+spacing*(notes.length-1);
+    cueUntil=end+1.15;
+    cueBus=engine.createGain();
+    cueBus.connect(master);
+    cueBus.connect(room);
+    const level=bus.gain.value;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setValueAtTime(level,now);
+    bus.gain.linearRampToValueAtTime(.15,start);
+    bus.gain.setValueAtTime(.15,end+.36);
+    bus.gain.linearRampToValueAtTime(1,cueUntil);
+    voice("bass",base-24,start,2.3,.111,0,0,cueBus);
+    voice("bow",base+(kind==="crisis"?-6:-5),start,2.9,.061,.29,4,cueBus);
+    notes.forEach((offset,i)=>{
+      const last=i===notes.length-1;
+      voice(instrument,base+offset,start+i*spacing,last?1.41:spacing*1.85,
+        last ? .164 : .134,-.16,0,cueBus);
+      if (last) voice("felt",base,start+i*spacing+.025,1.72,.092,.27,0,cueBus);
+    });
+  }
   function arrange() {
     const key = Object.hasOwn(pieces, ST.soundtrack) ? ST.soundtrack : automatic[scene];
     if (current===pieces[key]) return;
+    stopAnswer();
     const now=engine.currentTime;
     if (bus) {
       const level=bus.gain.value;
@@ -236,7 +318,7 @@
       glass: wave([0,1,.094,.045,.21,.006,.014,.021])
     };
   }
-  function voice(kind, note, when, seconds, level, pan, detune = 0) {
+  function voice(kind, note, when, seconds, level, pan, detune = 0, output = bus) {
     const osc = engine.createOscillator(), env = engine.createGain(), stereo = engine.createStereoPanner();
     osc.setPeriodicWave(waves[kind]);
     osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
@@ -249,7 +331,7 @@
     env.gain.exponentialRampToValueAtTime(.0001, when + seconds);
     env.gain.linearRampToValueAtTime(0, when + seconds + .025);
     osc.connect(env).connect(stereo);
-    stereo.connect(bus);
+    stereo.connect(output);
     osc.start(when);
     osc.stop(when + seconds + .03);
   }
@@ -286,6 +368,7 @@
   function pause() {
     if (!active) return;
     active = false;
+    stopAnswer();
     clearInterval(pulse);
     master.gain.cancelScheduledValues(engine.currentTime);
     master.gain.value = 0;
@@ -298,16 +381,21 @@
     if (status) status.textContent = "Music unavailable in this browser.";
   }
   root.syncScore = function syncScore() {
-    if (typeof ST === "undefined" || !ST || ST.music !== 1) return pause();
+    if (typeof ST === "undefined" || !ST || ST.music !== 1) { ledger=null; return pause(); }
     if (!AudioEngine || failed) return unavailable();
     const volume = Number.isFinite(ST.musicVolume) ? Math.min(100,Math.max(0,ST.musicVolume)) : 35;
     const menu = typeof MN === "undefined" || MN.on || typeof G === "undefined" || !G;
     scene = !menu && typeof tab !== "undefined" && Object.hasOwn(patterns, tab) ? tab : "Menu";
-    if (!unlocked || !volume || away || doc.hidden || doc.querySelector(".night") ||
+    const enabled=unlocked && volume && !away && !doc.hidden;
+    const auto=!Object.hasOwn(pieces,ST.soundtrack);
+    const cue=observeEvents(enabled && auto);
+    if (!enabled || doc.querySelector(".night") ||
         (scene === "Legislature" && ST.amb === 1)) return pause();
     try {
       if (!engine) build();
+      if (!auto) stopAnswer();
       arrange();
+      if (cue) answer(cue);
       if (!active) {
         active = true;
         engine.resume().catch(unavailable);
