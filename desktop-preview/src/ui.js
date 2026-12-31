@@ -267,6 +267,8 @@ function shellDecH(ni){if(!(+ST.shell))return"";const pet=!ni&&typeof petOpen===
 function railOpenNow(){return ST.rail!==0}
 function shellPinH(){if(+ST.shell!==2)return"";const o=railOpenNow();return`<button class="nv rail-pin" aria-pressed="${o}" aria-label="${o?"Collapse the menu to icons":"Keep the menu open with names"}" data-t="${o?"Collapse the menu to icons":"Keep the menu open with names"}" onclick="stSet('rail',railOpenNow()?0:1)">${ic("pin",19)}<span>${o?"Collapse menu":"Keep menu open"}</span></button>`}
 function render(){
+ // Queue the incoming phrase before layout work can block the audio scheduler.
+ if(typeof window!=="undefined")window.prepareScoreTransition?.();
  const s=snap();render0();
  // Finish report layout before restoring scroll and measuring the header.
  // The observers also handle changes made outside the normal render path.

@@ -17,7 +17,7 @@ test("Campaign reactions track actual changes only and respect manual mode", {ti
     return start.call(this,time);
   };
  });
- await p.addScriptTag({path:path.resolve(__dirname,"../../desktop-preview/src/score.js")});
+ await p.addScriptTag({path:path.resolve(process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview"),"src/score.js")});
  await p.keyboard.press("Shift");
  const result=await p.evaluate(()=>{
   const collect=()=>{
@@ -59,7 +59,10 @@ test("Campaign reactions track actual changes only and respect manual mode", {ti
   G={...G,camp:{...G.camp,ph:"gen",nom:{D:G.me}}};log.reload=collect();
   return log;
  });
- for(const key of ["manualDesk","back","nearHalf","short","extra","unfiled","manual","resume","reload"])assert.deepEqual(result[key],[],key);
+ // Switching tracks and loading a career immediately schedule the opening chord, without a reaction.
+ assert.deepEqual(result.back,[33,52,69,60]);
+ assert.deepEqual(result.reload,[33,52,69,60]);
+ for(const key of ["manualDesk","nearHalf","short","extra","unfiled","manual","resume"])assert.deepEqual(result[key],[],key);
  assert.equal(result.halfway.length,10);
  assert.notDeepEqual(result.halfway,result.petition);
  assert.equal(result.sustained.length,11);

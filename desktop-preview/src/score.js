@@ -49,7 +49,8 @@
       voice("bass",c[0] + (beat===3 ? 12 : 0),at,.88,.137*shape,0);
       voice("pluck",c[beat===6 ? 2 : 1],at+.012,.76,.093,-.39);
     }
-    const line = bar%2 ? [3,0,0,4,0,5,0,0] : [3,0,4,0,0,0,5,0];
+    const line = bar>=32 ? [0,4,0,3,0,0,5,0] : bar>=16 ? [5,0,0,3,0,4,0,0] :
+      bar%2 ? [3,0,0,4,0,5,0,0] : [3,0,4,0,0,0,5,0];
     if (line[beat]) voice("reed",c[line[beat]],at,beat===6 ? .66 : .96,.081*shape,.21);
     if (beat===1 || beat===4 || (beat===7 && bar%4===3))
       voice("pluck",c[2],at+.02,.63,.062,.43);
@@ -72,7 +73,7 @@
     }
     if (beat===3) voice("flute",c[4],at,.98,.08*shape,-.19);
     if (beat===5 && bar%2===0) voice("flute",c[5],at,.74,.058,-.19);
-    const arp = [1,2,1,2,1,2][beat];
+    const arp = [[1,2,1,2,1,2],[2,1,2,1,2,1],[2,1,1,2,2,1]][Math.floor(bar/16)][beat];
     if (beat!==5 || bar%4===3) voice("harp",c[arp]+(beat===2||beat===3 ? 12 : 0),at,1.62,beat%3===0 ? .096 : .056,.32);
   }
 
@@ -93,7 +94,8 @@
       voice("felt",c[1],at,1.9,.063,-.27);
       voice("felt",c[2],at+.028,1.78,.059,-.14);
     }
-    const line = bar%2 ? [3,0,4,0,5,0] : [0,3,0,4,0,5];
+    const line = bar>=32 ? [4,0,0,3,0,5] : bar>=16 ? [0,5,0,3,4,0] :
+      bar%2 ? [3,0,4,0,5,0] : [0,3,0,4,0,5];
     if (line[beat] && !(beat===4 && bar%4===3))
       voice("glass",c[line[beat]],at+.042,2.64,.122*shape,.27);
   }
@@ -114,7 +116,7 @@
       voice("horn",c[3],at+.026,1.93,.116*shape,-.09);
     }
     if (beat===3 || beat===4) {
-      const lead=beat===3 ? 4 : 5;
+      const lead=(beat===3)!==(bar>=32) ? 4 : 5;
       voice("horn",c[lead],at,beat===3 ? .83 : 2.32,.105*shape,-.09);
       if (bar%4===2) voice("horn",c[lead]-12,at+.03,1.45,.038,.22);
     }
@@ -132,7 +134,11 @@
     const c=edition[bar%16];
     if (!beat || beat===6) voice("bass",c[0]+(beat ? 12 : 0),at,1.16,.133,0);
     const riff=[1,2,0,1,2,0,1,2,0,2][beat];
-    if (riff) voice("mallet",c[riff],at,.71,beat%3 ? .071 : .104,beat%2 ? .28 : -.28);
+    // Give the news pulse a reply and two beats of space at each cadence.
+    if (riff && !(bar%4===3 && beat>=6)){
+      const part=bar%4===2 && beat>=3 ? "felt" : "mallet";
+      voice(part,c[riff],at,.71,beat%3 ? .055 : .082,beat%2 ? .23 : -.23);
+    }
     const lead=[0,0,3,0,0,4,0,0,5,0][beat];
     if (lead) voice(bar%16<8 ? "pluck" : "reed",c[lead],at,1.19,.089*shape,.11);
   }
@@ -170,35 +176,67 @@
       voice("felt",c[beat ? 2 : 1],at,2.35,.126,-.21);
     }
     if (beat===2 || beat===8) voice("bow",c[beat===2 ? 2 : 1],at,3.13,.066,.32,4);
-    if (beat===0 || beat===5 || beat===9)
-      voice("flute",c[beat===0 ? 3 : beat===5 ? 4 : 5],at+.048,2.6,.11*shape,-.29);
+    const answer=bar>=32?7:bar>=16?4:5;
+    if (beat===0 || beat===answer || beat===9)
+      voice("flute",c[beat===0 ? 3 : beat===answer ? 4 : 5],at+.048,2.6,.11*shape,-.29);
     if (beat===11 && bar%4===3) voice("harp",c[1]+12,at,2.12,.062,.18);
   }
   // One clock for the live count. Mid-bar changes add or remove instruments
   // on the next pulse without restarting the harmony.
   let mix="";
+
+  // A rising fourth, step and leap. The count withholds the major third
+  // until the wire actually says final. No access to the election object.
+  const signature=[57,62,64,69];
+  const wire=[
+    [38,57,62,65],[34,53,58,62],[41,57,60,65],[36,55,60,64],
+    [38,57,62,65],[31,55,58,62],[34,53,58,62],[33,52,57,62]
+  ];
+  let wirePhase="", phaseAge=0;
   const countPiece={bpm:96,beats:8,play(bar,beat,shape){
-    const finish=mix==="final", tense=mix==="close"||mix==="turn";
-    const root=(finish?[50,55,57,50]:[50,46,48,45])[bar%4];
-    const third=finish?4:3;
-    if (!beat) {
-      voice("bass",root-12,at,2.44,.11*shape,0);
-      voice("bow",root+7,at,2.65,.068*shape,.31,3);
+
+    // Start the cadence on the next pulse even when the user skips batches.
+    if(mix!==wirePhase){
+      wirePhase=mix;
+      phaseAge=0;
     }
-    if (beat%4===0) voice("felt",root+(beat?7:12),at,.98,.118*shape,-.21);
-    if (mix==="opening") return;
-    if (finish) {
-      if(beat%2===0)voice("horn",root+[12,16,19,16][beat/2],at,.96,.084*shape,-.14);
-      if(beat%2)voice("harp",root+19,at,.88,.07,.23);
+    const age=phaseAge++;
+    const finish=mix==="final", tense=mix==="close"||mix==="turn";
+    const b=finish?age%8:beat;
+    const line=finish?Math.floor(age/8)%8:bar%8;
+    const h=finish?harmony[[0,3,5,7,8,10,14,15][line]]:wire[line];
+    const level=shape*(finish&&age>=32?.65:1);
+    if(!b){
+      voice("bass",h[0],at,2.6,.12*level,0);
+      voice("bow",h[1],at+.02,3.38,.051*level,-.38,-4);
+      voice("bow",h[2],at+.05,3.32,.049*level,.36,4);
+    }
+    if(finish){
+      if(age<8 && !(b%2)){
+        voice("horn",signature[b/2],at,1.62,.086*level,-.12);
+        voice("harp",signature[b/2]+12,at+.032,1.55,.065*level,.22);
+      }
+      if(age===8)voice("flute",67,at,2.52,.079,.18);
+      if(age===16)voice("horn",66,at,2.85,.072,-.12);
+      if(!b || (b===5 && line%2===0))voice("felt",h[b?2:3],at,2.6,.108*level,.17);
       return;
     }
-    if (beat%2===1) voice("pluck",root+[12,7,12,third][(beat-1)/2],at,.53,.082,.17);
-    if (mix==="late"||tense) {
-      if (beat%2===0)voice("reed",root+[12,14,15,19][beat/2],at,.78,.064,-.3);
-      voice("mallet",root+(beat%2?7:0),at,.23,.056,.26);
+    // The motif emerges from the clock. Leave the fourth bar open.
+    if(line%4===0 && !(b%2))voice("felt",signature[b/2],at,1.9,.14*level,-.16);
+    else if(!b)voice("felt",h[3],at,2.1,.106*level,-.16);
+    if(mix==="opening")return;
+    const pulse=[[0,3,6],[0,2,5],[0,4,7]][Math.floor(bar/8)%3];
+    if(pulse.includes(b))voice("pluck",h[b===pulse[1]?2:1],at+.016,.68,.086*level,.28);
+    if(tense||mix==="late"){
+      if(b===0||b===4)voice("bow",h[3],at,2.06,.046*level,.13,3);
+      if(line%4!==3 && b%2)voice("mallet",h[b===5?2:1],at,.43,.052*level,-.31);
     }
-    if (tense)voice("felt",root+(beat%2?13:12),at+.156,.22,.061,-.26);
-    if (mix==="turn" && beat%4===0)voice("horn",root+19,at,.83,.072,.12);
+    if(tense && [0,3,6].includes(b)){
+      voice("tick",h[1]+12,at,.17,.059*level,-.18);
+      voice("bass",h[0],at,.48,.104*level,0);
+    }
+    if(tense && [2,5,7].includes(b))voice("bass",h[0]+12,at,.51,.071*level,0);
+    if(mix==="turn" && age===0)voice("horn",h[2],at,1.9,.087,.12);
   }};
 
   const pieces = {
@@ -505,7 +543,7 @@
     if(half)return;
     const notes={
       writing:[1,0,0,0,3,0,0,0], review:[1,0,3,0,4,0,2,0],
-      floor:[2,0,0,1,3,0,4,0], meeting:[0,0,1,0,0,3,0,0],
+      floor:[[2,0,0,1,3,0,4,0],[1,0,3,0,0,4,0,2],[0,2,0,3,1,0,0,0]][Math.floor(bar/16)], meeting:[0,0,1,0,0,3,0,0],
       ballot:[1,0,2,0,1,3,2,0]
     };
     const i=notes[texture]?.[beat];
@@ -514,11 +552,27 @@
     if(beat===4&&bar%4===2&&!pulse)
       voice(texture==="floor"?"horn":"reed",h[4]-12,at,2.15,.037*shape,-.23);
   }};
+  const menuPiece={...pieces.record,play:title};
+  // Resume at a phrase boundary on returning to a desk. Ignore a quick
+  // pass through a tab. No bookmarks enter saves or cross career loads.
+  const phrases=new Map();
+  let career, entryStep=0, variation=0;
+  let parked=false, finaleEnded=false;
   function arrange() {
+    const game=scene==="Menu"?null:G;
+    const changed=career!==game;
+    if(changed){phrases.clear();career=game;}
     const key = Object.hasOwn(pieces, ST.soundtrack) ? ST.soundtrack : automatic[scene];
     nextTexture=!mix&&!Object.hasOwn(pieces,ST.soundtrack)?deskTexture():"";
-    const piece=mix?countPiece:nextTexture?legislaturePiece:pieces[key];
-    if (current===piece) return;
+    const piece=mix?countPiece:nextTexture?legislaturePiece:scene==="Menu"&&key==="record"?menuPiece:pieces[key];
+    if (current===piece && !changed) return;
+    if(!changed && current && current!==menuPiece && current!==countPiece){
+      const beats=current.beats;
+      if(step!==entryStep && (step<entryStep || step-entryStep>=beats)){
+        const next=Math.ceil(step/(4*beats))*4;
+        phrases.set(current,{step:(next%48)*beats,variation:next===48?(variation+1)%4:variation});
+      }
+    }
     stopAnswer();
     const now=engine.currentTime;
     if (bus) {
@@ -529,15 +583,18 @@
     }
     bus=engine.createGain();
     bus.gain.setValueAtTime(0,now);
-    bus.gain.linearRampToValueAtTime(1,now+.36);
+    bus.gain.linearRampToValueAtTime(1,now+(parked ? .12 : .36));
     bus.connect(master);
     bus.connect(room);
+    wirePhase="";
     current=piece;
-    at=now+.045;
-    step=0;
+    at=now+(parked ? .015 : .045);
+    const bookmark=Object.hasOwn(pieces,ST.soundtrack)?null:phrases.get(piece);
+    entryStep=step=bookmark?.step??0;
+    variation=bookmark?.variation??0;
   }
   function build() {
-    engine = new AudioEngine();
+    engine = new AudioEngine({latencyHint:"playback"});
     master = engine.createGain();
     master.gain.value = 0;
     master.connect(engine.destination);
@@ -558,7 +615,10 @@
     room.connect(wet).connect(master);
     const wave = partials => engine.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
     waves = {
+      hammer: wave([0,.23,.34,.68,.4,.3,.21,.11,.15,.08,.044,.054,.033,.02,.045]),
+      tick: wave([0,.24,.1,.07,.31,.23,.15,.09,.6,.27,.11,.18,.12,.12,.05,.15]),
       felt: wave([0,1,.39,.17,.06,.024,.018]),
+      viola: wave([0,1,.33,.21,.18,.09,.04,.081,.04,.022,.031,.017]),
       bow: wave([0,1,.26,.13,.075,.042,.015,.009]),
       bass: wave([0,1,.38,.08,.025]),
       pluck: wave([0,1,.44,.24,.16,.07,.04,.029]),
@@ -571,18 +631,148 @@
       glass: wave([0,1,.094,.045,.21,.006,.014,.021])
     };
   }
+  // VSCO 2 Community Edition. A single local download, 4 seconds per
+  // mono note. Values are concert MIDI pitches, not filename octaves.
+  const rootsByPart={
+    bass:[31,36,42,49], cello:[47,53,57,64], bow:[55,62,69,76], violin:[69,76,83],
+    pluck:[48,55,62,69,76], felt:[36,43,48,55,60,67,72,79,84],
+    harp:[41,48,55,62,69,76,93], reed:[53,58,62,65,70,74],
+    flute:[60,64,69,76,81], horn:[43,50,53,57,60,74], mallet:[55,65,72,79]
+  };
+  const seats={};
+  let slots=0, ensemble=null, loading=false;
+  for(const [part,notes] of Object.entries(rootsByPart))
+    seats[part]=notes.map(pitch=>({pitch,offset:4*slots++}));
+  function prepareEnsemble(){
+    if(loading || !root.fetch || !/^https?:$/.test(root.location?.protocol))return;
+    loading=true;
+    root.fetch("assets/audio/ensemble.ogg").then(r=>{
+      if(!r.ok)throw Error("Instrument library unavailable");
+      return r.arrayBuffer();
+    }).then(data=>engine.decodeAudioData(data)).then(buffer=>{
+      if(Math.abs(buffer.duration-4*slots)<.03)ensemble=buffer;
+    }).catch(()=>{}); // The built-in ensemble is always available offline.
+  }
+  // Keep the same harmonic clock across desks, but let each screen have
+  // its own lead. The middle statement broadens, the reprise leaves rests.
+  function instrument(kind,note,foreground){
+    const automaticMode=!Object.hasOwn(pieces,ST.soundtrack);
+    const middle=step>=16*current.beats && step<32*current.beats;
+    // Reserve full brass for moments of public consequence. A loss or
+    // a removal leaves the exposed melody to piano or low strings.
+    if(foreground && response){
+      if(["lost","concede","removed","setback"].includes(response.kind) && kind==="bow")return "cello";
+      if(kind==="horn" && note>78)return "violin";
+      if(kind==="reed" && note>77)return "flute";
+    }
+    if(variation%2 && !foreground){
+      if(kind==="mallet" || kind==="pluck")return "felt";
+      if(kind==="reed" && note>=60)return "flute";
+      if(kind==="flute")return "reed";
+      if(kind==="felt" && note>=52)return "harp";
+      if(kind==="horn" && note>=57)return "bow";
+      if(kind==="harp" || kind==="guitar")return "felt";
+      if(kind==="glass")return "violin";
+    }
+    if(kind==="bow" || kind==="viola")
+      return note<43?"bass":note<59?"cello":note>=69?"violin":"bow";
+    if(kind==="guitar")return note<48?"felt":note<64?"pluck":"harp";
+    if(kind==="glass")return note<73?"felt":"harp";
+    if(kind==="hammer" || kind==="tick")return "mallet";
+    if(!foreground && current!==countPiece && current!==menuPiece){
+      if(automaticMode){
+        if(scene==="Laws" && kind==="felt" && note>=62)return "harp";
+        if(scene==="Energy" && kind==="flute")return "reed";
+        if(scene==="Justice" && kind==="flute")return "violin";
+        if(scene==="Economy" && kind==="mallet")return "pluck";
+        if(scene==="Stories" && kind==="reed")return "flute";
+        if(scene==="History" && kind==="felt" && note>=52)return "harp";
+      }
+      if(middle && kind==="reed" && note>=64)return "violin";
+      if(middle && kind==="flute")return "reed";
+      if(middle && kind==="horn" && note>=65)return "violin";
+    }
+    return kind;
+  }
+  // Relative trims measured at the same master volume. Preserve headroom
+  // for accents and the event voice that plays over the ducked arrangement.
+  const balance=new Map([
+    [pieces.record,1.78],[pieces.canvass,1.92],[legislaturePiece,2.15],
+    [pieces.oath,1.8],[pieces.river,1.36],[pieces.edition,1.52],
+    [pieces.porch,1.32],[pieces.hours,1.28],[pieces.chambers,1.31]
+  ]);
+  function perform(kind,note,when,seconds,level,pan,detune,output){
+    const foreground=output!==bus;
+    const part=instrument(kind,note,foreground), choices=seats[part];
+    if(!choices)return false;
+    const sample=choices.reduce((a,b)=>Math.abs(note-a.pitch)<=Math.abs(note-b.pitch)?a:b);
+    const src=engine.createBufferSource(), env=engine.createGain(), stereo=engine.createStereoPanner();
+    const rate=2**((note-sample.pitch+detune/100)/12);
+    src.buffer=ensemble;
+    src.playbackRate.value=rate;
+    stereo.pan.value=pan;
+    const struck=["felt","pluck","harp","mallet"].includes(part);
+    const strings=["violin","cello","bow"].includes(part);
+    const length=Math.min(seconds,3.96/rate);
+    const attack=Math.min(length*.21,struck ? .004 : strings ? .18 : .052);
+    const trim=foreground ? 1.55 : balance.get(current)??1;
+    const gain=level*trim*(part==="mallet"?1.65:struck?2.05:strings?1.32:part==="bass"?1.1:1.38);
+    const end=when+length;
+    env.gain.setValueAtTime(0,when);
+    env.gain.linearRampToValueAtTime(gain,when+attack);
+    env.gain.linearRampToValueAtTime(gain*(struck ? .72 : .88),when+length*(foreground ? .58 : .65));
+    env.gain.linearRampToValueAtTime(0,end);
+    src.connect(env).connect(stereo).connect(output);
+    src.start(when,sample.offset,Math.min(3.97,length*rate));
+    src.stop(end+.002);
+    return true;
+  }
+
+  // A second line only during the centre of the 48-bar form. Do not
+  // compete with an event answer or the music for the live count.
+  function counterline(bar,beat,shape){
+    if(response || bar<16 || bar>=32 || bar%4===3 || current===menuPiece || current===countPiece)return;
+    if(current===legislaturePiece && (texture==="writing"||texture==="meeting"))return;
+    const parts=[
+      [pieces.canvass,canvass,"bow"],[pieces.river,river,"felt"],
+      [pieces.hours,hours,"bow"],[pieces.oath,oath,"horn"],
+      [pieces.edition,edition,"pluck"],[pieces.porch,porch,"bow"],
+      [pieces.chambers,chambers,"felt"],[pieces.record,harmony,"reed"],
+      [legislaturePiece,harmony,"harp"]
+    ];
+    const [,chords,lead]=parts.find(([piece])=>piece===current);
+    const chord=chords[bar%16];
+    if(beat===1 || (bar%2===0 && beat===current.beats/2+1)){
+      voice(lead,chord[beat===1?2:1],at+.026,Math.min(2.1,105/current.bpm),.055*shape,.36,-2);
+    }
+  }
+
   function voice(kind, note, when, seconds, level, pan, detune = 0, output = bus) {
     if (output===bus && response && when>=response.begin && response.anchor==null)
       response.anchor=note;
+    if(ensemble && perform(kind,note,when,seconds,level,pan,detune,output))return;
     const osc = engine.createOscillator(), env = engine.createGain(), stereo = engine.createStereoPanner();
     osc.setPeriodicWave(waves[kind]);
     osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
     osc.detune.value = detune;
     stereo.pan.value = pan;
-    const attack = kind === "bow" ? .47 : ["felt","pluck","harp","glass","guitar","mallet"].includes(kind) ? .009 : .09;
+    // A bright hammer decays before the second piano string. The two
+    // string desks sit slightly apart in pitch and stereo position.
+    const featured=output===bus && (current===menuPiece || current===countPiece);
+    if(featured && kind==="felt"){
+      voice("hammer",note,when,.33,level*.32,pan,5);
+      voice("harp",note,when+.005,seconds*.86,level*.47,pan+.12,-4);
+    }
+    if(featured && kind==="bow"){
+      osc.detune.setValueAtTime(detune,when);
+      voice("viola",note,when+.037,seconds-.1,level*.62,-pan*.75,-detune*1.6);
+      osc.detune.linearRampToValueAtTime(detune+2,when+.7);
+      osc.detune.linearRampToValueAtTime(detune,when+seconds);
+    }
+    const attack = kind==="hammer"||kind==="tick"?.003:kind==="viola"?.32:kind === "bow" ? .47 : ["felt","pluck","harp","glass","guitar","mallet"].includes(kind) ? .009 : .09;
     env.gain.setValueAtTime(0, when);
     env.gain.linearRampToValueAtTime(level, when + attack);
-    if (kind === "bow") env.gain.linearRampToValueAtTime(level * .75, when + seconds - 1.1);
+    if (kind === "bow" || kind === "viola") env.gain.linearRampToValueAtTime(level * .75, when + seconds - 1.1);
     env.gain.exponentialRampToValueAtTime(.0001, when + seconds);
     env.gain.linearRampToValueAtTime(0, when + seconds + .025);
     osc.connect(env).connect(stereo);
@@ -590,16 +780,185 @@
     osc.start(when);
     osc.stop(when + seconds + .03);
   }
+  // One recording per scene. Only the broadcast's published phase is input.
+  // All cuts are in seconds on the actual Sound master. Even an indefinitely
+  // stalled count cannot reach the final phrase (which starts near 30s).
+  const sections={
+    opening:[.28,4.98], count:[5,15], late:[15,25],
+    close:[19.82,29.82], turn:[24.82,29.82], final:[29.9,42]
+  };
+  const masters=new Map(), cuts=new Map();
+  let requested="", playing=null, fallback=false;
+  function loadMaster(name){
+    if(!masters.has(name)){
+      const task=root.fetch("assets/audio/"+name+"-orchestra.ogg")
+        .then(r=>{if(!r.ok)throw Error("Recording unavailable");return r.arrayBuffer();})
+        .then(bytes=>engine.decodeAudioData(bytes))
+        .then(buffer=>{
+          if(buffer.duration<(name==="title"?153:41.95))throw Error("Short recording");
+          return buffer;
+        });
+      masters.set(name,task);
+      task.catch(()=>masters.delete(name));
+    }
+    return masters.get(name);
+  }
+  function cut(buffer,key){
+    if(key==="title")return buffer;
+    if(cuts.has(key))return cuts.get(key);
+    const rate=buffer.sampleRate;
+    const [first,last]=sections[key].map(t=>Math.round(t*rate));
+    const length=Math.min(last,buffer.length)-first;
+    const result=engine.createBuffer(buffer.numberOfChannels,length,rate);
+    // Blend the outgoing tail into the pre-roll just before the cut. This
+    // keeps the pulse period intact and avoids a click on every repeat.
+    const fade=key==="final"?0:Math.round(rate*.16);
+    for(let ch=0;ch<buffer.numberOfChannels;ch++){
+      const input=buffer.getChannelData(ch), out=result.getChannelData(ch);
+      out.set(input.subarray(first,first+length));
+      for(let j=0;j<fade;j++){
+        const angle=j/(fade-1)*Math.PI/2;
+        out[length-fade+j]=out[length-fade+j]*Math.cos(angle)+input[first-fade+j]*Math.sin(angle);
+      }
+    }
+    cuts.set(key,result);
+    return result;
+  }
+  function retire(track,seconds){
+    if(!track)return;
+    const t=engine.currentTime, g=track.gain.gain;
+    if(!seconds){track.source.stop();track.gain.disconnect();return;}
+    const level=g.value;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(level,t);
+    g.linearRampToValueAtTime(0,t+seconds);
+    track.source.stop(t+seconds);
+  }
+  // If a first decode takes longer than the outgoing fade, bridge it
+  // with the local arrangement. A new request supersedes this one.
+  let bridgeAt=Infinity;
+  function orchestra(key){
+    if(key===requested)return;
+    if(fallback && key && current===countPiece){
+      // Silence any sustained notes left by a held phase before the next cut.
+      const now=engine.currentTime;
+      bus.gain.setTargetAtTime(0,now,.055);
+      bus=engine.createGain();
+      bus.connect(master);bus.connect(room);
+    }
+    finaleEnded=false;
+    requested=key;
+    bridgeAt=key && active && !playing ? engine.currentTime+.18 : Infinity;
+    fallback=false;
+    if(!key){
+      retire(playing,active ? .28 : 0);
+      playing=null;
+      return;
+    }
+    const masterName=key==="title"?"title":"election";
+    Promise.resolve().then(()=>loadMaster(masterName)).then(buffer=>{
+      if(requested!==key || playing?.key===key)return;
+      const source=engine.createBufferSource(), gain=engine.createGain();
+      source.buffer=cut(buffer,key);
+      source.loop=key!=="final";
+      const t=engine.currentTime, fade=playing || fallback ? .24 : .045;
+      if(fallback){
+        bus.gain.cancelScheduledValues(t);
+        bus.gain.setTargetAtTime(0,t,.055);
+        bus=engine.createGain();
+        bus.connect(master);bus.connect(room);
+        fallback=false;
+      }
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(key==="final" ? .65 : .95,t+fade);
+      source.connect(gain).connect(master);
+      // A stalled count should never repeat a short edit indefinitely.
+      // Hand it to the live arrangement until the next visible phase.
+      const handoff=key==="title" || key==="final"?Infinity:t+2*source.buffer.duration;
+      const track={source,gain,key,handoff};
+      source.onended=()=>{
+        source.disconnect();
+        gain.disconnect();
+        if(playing===track && key==="final"){
+          playing=null;
+          if(ST.music===1)prepareEnsemble();
+          finaleEnded=true;
+          root.finishNightMusic?.();
+        }
+      };
+      source.start(t);
+      retire(playing,fade);
+      playing=track;
+    }).catch(()=>{
+      if(requested!==key)return;
+      retire(playing,.12);
+      playing=null;
+      if(fallback)return;
+      fallback=true;
+      at=engine.currentTime+.03;
+      step=0;
+      wirePhase="";
+      schedule();
+    });
+  }
+  // Some output devices stop advancing currentTime without a statechange.
+  // Keep the same graph and queued notes. A pause invalidates pending recovery.
+  let clockWatch;
+  function watchTransport() {
+    const watch=clockWatch;
+    if(!watch || !active || away || doc.hidden || watch.pending)return;
+    const now=engine.currentTime;
+    if(now!==watch.last){
+      watch.last=now;
+      watch.still=0;
+      watch.delay=3;
+    }else if(++watch.still>=watch.delay){
+      watch.still=0;
+      watch.delay=Math.min(40,watch.delay*2);
+      watch.pending=true;
+      const live=()=>active && clockWatch===watch && !away && !doc.hidden;
+      // A running but frozen context needs a real transition. Calling resume
+      // alone in that state is a no-op. Back off if the device stays down.
+      Promise.resolve().then(()=>{
+        if(live() && engine.state==="running")return engine.suspend();
+      }).then(()=>{
+        if(live())return engine.resume();
+      }).catch(()=>{}).finally(()=>{watch.pending=false});
+    }
+    schedule();
+  }
   function schedule() {
-    if (!active) return;
-    const now = engine.currentTime;
+    if(!active)return;
+    const now=engine.currentTime;
+    if(requested && !playing && !fallback && now>=bridgeAt){
+      fallback=true;
+      at=now+.02;
+      step=0;
+      wirePhase="";
+    }
+    if(requested && !fallback){
+      if(!playing || playing.key!==requested || now<playing.handoff-.2)return;
+      at=playing.handoff;
+      retire(playing,.48);
+      playing=null;
+      fallback=true;
+      prepareEnsemble();
+      step=0;
+      wirePhase="";
+    }
     if (at < now) at = now + .02; // Do not replay missed beats after a slow render.
-    while (at < now + .24) {
+    while (at < now + .40) {
       const beat=step%current.beats, bar=Math.floor(step/current.beats);
       const part=response && at>=response.begin ? response : null;
       if (part && !beat) part.anchor=null;
       const shape=.82+.14*Math.sin(step*Math.PI/(4*current.beats));
-      current.play(bar,beat,part && part.kind==="lost" ? shape*.66 : shape);
+      // Leave room for reading on the third pass. The last bar of each
+      // eight-bar phrase breathes, without silencing event reactions.
+      const rest=bar>=32 && bar%8===7 && !response && current!==countPiece && current!==menuPiece;
+      if(!rest){
+        current.play(bar,beat,part && part.kind==="lost" ? shape*.66 : shape);
+        counterline(bar,beat,shape);
+      }
       if (part) {
         const [instrument,interval,level]=colors[part.kind];
         const half=current.beats/2, urgent=part.kind==="crisis" || part.kind==="articles";
@@ -614,9 +973,52 @@
       }
       at += 30/current.bpm;
       step = (step + 1) % (48*current.beats);
+      if(!step && current!==menuPiece && current!==countPiece)variation=(variation+1)%4;
     }
   }
+  // Title, 48 bars. A solo piano statement, an orchestral reply,
+  // then a sparse reprise with space before the loop turns over.
+  const titleLine=[
+    signature,[73,69,0,64],[66,0,62,59],[62,0,0,0],
+    [59,64,66,71],[69,66,0,62],[64,67,71,69],[64,0,0,57],
+    [59,62,66,73],[69,0,66,64],[62,67,71,74],[69,0,66,0],
+    [67,64,59,62],[64,0,69,73],[74,69,66,64],[62,0,0,0]
+  ];
+  function title(bar,beat,shape){
+    const phrase=bar%16, h=harmony[phrase], full=bar>=16&&bar<32;
+    const reprise=bar>=32, rest=reprise&&phrase>=14;
+    const level=shape*(full?1.08:reprise?.79:1);
+    if(!beat){
+      voice("bass",h[0],at,3.93,.101*level,0);
+      if(bar && !rest){
+        voice("bow",h[1],at+.033,4.12,.052*level,-.4,-4);
+        voice("bow",h[2],at+.062,4.06,.05*level,.42,4);
+        if(full)voice("bow",h[3],at+.085,4.21,.044*level,.21,1);
+      }
+    }
+    if(rest)return;
+    const note=titleLine[phrase][beat/2];
+    if(note && !(reprise && phrase%2 && beat)){
+      const held=!titleLine[phrase][beat/2+1];
+      voice("felt",note,at+.018,held?3.6:2.45,(full?.092:.156)*level,-.16);
+      if(full)voice("horn",note-12,at+.038,held?2.54:1.68,.097*level,.09);
+      if(!reprise && phrase%4===2 && beat===0)
+        voice("flute",note+12,at+.11,2.41,.045*level,.33);
+    }
+    if(phrase%4!==3 && (beat===3 || (full&&beat===7)))
+      voice("harp",h[beat===3?2:3],at+.028,1.83,.079*level,.39);
+    if(full&&beat===5)voice("bass",h[0]+12,at,1.21,.047,0);
+  }
+  // Keep the harmony but vary the entrance, contour and space of the
+  // piano or harp line every 16 bars. Four cycles before the opening returns.
+  const recordLines=[
+    patterns.Office,[0,2,0,3,5,0,0,1],[3,0,0,1,0,4,0,0],
+    [2,0,4,0,0,3,1,0],[1,3,0,0,5,0,2,0],[0,0,3,0,2,0,5,0],
+    [2,0,0,4,3,0,0,1],[3,0,2,0,0,5,0,1],[1,0,0,0,3,0,4,0],
+    [0,1,0,4,2,0,3,0],[2,3,0,0,4,0,1,0],[3,0,1,0,0,2,0,0]
+  ];
   function playRecord(bar,beat,intensity) {
+
     const chord = harmony[bar % harmony.length];
     const quiet = ["Stories","History","Courts","Justice"].includes(scene);
     const brisk = ["News","Elections","Energy","Executive"].includes(scene);
@@ -628,20 +1030,38 @@
         voice("bow",chord[4],at+.08,3.35,.024,.27,4);
     }
     if (brisk && beat === 4) voice("bass",chord[0]+12,at,1.38,.061,-.12);
-    const index = patterns[scene][beat];
+    const line=scene==="Office"?recordLines[variation*3+Math.floor(bar/16)]:patterns[scene];
+    const index=line[beat];
     if (index) {
       const pitch = index >= 4 && bar % 3 === 1 ? chord[9-index] : chord[index];
       voice("felt",pitch,at+(beat%2)*.017,2.2,(index >= 4 ? .129 : .082)*intensity,-.23);
       if (index >= 4 && (beat === 0 || brisk)) voice("felt",pitch-12,at+.018,1.6,.036,.24);
     }
   }
-  function pause() {
-    if (!active) return;
+  // Leave the output clock running only during intentional in-game silences.
+  // No music is scheduled until the next scene. Mute and page hide still
+  // silence and suspend immediately, even if the player is already resting.
+  function pause(keepWarm=false) {
+    if(keepWarm && parked)return;
+    if (!doc.hidden && !away && engine && requested){
+      retire(playing,keepWarm ? .18 : 0);
+      playing=null;
+      orchestra("");
+    }
+    if (!active && !parked) return;
     active = false;
+    parked=keepWarm;
     stopAnswer();
+    clockWatch=null;
     clearInterval(pulse);
     master.gain.cancelScheduledValues(engine.currentTime);
-    master.gain.value = 0;
+    if(parked){
+      const now=engine.currentTime;
+      master.gain.setValueAtTime(master.gain.value,now);
+      master.gain.linearRampToValueAtTime(0,now+.18);
+      return;
+    }
+    master.gain.setValueAtTime(0,engine.currentTime);
     engine.suspend().catch(() => {});
   }
   function unavailable() {
@@ -650,8 +1070,24 @@
     const status = doc.getElementById("score-status");
     if (status) status.textContent = "Music unavailable in this browser.";
   }
-  root.syncScore = function syncScore() {
-    if (typeof ST === "undefined" || !ST || ST.music !== 1) { ledger=null; return pause(); }
+  // A tab change and a dismissed broadcast are known before render replaces
+  // the old DOM. Other updates still use the normal post-render sync only.
+  const leavingNight=Symbol();
+  root.prepareScoreTransition=function(){
+    if(!engine || (!active && !parked) || typeof G==="undefined" || !G ||
+       typeof MN==="undefined" || MN.on || typeof tab==="undefined")return;
+    if(doc.querySelector(".night")){
+      if(G.en?.seen)root.syncScore(leavingNight);
+    }else if(scene!==tab && (!G.en || G.en.seen || G.en.none))root.syncScore();
+  };
+  root.syncScore = function syncScore(transition) {
+    const overlay=transition===leavingNight?null:doc.querySelector(".night");
+    const night=overlay && root.nightThemePlaying?.();
+    if (typeof ST === "undefined" || !ST || ST.streamMute || (!night && ST.music !== 1)) {
+      ledger=null;
+      if(engine && doc.hidden)orchestra("");
+      return pause();
+    }
     if (!AudioEngine || failed) return unavailable();
     const volume = Number.isFinite(ST.musicVolume) ? Math.min(100,Math.max(0,ST.musicVolume)) : 35;
     const menu = typeof MN === "undefined" || MN.on || typeof G === "undefined" || !G;
@@ -662,22 +1098,33 @@
     campaignStage=race && !race.out && !race.dead && typeof Y0==="function" &&
       race.yr===Y0() && typeof inRace==="function" && inRace(race) ? (race.ph==="prim"?1:2) : 0;
     const cue=observeEvents(enabled && auto);
-    const overlay=doc.querySelector(".night");
-    mix=auto && !menu && overlay && !root.nightThemePlaying?.() ?
+    mix=night && !menu ?
       overlay.querySelector?.(".rd-count")?.dataset.mix || "" : "";
-    if (!enabled || (overlay && !mix) ||
-        (!overlay && scene === "Legislature" && ST.amb === 1)) return pause();
+    if(!enabled)return pause();
+    if(overlay && !mix)return pause(finaleEnded || parked);
+    if(!overlay && scene==="Legislature" && ST.amb===1)return pause(true);
     try {
       if (!engine) build();
       if (!auto || menu) stopAnswer();
+      const previous=bus;
       arrange();
+      if(current!==menuPiece && current!==countPiece)prepareEnsemble();
+      orchestra(current===menuPiece?"title":current===countPiece?mix:"");
       if (cue && !mix) answer(cue);
       if (!active) {
         active = true;
-        engine.resume().catch(unavailable);
+        if(!parked || engine.state!=="running")engine.resume().catch(unavailable);
+        if(parked){
+          const now=engine.currentTime;
+          const level=master.gain.value;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(level,now);
+          parked=false;
+        }
         schedule();
-        pulse = setInterval(schedule, 100);
-      }
+        clockWatch={last:engine.currentTime,still:0,delay:3,pending:false};
+        pulse = setInterval(watchTransport, 100);
+      }else if(bus!==previous)schedule();
       master.gain.setTargetAtTime((volume/100) ** 1.25,engine.currentTime,.06);
     } catch (_) { unavailable(); }
   };
