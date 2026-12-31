@@ -413,3 +413,15 @@ test("a missing painted or poster frame retries with the replacement crop",()=>{
     assert.deepEqual(result,[src.replace("41f","41e"),"inset(2% 9.5% 17% 9.5%)"]);
   }
 });
+
+test("the last resort for a new chair is the painting of a minor figure gone 15 years; presidents, governors, justices and anybody the player dealt with keep theirs", () => {
+  const run = game(2, 2);
+  const r = J(run, `(()=>{const C=G.cast;G.n.q=80;const K0=castKnown(),L=[...members("SS"),...members("SH")].filter(m=>!m.P&&!C.pin[m.id]&&!K0.has(m.id)&&C.f[m.id]==null&&(lookOf(m).g||0)===2).slice(0,7),F=PFL.filter(e=>!castHold().has(e.i)&&!PF_OUT.has(e.i)&&e.i!==castPlayerFace()).slice(0,7),g=lookOf(L[0]).g;
+   for(const m of L){for(const k of["SS","SH"]){const A=members(k),i=A.indexOf(m);if(i>=0)A.splice(i,1)}m.mem=[];m.rel=0;m.nk=null;m.car=[{q:1,t:"Retired from the State Senate"}];m.out={q:10,how:"retired"};m.now=null;G.pool[m.id]=m}IX=null;
+   const same=L.filter(m=>(lookOf(m).g||0)===(g||0));same.forEach((m,i)=>{C.f[m.id]=F[i].i;C.pin[m.id]=1;C.seen[m.id]=10});const n=same.length;
+   const say=[(m)=>m.car=[{q:1,t:"President until 2028"}],(m)=>m.car=[{q:1,t:"Elected governor of Ohio"}],(m)=>m.car=[{q:1,t:"Retired from the court"}]];const free=[];const seated=new Set();
+   say.forEach((f,i)=>same[i]&&f(same[i]));if(same[3])same[3].mem=[{k:"help",w:3,q:1,t:"you helped"}];if(same[4])same[4].out.q=30,C.seen[same[4].id]=30;
+   const got=[];while(castRecycle(g,new Map(),seated)&&got.length<9)got.push(1);
+   return{n,kept:same.slice(0,5).filter(m=>C.f[m.id]!=null).length,given:same.slice(5).filter(m=>C.f[m.id]==null).length,rest:same.length-5,old:same.slice(5).every(m=>C.old[m.id]&&C.rel[C.old[m.id]][0]===10)}})()`);
+  assert.deepEqual(r, { n: 7, kept: 5, given: 2, rest: 2, old: true });
+});

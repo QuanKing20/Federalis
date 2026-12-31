@@ -210,9 +210,18 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
   ||(peers.get(b)?.party||0)-(peers.get(a)?.party||0)
   ||(peers.get(b)?.years||0)-(peers.get(a)?.years||0);
  const order=pending.sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?peerOrder(a[0],b[0]):(options.get(a[0])||0)-(options.get(b[0])||0))||a[0]-b[0]);
- for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<reserve)break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
+ for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<reserve)break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;let f=castPick(m,hold,legN,q,t,K);if(!f&&(t==="pin"||front.has(id))&&castRecycle(lookOf(m).g,K,seated)){hold=castHold();f=castPick(m,hold,legN,q,t,K)}if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
+// The last resort for a leader or chair when no painting is left: a minor figure's comes back, once they have been out of every post and out of the player's story for the full 15 years.
+// The owner's rule: insignificant retired people may be reused after 15 years or more, significant historical figures never. Presidents and Vice Presidents, governors, justices, nicknamed people,
+// and everybody the player has a memory of, liked or fought keep theirs for good; a floor leader of 15 years ago whom the player never dealt with does not. Whoever has been gone longest goes first; returns whether one came free.
+const castNoted=m=>(m.car||[]).some(e=>!/^Lost the race|nomination/.test(e.t)&&/President|president|overnor|Supreme Court|the court/.test(e.t));
+function castRecycle(g,K,seated){const C=G.cast,q=G.n.q;let best=null,bq=1e9;
+ for(const k of Object.keys(C.f)){const id=+k,m=who(id);if(!m||m.P||K.has(id)||seated.has(id)||m.now||!m.out||(lookOf(m).g||0)!==(g||0)||courtPortraits.has(C.f[k]))continue;
+  const gone=castMax(m.out.q||0,C.seen[id]||0);if(q-gone<CAST.GAP||m.rv||m.bt>0||m.nk||m.gv||Math.abs(relPeek(m))>=10||(m.mem||[]).some(castSig)||castNoted(m))continue;
+  if(gone<bq||gone===bq&&id<best){best=id;bq=gone}}
+ if(best==null)return false;const f=C.f[best],m=who(best);C.rel[f]=[bq,pfBandOf(ageFor(m)),CAST.GAP,best];C.old[best]=f;delete C.f[best];delete C.pin[best];return true}
 // After three presidential terms, preserve stock for turnover before
 // released portraits can return (15 years). The four chambers have 24
 // chairs and eight floor leaders. Returning holders may reclaim their
