@@ -581,7 +581,10 @@ function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const g
 // did by default. Each kind states its own outcome; "passed without action" is used only when the
 // chamber really acted without you. Decisions the player could have taken are also written to the
 // digest, so the desk never loses an item silently.
-function expireInbox(){staleInbox();const said=[];
+// A request about a bill ends when that bill leaves the player's chamber: its answers no longer do anything, so it is settled at once by the rule for silence instead of lying open.
+function legCardGone(it,b){if(it.k!=="vote"&&it.k!=="grp"&&!(it.k==="ask"&&it.sub==="trade"))return false;
+ return!b||!G.bills.includes(b)||!(it.k==="vote"?["calendar"]:["committee","calendar","conference"]).includes(b.st)||pch()!==b.ch||!!it.ch&&it.ch!==b.ch}
+function expireInbox(){staleInbox();for(const it of G.inbox)if(it.st=="open"&&it.bill&&it.due>G.n.q&&legCardGone(it,G.bills.find(x=>x.id==it.bill)))it.due=G.n.q;const said=[];
  /* a letter about open posts closes quietly once every post has a name */for(const it of G.inbox)if(it.st=="open"&&it.sub=="cab"&&!((G.ex&&G.ex.nom)||[]).some(n=>n.st==="pick"&&!n.jud&&n.l==it.l)){it.st="done";it.end=G.n.q;it.res=ags(it.l||(G.off===2?"F":"S")).some(a=>!headOf(a))?"Acting officials still run the posts without a confirmed head.":"Every post has a confirmed head."}
  for(const it of G.inbox)if(it.st=="open"&&it.k=="ask"&&it.sub=="senapp"&&(!G.gov||!G.gov.P||G.off!=1)){it.st="expired";senAppDo(it,null)} // office lost: the desk closes
  for(const it of G.inbox){if(it.st!="open"||it.due>G.n.q)continue;it.st="expired";it.end=G.n.q;if(it.k=="ask"&&it.sub=="senapp"){senAppDo(it,null);continue}
@@ -596,7 +599,7 @@ function expireInbox(){staleInbox();const said=[];
   else if(it.k=="con"&&it.sub=="res")it.res="Filed without comment.";
   else if(it.k=="con"){const c=G.con.find(x=>x.id==it.cid);if(c)c.mood-=c.let?1:.3;if(c&&(c.let||(G.sal[c.iss]||0)>1))pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);it.res=c?`You did not answer ${c.nm} of ${c.town}; the letter went unanswered.`:"Left unanswered."}
   else if(it.sub=="gut")it.res=b&&b.gut?`You did not answer, so ${bt} goes on as it is now.`:"The bill has already moved on.";
-  else if(it.k=="grp"||it.k=="ecn"){if(!G.grp[it.g]||it.k==="grp"&&(!b||!G.bills.includes(b)||!["committee","calendar","conference"].includes(b.st)||pch()!==b.ch||it.ch&&it.ch!==b.ch)){it.res="That group request is no longer applicable.";continue}G.grp[it.g].rel=cl(G.grp[it.g].rel-1,-100,100);it.res=`You left the ${GNAME(it.g)} unanswered; they read it as a snub.`}
+  else if(it.k=="grp"||it.k=="ecn"){if(!G.grp[it.g]||it.k==="grp"&&(!b||!G.bills.includes(b)||!["committee","calendar","conference"].includes(b.st)||pch()!==b.ch||it.ch&&it.ch!==b.ch)){it.res=b?`Your chamber was finished with ${bt} before you answered.`:"That group request is no longer applicable.";continue}G.grp[it.g].rel=cl(G.grp[it.g].rel-1,-100,100);it.res=`You left the ${GNAME(it.g)} unanswered; they read it as a snub.`}
   else if(it.k=="sx"){sxExpire(it);it.res=it.res||"Left unanswered."}
   else if(it.k=="camp"){if(campaignMessageClosed(it)){it.res="This campaign message is no longer applicable."}else{if(it.sub=="atk"){const s=cs(G.camp,G.me);s.fav=cl(s.fav-4,-60,60)}it.res="Left unanswered."}}
   else if(it.k=="hear"){it.res=b&&(b.wit||[]).length?"The witnesses you chose were called.":"Your staff chose the witnesses."}
@@ -709,6 +712,8 @@ function conLawQ(c,L){const s=L.s,st=L.st,k=st.v&&st.v.k,mine=L.mine!==0;
 // A case the office took up is worked for a quarter and then reported on. Staff decide how often the agency answers; nothing is a flat bonus: a
 // closed case moves that resident's mood, and a stalled one is reported as stalled and left open for one more quarter.
 const CASEV={hou:["a rent-assistance application stuck in review","a landlord dispute with the housing authority"],wel:["a benefits claim the agency had lost","a food-assistance recertification that was denied by mistake"],edu:["a school transfer that had been refused for a missing form","a student’s services plan that had never been filed"],hlt:["an appointment the clinic had cancelled twice","a coverage denial that was reversed on review"],inf:["a pothole report the county had closed unfixed","a bridge-closure complaint that had never been logged"]};
+// The same for a member of Congress or a President, whose office can only press federal agencies (docs/research/casework.md).
+const CASEVF={hou:["a fair-housing complaint nobody had been assigned to","a dispute over a federally insured mortgage"],wel:["an unpaid-wage complaint the agency had lost","a Social Security claim that was denied by mistake"],edu:["a student-loan payment that had never been credited","a federal student-aid form that had been refused for a missing page"],hlt:["a Medicare claim that had been denied twice","a HealthCare.gov appeal that had never been opened"],inf:["an airline refund complaint that had never been logged","a pilot’s medical certificate stuck in review"]};
 // Two cases often close in one quarter: each report takes the next wording, so they never read alike, and a case keeps its own facts from first report to last.
 const CASESAY={
  ok:[["Your office finished the case: W. N, J in T, has been told.","Casework is one of the few things a legislator can finish in a single quarter. A resident remembers it at the next election."],
@@ -722,7 +727,7 @@ const CASESAY={
   ["After two quarters there is still no decision about W. Your office called N in T to say there is nothing more it can do.","An honest no is remembered better than silence."]]};
 function caseSay(k,c,w){const L=CASESAY[k],R=(G.inbox||[]).filter(i=>i.k=="con"&&i.sub=="res"),n=R.length,x=L[n%L.length],f=t=>t.replace(/\b[WNJT]\b/g,z=>({W:w,N:c.nm,J:`${aAn(c.job)} ${c.job}`,T:c.town})[z]);return{body:f(x[0]),why:x[1]}}
 function caseTick(){if(G.off<0)return;for(const c of G.con||[]){if(!c.cs||G.n.q<=c.cs.q)continue;
- const v=CASEV[c.iss]||CASEV.inf,w=c.cs.w||(c.cs.w=v[Math.floor(hn(c.id,c.cs.q)*v.length)]),again=c.cs.again,ok=(c.id===CXO?.cid||!CXO?odds:(p,u)=>u<p)(Math.min(1,.5+.12*(G.stf||0)+(again?.25:0)),hn(c.id,c.cs.q+31));
+ const CV=sxLv()=="F"?CASEVF:CASEV,v=CV[c.iss]||CV.inf,w=c.cs.w||(c.cs.w=v[Math.floor(hn(c.id,c.cs.q)*v.length)]),again=c.cs.again,ok=(c.id===CXO?.cid||!CXO?odds:(p,u)=>u<p)(Math.min(1,.5+.12*(G.stf||0)+(again?.25:0)),hn(c.id,c.cs.q+31));
  const old=()=>{for(const i of G.inbox)if(i.k=="con"&&i.sub=="res"&&i.cid==c.id&&i.st=="open"){i.st="done";i.res="Superseded by the outcome below."}};
  if(ok){old();c.mood+=1;c.ck=1;delete c.let;delete c.lt;pub("service",.8,`Your office solved ${c.nm}’s problem in ${c.town}`);
   post("con",{key:"cr"+c.id+"q"+G.n.q,cid:c.id,sub:"res",t:`Case closed: ${c.nm} of ${c.town}`,...caseSay("ok",c,w),dl:3,nt:1,opts:[{id:"seen",l:"Noted"}]});
