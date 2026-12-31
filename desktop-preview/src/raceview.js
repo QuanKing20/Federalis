@@ -63,7 +63,7 @@ function rkMoves(d){
  add({k:"fund",grp:"Money",t:"Fundraise",d:"A slot of calls and dinners; raises campaign funds. "+rushHint(),price:"1 slot",act:"fund()",off:cap<1,why:slotWhy});
  for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → "+(contestedPrimary(C)?"by the primary":"on election day")+"."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization",fieldNote(C)]]){
   const blocked=k==="att"&&!d.opp;
-  const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {cost:mny(p.cost),see:fieldOutlook(C,t),lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {cost:mny(d.A(t)),see:blocked?null:adOutlook(C,k,t,"nat",d.opp),lab:mny(d.A(t))+(blocked?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":adTail(adOutlook(C,k,t,"nat",d.opp))),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?rkNoTarget(d):cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
+  const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {cost:mny(p.cost),see:fieldOutlook(C,t),lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {cost:mny(d.A(t)),see:blocked?null:adOutlook(C,k,t,"nat",d.opp),lab:mny(d.A(t))+(blocked?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":adTail(adOutlook(C,k,t,"nat",d.opp))),act:`adBuy('${k}',${t})`,off:blocked||!affordsAd(d.A(t)),why:blocked?rkNoTarget(d):!affordsAd(d.A(t))?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
   add({k,grp:"Money",t:t0,d:blocked?rkNoTarget(d):dsc,price:"money",tiers:row})}
  if(s){
   add({k:"vol",grp:"Time",t:doorRace(C)?"Knock on doors":"Volunteer weekend",d:"No money needed: "+(doorRace(C)?"you and your volunteers":"volunteers")+" knock doors. Ground organization rises now and "+(gndKeep(C)>.9?"stays until the primary":"fades by about a third each quarter")+". Once a quarter.",price:"1 slot · +"+f1(driveGain())+" organization",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
@@ -272,6 +272,7 @@ function rkA(d){
  return`<div class="rk-phase"><header class="rk-bar-head"><div>${fieldPlate(d.primary?"primary":"general")}<small>${esc(rkRaceName(C))}${d.pr&&!nomSure(C)/* the headline says so then */?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary&&nomSure(C)?"Nobody is running against you for the nomination":d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
  ${rkTrack(d)}</div>
  ${rkVsShown()?"":precinctMatch(d)}
+ ${typeof studioView==="function"?studioView(d):""}
  ${typeof debateDesk==="function"?debateDesk(d):""}
  ${rkPlansFirst(d)}
  ${rkTerrain(d)}

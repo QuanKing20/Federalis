@@ -412,6 +412,7 @@ const campSlot=(C,home)=>{if(G.cap<1){msg="Your schedule is full this quarter.";
 // Donor calls, debate practice and asking for an endorsement can be done from the capital (docs/research/presidential-campaign-choices.md).
 const AWAYFREE=2,awayRace=C=>!!C&&C.k==="pres"&&G.off===1,awaySlots=C=>C&&C.aw&&C.aw.q===G.n.q?C.aw.n:0,awayCost=n=>Math.max(0,n-AWAYFREE);
 function awayTick(C){if(!awayRace(C)||!C.aw||C.aw.q!==G.n.q-1)return;const n=awayCost(C.aw.n);if(n>0){pub("away",-n,"You spent most of the quarter on the road, not governing");C.log.unshift({q:G.n.q,t:`voters at home notice how often you are away (−${n} approval)`})}}
+function affordsAd(cost){return G.cash>=cost || (G.cash>=0 && cost-G.cash<=2*Number.EPSILON*cost)}
 function campaignAdQuote(C,kind,t,scope,target){
  if(!["rec","att"].includes(kind)||!Number.isInteger(t)||t<0||t>=TIERS.length||
    (scope&&scope!=="nat"&&(C.k!=="pres"||!Object.hasOwn(G.S,scope))))return {reason:"Invalid ad buy."};
@@ -419,7 +420,7 @@ function campaignAdQuote(C,kind,t,scope,target){
  const reason=!Number.isFinite(cost)||cost<=0?"Invalid ad buy.":
   kind==="att"&&!target?"There is no opponent to contrast yet. No money spent.":
   t===3&&cs(C,G.me).sf===G.n.q?"You already ran a small flight this quarter; the same local audience has heard it.":
-  G.cash<cost?`That buy costs ${mny(cost)}; you have ${mny(G.cash)}. Fundraise first.`:"";
+  !affordsAd(cost)?`That buy costs ${mny(cost)}; you have ${mny(G.cash)}. Fundraise first.`:"";
  return {cost,reason};
 }
 // The effect of one ad buy on a campaign. adBuy applies it to the real race; adOutlook applies it to a copy.
@@ -430,10 +431,10 @@ function adBuy(kind,t,scope){const C=inC();if(!C)return;
  const me=G.me,target=kind==="rec"?null:mainOpp(C),offer=campaignAdQuote(C,kind,t,scope,target);
  if(offer.reason){msg=offer.reason;return render()}
  const a=offer.cost;
- G.cash-=a;const s0=cs(C,me),nid0=s0.nid,eff=(t===3?a*SMALLEFF:a)*adEffK(C,scope),e=adEffect(C,kind,eff,scope,target),th=e.th;if(t===3||adEffK(C,scope)!==1){s0.sp-=eff-a;if(t===3)s0.sf=G.n.q}const dn=s0.nid-nid0,nidTxt=dn>=.05?` Name recognition +${f1(dn)} points.`:"";
+ G.cash=Math.max(0,G.cash-a);const s0=cs(C,me),nid0=s0.nid,eff=(t===3?a*SMALLEFF:a)*adEffK(C,scope),e=adEffect(C,kind,eff,scope,target),th=e.th;if(t===3||adEffK(C,scope)!==1){s0.sp-=eff-a;if(t===3)s0.sf=G.n.q}const dn=s0.nid-nid0,nidTxt=dn>=.05?` Name recognition +${f1(dn)} points.`:"";
  if(kind=="rec")msg=`Ad buy (${mny(a)}) built around ${th.t}${th.kind=="delivered"?", which voters can check":th.kind=="tried"?", though you have little to show for it yet":"; with no record behind it, it barely registers"}.`;
  else{const o=target,r=e.r;msg=r.back?`The contrast ad (${mny(a)}) backfired: voters saw no real weakness in ${o.nm}.`:`Contrast ad (${mny(a)}) on ${o.nm}'s weakness: ${r.w[1]||"their record"}.`}
- msg+=nidTxt;render()}
+ msg+=nidTxt;render();if(typeof campaignAnswer==="function")campaignAnswer(kind==="rec"?"spot":e.r.back?"rebound":"contrast")}
 // Election day is the last tick of the election year: ads lose half their exposure and organization 35% on every tick before it.
 const contestedPrimary=C=>C.ph==="prim"&&((C.hop||{})[G.me.p]||[]).includes(G.me)&&C.hop[G.me.p].length>1;
 const quartersToElection=C=>Math.max(0,((C.yr-2027)*4+(contestedPrimary(C)?1:3))-G.n.q);
@@ -638,7 +639,7 @@ function endAskH(C,id){
 }
 function askEnd(id){const C=inC();if(!C)return;const m=who(id),me=G.me,s=cs(C,me),t=endTargets().find(x=>x.id==id);if(!m||!t)return;const rival=endRival(C,m);if(rival){msg=m.nm+" has already endorsed "+rival.nm+" in this race.";return render()}const free=m.rel>=30;if(!free&&!campSlot(C,1))return;
  const yes=endYes(m);if(yes){s.end=Math.min(3,s.end+(t.col?collV(collN(C)):t.v));s.el=(s.el||[]).concat(id);endLedger(C)[id]=me.id;remember(m,"help",2,"endorsed your campaign",0);C.log.unshift({q:G.n.q,t:`${m.nm} (${t.t}) endorses you`,a:1});msg=`${m.nm} endorses you${t.t==="Senior colleague"?"":` (${t.t})`}.`}
- else{remember(m,"slight",-.8,"you asked for an endorsement they were unwilling to give",0);msg=`${m.nm} declines to endorse you${m.rel<0?"; the relationship is too strained":"; you have not given them enough reason yet"}.`}render()}
+ else{remember(m,"slight",-.8,"you asked for an endorsement they were unwilling to give",0);msg=`${m.nm} declines to endorse you${m.rel<0?"; the relationship is too strained":"; you have not given them enough reason yet"}.`}render();if(typeof campaignAnswer==="function")campaignAnswer(yes?"backed":"refused")}
 function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staff changes require an active campaign.";return render()}
  // Older saves may still have staff after a loss. Permit free dismissal before the next tick.
  const live=inRace(C);if(on==null)on=!HQ()[r];if(on&&!live){msg="You are no longer in the race, so you cannot hire. You can release staff.";return render()}if(!!HQ()[r]===!!on)return render();if(!on){HQ()[r]=0;if(G.hqStaff)delete G.hqStaff[r];msg=`${HQN[r][0]} released. Quarterly payroll is now ${hqMoney(hqPayroll(C))}.`;return render()}if(G.cash+1e-9<q.hire){msg=`Hiring ${aAn(HQN[r][0])} ${HQN[r][0].toLowerCase()} costs ${hqMoney(q.hire)} up front and ${hqMoney(q.salary)} each quarter.`;return render()}G.cash=Math.max(0,G.cash-q.hire);HQ()[r]=1;if(typeof bornAt==="function")(G.hqStaff||(G.hqStaff={}))[r]=hqRecruit(r);msg=`${HQN[r][0]} hired for ${hqMoney(q.hire)}. Quarterly payroll is now ${hqMoney(hqPayroll(C))}.`;render()}

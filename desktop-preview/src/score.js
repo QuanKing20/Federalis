@@ -304,6 +304,12 @@
   // Short orchestral answers. Each entry gives an instrument, a pulse in
   // seconds and semitone offsets from the current piece's home note.
   const answers={
+    backed:["horn",.24,[0,4,7,12,14,19],[0,1,2,3,5,6],-5],
+    refused:["felt",.32,[9,7,3,2,0],[0,1,2,4,6],-9],
+    benefit:["harp",.19,[0,7,12,16,19,16,24],[0,1,2,3,4,5,7],-5],
+    spot:["mallet",.22,[7,9,12,7,14,16],[0,1,2,4,5,7],-5],
+    contrast:["pluck",.2,[0,3,7,6,7,10,12,7],[0,1,2,3,4,5,6,8],-9],
+    rebound:["reed",.29,[12,11,7,6,3,-2],[0,1,2,4,5,7],-6],
     rehearse:["pluck",.21,[0,4,7,4,9,12],[0,1,2,3,4,6],-5],
     command:["horn",.26,[7,12,16,19,21,19,24],[0,1,2,3,5,6,8],-5],
     setback:["felt",.33,[12,8,7,5,3,2,0],[0,1,2,4,5,6,7],-9],
@@ -341,6 +347,8 @@
   // Follow pitches from the live arrangement so every scene keeps its harmony.
   let response=null;
   const colors={
+    backed:["horn",12,.06], refused:["felt",0,.06], benefit:["harp",12,.065],
+    spot:["mallet",12,.061], contrast:["pluck",0,.057], rebound:["reed",0,.05],
     rehearse:["pluck",12,.056], command:["horn",12,.06], setback:["felt",0,.058], draw:["reed",0,.053],
     won:["horn",12,.066], office:["horn",12,.057], signature:["harp",24,.085],
     lost:["felt",0,.082], court:["glass",12,.055], crisis:["pluck",0,.084],
@@ -362,6 +370,12 @@
     bus.gain.cancelScheduledValues(now);
     bus.gain.setTargetAtTime(1,now,.12);
   }
+  root.campaignAnswer = function(kind){
+    // Choice previews simulate these same actions on a temporary career.
+    if(typeof CXDRY!=="undefined" && CXDRY || typeof G==="undefined" || ledger?.game!==G)return;
+    if(active && !away && !doc.hidden && !mix && scene!=="Menu" && ST.music===1 &&
+       ST.musicVolume!==0 && !Object.hasOwn(pieces,ST.soundtrack) && Object.hasOwn(answers,kind))answer(kind);
+  };
   function answer(kind) {
     const now=engine.currentTime;
     if (now<cueUntil && !answers[kind][3] && !["won","lost","returns","office","signature"].includes(kind)) return;
