@@ -4161,7 +4161,7 @@
   "assets/audio/chamber-ambience.ogg": "05ac7c0c11aa507a579e657581cd0c88ab6a9883d9da0942b3a70094e7ee6d53",
   "src/ambience.js": "2a81d576b9ae71dbcba423edd0c717bd07ee26513a364166ed46a522b989c72f",
   "assets/audio/election-desk.wav": "604a3a9f07d969ea6725b1b2585913b8a486b31759cd904d1bffbcd72a331e48",
-  "src/score.js": "7ebb99c964ff16f20dfd4744ab0546de019876289fc75f6d117a02daacec5169",
+  "src/score.js": "da0e36a2dde4607ee227c1c398c2050151a8df35755a8d82dc09af941f4e369d",
   "src/navigation.css": "14656f300af4734aad12e844ebd4ada9bddc00deb9950abc6890a9cc73310b8a",
   "src/navigation.js": "e5a364273866ff8b9547a406ac262d90b3e574cd82e44a502dde37a87024615e",
   "src/desk-tools.js": "04a0cbfe203891095d72ef9dd5252d4e630a77dc4b3b2c5a78ca56f5a806d041",

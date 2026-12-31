@@ -245,7 +245,12 @@
       ended:!!emergency?.done, reviews:emergency?.rvn, order:G.ex?.oid,
       articles:imp?.q, stage:imp?.st, defended:!!imp?.d,
       desk:G.me?.xr?.at(-1), next:G.al?.eid??1, vote, night, seen:!!night?.seen};
-    if (!prev || prev.game!==G) { if (prev) { stopAnswer();lastInk=-Infinity; } return; }
+    if (!prev || prev.game!==G) {
+      // Setup clears the event ledger before the next career is observed.
+      if (prev) stopAnswer();
+      lastInk=-Infinity;
+      return;
+    }
     // The election has its own music. No hint about the result before
     // dismissal, even if the simulation already logged the change of office.
     if (night && !night.none && !night.seen) return;
