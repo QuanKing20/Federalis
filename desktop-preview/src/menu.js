@@ -1,7 +1,7 @@
 // Republic — Milestone 12: main menu, character creation, load screen, settings, keyboard shortcuts, scroll/focus-safe rendering.
 // Classic script; shares the global scope. Everything here is offline and procedural.
 // ---- settings (kept in localStorage "rpsSet"; applied to <body> and CSS variables)
-const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,amb:0,music:0,musicVolume:35,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0,pst:"poster"};
+const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,amb:0,music:0,musicVolume:35,soundtrack:"auto",au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0,pst:"poster"};
 let ST=(()=>{try{return Object.assign({},STD,JSON.parse(localStorage.getItem("rpsSet")||"{}"))}catch(e){return{...STD}}})();
 function stApply(){const d=typeof document!="undefined"?document:null;if(!d||!d.documentElement||!d.documentElement.style||!d.body)return;
  const r=d.documentElement;r.style.setProperty("--ts",ST.ts/100);const w=typeof window!="undefined"&&window.innerWidth||1920,auto=ST.au?Math.max(1,Math.min(1.4,w/1920)):1;const z=+(ST.sc/100*auto).toFixed(3);d.body.style.zoom=z;r.style.setProperty("--z",z);d.body.classList.toggle("rm",!!ST.rm||!ST.fx)}
@@ -344,7 +344,8 @@ function setH(){/* the page address can pick a layout; read it before the lists 
  ${setRow("Fullscreen","Fill the whole screen (the F key does the same).",`<button class="s" onclick="fsToggle()">Toggle fullscreen</button>`)}</section>
  <section><h3 class="settings-group">Sound</h3>
  <div class="sound-prefs">
- ${setRow("Instrumental music","The score follows each screen and pauses for Chamber ambience and election night.",swc(ST.music,"toggleScore(this)"))}
+ ${setRow("Instrumental music","Music pauses for Chamber ambience and election night.",swc(ST.music,"toggleScore(this)"))}
+ ${setRow("Soundtrack","Automatic changes the music as you move between screens.",`<select aria-label="Soundtrack" id="score-selection" onchange="stSet('soundtrack',this.value,1);syncScore()">${[["auto","Automatic"],["record","The Record"],["canvass","Canvass"],["river","Riverlight"],["hours","After Hours"]].map(([key,title])=>`<option value="${key}"${ST.soundtrack===key?" selected":""}>${title}</option>`).join("")}</select>`)}
  ${setRow("Music volume","Applies only to the instrumental score.",`<input type="range" min="0" max="100" step="5" value="${Number(ST.musicVolume)}" style="--p:${Number(ST.musicVolume)}%" aria-label="Music volume" oninput="stRange('musicVolume',this);syncScore()"><b id="sv-musicVolume" style="min-width:48px">${Number(ST.musicVolume)}%</b>`)}
  <span id="score-status" role="status"></span>
  ${setRow("Chamber ambience","Play quiet crowd sounds while you’re in the Chamber.",swc(ST.amb,"toggleAmbience(this)"))}

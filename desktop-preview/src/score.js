@@ -1,5 +1,5 @@
 "use strict";
-// The Record, an original chamber score. Music follows the interface and never touches
+// Four original scores. Music follows the interface and never touches
 // campaign state or its random stream. The transport runs on the audio clock.
 (function (root) {
   if (!root || !root.document?.addEventListener) return;
@@ -24,7 +24,102 @@
     Economy:[1,3,0,2,1,0,3,0], Energy:[1,0,2,3,1,4,0,3], News:[3,0,1,2,3,0,4,2],
     History:[4,0,0,0,5,0,3,0]
   };
-  const eighth = 60 / 76 / 2;
+  // Each line holds one bar: bass, two inner parts, then the melody.
+  // Canvass alternates a clipped 3+3+2 pattern and longer replies over a moving bass.
+  const canvass = [
+    [33,52,60,69,72,76],[36,55,64,79,76,72],[38,57,65,74,69,77],[40,59,68,76,71,68],
+    [33,52,60,72,76,81],[31,55,59,79,74,71],[29,53,60,69,72,77],[40,56,59,76,71,68],
+    [38,53,57,74,77,81],[35,53,62,77,74,71],[36,55,64,79,76,72],[33,57,64,76,72,69],
+    [29,53,60,77,72,69],[38,57,65,69,74,77],[40,56,59,80,76,71],[33,52,60,72,69,64]
+  ];
+  function playCanvass(bar, beat, shape) {
+    const c = canvass[bar % 16], accent = [0,3,6].includes(beat);
+    if (accent) {
+      voice("bass",c[0] + (beat===3 ? 12 : 0),at,.88,.137*shape,0);
+      voice("pluck",c[beat===6 ? 2 : 1],at+.012,.76,.093,-.39);
+    }
+    const line = bar%2 ? [3,0,0,4,0,5,0,0] : [3,0,4,0,0,0,5,0];
+    if (line[beat]) voice("reed",c[line[beat]],at,beat===6 ? .66 : .96,.081*shape,.21);
+    if (beat===1 || beat===4 || (beat===7 && bar%4===3))
+      voice("pluck",c[2],at+.02,.63,.062,.43);
+    if (beat===0 && bar%4>=2) voice("bow",c[1]+12,at,2.8,.033,-.18,-4);
+  }
+
+  // A rocking six-eight for the quieter walks between districts.
+  const river = [
+    [31,50,59,74,71,69],[35,55,62,67,69,71],[36,52,60,76,74,71],[38,54,57,69,66,62],
+    [40,55,59,71,74,76],[36,52,60,79,76,72],[33,52,60,69,71,72],[38,54,62,74,69,66],
+    [35,54,62,78,74,71],[40,55,59,76,71,67],[33,52,60,72,76,81],[38,54,57,78,74,69],
+    [36,55,64,76,72,71],[31,50,59,74,71,67],[38,54,62,69,74,66],[31,55,59,67,71,74]
+  ];
+  function playRiver(bar,beat,shape) {
+    const c=river[bar % 16];
+    if (beat===0) {
+      voice("bass",c[0],at,2.7,.117,0);
+      voice("bow",c[2],at+.04,2.97,.057,.28,3);
+      voice("flute",c[3],at,1.6,.104*shape,-.19);
+    }
+    if (beat===3) voice("flute",c[4],at,.98,.08*shape,-.19);
+    if (beat===5 && bar%2===0) voice("flute",c[5],at,.74,.058,-.19);
+    const arp = [1,2,1,2,1,2][beat];
+    if (beat!==5 || bar%4===3) voice("harp",c[arp]+(beat===2||beat===3 ? 12 : 0),at,1.62,beat%3===0 ? .096 : .056,.32);
+  }
+
+  // After Hours: a three-beat nocturne with a widely spaced left hand.
+  const hours = [
+    [36,55,63,70,74,75],[32,51,60,67,70,72],[41,56,63,72,75,77],[31,53,59,74,71,67],
+    [36,55,63,79,75,74],[34,53,62,77,74,70],[32,55,60,72,70,67],[31,53,59,71,74,77],
+    [39,58,67,79,82,77],[38,56,65,77,80,75],[36,55,63,75,79,74],[34,53,62,74,77,70],
+    [32,55,60,72,75,79],[41,56,63,80,77,72],[31,53,59,74,71,67],[36,55,63,72,67,63]
+  ];
+  function playHours(bar,beat,shape) {
+    const c=hours[bar % 16];
+    if (beat===0) {
+      voice("felt",c[0],at,3.2,.172,0);
+      voice("bow",c[1],at,3.6,.043,-.29,-3);
+    }
+    if (beat===2 || beat===4) {
+      voice("felt",c[1],at,1.9,.063,-.27);
+      voice("felt",c[2],at+.028,1.78,.059,-.14);
+    }
+    const line = bar%2 ? [3,0,4,0,5,0] : [0,3,0,4,0,5];
+    if (line[beat] && !(beat===4 && bar%4===3))
+      voice("glass",c[line[beat]],at+.042,2.64,.122*shape,.27);
+  }
+  const pieces = {
+    record: {bpm:76, beats:8, play:playRecord},
+    canvass: {bpm:102, beats:8, play:playCanvass},
+    river: {bpm:82, beats:6, play:playRiver},
+    hours: {bpm:64, beats:6, play:playHours}
+  };
+  const automatic = {
+    Menu:"record",Office:"record",Legislature:"record",Laws:"record",
+    Elections:"canvass",News:"canvass",Executive:"canvass",Economy:"canvass",
+    People:"river",State:"river",Energy:"river",Stories:"river",
+    Draft:"hours",History:"hours",Courts:"hours",Justice:"hours"
+  };
+  // Repeated renders within a piece leave its transport untouched. A change
+  // releases the old voices together while the next ensemble fades up.
+  let current, bus;
+  function arrange() {
+    const key = Object.hasOwn(pieces, ST.soundtrack) ? ST.soundtrack : automatic[scene];
+    if (current===pieces[key]) return;
+    const now=engine.currentTime;
+    if (bus) {
+      const level=bus.gain.value;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(level,now);
+      bus.gain.linearRampToValueAtTime(0,now+.42);
+    }
+    bus=engine.createGain();
+    bus.gain.setValueAtTime(0,now);
+    bus.gain.linearRampToValueAtTime(1,now+.36);
+    bus.connect(master);
+    bus.connect(room);
+    current=pieces[key];
+    at=now+.045;
+    step=0;
+  }
   function build() {
     engine = new AudioEngine();
     master = engine.createGain();
@@ -49,9 +144,13 @@
     waves = {
       felt: wave([0,1,.39,.17,.06,.024,.018]),
       bow: wave([0,1,.26,.13,.075,.042,.015,.009]),
-      bass: wave([0,1,.38,.08,.025])
+      bass: wave([0,1,.38,.08,.025]),
+      pluck: wave([0,1,.44,.24,.16,.07,.04,.029]),
+      reed: wave([0,1,.04,.32,.018,.082,.008,.021]),
+      flute: wave([0,1,.112,.03,.004]),
+      harp: wave([0,1,.26,.05,.16,.016,.01]),
+      glass: wave([0,1,.094,.045,.21,.006,.014,.021])
     };
-    at = engine.currentTime + .045;
   }
   function voice(kind, note, when, seconds, level, pan, detune = 0) {
     const osc = engine.createOscillator(), env = engine.createGain(), stereo = engine.createStereoPanner();
@@ -59,15 +158,14 @@
     osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
     osc.detune.value = detune;
     stereo.pan.value = pan;
-    const attack = kind === "bow" ? .47 : kind === "felt" ? .009 : .09;
+    const attack = kind === "bow" ? .47 : ["felt","pluck","harp","glass"].includes(kind) ? .009 : .09;
     env.gain.setValueAtTime(0, when);
     env.gain.linearRampToValueAtTime(level, when + attack);
     if (kind === "bow") env.gain.linearRampToValueAtTime(level * .75, when + seconds - 1.1);
     env.gain.exponentialRampToValueAtTime(.0001, when + seconds);
     env.gain.linearRampToValueAtTime(0, when + seconds + .025);
     osc.connect(env).connect(stereo);
-    stereo.connect(master);
-    stereo.connect(room);
+    stereo.connect(bus);
     osc.start(when);
     osc.stop(when + seconds + .03);
   }
@@ -76,26 +174,29 @@
     const now = engine.currentTime;
     if (at < now) at = now + .02; // Do not replay missed beats after a slow render.
     while (at < now + .24) {
-      const bar = Math.floor(step / 8), beat = step % 8, chord = harmony[bar % harmony.length];
-      const intensity = .82 + .14 * Math.sin(step * Math.PI / 32);
-      const quiet = ["Stories","History","Courts","Justice"].includes(scene);
-      const brisk = ["News","Elections","Energy","Executive"].includes(scene);
-      if (beat === 0) {
-        voice("bass", chord[0], at, 3.35, quiet ? .078 : .115, 0);
-        for (let i = 1; i <= 3; i++)
-          voice("bow",chord[i],at+i*.026,4.1,.049*intensity,(i-2)*.42,i*3-6);
-        if ((bar % 4 === 2 || brisk) && !quiet)
-          voice("bow",chord[4],at+.08,3.35,.024,.27,4);
-      }
-      if (brisk && beat === 4) voice("bass",chord[0]+12,at,1.38,.061,-.12);
-      const index = patterns[scene][beat];
-      if (index) {
-        const pitch = index >= 4 && bar % 3 === 1 ? chord[9-index] : chord[index];
-        voice("felt",pitch,at+(beat%2)*.017,2.2,(index >= 4 ? .129 : .082)*intensity,-.23);
-        if (index >= 4 && (beat === 0 || brisk)) voice("felt",pitch-12,at+.018,1.6,.036,.24);
-      }
-      at += eighth;
-      step = (step + 1) % 384;
+      const beat=step%current.beats, bar=Math.floor(step/current.beats);
+      current.play(bar,beat,.82+.14*Math.sin(step*Math.PI/(4*current.beats)));
+      at += 30/current.bpm;
+      step = (step + 1) % (48*current.beats);
+    }
+  }
+  function playRecord(bar,beat,intensity) {
+    const chord = harmony[bar % harmony.length];
+    const quiet = ["Stories","History","Courts","Justice"].includes(scene);
+    const brisk = ["News","Elections","Energy","Executive"].includes(scene);
+    if (beat === 0) {
+      voice("bass", chord[0], at, 3.35, quiet ? .078 : .115, 0);
+      for (let i = 1; i <= 3; i++)
+        voice("bow",chord[i],at+i*.026,4.1,.049*intensity,(i-2)*.42,i*3-6);
+      if ((bar % 4 === 2 || brisk) && !quiet)
+        voice("bow",chord[4],at+.08,3.35,.024,.27,4);
+    }
+    if (brisk && beat === 4) voice("bass",chord[0]+12,at,1.38,.061,-.12);
+    const index = patterns[scene][beat];
+    if (index) {
+      const pitch = index >= 4 && bar % 3 === 1 ? chord[9-index] : chord[index];
+      voice("felt",pitch,at+(beat%2)*.017,2.2,(index >= 4 ? .129 : .082)*intensity,-.23);
+      if (index >= 4 && (beat === 0 || brisk)) voice("felt",pitch-12,at+.018,1.6,.036,.24);
     }
   }
   function pause() {
@@ -122,6 +223,7 @@
         (scene === "Legislature" && ST.amb === 1)) return pause();
     try {
       if (!engine) build();
+      arrange();
       if (!active) {
         active = true;
         engine.resume().catch(unavailable);

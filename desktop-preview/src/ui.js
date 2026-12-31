@@ -284,6 +284,7 @@ function render(){
    }
   }
  }
+ if(typeof DeskTools!=="undefined")DeskTools.install();
  restore(s);hdrPad();
  if(typeof syncChamberAmbience==="function")syncChamberAmbience();
  if(typeof syncScore==="function")syncScore()

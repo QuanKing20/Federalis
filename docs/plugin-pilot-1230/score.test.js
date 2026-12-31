@@ -14,6 +14,12 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
   p.setDefaultTimeout(10000);
   await p.addInitScript(()=>{
     window.engines=[];
+    window.notes=[];
+    const start=OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start=function(time) {
+      notes.push([Math.round(69+12*Math.log2(this.frequency.value/440)),time]);
+      return start.call(this,time);
+    };
     const Native=window.AudioContext;if(!Native)return;
     window.AudioContext=class extends Native {
       constructor(){
@@ -46,6 +52,22 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
     meter.getFloatTimeDomainData(data);
     return data.some(v=>Math.abs(v)>.003);
   });
+  // A new selection starts with its own tonic, timing and audible output.
+  const select=p.getByRole("combobox",{name:"Soundtrack",exact:true});
+  assert.equal(await select.inputValue(),"auto");
+  for(const [piece,tonic] of [["canvass",33],["river",31],["hours",36],["record",38]]) {
+    await p.evaluate(()=>notes.length=0);
+    await select.selectOption(piece);
+    await running();
+    await p.waitForFunction(tonic=>notes.some(([note])=>note===tonic),tonic);
+    await p.waitForTimeout(1100);
+    const heard=await p.evaluate(()=>{
+      const signal=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(signal);
+      return {audible:signal.some(v=>Math.abs(v)>.001),piece:JSON.parse(localStorage.rpsSet).soundtrack};
+    });
+    assert.deepEqual(heard,{audible:true,piece});
+  }
+  await select.selectOption("hours");
   await volume.press("Home");await silent();
   await volume.press("ArrowRight");await running();
   assert.equal(await volume.inputValue(),"5");
@@ -53,6 +75,11 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
   await p.reload(); await p.waitForFunction(()=>typeof ST!=="undefined");
   assert.deepEqual(await p.evaluate(()=>[ST.music,ST.musicVolume,engines.length]),[1,5,0]);
   await p.keyboard.press("Shift"); await running();
+  await p.waitForFunction(()=>notes.length>0);
+  assert.equal(await p.evaluate(()=>notes[0][0]),36);
+  await p.evaluate(()=>mnGo("set"));
+  assert.equal(await select.inputValue(),"hours");
+  await select.selectOption("auto");
   await p.evaluate(()=>{
     startFresh();MN.on=0;
     newGame({st:"OH",pt:"D",sd:5,nm:"Dana Whitfield",start:"office",age:40,se:"comp",ix:-40,bg:"teacher",pri:["edu","hlt"]});
@@ -69,6 +96,11 @@ test("instrumental score is opt-in, audible and continuous across the menu and a
     await running();
   }
   assert.ok(await p.evaluate(started=>engines[0].currentTime>started,started));
+  for(const [screen,tonic] of [["Elections",33],["Stories",31],["Courts",36],["Office",38]]) {
+    await p.evaluate(screen=>{notes.length=0;tab=screen;render();render()},screen);
+    await p.waitForFunction(()=>notes.length>0);
+    assert.equal(await p.evaluate(()=>notes[0][0]),tonic);
+  }
   await p.evaluate(()=>{ST.amb=1;tab="Legislature";render()});await silent();
   await p.evaluate(()=>{tab="Office";render()});await running();
   await p.evaluate(()=>{

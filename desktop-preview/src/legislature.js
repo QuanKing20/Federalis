@@ -229,6 +229,7 @@ const LGX = (() => {
   function seatingPanel(st, mode, b) {
     return `<section class="lgx-panel lgx-seating" aria-labelledby="lgx-seating-title">
       <header class="lgx-panel-head"><h2 id="lgx-seating-title">${b ? (b.st === "calendar" ? headlineOf(b, st.ch) : "How they would vote: " + E(b.t)) : mode === "trust" ? "Who trusts you" : "Who sits here"}</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>${b ? countLine(b, st.ch) + swingRow(b, st) : ""}
+      ${!b && mode === "party" && typeof DeskTools !== "undefined" ? DeskTools.seats(st) : ""}
       ${seatingMarkup(st, mode, b)}
       <div class="lgx-plan-bar">${filterSelect(st, mode)}<p class="lgx-note">Click a seat to read about that member.</p></div>
       ${memberFinder(st)}
