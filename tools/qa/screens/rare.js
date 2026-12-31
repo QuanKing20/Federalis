@@ -101,7 +101,7 @@ await run("redo",async()=>{
  await career("legislator");await ev(()=>{G.inbox=[];G.cn={L:[]};const m=members("SH").find(m=>!m.P&&cnMatter(m));cnTell(m,cnMatter(m));tab="Office";render()});await snap(18);
 });
 await run("cases",async()=>{
- await career("governor");await ev(()=>{G.inbox=[];ctOpen({src:"law",lv:"S",t:"Clean Water Act",P:[{t:"sp",d:1}],refs:[],own:1,sp:0,par:"D"});tab="Courts";render()});await snap(23);
+ await career("governor");await ev(()=>{G.inbox=[];ctOpen({src:"law",lv:"S",t:"Clean Water Act",P:[{t:"sp",k:"inf",d:1}],refs:[],own:1,sp:0,par:"D"});tab="Courts";render()});await snap(23);
  await career("president");await ev(()=>{G.inbox=[];const v={lv:"F",i:0,q:G.n.q,f:0};G.ct.sc.F[0]=null;G.ct.vac=[v];ctNom("F",v);tab="Courts";render()});await snap(24,'button:has-text("Nominate")');
 });
 await run("bills",async()=>{

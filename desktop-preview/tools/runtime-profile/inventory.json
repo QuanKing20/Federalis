@@ -4048,7 +4048,7 @@
   "src/energy.js": "4982fca5d03c050a480523ca67c1c7a736799be8db775aa458c63d04be90384e",
   "src/energyui.js": "5d0cb83e747cd4721fe80bba797adead3eccc5045f1208ac094200c987e47549",
   "src/exdesk.css": "612a564a08dbdf00e3c2dd8ac6410f213b2a5dfd71652911e06cdab55c941033",
-  "src/exdesk.js": "9d3d4bd0b5e1f63c3cdf8df67cfb46e2197f2891059ef4334466580922ae4154",
+  "src/exdesk.js": "febb5b41104e2990f051faf65c7d3361c34b5c380a41847ebf18bddca0c4c3f1",
   "src/exec-desk.css": "59ec5062b2c1e96ed9540f0b04a745465293e46e8a481cf5840d43182cb8a2bd",
   "src/exec.js": "f48aa6c910aa27a9af4b993aeb33ef13ebe22a20fb641fca7dd16f6fdfb65d1e",
   "src/exgov.css": "7c9168e984fb80e90cd0f4e0a98a69b35aa652ef6994f6fce4a30f70ff4304ad",
@@ -4192,6 +4192,6 @@
   "src/field-guide.js": "b555ea1e8a2f0f0cdb632f34de8db279f41dc99791a9b8cb02082893a22e47d6",
   "src/returns-desk.css": "21f23552c2caec05554ad0b7e6fa4b9b3e8b2a706f285efd6f6afd76116a1fd6",
   "src/returns-desk.js": "8308adfcd16ab795ea364958acfd1c33b887c671232cb3552ddd2c2c6f4fe52c",
-  "src/capitol.css": "8d4c9f5cff5f74b775911c3369bb1539f3487640232245543995c8781c3c8116",
+  "src/capitol.css": "41870d99e4229de5c4d7175e0f8e329c5145e4f211b5af896f32802e1530cc58",
   "assets/chronicle/capitol.png": "c3889c7b4f188260c4979898e7b075cfed412150d520cd2112f307cee6d03d0b"
 }

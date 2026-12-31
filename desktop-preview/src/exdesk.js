@@ -926,7 +926,7 @@
       { no: "02", t: "Bills awaiting your signature", c: d.bills.length ? d.bills.length + " bill" + (d.bills.length === 1 ? "" : "s") : "none", id: "xp-L2-signature", body: l2Signature(d) },
       { no: "03", t: "The cabinet", c: (d.A.length - d.acting) + " of " + d.A.length, id: "xp-L2-cabinet", body: l2Cabinet(d) },
       { no: "04", t: "Vacancies and nominees", c: d.acting ? d.acting + " acting" : "none acting", id: "xp-L2-appointments", body: noms },
-      { no: "05", t: "Appropriations", c: d.B ? "FY" + d.B.fy : "no request", id: "xp-L2-budget", body: budget },
+      { no: "05", t: "Appropriations", c: d.B?.fy && d.B.l === d.l ? "FY" + d.B.fy : "no request", id: "xp-L2-budget", body: budget },
       { no: "06", t: "Executive orders", c: d.orders.length + " in force", id: "xp-L2-orders", body: l2Orders(d) },
       { no: "07", t: "Your legislative program", c: "requests", id: "xp-L2-program", body: dark(progH(l)) },
     ];

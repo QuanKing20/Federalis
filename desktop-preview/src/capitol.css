@@ -934,8 +934,10 @@
   .lg1-planhead .lg1-legend {font-size:13px!important}
   .lg1-planhead {min-height:36px!important}
   .lg-table.lg-biz td {padding:7px 6px!important;vertical-align:middle!important;line-height:1.25!important}
-  .lg-table.lg-biz .lg-biz-stage {font-size:14px!important;line-height:1.22!important;color:#c2d4e1!important}
-  .lg-table.lg-biz .lg-biz-proj {font-size:14px!important;background:#172735!important;font-variant-numeric:tabular-nums}
+  .lg-table.lg-biz .lg-biz-stage {font-size:14px!important;line-height:1.22!important}
+  .lg-table.lg-biz.dark .lg-biz-stage {color:#c2d4e1!important}
+  .lg-table.lg-biz .lg-biz-proj {font-size:14px!important;font-variant-numeric:tabular-nums}
+  .lg-table.lg-biz.dark .lg-biz-proj {background:#172735!important}
   .bc:has(.stg) {border-left:3px solid #b39867!important;margin-bottom:12px!important}
   .bc .stg>span {border-top-width:4px!important;font-size:14px!important;padding-top:4px!important}
   .bc .row small,.bc .row .m {font-size:14px!important}
