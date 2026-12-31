@@ -184,7 +184,7 @@ function sxSpawn(){const X=G.sx,q=G.n.q,early=q<12,mine=sxCount("home"),other=sx
   const rvc=(G.off<0&&!OUTK.includes("rvl"))?null:okc.find(x=>x.k=="rvl"&&((q&1)===Math.floor(hn(+String(x.key).slice(3)||1,q>>1)*2)));if(rvc){X.cl[rvc.key]=q;X.cl["k:rvl"]=q;const s=rvc.go();if(s){n++;s.t=s.t||STY[s.k].title(s)}cand=cand.filter(x=>x.k!="rvl");continue}
   const pool=oc.length?oc:(early&&mine+n==0&&hm.length)?hm:okc;let r=rnd()*pool.reduce((a,x)=>a+x.w,0),c=pool[0];for(const x of pool){r-=x.w;if(r<=0){c=x;break}}
   if(!OUTK.includes(c.k)&&!(early&&mine+n==0)&&rnd()>.5+.09*c.w&&q>=2)continue;
-  X.cl[c.key]=q;X.cl["k:"+c.k]=q;const s=c.go();if(s){n++;s.t=s.t||STY[s.k].title(s)}cand=cand.filter(x=>x!==c)}}
+  X.cl[c.key]=q;X.cl["k:"+c.k]=q;const s=c.go();if(s){n++;s.t=s.t||STY[s.k].title(s)}cand=cand.filter(x=>x!==c&&!(x.k===c.k&&x.sc==G.home))/* the pause between two of a kind counts inside a quarter too: careers used to open with two constituents' cases */}}
 // ---- businesses: independent objectives. A firm's mood toward a state tracks how it is treated; firms expand where conditions are good.
 function bizTick(){const X=G.sx;for(const b of X.biz){const s=G.S[b.st],z=s.ec.ind[b.ind],r=IND[b.ind];b.mood=cl(b.mood*.9+.35*((z.m-r[4])/r[4])*2-.05*(s.tx.corp-6)-.04*(s.reg-5),-3,3);
   b.emp=Math.max(30,Math.round(b.emp*(1+(z.d-1)*.02)/10)*10);const rl=relOf(b);b.rel=rl}}
