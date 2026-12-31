@@ -7,6 +7,7 @@ All pages opened on 2026-12-29 unless marked "search only" (only a search summar
 - The number of low-wage jobs is about unchanged over five years after 138 state raises. Cengiz and others 2019 (abstract), https://econpapers.repec.org/RePEc:oup:qjecon:v:134:y:2019:i:3:p:1405-1454.
 - A $15 federal floor by 2025: 1.4 million fewer jobs, 900,000 fewer people in poverty (Congressional Budget Office, quoted by FactCheck because cbo.gov refused us), https://www.factcheck.org/?p=197368
 - In the game: ordinary raises cost few jobs and lift the two lowest fifths; the cost per dollar grows once the floor nears typical pay.
+- 2026-12-31: the floor a career opens on is no longer counted as a new cost (`tests/opening-economy-1231.test.js`). The jobs a state opens with were already hired at that wage. Counting it again took 2 to 6% of hospitality jobs from the nation in the first year of every career. This is a fault in the game's own arithmetic, so no outside figure was needed.
 
 ## State taxes, payments and public jobs (SPMPC, SQZ, SQADJ, PUBADJ; `tests/law-effects-budget.test.js`)
 - No stable link between state tax levels and growth across states. Gale, Krupkin and Rueben 2015, https://www.brookings.edu/wp-content/uploads/2016/07/relationshiptaxesgrowthstatelevel_gale_revised.pdf
