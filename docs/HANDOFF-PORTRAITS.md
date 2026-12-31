@@ -57,3 +57,11 @@ A corrected picture uses the same name and steps. After any edit under `desktop-
 
 ## When everybody is redrawn
 Ship `assets/portraits-new` in the regular game, remove the stand-ins, and make the nameplate limits in `tests/casting-careers.test.js` strict again.
+
+## Batch 10 and complete test roster, 2026-12-31
+
+The owner approved the last two age-60 edits for bench0013 and bench1123. All 256 cast members and 15 active judges are approved for this test version. Keep the regular game unchanged pending explicit approval after play.
+
+For each ID, take all ages from its highest numbered B01 through B10 Masters directory. Follow that batch's map.json for age order. The 1,852 test files matched fresh WebP encodes at quality 90, method 6. The regression test pins their sorted names and content together. Keep the original masters outside the repository. The test packager no longer imports the archived stand-ins.
+
+The visual check covered seven ages per cast member and four per judge. The setup filters now include the glasses on studio2003 and studio2042, braids on pilot3009, curls on studio0001, the darker skin group for studio2017 and earlier facial hair for six people. Judges use the separate court roster. Retired portraits remain available to old saves.

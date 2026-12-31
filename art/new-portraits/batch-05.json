@@ -9,7 +9,7 @@
       "ages": "abcdefg"
     },
     "studio0001": {
-      "h": "Sdk",
+      "h": "Cdk",
       "g": 0,
       "f": null,
       "ages": "deabfcg"
@@ -125,7 +125,7 @@
     "cast220": {
       "h": "Slk",
       "g": 1,
-      "f": 50,
+      "f": 30,
       "ages": "fabgcde"
     },
     "cast223": {
@@ -167,7 +167,7 @@
     "cast242": {
       "h": "Slk",
       "g": 0,
-      "f": 40,
+      "f": 30,
       "ages": "fabcgde"
     },
     "cast243": {
@@ -245,7 +245,7 @@
     "cast272": {
       "h": "Smk",
       "g": 0,
-      "f": 30,
+      "f": 0,
       "ages": "fabcgde"
     }
   }

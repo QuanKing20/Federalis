@@ -10,7 +10,7 @@
     },
     "studio2003": {
       "h": "Sdk",
-      "g": 0,
+      "g": 1,
       "f": 0,
       "ages": "deabfcg"
     },
@@ -28,7 +28,7 @@
     },
     "studio2042": {
       "h": "Sdk",
-      "g": 0,
+      "g": 1,
       "f": 0,
       "ages": "abcdefg"
     },
@@ -237,7 +237,7 @@
       "ages": "abcdefg"
     },
     "pilot3009": {
-      "h": "Udk",
+      "h": "Rdk",
       "g": 0,
       "f": null,
       "ages": "abcdefg"

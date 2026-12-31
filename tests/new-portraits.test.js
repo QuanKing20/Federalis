@@ -146,3 +146,39 @@ test("all 15 active judges have their four final ages in the test game only", ()
     for (const age of "defg") assert.ok(fs.existsSync(path.join(out, "assets/portraits-new", id + age + ".webp")));
   }
 });
+
+test("the test package serves exactly the 1,852 approved portraits through batch 10", () => {
+  const run = start(out), dir = path.join(out, "assets/portraits-new");
+  assert.equal(run("NA.stand.length"), 0);
+  const names = fs.readdirSync(dir).filter(f => f.endsWith(".webp")).sort();
+  assert.equal(names.length, 256 * 7 + 15 * 4);
+  // Sorted filename and SHA-256 of each latest master after quality 90, method 6 WebP encoding.
+  const digest = crypto.createHash("sha256");
+  for (const name of names) {
+    const hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(dir, name))).digest("hex");
+    digest.update(name + " " + hash + "\n");
+  }
+  assert.equal(digest.digest("hex"), "3fc43a10e6deb3e381bcb974a55a83b27ef410b2f992bdbabe9929e89332c7eb");
+  for (const id of batches("judges")) {
+    for (const [i, age] of [50,60,70,80].entries()) {
+      assert.ok(run(`pfThumb(courtPortraits.get('${id}'),${age},640)`).includes(`assets/portraits-new/${id}${"defg"[i]}.webp`));
+    }
+  }
+});
+
+test("the portrait wall filters match the approved glasses, hair, skin and facial hair", () => {
+  const run = start(out);
+  const listed = (id, filter) => run(`pfList({...PFF_DEF(),${filter}}).some(e=>e.i==='${id}')`);
+  for (const id of ["studio2003","studio2042"]) assert.ok(listed(id,"gl:1"));
+  assert.ok(listed("pilot3009","h:'R'"));
+  assert.ok(listed("studio0001","h:'C'"));
+  assert.ok(listed("studio2017","sk:'d'"));
+  run("NG.age=22");
+  for (const id of ["c102_32","cast272","civic4201","c102_08"]) assert.ok(listed(id,"fh:1"), id);
+  for (const id of ["cast220","cast242"]) {
+    run("NG.age=22");
+    assert.ok(!listed(id,"fh:1"));
+    run("NG.age=30");
+    assert.ok(listed(id,"fh:1"));
+  }
+});

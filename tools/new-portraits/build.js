@@ -1,6 +1,6 @@
 "use strict";
 // Builds the TEST VERSION with the new portraits:  node tools/new-portraits/build.js <new empty folder>
-// It copies desktop-preview, adds the finished people (art/new-portraits), and for everybody else the earlier illustrated drawing from pull request 1186.
+// It copies desktop-preview, adds only approved portraits from art/new-portraits.
 // The regular game in desktop-preview is not changed.
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const ROOT = path.join(__dirname, "../.."), ART = path.join(ROOT, "art/new-portraits");
@@ -53,7 +53,7 @@ function build(out, { stand } = {}) {
 }
 if (require.main === module) {
   const out = process.argv[2]; if (!out) { console.error("usage: node tools/new-portraits/build.js <new empty folder>"); process.exit(2); }
-  const made = build(path.resolve(out), { stand: path.join(ART, "standins") });
+  const made = build(path.resolve(out));
   // The regular zips carry Node, so the game starts on a PC without it. A build without it must fail here, not on the player's PC.
   require("../qa/fetch-node.js").fetchNode(path.resolve(out)).then(() => console.log(made), e => { console.error("Node was not added, do not send this build: " + e.message); process.exit(1); });
 }
