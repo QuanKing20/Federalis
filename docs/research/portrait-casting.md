@@ -142,3 +142,31 @@ Cause: the decision to leave was read one quarter early, before a year of servic
 After the fix, 144 careers (the fixed set; seeds plus 100, other party; seeds plus 200): 29 short before quarter 68, 12 before 60, 1,116 missing, against 34, 8 and 1,132. The strict test (tests/casting-careers.test.js) is unchanged.
 
 The reviewer ran the third set again on ea2a7e3a4 (24 states, seeds 200 to 247): 7 careers short before quarter 68, 5 before 60, 599 missing, against 8, 3 and 377. All 192 careers together: 36 short before quarter 68 against 42, 17 before quarter 60 against 11, 1,715 missing against 1,509. The large rise is gone. The early number is a little higher in both counts; that could be chance and is not shown to be.
+
+## A last resort for new leaders and chairs, 2026-12-31
+In Florida, seed 11, two new committee chairs of quarter 95 found no man's painting free, and "over 24 years every leader and committee chair keeps a painting" failed. The test is unchanged. Instead `castRecycle` frees one painting at that moment, and only when a leader, a chair or another lifelong person would otherwise have none: the painting of the minor figure gone longest, at least 15 years out of every post and out of the player's story. Presidents, Vice Presidents, governors, justices, nicknamed people and everybody the player has a memory of, liked or fought keep theirs. The owner's rule is "recycle insignificant retired characters only after 15+ years; protect significant historical figures". Judgement made here: a floor leader of 15 years ago whom the player never dealt with (letters left unanswered do not count) is not a significant figure (in Florida 11 the two are a U.S. House and a State Senate leader of 2027 and 2028, gone 22 years).
+Twelve careers of 25 years: 653 quarters in which a leader or chair had no painting before, 436 after. No face changed, was shared or came back inside 15 years.
+It happens only as a quarter passes, never when a career is opened or a page is looked at. The file of somebody who gave up a painting shows the nameplate (initials, party, state outline), as it does for every painting released before. The floor-leader judgement is the coordinating session's call of 2026-12-31, not the owner's words; to change it, add a line to `castNoted`.
+
+The reviewer's third set on caf7b791f: 10 short before quarter 68, 5 before 60, 624 missing.
+
+## Leaders and chairs first, 2026-12-31
+**What changed.** `castSpare` keeps 32 men's and 32 women's paintings back for leaders, chairs and lifelong people from the first day. Before, that began after year 12 and only when fewer than 60 paintings were left in all. `KEEP` and `FRONT` are gone. To undo it, revert the one commit. Saved careers follow the rule from the next quarter, but only for paintings not given out yet: every face already shown stays.
+
+**Why.** About 34 posts are held by some 105 people in 17 years, and nothing comes back before the 15 years are over. After 17 years (48 careers, U.S. House): leaders and chairs, now or earlier, 105 of 256 paintings; colleagues the player met 46; unused 29; people who wrote or did something 23; justices, governors and Presidents 18; people in stories 16; department heads 10; seat neighbors 6; others 3.
+
+**Measured** (the fixed 48 careers, a new colleague met every quarter):
+
+| | before | after |
+|---|---|---|
+| careers where a leader or chair lacks a painting before year 17 | 11 | 3 |
+| the same before year 15 | 5 | 1 |
+| leaders and chairs without one, summed by quarter to year 17 | 507 | 95 |
+| new acquaintances with initials in years 8 to 12, all careers together | 6 | 204 |
+
+With one new colleague a year: 2 careers before, 1 after; 0 and 38 new acquaintances. Twelve careers of 25 years: 653 leader-quarters without a painting before, 237 after. No face changed, none was shared, none came back inside 15 years.
+
+**The promise that changed.** New acquaintances were promised a painting for 12 years; now it is 8 (the first one in the 21 strict careers waits in quarter 39). In return `tests/casting-careers.test.js` holds leaders and chairs for all 25 years in all 21 careers, without the exception for Georgia 10; before it was 17 years. Decided by the coordinating session on 2026-12-31, not by the owner.
+
+**Not chosen.** Keeping 24 back (7 careers with a gap); a reserve that shrinks with the years (6 and 15); only after year 12 (10); fewer department heads painted (11, and initials on the Executive page).
+It cannot reach zero: only paintings of new people would.

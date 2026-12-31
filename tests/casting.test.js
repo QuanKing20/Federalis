@@ -157,8 +157,8 @@ test("a face the player could have seen stays with its person: no changes and no
     assert.equal(J(run, `globalThis.__err||""`), "", st + ": a quarter threw");
     assert.deepEqual(bad, []);
     assert.equal(missing, 0, "everyone the player deals with still has a painting for thirteen years");
-    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Exactly the shortage measured on 2026-12-30: one ordinary state representative in the third career, in quarter 56. Zero again when the new portraits arrive.
-    assert.ok(late.size <= (st + seed === "OH7" ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
+    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Since 32 of each kind are kept back for leaders and chairs (2026-12-31), one new acquaintance in a career may wait then: one in Ohio 4 and at most one in Ohio 7.
+    assert.ok(late.size <= (st === "OH" ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
     if (promoted > 0) promotedIn.push(st + seed);
   }
   assert.ok(promotedIn.length >= 2, "at least two of the four careers include a seat-only colleague who became important: " + promotedIn);
@@ -166,11 +166,11 @@ test("a face the player could have seen stays with its person: no changes and no
 test("when the pool runs dry a new acquaintance waits behind a nameplate, and leaders and rivals are still painted", () => {
   const run = game(5, 4);
   const r = J(run, `(()=>{const C=G.cast,held=new Set(Object.values(C.f));for(const e of PFL)if(!held.has(e.i))C.rel[e.i]=[G.n.q,0,60,-1];
-   const free=PFL.filter(e=>!held.has(e.i)),g=0,keep=free.filter(e=>e.g===g).slice(0,CAST.KEEP);for(const e of keep)delete C.rel[e.i];
+   const free=PFL.filter(e=>!held.has(e.i)),g=0,keep=free.filter(e=>e.g===g).slice(0,CAST.CHAIRS);for(const e of keep)delete C.rel[e.i];
    const L=[...members("USH"),...members("SH")].filter(m=>!m.P&&C.f[m.id]==null&&!C.old[m.id]&&(lookOf(m).g||0)===g),a=L[0],b=L[1];
    remember(a,"help",3,"you helped them");const plain=C.f[a.id]==null&&portraitSvg(a,64,"").includes("pf-plate");b.rv=1;pid75Sync("t");
    return{kept:keep.length,plain,rival:C.f[b.id]!=null,still:C.f[a.id]==null}})()`);
-  assert.deepEqual(r, { kept: 6, plain: true, rival: true, still: true });
+  assert.deepEqual(r, { kept: 32, plain: true, rival: true, still: true });
 });
 test("the state's department heads have faces from the first quarter, although they are never met", () => {
   const run = game(2, 0), H = J(run, `G.ex.ag.S.map(a=>who(a.head)).filter(Boolean).map(m=>({id:m.id,f:(pfPick(m)||{}).i||null,html:portrait(m,96).includes("pf-plate")}))`);
@@ -195,7 +195,7 @@ test("when the library runs low the paper prints without a photograph and the fa
   const run = game(2, 2);
   const r = J(run, `(()=>{const K=castKnown(),m=members("USH").find(x=>!x.P&&!K.has(x.id)&&G.cast.f[x.id]==null);const q=G.n.q;const g=lookOf(m).g;
    // only the paintings that could suit this person are nearly gone; the others are untouched
-   for(const e of PFL){if(castFree(g,999)<30)break;if(e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[q,0,60,-1]}
+   for(const e of PFL){if(castFree(g,999)<40)break;if(e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[q,0,60,-1]}
    G.news=[];news(m.nm+" of "+sn(G.home)+" under investigation","A scandal.");const strange=pressPhoto(m);remember(m,"help",8,"backed your bill");return{strange,met:!!pfPick(m)}})()`);
   assert.deepEqual(r, { strange: false, met: true });
 });
@@ -412,4 +412,26 @@ test("a missing painted or poster frame retries with the replacement crop",()=>{
     })()`);
     assert.deepEqual(result,[src.replace("41f","41e"),"inset(2% 9.5% 17% 9.5%)"]);
   }
+});
+
+// Seven to nine minor figures of one presentation, gone 70 quarters, each with a painting; `mark` makes some of them people who keep theirs.
+const minorFigures = `G.n.q=80;const C=G.cast,K0=castKnown(),L=[...members("SS"),...members("SH")].filter(m=>!m.P&&!C.pin[m.id]&&!K0.has(m.id)&&C.f[m.id]==null&&(lookOf(m).g||0)===2).slice(0,9),F=PFL.filter(e=>e.g===2&&!castHold().has(e.i)&&!PF_OUT.has(e.i)&&e.i!==castPlayerFace()).slice(0,9);
+   L.forEach((m,i)=>{for(const k of["SS","SH"]){const A=members(k),j=A.indexOf(m);if(j>=0)A.splice(j,1)}m.mem=[];m.rel=0;m.nk=null;m.now=null;m.car=[{q:1,t:"Retired from the State Senate"}];m.out={q:10,how:"retired"};G.pool[m.id]=m;C.f[m.id]=F[i].i;C.pin[m.id]=1;C.seen[m.id]=10});IX=null;`;
+test("the last resort for a new chair is the painting of a minor figure gone 15 years; significant people and everybody the player dealt with keep theirs", () => {
+  const run = game(2, 2);
+  // 60 quarters is 15 years. The first eight keep their painting, each for its own reason; the ninth gives it up.
+  const r = J(run, `(()=>{${minorFigures}
+   const keep=[["president",m=>m.car=[{q:1,t:"President until 2028"}]],["vice president",m=>m.car=[{q:1,t:"Chosen as Vice President"}]],["governor",m=>m.car=[{q:1,t:"Elected governor of Ohio"}]],["justice",m=>m.car=[{q:1,t:"Retired from the court"}]],["nickname",m=>m.nk={k:"gold",q:3,h:"Three promises."}],["a dealing",m=>m.mem=[{k:"help",w:3,q:1,t:"you helped them"}]],["a rival",m=>m.rv=1],["gone 59 quarters",m=>{m.out.q=21;C.seen[m.id]=21}]];
+   keep.forEach(([,f],i)=>f(L[i]));let n=0;while(n<12&&castRecycle(2,new Map(),new Set()))n++;
+   return{n,people:L.length,lost:keep.filter((k,i)=>C.f[L[i].id]!==F[i].i).map(k=>k[0]),ninth:C.f[L[8].id]==null&&C.old[L[8].id]===F[8].i&&C.rel[F[8].i][0]===10&&castPlate(L[8],64,"").includes("pf-plate")&&portrait(L[8],64).includes("pf-plate")}})()`);
+  assert.deepEqual(r, { n: 1, people: 9, lost: [], ninth: true });
+});
+test("a painting passes on only when a quarter goes by: opening a career, a page or a person's file changes no face, and a reloaded career goes on the same", () => {
+  const run = game(2, 2);
+  run(`(()=>{${minorFigures}const ch=who(G.cm.SS.map(c=>c.chair).find(id=>id>0&&(lookOf(who(id)).g||0)===2)||G.cm.USH.map(c=>c.chair).find(id=>id>0&&(lookOf(who(id)).g||0)===2));globalThis.CHR=ch.id;delete C.f[ch.id];delete C.old[ch.id];delete C.pin[ch.id];const h=new Set(Object.values(C.f));for(const e of PFL)if(!h.has(e.i))C.rel[e.i]=[80,0,60,-1];globalThis.MIN=L.map(m=>m.id)})()`);
+  const faces = r => r("JSON.stringify(G.cast.f)"), before = faces(run), text = run("saveText()"), id = run("CHR"), min = J(run, "MIN");
+  run(`for(const t of["Office","People","Legislature","Stories","History"]){tab=t;render()}proH(who(MIN[8]));proH(who(CHR))`); assert.equal(faces(run), before, "looking changes nothing");
+  const two = game(2, 2); assert.equal(two(`loadText(${JSON.stringify(text)})`), true); assert.equal(faces(two), before, "opening the career changes nothing");
+  for (const r of [run, two]) r('pid75Sync("quarter")');
+  assert.equal(faces(two), faces(run)); const now = JSON.parse(faces(run)); assert.ok(now[id], "the chair has a painting now"); assert.equal(min.filter(i => !now[i]).length, 1, "one minor figure gave it up"); assert.equal(new Set(Object.values(now)).size, Object.values(now).length, "nobody shares");
 });
