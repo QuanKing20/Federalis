@@ -229,7 +229,7 @@
       ended:!!emergency?.done, reviews:emergency?.rvn, order:G.ex?.oid,
       articles:imp?.q, stage:imp?.st, defended:!!imp?.d,
       next:G.al?.eid??1, vote, night, seen:!!night?.seen};
-    if (!prev || prev.game!==G) { if (prev) stopAnswer(); return; }
+    if (!prev || prev.game!==G) { if (prev) { stopAnswer();lastInk=-Infinity; } return; }
     // The election has its own music. No hint about the result before
     // dismissal, even if the simulation already logged the change of office.
     if (night && !night.none && !night.seen) return;
@@ -304,6 +304,9 @@
   // Short orchestral answers. Each entry gives an instrument, a pulse in
   // seconds and semitone offsets from the current piece's home note.
   const answers={
+    ink:["felt",.21,[0,7,12],[0,2,4],-5],
+    reviseText:["reed",.21,[7,2,0],[0,2,4],-5],
+    ballot:["pluck",.21,[0,7,0],[0,1,3],-5],
     roster:["mallet",.21,[0,7,12,16,14],[0,1,2,4,5],-5],
     parley:["reed",.29,[-5,0,3,2,7,5],[0,1,2,4,5,7],-5],
     revise:["pluck",.19,[0,2,7,5,9,7,2],[0,1,3,4,6,7,9],-10],
@@ -352,6 +355,7 @@
   // Follow pitches from the live arrangement so every scene keeps its harmony.
   let response=null;
   const colors={
+    ink:["felt",12,.03],reviseText:["reed",0,.025],ballot:["pluck",0,.036],
     roster:["harp",12,.064], parley:["felt",0,.061], revise:["mallet",12,.057],
     accord:["horn",12,.067], impasse:["reed",0,.052],
     backed:["horn",12,.06], refused:["felt",0,.06], benefit:["harp",12,.065],
@@ -385,20 +389,31 @@
   };
   function answer(kind) {
     const now=engine.currentTime;
+    if(kind==="ink"||kind==="reviseText"){
+      if(now-lastInk<8||now<cueUntil)return;
+      lastInk=now;
+    }
     if (now<cueUntil && !answers[kind][3] && !["won","lost","returns","office","signature"].includes(kind)) return;
     stopAnswer();
-    const [instrument,spacing,notes,beats,pedal]=answers[kind], base=tonics[automatic[scene]];
-    const start=now+.12, end=start+spacing*(beats?beats.at(-1):notes.length-1);
+    const [instrument,pace,notes,beats,pedal]=answers[kind];
+    const desk=current===legislaturePiece;
+    const light=["ink","reviseText","ballot","parley","roster","revise","division","benefit","spot","rehearse"].includes(kind);
+    const unit=15/current.bpm;
+    const spacing=desk?unit:Math.max(.5,Math.round(pace/unit*2)/2)*unit;
+    const roots=[62,57,59,55,64,62,55,57,59,57,55,62,64,55,57,62];
+    const base=desk?roots[Math.floor(step/current.beats)%16]:tonics[automatic[scene]];
+    const start=at>=now+.04&&at<now+.65?at:now+.12, end=start+spacing*(beats?beats.at(-1):notes.length-1);
     cueUntil=end+1.15;
     response={kind,begin:cueUntil,left:4*current.beats};
     cueBus=engine.createGain();
+    cueBus.gain.value=light?.42:.78;
     cueBus.connect(master);
     cueBus.connect(room);
     const level=bus.gain.value;
     bus.gain.cancelScheduledValues(now);
     bus.gain.setValueAtTime(level,now);
-    bus.gain.linearRampToValueAtTime(.15,start);
-    bus.gain.setValueAtTime(.15,end+.36);
+    bus.gain.linearRampToValueAtTime(light?.67:.22,start);
+    bus.gain.setValueAtTime(light?.67:.22,end+.36);
     bus.gain.linearRampToValueAtTime(1,cueUntil);
     voice("bass",base-24,start,2.3,.111,0,0,cueBus);
     voice("bow",base+(pedal??(kind==="crisis"?-6:-5)),start,2.9,.061,.29,4,cueBus);
@@ -406,14 +421,46 @@
       const last=i===notes.length-1;
       const time=start+(beats?beats[i]:i)*spacing;
       if (beats && i===2) voice("bow",base+offset-12,time,2.3,.048,.34,-3,cueBus);
-      voice(instrument,base+offset,time,last?1.41:spacing*1.85,
+      const pitch=desk&&[59,64].includes(base)&&[4,16].includes(offset)?offset-1:offset;
+      voice(instrument,base+pitch,time,last?1.41:spacing*1.85,
         last ? .164 : .134,-.16,0,cueBus);
       if (last) voice("felt",base,time+.025,1.72,.092,.27,0,cueBus);
     });
   }
+  // One acoustic ensemble across the legislative desks. Change the parts
+  // at the next bar, keeping time and harmony through edits and phone calls.
+  let texture="", nextTexture="", lastInk=-Infinity;
+  function deskTexture(){
+    if(scene==="Draft")return typeof DR!=="undefined"&&DR&&typeof dfReady==="function"&&dfReady()?"review":"writing";
+    if(scene==="Legislature")return G.cv?"meeting":"floor";
+    if(scene==="Office" && doc.querySelector(".dk-staged .sess-vote"))return "ballot";
+    return "";
+  }
+  const legislaturePiece={bpm:72,beats:8,play(bar,beat,shape){
+    if(!beat||!texture)texture=nextTexture;
+    const h=harmony[bar%16], quiet=texture==="writing"||texture==="meeting";
+    const pulse=texture==="ballot", half=bar%8===7;
+    if(beat===0){
+      voice("bass",h[0],at,2.8,quiet?.058:.084,0);
+      voice("bow",h[2],at+.03,3.65,.037*shape,-.28,-3);
+      if(!quiet)voice("bow",h[1],at+.04,3.6,.031*shape,.31,3);
+    }
+    if(half)return;
+    const notes={
+      writing:[1,0,0,0,3,0,0,0], review:[1,0,3,0,4,0,2,0],
+      floor:[2,0,0,1,3,0,4,0], meeting:[0,0,1,0,0,3,0,0],
+      ballot:[1,0,2,0,1,3,2,0]
+    };
+    const i=notes[texture]?.[beat];
+    if(i)voice(pulse?"pluck":"felt",h[i],at+.018,1.6,(quiet?.048:.063)*shape,.2);
+    if(pulse&&beat===4)voice("bass",h[0]+12,at,.64,.043,0);
+    if(beat===4&&bar%4===2&&!pulse)
+      voice(texture==="floor"?"horn":"reed",h[4]-12,at,2.15,.037*shape,-.23);
+  }};
   function arrange() {
     const key = Object.hasOwn(pieces, ST.soundtrack) ? ST.soundtrack : automatic[scene];
-    const piece=mix?countPiece:pieces[key];
+    nextTexture=!mix&&!Object.hasOwn(pieces,ST.soundtrack)?deskTexture():"";
+    const piece=mix?countPiece:nextTexture?legislaturePiece:pieces[key];
     if (current===piece) return;
     stopAnswer();
     const now=engine.currentTime;
@@ -564,7 +611,7 @@
       if (!engine) build();
       if (!auto || menu) stopAnswer();
       arrange();
-      if (cue) answer(cue);
+      if (cue && !mix) answer(cue);
       if (!active) {
         active = true;
         engine.resume().catch(unavailable);

@@ -166,7 +166,7 @@ function hearingDesk(ch){
  <circle cx="180" cy="65" r="62" fill="#e3a653" opacity=".48"/>
  <path fill="#122639" stroke="#ffd78a" d="M0 110V95H33V80H90V73L115 68Q120 30 161 23L164 14H167V5H172V14H175L178 23Q219 30 224 68L248 73V80H287V95H320V110"/>
  <g fill="none" stroke="#e0b879"><path d="M115 68H224M90 74H248M92 80H247M43 85H290M128 68Q132 35 162 24M142 68Q145 35 164 24M212 68Q207 35 177 24M197 68Q194 35 175 24M159 68L165 24H174L180 68M51 109H288"/>
- ${Array.from({length:17},(_,i)=>'<path stroke-width="4" d="M'+(57+i*14)+' 87v19"/>').join("")}</g></svg><small>${esc(CHN[ch])} · ${pending.length} pending</small><h3>Hearing docket</h3><small>★ Your seat</small></div>${groups}</section>`;
+ ${Array.from({length:17},(_,i)=>'<path stroke-width="4" d="M'+(57+i*14)+' 87v19"/>').join("")}</g></svg><small>${esc(CHN[ch])} · ${pending.length} pending</small><h3>Hearing docket</h3><small>★ Your seat</small></div>${groups}</section>${callDesk(ch)}`;
 }
 function bargainingCount(b,m,cv){
  const w=whipN(b,b.ch),line=lineOf(b,b.ch,w.need);
