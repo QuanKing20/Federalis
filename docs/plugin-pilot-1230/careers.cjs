@@ -14,7 +14,8 @@ const game=require("../../desktop-preview/tools/runtime-profile/launch.cjs").sta
      p.on("pageerror",e=>errors.push(e.message));
      p.on("request",r=>{if(r.url().endsWith(".ogg"))errors.push("unexpected audio")});
      await p.goto(game.origin);
-     await p.waitForFunction(()=>typeof newGame==="function");
+     // The game can define newGame while IndexedDB is still reading the archive.
+     await p.waitForFunction(()=>typeof newGame==="function" && typeof SB!=="undefined" && SB.ready && !SB.busy && MN.on);
      for(let sd=base+1;sd<=base+25;sd++){
        const result=await p.evaluate(sd=>{
          MN.on=0;startFresh();newGame({st:["OH","TX","CA","NY","MI"][sd%5],pt:sd%2?"D":"R",sd,ix:sd%2?-40:40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});
