@@ -490,5 +490,16 @@ test("the plan buttons and a long story's button are in the first view", async (
     await go(p, "Stories");
     const r = await p.evaluate(() => { const d = document.querySelector(".sty-desk"); return [!!d, d && d.getBoundingClientRect().bottom, document.querySelector("#bar").getBoundingClientRect().top, document.querySelectorAll(".sty-steps li").length, parseFloat(getComputedStyle(document.querySelector(".sty-steps li")).fontSize)]; });
     assert.ok(r[0] && r[3] > 1, `a story with steps and the button: ${r}`); assert.ok(r[1] <= r[2] - 10, `the button is in view: ${r}`); assert.ok(r[4] >= 16, "the words stay large"); assert.deepEqual(p.errs, []);
+    // a primary: the line about November stands clear of the race's dates, and the plans stay in view
+    for (const [w, h] of [[1706, 919], [1440, 900]]) {
+      const q = await open(b, game, "office", 0, w, h); await require("../tools/qa/screens/lib.js").career(q, "governor");
+      const met = await q.evaluate(() => { tab = "Elections"; for (let i = 0; i < 12; i++) { if (G.en) enClose(); G.mm = []; QREP = null; render(); if (document.querySelector(".vs-cond") && document.querySelectorAll(".career-tasks>.camp-plan>button").length) return true; tick(1); } return false; }); assert.ok(met, "a contested primary"); await go(q, "Elections");
+      const c = await q.evaluate(() => { const R = z => document.querySelector(z).getBoundingClientRect(); return { cond: R(".vs-cond").top, track: R(".rk-phase .rk-track").bottom, head: R(".rk-phase h2").bottom, sure: R(".vs-sure").bottom, top: R(".rk-phase .rk-track").top, end: R(".vs-cond").bottom, brief: R(".camp-brief").top, btn: Math.max(...[...document.querySelectorAll(".career-tasks>.camp-plan>button")].map(e => e.getBoundingClientRect().bottom)), bar: R("#bar").top }; });
+      assert.ok(c.track <= c.cond && c.head <= c.cond && c.sure <= c.top && c.end <= c.brief, `no words over words at ${w}: ${JSON.stringify(c)}`); assert.ok(c.btn <= c.bar - 10, `plans in view at ${w}: ${JSON.stringify(c)}`); await q.close();
+    }
+    // out of office: the opening is said once
+    const z = await open(b, game, "office", 0, 1440, 900), lib = require("../tools/qa/screens/lib.js"); await lib.career(z, "president"); await lib.adv(z, 10);
+    const twice = await z.evaluate(() => { const s = G.sx.st.find(x => x.open && x.k === "out"), a = s && sxStatus(s).a; return !!a && sxDecisionBody(s, a).includes(stgLead(s.why, 2)[0]); }); assert.ok(twice, "the question opens with the same words as the story"); await go(z, "Stories");
+    const said = await z.evaluate(() => { const c = document.querySelector(".ch67-card"), w = stgLead(G.sx.st.find(x => x.open && x.k === "out").why, 2)[0]; return c.innerText.split(w).length - 1; }); assert.equal(said, 1); await z.close();
   } finally { await b.close(); game.server.close(); }
 });
