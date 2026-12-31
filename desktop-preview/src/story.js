@@ -13,7 +13,7 @@ const STY={},BN1=["Apex","Harbor","Meridian","Liberty","Granite","Summit","Prair
  SXC={crw:["#6aa58a","people","Volunteer team"],prj:["#5b9a6a","office","Community project"],clo:["#c9863e","fire","Employer"],site:["#5b9a6a","coin","Investment"],hou:["#7aa7d9","office","Housing"],cor:["#b55a5a","gavel","Integrity"],agf:["#b55a5a","bell","Agency failure"],inf:["#d9a441","chart","Infrastructure"],crt:["#9a8ac9","laws","Courts"],fed:["#c97a9a","flag","Federal-state"],chr:["#c9a24e","star","Career"],int:["#7aa7d9","mic","Press"],con:["#b08968","people","Constituent"],rvl:["#b55a5a","people","Rivalry"],ald:["#6aa58a","people","Ally"],out:["#8a93a6","flag","Rebuilding"],
   // An untitled kind used to fall back to the plant-closure entry, so a special
   // election arrived on the desk labelled "Employer". Every kind now names itself.
-  spe:["#c9a24e","ballot","Special election"],ele:["#7aa7d9","ballot","Election"],
+  spe:["#c9a24e","ballot","Special election"],vac:["#c9a24e","people","Vacant seat"],ele:["#7aa7d9","ballot","Election"],
   // The fallback for an unnamed kind is neutral; it must never borrow another kind's
   // meaning (a special election used to be filed under "Employer").
   // Every kind has a name of its own (tests/dull-stretches.test.js checks the registry).

@@ -411,7 +411,7 @@ STY.con={gap:3,title:s=>{const a=s.cast.a,d=a&&AGD.find(x=>x[0]==a.id),nm=sxWho(
 
 // ============================================================ out of office (M11): standing is rebuilt through relationships, organization, public work and real openings, never cash
 // Persistent state lives in G.me.oo {org: volunteer/party organization, gnd/end: stock waiting for the next campaign, roles, adv: advocacy coalition, brd: board seat, proj: finished projects}
-const OOG={edu:"tea",hlt:"hos",wel:"sen",hou:"ten",inf:"cha"},OUTK=["out","spe"],oo=()=>G.me.oo||(G.me.oo={org:0,gnd:0,end:0,roles:[],proj:0,adv:null,brd:null});
+const OOG={edu:"tea",hlt:"hos",wel:"sen",hou:"ten",inf:"cha"},OUTK=["out","spe","vac"],oo=()=>G.me.oo||(G.me.oo={org:0,gnd:0,end:0,roles:[],proj:0,adv:null,brd:null});
 // push a gain into the live campaign if one exists; otherwise bank it for the next one (nid/fav live on the person between campaigns)
 function ooC(k,v){const C=G.camp,me=G.me,o=oo();if(k=="nid"&&v>0){const cur=C&&!C.dead?cs(C,me).nid:pwNid();v*=cl((100-cur)/75,.1,1.2)}if(C&&!C.dead){const s=cs(C,me);s[k]=k=="end"?Math.min(3,s[k]+v):cl(s[k]+v,k=="fav"?-60:0,k=="fav"?60:100)}else if(k=="nid"){const hk=homeKnown();me.nid=cl((me.nid||fame())+v,3,98);if(hk>0&&v>0){me.hk.v=cl(hk+v,0,97);me.hk.q=G.n.q}}else if(k=="fav")me.fav=cl((me.fav||0)+v,-60,60);else o[k]=(o[k]||0)+v}
 // Recurring out-of-office work pays less when it is repeated at once: a committee that saw you last quarter has less to learn from seeing you again. Returns the share of the full effect.
@@ -612,12 +612,14 @@ function speFinish(s,m){const d=s.d,C=G.camp,me=G.me;if(!C||!C.sp||C.dead)return
  news(won?`${me.nm} wins special election`:`${w.nm} wins special election`,`${w.nm} (${r.w}) won the ${CHN.SH} seat${won?" over "+d.opp.nm:", defeating "+me.nm}.`);
  campStaffEnd();G.camp=null;G.en=mkNight(C,[],{SH:{ev:[]}},Y0(),out);G.en.title=`${Y0()} special election for ${m.nm}’s ${CHN.SH} seat`;G.en.sp=1;
  sxEnd(s,won?"You won the special election and returned to office.":`You lost the special election to ${w.nm}, ${f1(Math.max(sh,100-sh))}% to ${f1(Math.min(sh,100-sh))}%.${pub?` The last published poll had you at ${pub.you}% to ${pub.opp}%, ±${pub.moe}.`:""}`);return true}
+// The player takes the place of a member who left: the seat, its district and the office that comes with it.
+function speTake(m,i){const me=G.me,dl=m.dl||0;members("SH")[i]=me;me.dl=dl;me.ar=m.ar;me.dst={ar:m.ar,dl,inc:1,ind:0,nm:me.dst&&me.dst.nm||"",no:me.dst&&me.dst.no};G.off=0;G.run="seat";G.camp=null;G.cst={};IX=null;syncSeat();organize("SH")}
 function spePoll(s){const d=s.d,me=G.me;if(d.run!=1||!d.opp||!speMember(s))return null;const x=speCalc(s,d.opp,0),mine=me.p=="D"?x.sh:100-x.sh,n=400,moe=Math.round(196*Math.sqrt(.25/n)*10)/10,
  und=3+Math.max(0,s.t0+2-G.n.q)*3,sam=(hn(s.t0*3+7,G.n.q+11)-.5)*1.4*moe,sh=cl(mine+sam,5,95);
  return{you:Math.round(sh*(100-und))/100,opp:Math.round((100-sh)*(100-und))/100,und,moe,n}}
 const spePollTxt=s=>{let p=s.d.hq&&G.camp&&G.camp.sp&&typeof pwPub=="function"?pwPub(G.camp):null;if(p)p={n:p.n,moe:p.moe,you:p.you,opp:p.opp,und:p.und};else p=s.d.hq?null:spePoll(s);if(s.d.hq&&!p)return"No poll has been published yet. ";return p?`Poll of ${p.n} likely voters, ±${p.moe} points: you ${p.you}%, ${s.d.opp.nm} ${p.opp}%, ${p.und}% undecided.${Math.abs(p.you-p.opp)<=2*p.moe?` The margin of error on a lead is about ±${(2*p.moe).toFixed(1)} points, so either of you could be ahead.`:` ${p.you>p.opp?"Your":"Their"} lead is outside the margin of error on a lead (about ±${(2*p.moe).toFixed(1)} points), but about one poll in twenty misses by more.`}`:""};
 STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a vacant seat"),
- scan(){if(G.off>=0||G.n.q<4||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
+ scan(){if(G.off>=0||G.n.q<4||vacRule()||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
  mk(){const M=members("SH").filter(m=>!m.P);if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
   const t=sxMake("spe",G.home,{p:{k:"p",id:m.id}},{mid:m.id,run:0,bk:0,why},`${m.nm} (${m.p}), who represented ${dAn(m.ar?distAdj(DK.find(k=>k.k==m.ar)):"district")} seat in the ${CHN.SH}, ${why}. The governor has called a special election for ${qlab(G.n.q+2)}. ${Math.round(m.dl)?`The seat leans ${m.dl>0?"Democratic":"Republican"} by ${nn(Math.abs(Math.round(m.dl)),"point")}`:"The seat leans to neither party"}, and turnout in specials is low, so organization counts for more than name recognition.`,{});
   sxLog(t,`The governor called a special election for ${m.nm}’s seat`);news(`Special election to replace ${m.nm}`,`${m.nm} ${why}. Both parties are looking for nominees.`,undefined,m);return t},
@@ -630,7 +632,7 @@ STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).n
    x=d.run==1?speCalc(s,L,gs()*2.4):vs({dl,ci:Dc.ideo,oi:Rc.ideo,mood:.6*h0().mood+.4*G.n.mood,ps:G.gov.p,iD:false,iR:false,sD:0,sR:0,ex,nz:gs()*2.4}),dW=x.sh>50?"D":"R",won=d.run==1&&dW==me.p,Wn=dW==wp?W:L;
   s.d.res={sh:Math.round(x.sh*10)/10,w:Wn.nm,p:dW,why:why(x.P,dW=="D"?1:-1)};
   let nw=null;if(i>=0&&!(won)){nw=Object.assign(nmem(dl,dW,{dl,ar:m.ar,inc:1,ind:0,nm:""}),{st:m.st,dist:m.dist,cls:m.cls,nm:Wn.nm,birthYear:Wn.birthYear});retire(m,"resigned",`Left the ${CHN.SH}`);members("SH")[i]=seatNew(nw,"SH",`Elected to the ${CHN.SH}`);IX=null;organize("SH")}
-  else if(i>=0){retire(m,"resigned",`Left the ${CHN.SH}`);members("SH")[i]=me;me.dl=dl;me.ar=m.ar;me.dst={ar:m.ar,dl,inc:1,ind:0,nm:me.dst&&me.dst.nm||"",no:me.dst&&me.dst.no};G.off=0;G.run="seat";G.camp=null;G.cst={};IX=null;syncSeat();organize("SH");milestone("spe"+G.n.q,"Won a special election and returned to office");pchron("Won a special election");chron(me,"Won a special election");me.lost=0;
+  else if(i>=0){retire(m,"resigned",`Left the ${CHN.SH}`);speTake(m,i);milestone("spe"+G.n.q,"Won a special election and returned to office");pchron("Won a special election");chron(me,"Won a special election");me.lost=0;
    moment("spe"+G.n.q,"Special election",`You won the special election`,[["The result:",`${Math.round(Math.max(x.sh,100-x.sh))}% of a low-turnout electorate chose you over ${L.nm}.`],["What it means:","You are back in office, ahead of the regular calendar. The next general election will be a defense of this seat."]])}
   if(d.run==1&&!won){me.lost=(me.lost||0)+1;pchron(`Lost the special election for ${m.nm}’s seat`);if(nw)remember(nw,"rival",-1,"you ran against them in the special election",0)}
   news(won?`${me.nm} wins special election`:`${Wn.nm} wins special election`,`${Wn.nm} (${dW}) won the ${CHN.SH} seat${d.run==1?(won?" over "+L.nm:", defeating "+me.nm):""}.`,undefined,won?me:nw||Wn);
@@ -652,6 +654,59 @@ STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).n
   if(oid=="ad"){if(d.run!=1||G.cash<4||!sxSlot())return false;G.cash-=4;d.ad=Math.min(4,(d.ad||0)+1);return`You spent ${mny(4)} on local ads. Remaining campaign funds: ${mny(G.cash)}.`}
   if(oid=="en"){if(d.run!=1||d.enAsked||!sxSlot())return false;d.enAsked=1;const al=ooStand().al;if(rnd()<cl(.25+.06*al+.02*o.org,.1,.85)){d.en=1;return"Party leaders endorsed you and sent their volunteers."}return"Party leaders stayed neutral. Some said they wanted to see more from you first."}
   if(oid=="back"){if(!sxSlot())return false;d.bk=1;ooOrg(2);CHALL.flatMap(members).filter(x=>!x.P&&x.p==me.p&&x.id!=m.id).slice(0,2).forEach(x=>remember(x,"help",2,"you worked the special election",0));return"You worked the phones and knocked doors for the nominee. Party colleagues noticed."}return""},auto:()=>"The nomination was decided without you."};
+
+// Who fills a seat that empties between elections (docs/research/legislative-vacancies.md, read 2026-12-30 and 31): 25 states hold a special election and are not listed here.
+// h = how it is filled, by = who decides, p = whose party gets the seat: "" the departed member's (law or settled practice), "gov" the governor's, "lean" the one the district leans to.
+const SEATV={
+ AK:{by:"The governor",h:"the governor appoints a member of the same party, and that party’s legislators confirm the choice"},
+ AZ:{by:"The county supervisors",h:"the county supervisors appoint one of three people named by the party’s precinct committee members"},
+ CO:{by:"The party’s vacancy committee",h:"a committee of the departed member’s party chooses"},
+ HI:{by:"The governor",h:"the governor appoints one of three people named by the departed member’s party"},
+ ID:{by:"The governor",h:"the governor appoints one of three people named by the party’s district committee"},
+ IL:{by:"The party’s district committee",h:"the district committee of the departed member’s party chooses"},
+ IN:{by:"The party’s precinct committee members",h:"the precinct committee members of the departed member’s party vote on it"},
+ KS:{by:"The party’s district convention",h:"a district convention of the departed member’s party chooses, and the governor makes the appointment"},
+ MD:{by:"The party’s central committee",h:"the party’s central committee gives the governor a name to appoint"},
+ MT:{by:"The county commissioners",h:"the county commissioners appoint somebody from a list the party’s county committee gives them"},
+ NE:{by:"The governor",h:"the governor appoints whomever they find suitable",p:"gov"},
+ NV:{by:"The county commissioners",h:"the county commissioners appoint a member of the same party"},
+ NJ:{by:"The party’s county committee",h:"the county committee of the departed member’s party chooses"},
+ NM:{by:"The county commissioners",h:"the county commissioners appoint somebody",p:"lean"},
+ NC:{by:"The party’s executive committee",h:"the party’s executive committee gives the governor a name, and the governor must appoint that person"},
+ ND:{by:"The party’s district committee",h:"the district committee of the departed member’s party chooses"},
+ OH:{by:"The party’s House members",h:"the House members of the departed member’s party choose"},
+ OR:{by:"The county commissioners",h:"the county commissioners appoint one of three to five people named by the party"},
+ SD:{by:"The governor",h:"the governor appoints whomever they choose",p:"gov"},
+ TN:{by:"The county commission",h:"less than a year is left before the next election, so the county commission chooses",late:1,p:"lean"},
+ UT:{by:"The party",h:"the governor must appoint the person the party names"},
+ VT:{by:"The governor",h:"the governor appoints, and by custom asks the departed member’s party for names"},
+ WA:{by:"The county council",h:"the county council appoints one of three people named by the party’s county committee"},
+ WV:{by:"The governor",h:"the governor appoints one of three people named by the party’s district committee"},
+ WY:{by:"The county commissioners",h:"the county commissioners appoint one of three people named by the party’s precinct committee members"}};
+// The home state's rule, or null when voters fill the seat. Tennessee holds an election unless less than twelve months remain before the next one. Pure.
+function vacRule(){const r=SEATV[G.home];if(!r)return null;if(r.late){const y=2027+Math.floor(G.n.q/4),left=(y%2?4:0)+3-G.n.q%4;if(left>=4)return null}return r}
+const vacParty=(m,r)=>r.p=="gov"?G.gov.p:r.p=="lean"&&Math.round(m.dl||0)?(m.dl>0?"D":"R"):m.p;
+STY.vac={gap:6,once:0,title:s=>"Vacant seat: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a seat in the "+CHN.SH),
+ pool(){const r=vacRule();return r?members("SH").filter(m=>!m.P&&vacParty(m,r)==G.me.p):[]},
+ scan(){if(G.off>=0||G.n.q<4||G.camp&&!G.camp.dead||sxOpen().some(x=>x.k=="vac")||!STY.vac.pool().length)return[];return[{key:"vac",sc:G.home,w:1.6,cool:14,go:()=>STY.vac.mk()}]},
+ mk(){const M=STY.vac.pool(),r=vacRule();if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
+  const t=sxMake("vac",G.home,{p:{k:"p",id:m.id}},{mid:m.id,run:0,why,p:vacParty(m,r)},`${m.nm} (${m.p}), who represented ${dAn(m.ar?distAdj(DK.find(k=>k.k==m.ar)):"district")} seat in the ${CHN.SH}, ${why}. Voters do not fill the seat: in ${sn(G.home)}, ${r.h}. The new member takes the oath next quarter.`,{});
+  sxLog(t,`${r.by} will fill ${m.nm}’s seat`);news(`${m.nm}’s seat is empty`,`${m.nm} ${why}. In ${sn(G.home)}, ${r.h}.`,undefined,m);return t},
+ urgent:()=>false,
+ step(s){const d=s.d,m=speMember(s),me=G.me;if(!m){sxEnd(s,"The seat was filled by the regular cycle.");return}if(G.n.q-s.t0<1)return;
+  if(d.run==1&&(G.off>=0||G.camp&&!G.camp.dead||eligP("seat"))){d.run=0;sxLog(s,G.off>=0?"You returned to office by another route, so the seat went to somebody else.":G.camp&&!G.camp.dead?"You stayed in your race, so the seat went to somebody else.":"You could not take the seat, so it went to somebody else.")}
+  const i=members("SH").indexOf(m),dl=m.dl||0;retire(m,"resigned",`Left the ${CHN.SH}`);
+  if(d.run==1){speTake(m,i);milestone("spe"+G.n.q,"Appointed to a vacant seat and returned to office");pchron(`Appointed to ${m.nm}’s seat in the ${CHN.SH}`);chron(me,`Appointed to the ${CHN.SH}`);
+   moment("spe"+G.n.q,"Vacant seat","You are back in office",[["How it happened:",`You were chosen to take ${m.nm}’s seat in the ${CHN.SH}.`],["What it means:","Nobody has voted for you in this district yet. The next general election is your first test there."]]);
+   news(`${me.nm} appointed to the ${CHN.SH}`,`${me.nm} (${me.p}) takes the seat ${m.nm} left.`,undefined,me);sxEnd(s,"You were appointed and returned to office.");return}
+  const nw=Object.assign(nmem(dl,d.p,{dl,ar:m.ar,inc:1,ind:0,nm:""}),{st:m.st,dist:m.dist,cls:m.cls});members("SH")[i]=seatNew(nw,"SH",`Appointed to the ${CHN.SH}`);IX=null;organize("SH");
+  news(`${nw.nm} appointed to the ${CHN.SH}`,`${nw.nm} (${nw.p}) takes the seat ${m.nm} left.`,undefined,nw);sxEnd(s,`${nw.nm} was appointed to the seat.`)},
+ ask(s){const d=s.d,m=speMember(s);if(!m||d.run||G.off>=0||G.camp&&!G.camp.dead||s.stg>0)return null;
+  return{t:STY.vac.title(s),body:`${s.why}\n${ooStand(1).txt}`,why:"Voters have no say in this one, so a famous name helps little. The people who choose look at who has worked for the party and which colleagues speak up for them.",dl:0,opts:[
+   {id:"run",l:"Ask for the appointment (1 slot)",lock:eligP("seat")||null},{id:"ign",l:"Stay out of it"}]}},
+ act(s,oid){const d=s.d,m=speMember(s);if(!m)return false;if(oid!="run")return"";const o=oo(),me=G.me;if(d.run||G.off>=0||eligP("seat")||!sxSlot())return false;
+  if(odds(cl(.12+.02*o.org+.035*ooStand().al-.05*(me.lost||0),.08,.8))){d.run=1;return"You are the choice. You take the oath next quarter."}
+  d.run=-1;ooOrg(1);return"They chose somebody else, but the people who decide know you wanted it."},auto:()=>"The seat was filled without you."};
 
 
 // A law's recorded results can become a political story, not just a statistics page.
