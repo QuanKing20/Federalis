@@ -272,8 +272,8 @@ function rkA(d){
  return`<div class="rk-phase"><header class="rk-bar-head"><div>${fieldPlate(d.primary?"primary":"general")}<small>${esc(rkRaceName(C))}${d.pr&&!nomSure(C)/* the headline says so then */?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary&&nomSure(C)?"Nobody is running against you for the nomination":d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
  ${rkTrack(d)}</div>
  ${rkVsShown()?"":precinctMatch(d)}
- ${typeof studioView==="function"?studioView(d):""}
  ${rkPlansFirst(d)}
+ ${typeof studioView==="function"?studioView(d):""}
  ${typeof debateDesk==="function"?debateDesk(d):""}
  ${rkTerrain(d)}
  <div class="rk-board${d.primary?" rk-early":""}">

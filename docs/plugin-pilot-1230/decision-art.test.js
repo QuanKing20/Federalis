@@ -3,7 +3,7 @@ const path=require("node:path"),assert=require("node:assert/strict"),test=requir
 const {chromium}=require("playwright");
 const {start}=require("../../desktop-preview/tools/runtime-profile/launch.cjs");
 test("illustrated vote, requests, story, receipt and actual quarter changes",{timeout:210000},async t=>{
- const game=start(path.resolve(__dirname,"../../desktop-preview"),{desktop:true,testPort:32631});
+ const game=start(path.resolve(__dirname,"../../desktop-preview"),{desktop:true,testPort:31994});
  await game.listen();t.after(()=>game.server.close());
  const browser=await chromium.launch();t.after(()=>browser.close());
  const p=await browser.newPage({reducedMotion:"reduce"});
