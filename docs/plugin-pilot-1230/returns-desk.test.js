@@ -47,7 +47,7 @@ test("Federal directories, rehearsals, debate outcome and live election music",{
      assert.ok(ok,ch);
    }
    await p.evaluate(()=>{tab="Elections";setRun("seat");render();cueNotes=0});
-   await p.locator(".rd-debate summary").press("Enter");await capture("Stage",".rd-debate");
+   assert.equal(await p.locator(".rd-debate").count(),1);await p.locator(".rd-debate summary").press("Enter");await capture("Stage",".rd-debate");
    const cap=await p.evaluate(()=>G.cap);
    await p.locator(".rd-practice").press("Enter");
    assert.deepEqual(await p.evaluate(()=>[G.cap,G.camp.cs[0].prep,cueNotes]),[cap-1,1,10]);

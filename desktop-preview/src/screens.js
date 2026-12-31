@@ -162,7 +162,7 @@ function hearingDesk(ch){
    <strong>${legend||"Vacant"}</strong></div><div>Chair · ${chair?`<button class="lnk" onclick="openPro(${chair.id})">${esc(chair.nm)}</button>`:"Vacant"}
    ${bills.map(b=>`<p><b>${esc(b.t)}</b><br>${b.hn?"Heard":b.hd?"Hearing scheduled":"Awaiting hearing"} · ${esc(nmOf(b.sp.id))}</p>`).join("")||"<p>No bills waiting.</p>"}</div></div></details>`;
  }).join("");
- return `<section class="fd" aria-label="Hearing docket"><div class="fd-head"><svg aria-hidden="true" viewBox="0 0 320 110">
+ return `<section class="hearing-docket" aria-label="Hearing docket"><div class="hearing-banner"><svg aria-hidden="true" viewBox="0 0 320 110">
  <circle cx="180" cy="65" r="62" fill="#e3a653" opacity=".48"/>
  <path fill="#122639" stroke="#ffd78a" d="M0 110V95H33V80H90V73L115 68Q120 30 161 23L164 14H167V5H172V14H175L178 23Q219 30 224 68L248 73V80H287V95H320V110"/>
  <g fill="none" stroke="#e0b879"><path d="M115 68H224M90 74H248M92 80H247M43 85H290M128 68Q132 35 162 24M142 68Q145 35 164 24M212 68Q207 35 177 24M197 68Q194 35 175 24M159 68L165 24H174L180 68M51 109H288"/>

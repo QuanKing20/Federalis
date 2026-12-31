@@ -30,9 +30,12 @@ test("Committee hearings and negotiations and Automatic feedback",{timeout:24000
      if(process.env.PILOT_SHOTS)await p.screenshot({path:path.join(process.env.PILOT_SHOTS,key+width+".png")});
      assert.ok(await el.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
    };
-   console.log(width,await p.evaluate(()=>[G.bills.length,document.querySelectorAll(".fd").length,ST.lg]));
-   await p.locator(".fd summary").filter({hasText:/[1-9] pending/}).first().press("Enter");
-   await capture("committee",".fd");
+   console.log(width,await p.evaluate(()=>[G.bills.length,document.querySelectorAll(".hearing-docket").length,ST.lg]));
+   await p.locator(".hearing-docket summary").filter({hasText:/[1-9] pending/}).first().press("Enter");
+   await capture("committee",".hearing-docket");
+   assert.equal(await p.locator(".hearing-docket").count(),1);
+   await p.locator(".lgx-rosters>summary").press("Enter");
+   assert.ok(await p.locator(".lgx-committee").first().isVisible());
    const sel=p.getByLabel("Committee seat preference 1").first();
    await sel.selectOption({index:1});
    const notes=()=>p.evaluate(()=>{const n=cueNotes;cueNotes=0;return n});
