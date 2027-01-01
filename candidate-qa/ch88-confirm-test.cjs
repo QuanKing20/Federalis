@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'), fs=require('fs'), path=require('path'), {pathToFileURL}=require('url'), crypto=require('crypto');
 const [entry,out,mode='safe']=process.argv.slice(2); fs.mkdirSync(out,{recursive:true});
 const hash=v=>v==null?null:crypto.createHash('sha256').update(v).digest('hex');
-const base='', keys=['republic.compare12.rpsA','republic.compare12.rpmA','republic.compare11.rpsA','republic.compare11.rpmA',...['A','1','2','3'].flatMap(k=>[base+'rps'+k,base+'rpm'+k])];
+const base='', keys=['federalis.compare12.rpsA','federalis.compare12.rpmA','federalis.compare11.rpsA','federalis.compare11.rpmA',...['A','1','2','3'].flatMap(k=>[base+'rps'+k,base+'rpm'+k])];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true});const c=await b.newContext({viewport:{width:1440,height:900}});const a=await c.newPage(),other=await c.newPage(); const url=pathToFileURL(path.resolve(entry)).href+(process.env.FEDERALIS_QUERY||''); const errors=[];for(const p of [a,other]){p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(String(e)));}
 const dump=async p=>Object.fromEntries(Object.entries(await p.evaluate(ks=>Object.fromEntries(ks.map(k=>[k,localStorage.getItem(k)])),keys)).map(([k,v])=>[k,hash(v)]));
 const state=()=>a.evaluate(()=>JSON.stringify([G,R])).then(hash);
@@ -20,7 +20,7 @@ async function init(kind){
  if(kind==='full'||kind==='target') {newCareer('Third Archive',884);write('1')}
  if(kind==='orphan')localStorage.setItem(base+'rpm1','orphan-meta');
  newCareer('Current Career',882);write('A');
- localStorage.setItem('republic.compare12.rpsA','preview-payload-sentinel'); localStorage.setItem('republic.compare12.rpmA','preview-meta-sentinel'); localStorage.setItem('republic.compare11.rpsA','older-payload-sentinel');localStorage.setItem('republic.compare11.rpmA','older-meta-sentinel');
+ localStorage.setItem('federalis.compare12.rpsA','preview-payload-sentinel'); localStorage.setItem('federalis.compare12.rpmA','preview-meta-sentinel'); localStorage.setItem('federalis.compare11.rpsA','older-payload-sentinel');localStorage.setItem('federalis.compare11.rpmA','older-meta-sentinel');
  },{kind,keys,base});
 }
 const rows=[];

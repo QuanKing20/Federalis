@@ -38,7 +38,7 @@ async function idle(p) { await p.waitForFunction(() => typeof SB !== "undefined"
 async function settle(p) { await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); }
 async function installRawIdb(p) {
   await p.addInitScript(() => {
-    window.__rawGet = k => new Promise((res, rej) => { const r = indexedDB.open("republic-careers-v1", 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("slots")) r.result.createObjectStore("slots"); }; r.onerror = () => rej(r.error); r.onsuccess = () => { const db = r.result, g = db.transaction("slots", "readonly").objectStore("slots").get(k); g.onsuccess = () => { const v = g.result === undefined ? null : g.result; db.close(); res(v); }; g.onerror = () => { db.close(); rej(g.error); }; }; });
+    window.__rawGet = k => new Promise((res, rej) => { const r = indexedDB.open("federalis-careers-v1", 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("slots")) r.result.createObjectStore("slots"); }; r.onerror = () => rej(r.error); r.onsuccess = () => { const db = r.result, g = db.transaction("slots", "readonly").objectStore("slots").get(k); g.onsuccess = () => { const v = g.result === undefined ? null : g.result; db.close(); res(v); }; g.onerror = () => { db.close(); rej(g.error); }; }; });
   });
 }
 async function startCareer(p, cfg) {

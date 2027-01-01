@@ -26,8 +26,8 @@ function sgDb(cb){
  try{db=globalThis.indexedDB}catch(e){SG.bad=1}
  if(!db)return cb(null);
  const fin=d=>{if(done)return;done=true;if(d)SG.db=d;else SG.bad=1;cb(d)};
- try{
-  const r=db.open("republic",1);
+ function connect(name){try{
+  const r=db.open(name,1);
   r.onupgradeneeded=()=>{try{r.result.createObjectStore("saves")}catch(e){}};
   r.onsuccess=()=>{
    const d=r.result;
@@ -35,6 +35,12 @@ function sgDb(cb){
    d.onversionchange=()=>{try{d.close()}catch(e){}SG.db=null};d.onclose=()=>{SG.db=null};fin(d)
   };
   r.onerror=r.onblocked=()=>fin(null)
+ }catch(e){fin(null)}}
+ // Continue using previously installed stores without duplicating save slots.
+ const prior="republic";
+ try{
+  if(typeof db.databases!=="function")return connect(prior);
+  db.databases().then(rows=>connect(rows.some(d=>d.name==="federalis")?"federalis":rows.some(d=>d.name===prior)?prior:"federalis"),()=>fin(null));
  }catch(e){fin(null)}
 }
 // Keep both copies as seen at confirmation. Another tab can finish a transaction
