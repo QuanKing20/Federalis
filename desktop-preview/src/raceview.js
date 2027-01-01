@@ -341,18 +341,17 @@ function rkTerrain(d){
  const s=d.s;if(!s)return "";
  const full=G.cap<1,plans=RKT.map(([k])=>precinctPlan(d.C,s,k)),short=!plans.some(t=>t.left||t.reason!==plans[0].reason)&&/^you need /.test(plans[0].reason||"")?plans[0]:null;
  return `<section class="trail-map" aria-label="Campaign trail">
- <div class="trail-label"><strong>${d.pres?"National campaign trail":"Campaign trail"}</strong><span data-t="Your ground game: volunteers and organizers who knock on doors and bring your voters out.">Ground game ${Math.round(s.gnd)} of 100 · ${G.cap} slot${G.cap===1?"":"s"} left</span></div>${tripSay(s)&&!full?`
- <p class="trail-worn">${tripSay(s)}</p>`:""}
+ <div class="trail-label"><strong>${d.pres?"National campaign trail":"Campaign trail"}</strong><span data-t="Your ground game: volunteers and organizers who knock on doors and bring your voters out.">Ground game ${Math.round(s.gnd)} of 100 · ${G.cap} slot${G.cap===1?"":"s"} left</span></div>
  <div class="trail-stops">${RKT.map(([k,l])=>{
   const team=precinctPlan(d.C,s,k),n=trailForecast(s,k),at=s.pr[k],worth=v=>{const w=((d.C.bl||{})[k]||0)*2.4*(v-at);return w>0&&w<.05?"under 0.1 points":`+${f1(w)} points`},
    // what a visit really adds today: the coverage, and the recognition and good will that come with it (the same change `appear` makes)
-   vis=v=>{const o=d.pres?null:campaignOutlook(d.C,X=>{tripOn(X,cs(X,G.me),k)});return!o||o.prim||!Number.isFinite(o.now)?worth(v):o.now>0&&o.now<.05?"under 0.1 points":`+${f1(Math.max(0,o.now))} points`},pct=Math.round(at*100),max=n.ground===s.gnd&&at===n.presence;
+   vis=v=>{const o=d.pres?null:campaignOutlook(d.C,X=>{const c=cs(X,G.me);c.pr[k]=v;c.nid=cl(c.nid+roadGain(X,c),0,100);c.fav=cl(c.fav+1.5,-60,60)});return!o||o.prim||!Number.isFinite(o.now)?worth(v):o.now>0&&o.now<.05?"under 0.1 points":`+${f1(Math.max(0,o.now))} points`},pct=Math.round(at*100),max=n.ground===s.gnd&&at===n.presence;
   return `<div class="trail-stop">
    ${precinctScene(k)}
    <div class="trail-label"><strong>${d.pres?{u:"Cities",s:"Suburbs",r:"Small towns and farms"}[k]:l}</strong><span>${d.pres?`presence ${pct} of 100`:`${pct}% reached so far`}</span></div>
    <div class="trail-meter"><i style="width:${pct}%"></i></div>
    <div class="trail-pair">
-   <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe. The points are what the visit is worth in the vote today; areas with more of your voters are worth more. Each further visit in the same quarter is worth half of the one before." ${full?"disabled":""}>${d.pres?"Tour":"Visit"} <span>${vis(tripReach(s,k))}<br>${d.pres?`presence rises to ${Math.round(tripReach(s,k)*100)}`:`brings reach to ${Math.round(tripReach(s,k)*100)}%`}</span></button>
+   <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe. The points are what the visit is worth in the vote today; areas with more of your voters are worth more." ${full?"disabled":""}>${d.pres?"Tour":"Visit"} <span>${vis(Math.min(1,at+.4))}<br>${d.pres?`presence rises to ${Math.round(Math.min(1,at+.4)*100)}`:`brings reach to ${Math.round(Math.min(1,at+.4)*100)}%`}</span></button>
    <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>${d.pres?"Organize":"Canvass"} <span>${worth(n.presence)}<br>${d.pres?`presence rises to ${Math.round(n.presence*100)}`:`brings reach to ${Math.round(n.presence*100)}%`}${n.ground>s.gnd?`<br>adds ${Math.round(n.ground-s.gnd)} to ground game`:""}</span></button>
    </div>
    ${short?"":`<button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" ("+team.reason+")":""}`}</button>`}
