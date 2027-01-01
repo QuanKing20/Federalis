@@ -25,8 +25,44 @@ function bkStory(m) {
   // a signature issue: every cause has its own drawing
   if (card.dataset.sk === "sig") for (const o of card.querySelectorAll(".opts>.chx,.opts>button")) { const t = o.matches("button") ? o : o.querySelector("button"), k = t && BK_CAUSE.find(x => x[0].test(t.textContent)); if (!k || o.querySelector(".bk-print")) continue; const i = document.createElement("i"); i.className = "bk-print"; i.setAttribute("aria-hidden", "true"); i.style.cssText = paVars(G.me && G.me.p); i.innerHTML = paArt(k[1]); o.prepend(i); o.classList.add("bk-has"); }
 }
+// Every other page that stands in a drawn place: k is the picture, to is the part of the page the picture reaches down to.
+const bkTop = (m, b, el, pad) => { const put = () => { if (b.isConnected) b.style.setProperty("--edge", Math.round(el.getBoundingClientRect().bottom - m.getBoundingClientRect().top + pad) + "px"); }; put(); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(el); };
+function bkPlace(m, k, el, pad = 0, desk) {
+  const b = document.createElement("div"); b.className = "bk " + (desk ? "bk-desk" : "bk-stage"); b.setAttribute("aria-hidden", "true"); b.dataset.room = k;
+  b.innerHTML = desk ? `<i class="bk-wall" style='background-image:${BK_WIDE(k)}'></i><i class="bk-top" style='background-image:${BK_WIDE("desk")}'></i>` : `<i class="bk-pic" style='background-image:${BK_WIDE(k)}'></i>`;
+  m.prepend(b); m.classList.add("bk-on"); if (el) bkTop(m, b, el, pad);
+}
+// Energy: each source in the bar is drawn as what it is, at dusk, as wide as its share. The line on the ground keeps the color of the key.
+const bkSrc = (k, c) => {
+  const R = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`, P = (d, f) => `<path d="${d}" fill="${f}"/>`, L = (d, f, w) => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}"/>`, A = "#33475f", B = "#1f2f45", H = "#ffd98a", U = "#efd9b0";
+  const win = (x, y, n) => Array.from({ length: n }, (_, i) => R(x + i * 15, y, 8, 9, i % 3 === 1 ? "#4d627a" : H)).join("");
+  const D = {
+    coal: [330, R(66, 62, 96, 90, A) + R(116, 62, 46, 90, B) + win(74, 76, 3) + win(74, 98, 3) + P("M176 152l7-136h22l7 136z", "#8f5a45") + P("M194 16h11l7 136h-18z", "#63382c") + R(181, 28, 26, 9, U) + P("M186 12q-12-8 6-10 30 6 62-6 30 2 52-4-10 20-54 18-44 12-66 2z", "#d8a58c") + L("M70 74L250 146", "#4d627a", 8) + P("M216 152l44-34 30 12 32 22z", "#0f1826") + P("M260 118l30 12 32 22h-40z", "#1a2536") + R(20, 118, 46, 34, B)],
+    gas: [300, R(24, 92, 138, 60, A) + P("M24 92l20-16h138l-20 16z", "#5b7690") + R(104, 92, 58, 60, B) + win(34, 110, 4) + [0, 1, 2].map(i => R(50 + i * 38, 30, 16, 56, "#c9b795") + R(58 + i * 38, 30, 8, 56, "#94805f") + R(48 + i * 38, 40, 20, 5, "#a3473a")).join("") + P("M50 28q-4-14 10-16 22-4 40-10-2 16-22 18-12 4-28 8z", "#e3b596") + L("M162 132h34v-12h24", "#c9b795", 7) + `<circle cx="244" cy="118" r="27" fill="#8fa9b8"/>` + P("M244 91a27 27 0 0 1 0 54z", "#5f7d92") + R(222, 138, 5, 14, B) + R(262, 138, 5, 14, B) + L("M226 108q18-10 36 0", U, 3)],
+    nuc: [236, P("M20 152Q52 96 40 44h66Q94 96 126 152z", "#b9b0a6") + P("M73 44h33Q94 96 126 152H73z", "#857f83") + P("M38 50h70v6H38z", U) + P("M46 40q-14-18 10-24 10-16 34-8 30-8 44 6 24 4 14 16-20 2-44 2z", "#e9bd9c") + R(140, 92, 50, 60, A) + P("M140 92a25 25 0 0 1 50 0z", "#5b7690") + P("M165 67a25 25 0 0 1 25 25v60h-25z", B) + R(192, 120, 34, 32, B) + win(197, 128, 2)],
+    win: [76, L("M38 152V58", U, 4) + P("M38 58L34 12l8 0zM38 58l40 22-5 7zM38 58L-2 80l5 7z", U) + `<circle cx="38" cy="58" r="5" fill="#c99a47"/>`],
+    sol: [88, [0, 1].map(i => P(`M${6 + i * 42} 148l12-44h34l-12 44z`, "#2b6392") + L(`M${12 + i * 42} 126h34M${20 + i * 42} 148l12-44`, "#9fc6dd", 2) + P(`M${6 + i * 42} 148l12-44h6l-12 44z`, "#5b93bd")).join("")],
+    hyd: [180, R(0, 70, 180, 20, "#4c86a8") + P("M0 84h180v68H0z", "#a59c90") + P("M90 84h90v68H90z", "#7d756d") + [20, 70, 120].map(x => R(x, 96, 24, 56, "#cfe3e6") + R(x + 12, 96, 12, 56, "#8db8c8")).join("")]
+  }[k]; if (!D) return "";
+  const w = D[0]; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="200" viewBox="0 0 ${w} 200"><g>${D[1]}</g>${R(0, 152, w, 48, "#16202e")}${R(0, 152, w, 6, c)}</svg>`)}")`;
+};
+function bkEnergy(m) {
+  const st = m.querySelector(".ch76-stack"), pipe = m.querySelector(".cpe-pipe"); bkPlace(m, "power", st || m.querySelector(".economic-report .subnav"), st ? -40 : 260);
+  for (const g of m.querySelectorAll(".ch76-seg")) { const pic = bkSrc(g.dataset.src, g.style.backgroundColor); if (!pic) continue; const i = document.createElement("i"); i.className = "bk-src"; i.setAttribute("aria-hidden", "true"); i.style.backgroundImage = pic; g.prepend(i); g.classList.add("bk-drawn"); }
+  if (pipe) pipe.classList.add("bk-blue");
+}
+// Press: the front page carries a picture of what its first story is about, printed in newspaper ink.
+function bkPress(m) {
+  bkPlace(m, "press", m.querySelector("header.scene"), 92, 1);
+  const c = m.querySelector(".mp-A .mp-lead .pd-body"), h = m.querySelector("#mp-headline"), t = m.querySelector(".mp-lead .mp-tag"); if (!c || !h || c.querySelector(".bk-cut")) return;
+  const k = /econom/i.test(t ? t.textContent : "") ? "factory" : stgArtOf(h.textContent, t ? t.textContent : ""), f = document.createElement("i"); f.className = "bk-cut"; f.setAttribute("aria-hidden", "true"); f.innerHTML = paArt(k); c.prepend(f); c.classList.add("bk-news");
+}
+const bkRep = (k, pad) => m => bkPlace(m, k, m.querySelector(".economic-report .subnav"), pad);
 // Pages mount their parts after the first drawing, so the place is put in when they stand, and again when the open story changes. What it needs is there before the window is painted.
-const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory] };
+const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkRep("justice", 500)], Economy: [".economic-report", bkRep("economy", 470)],
+  Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev", m => bkPlace(m, "race", m.querySelector(".pc-ev"), 220)],
+  Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now", m => bkPlace(m, /address|speech/i.test((m.querySelector(".xg-t.on") || m.querySelector(".xg-now h2") || {}).textContent || "") ? "address" : "corridor", m.querySelector(".xg-tl") || m.querySelector(".xhero"), 380)],
+  Draft: [".draft-workspace", m => bkPlace(m, "law", m.querySelector("header.scene"), 24, 1)], State: [".nation-map-caption", m => bkPlace(m, "atlas", m.querySelector("header.scene"), 24, 1)], News: [".mp-spread,.mp-A", bkPress] };
 let bkFor = null;
 function bkGo() {
   try {
