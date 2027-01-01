@@ -4,6 +4,7 @@
 //  President: Twenty-Second Amendment, https://www.archives.gov/founding-docs/amendments-11-27
 //  Nebraska: Art. IV-1, https://nebraskalegislature.gov/laws/articles.php?article=IV-1
 //  Montana: Art. IV, sec. 8, https://archive.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html
+//  Wyoming: W.S. 22-5-103, https://wyoleg.gov/statutes/compress/title22.pdf
 // tools/qa/planted-faults.js breaks each of these rules in memory and checks that this file fails.
 const test = require("node:test"), assert = require("node:assert/strict"), { newGame } = require("./desktop-hourly-harness.js");
 const J = (g, x) => JSON.parse(g.run(`JSON.stringify(${x})`));
@@ -41,3 +42,10 @@ test("Montana and Wyoming: out for two terms, and told the year", () => {
   for (const st of ["MT", "WY"]) { const r = races(st); assert.deepEqual(open(r, 1), [0, 1, 1], st); assert.deepEqual(open(r, 2), [0, 1, 1], st + ", everybody else"); assert.equal(r.find(x => x[0] === 4)[3], 8, st + ": the year it gives is the year it opens"); }
 });
 test("a governor who leaves after one term has no wait", () => { assert.deepEqual(open(races("MT", 1), 1), [1, 1, 1]); });
+test("resigning in any quarter of the second term does not shorten the wait (Wyoming: \"but for resignation, would have served\")", () => {
+  for (const [st, races] of [["WY", 2], ["MT", 2], ["NE", 1]]) {
+    const r = J(newGame(st, "D", 8), `(()=>{G.off=-1;G.me.gn=2;let w=2030;while(!govUpC(G.home,w))w++;const o=[];
+      for(let q=(w+1-2027)*4;q<=(w+4-2027)*4+3;q++){G.me.gz={q,tm:2,st:G.home};o.push([8,12,16].map(n=>{G.n.q=(w+n-2027)*4;return eligP("gov")?0:1}).join(""))}return o})()`);
+    assert.equal(r.length, 16); assert.deepEqual([...new Set(r)], [races === 2 ? "011" : "111"], st);
+  }
+});
