@@ -6,6 +6,9 @@ test("a damaged roster cannot replace the running career", () => {
   const {run} = newGame("OH", "D", 21);
   run("globalThis.originalRosterSave=saveText();globalThis.liveCareer=G");
   for (const edit of [
+    "g.leg.shift()", "g.leg[0].id=888888", "g.leg[0].P=0", "g.leg[2].P=1",
+    "g.leg[0].id=999999;g.leg[2].id=0", "g.me.id=12", "g.me.P=0",
+    "g.USH.pop()", "g.USS.pop()", "g.sen.pop()", "g.leg.pop()",
     "g.leg[2].id=g.leg[1].id", "g.USS[3].id=g.USH[0].id",
     "delete g.sen[1].id", "g.leg[2].id=1.5", "g.leg[2].id=-1", "g.leg[2].id=Number.MAX_SAFE_INTEGER+1",
     "g.USH.push({...g.USH[2],id:999999})", "g.USS.length=12",
@@ -68,4 +71,16 @@ test("Wyoming's former 30-seat Senate still loads", () => {
   assert.equal(run("G.sen.length"), 31);
   assert.equal(run("(()=>{const x=JSON.parse(saveText());x.G.sen.pop();return loadText(JSON.stringify(x))})()"), true);
   assert.equal(run("G.sen.length"), 30);
+});
+
+test("the player's seat matches the current office, including no legislative seat", () => {
+  const {run}=newGame("OH","D",21);
+  for (const [office,key] of [[3,"sen"],[4,"USH"],[5,"USS"],[1,null],[2,null],[-1,null],[0,"leg"]]) {
+    run(`G.off=${office};syncSeat()`);
+    assert.equal(run("loadText(saveText())"),true,"valid office "+office);
+    const before=run("saveText()");
+    if (key) assert.equal(run(`G.${key}.filter(m=>m.id===0&&m.P).length`),1);
+    assert.equal(run(`(()=>{const x=JSON.parse(saveText());x.G.off=${key?-1:0};return loadText(JSON.stringify(x))})()`),false,"mismatched office "+office);
+    assert.ok(run("saveText()")===before);
+  }
 });

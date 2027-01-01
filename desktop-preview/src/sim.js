@@ -132,20 +132,26 @@ function validObligations(g){
 // News, laws, conversations and the rest of the office desk have been in every save since the office arrived (version 5), and migration or initOffice adds them to older ones,
 // so a save without them here is damaged. It used to load, replace the career in progress and stop with an error on the next quarter.
 const saveDesk=g=>["news","laws","sto","arch","ms","con"].every(k=>Array.isArray(g[k]))&&plainObj(g.sal);
-// Older careers may have slightly smaller chambers (see PR #1200).
-// A live member ID identifies one person across all four rosters, including the player.
+// ID 0 belongs only to the player. A legislative office has one marked seat,
+// while citizens, former officials and executives have none.
 function validSeatRosters(g){
- const sizes=SIZES[g.home],seen=new Set();
- if(!sizes)return false;
- function valid(members,size){
-  if(!Array.isArray(members)||members.length<size-2||members.length>size)return false;
+ const sizes=SIZES[g.home],seen=new Set(),office=OFFCH[g.off];
+ if(!sizes||g.me.id!==0||!g.me.P)return false;
+ function valid(members,size,ch){
+  if(!Array.isArray(members))return false;
+  // Before fbc6565e8 Wyoming had 30 senators. Keep these careers playable.
+  const legacy=g.home==="WY"&&ch==="SS"&&members.length===30;
+  if(members.length!==size&&!legacy)return false;
+  let seated=false;
   for(const m of members){
    if(!plainObj(m)||!Number.isSafeInteger(m.id)||m.id<0||seen.has(m.id))return false;
+   if((m.id===0)!==!!m.P)return false;
+   if(m.P){if(m.nm!==g.me.nm)return false;seated=true}
    seen.add(m.id);
   }
-  return true;
+  return seated===(ch===office);
  }
- return valid(g.leg,sizes[0])&&valid(g.sen,sizes[1])&&valid(g.USH,435)&&valid(g.USS,100);
+ return valid(g.leg,sizes[0],"SH")&&valid(g.sen,sizes[1],"SS")&&valid(g.USH,435,"USH")&&valid(g.USS,100,"USS");
 }
 function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&saveDesk(g)&&validSeatRosters(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
 // JSON writes the player once per place they appear (chamber seat, candidate list, executive office...). After loading, every copy must be the one live object again,
