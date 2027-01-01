@@ -157,8 +157,8 @@ test("a face the player could have seen stays with its person: no changes and no
     assert.equal(J(run, `globalThis.__err||""`), "", st + ": a quarter threw");
     assert.deepEqual(bad, []);
     assert.equal(missing, 0, "everyone the player deals with still has a painting for thirteen years");
-    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Exactly the shortage measured on 2026-12-30: one ordinary state representative in the third career, in quarter 56. Since 2027-01-01 the other Ohio career has one too: with real surnames, fewer chairs are passed over for sharing one, so other people lead committees. Over 24 long careers the shortage did not grow (7 careers run short, 9 before; 299 gaps, 363 before). Zero again when the new portraits arrive.
-    assert.ok(late.size <= (st === "OH" ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
+    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Exactly the shortage measured on 2026-12-30: one ordinary state representative in the third career, in quarter 56. Since 2027-01-01 the other Ohio career has one too: with real surnames, fewer chairs are passed over for sharing one, so other people lead committees and the story drifts. The person is an ordinary U.S. House member in quarter 56 who leads nothing, so choosing leaders by portrait would not help. Over 24 long careers the shortage did not grow (7 careers run short, 9 before; 299 gaps, 363 before). Zero again when the new portraits arrive.
+    assert.ok(late.size <= (["OH4", "OH7"].includes(st + seed) ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
     if (promoted > 0) promotedIn.push(st + seed);
   }
   assert.ok(promotedIn.length >= 2, "at least two of the four careers include a seat-only colleague who became important: " + promotedIn);
