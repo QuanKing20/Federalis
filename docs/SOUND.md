@@ -37,7 +37,7 @@ The earlier recordings from the other sound branch are not used. Its notes call 
 
 ## Measured loudness (LUFS, the standard loudness scale; closer to 0 is louder)
 
-Recordings: title -20, election -21, win -18, loss -20, neutral -19.5, screen pieces -22 (private meeting -23), chamber room -26, campaign crowd -27, office room -34. Single-player console games aim for about -24. The default volumes (80, 85 and 60) leave room to turn it up or down.
+Recordings: title -20, election -21, win -18, loss -20, neutral -19.5, screen pieces -22 (private meeting -23), chamber room -26, campaign crowd -27, office room -29. Single-player console games aim for about -24. The default volumes (80, 85 and 60) leave room to turn it up or down.
 
 ## Rated in numbers
 

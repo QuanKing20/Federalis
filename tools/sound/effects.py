@@ -202,7 +202,7 @@ def office(seconds=80):
     for t, k in ((7, 1), (24, 3), (29, 2), (51, 1), (58, 3), (74, 2)): place(near, low(leaf(k), 5000), t, .15, .16)
     for t in (20, 47.3, 71): place(near, modes(.1, [(180, 1, .05), (420, .5, .03)]) + .3 * hit(.1, 600, 3000, .02), t, .2, .08)   # a cup or a folder set down
     x = ring(x + near + .3 * fftconvolve(near, hall(.5), axes=0)[:len(near)], n); x += air(n, 160, k_loud(x) - 20)
-    return x * 10 ** ((-34 - k_loud(x)) / 20)
+    return x * 10 ** ((-29 - k_loud(x)) / 20)
 
 
 if __name__ == "__main__":

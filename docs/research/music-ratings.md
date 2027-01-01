@@ -50,7 +50,7 @@ Comparison recordings: the [Musopen Collection](https://archive.org/details/Muso
 
 ## The whole soundtrack, second round (2027-01-01, late)
 
-Average enjoyment of the 18 pieces: 7.37. Only the win ending changed among the older ones: 7.09, then 7.11 when it was extended to finish the theme's second phrase, then 7.23 when it was slowed from 88 to 78 beats a minute and the opening cymbal was dropped, so there is one climax. Nine variants all landed between 7.09 and 7.18; only that last pair of changes together went higher.
+Average enjoyment of the 18 pieces: 7.38. Only the win ending changed among the older ones: 7.09, then 7.11 when it was extended to finish the theme's second phrase, then 7.23 when it was slowed from 88 to 78 beats a minute and the opening cymbal was dropped, so there is one climax. Nine variants all landed between 7.09 and 7.18; only that last pair of changes together went higher.
 
 | Piece | Enjoy | Quality | Votes, large | Votes, small |
 |---|---|---|---|---|
