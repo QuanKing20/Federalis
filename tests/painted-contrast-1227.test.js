@@ -16,11 +16,12 @@ async function go(tab){const browser=await chromium.launch({args:["--allow-file-
 const WCAG = `
 const R=(a,b)=>a>b?(a+.05)/(b+.05):(b+.05)/(a+.05);`;
 async function contrastFails(browser, p, tab) {
-  const items = await p.evaluate(() => {
+  const items = await p.evaluate(screen => {
     const v = document.querySelector("main.view"), out = [], vh = window.innerHeight - 70, w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {
       const s = n.textContent.trim(); if (s.length < 3) continue; const e = n.parentElement;
-      if (e.closest("svg,button,input,select,textarea,[aria-hidden=true]")) continue;
+      // Most visible Laws text is on controls. Include those labels in both builds.
+      if (e.closest("svg,input,select,textarea,[aria-hidden=true]") || (screen !== "Laws" && e.closest("button"))) continue;
       if (e.closest("details:not([open])") && !e.closest("summary")) continue;
       const r = document.createRange(); r.selectNodeContents(n); const bb = r.getBoundingClientRect();
       if (bb.width < 8 || bb.height < 6 || bb.bottom > vh || bb.top < 60 || bb.left < 210) continue;
@@ -31,7 +32,7 @@ async function contrastFails(browser, p, tab) {
       out.push({ s: s.slice(0, 40), x: bb.left, y: bb.top, w: bb.width, h: bb.height, c: cs.color.match(/[\d.]+/g).map(Number), fs: parseFloat(cs.fontSize), fw: +cs.fontWeight });
     }
     return out.slice(0, 400);
-  });
+  }, tab);
   // Set on each element itself: a page rule can outrank any style sheet, and text left visible would be compared with itself (the Energy cards, 2026-12-30).
   await p.evaluate(() => { for (const e of document.querySelectorAll("main.view *")) for (const [k, v] of [["-webkit-text-fill-color", "transparent"], ["color", "transparent"], ["text-shadow", "none"], ["transition", "none"]]) e.style.setProperty(k, v, "important"); });
   await p.waitForTimeout(200);

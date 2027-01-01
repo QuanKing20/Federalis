@@ -1,8 +1,9 @@
 "use strict";
+const comparisonRoot = require("../tools/qa/historical-chamber.cjs").historicalRoot();
 // CH43 — V8.3 chart and accessibility corrections contract tests (comparison overlay; production source untouched).
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const { newGame } = require("./harness.js");
-const root = path.join(__dirname, "..");
+const root = comparisonRoot;
 const dir82 = path.join(root, "tools/qa/comparison-v8_2"), dir83 = path.join(root, "tools/qa/comparison-v8_3");
 const read = p => fs.readFileSync(p, "utf8");
 const css = read(path.join(dir83, "chamber-v83-charts.css"));
@@ -16,7 +17,7 @@ const GUIDANCE = "Work the legislation you have introduced, or draft a new propo
 
 test("CH43 V8.3 is a separate package that preserves V8.2 and wires its overlay last", () => {
   assert.match(build83, /root = Path\('dist\/ChamberV83'\)/);
-  assert.match(build83, /'schema': 'federalis-graphics-comparison-v8_3'/);
+  assert.match(build83, /'schema': 'republic-graphics-comparison-v8_3'/);
   assert.match(build83, /'name': 'Chamber Consolidated V8\.3'/);
   assert.match(build83, /'v82base': '1c7f21ccc2cf7673ad13c6965641998ad5b1553c'/);
   assert.match(build83, /01cca02b7d2d5168bbc35dd6f873497d7688bf37484b1c8c5dbdc1f37b34c385/);
@@ -29,7 +30,7 @@ test("CH43 V8.3 is a separate package that preserves V8.2 and wires its overlay 
   assert.equal(sha(path.join(dir82, "build.py")), "5c69cf8ff85d3aeb6015859d192d7516a158a3a29ff983e67b66dab97df5cec3", "prior V8.2 build tooling unchanged");
   assert.equal(sha(path.join(root, "src/natview.js")), "3adbc395d2e1bfdd83367965a157e687bbc6de088a0c32400515f0743ef9929e", "production natview.js file hash unchanged");
   assert.equal(sha(path.join(root, "src/natview.css")), "9014e9a974a393613249600deef0ce8db9a9f1b679155e0e03e0eff27a498a21", "production natview.css file hash unchanged");
-  assert.match(bundle83, /'federalis-graphics-comparison-v8_3'/);
+  assert.match(bundle83, /'republic-graphics-comparison-v8_3'/);
   assert.match(bundle83, /'v83-chart-accessibility'/);
   assert.match(verify83, /"chamber-v83-charts\.js"/);
   assert.match(verify83, /CH43 Office decision animation disabled under foundation/);
@@ -116,7 +117,7 @@ test("CH43 V8.3 build and verification pin the snapshot source identity and new 
   assert.match(build83, /'v82Predecessor': \{/);
   assert.match(build83, /'head': '1c7f21ccc2cf7673ad13c6965641998ad5b1553c'/);
   assert.match(build83, /'packagedRevision': '416f86039bf3705cf3de39832d55b943bdce55dc'/);
-  assert.match(build83, /'zip': \{'path': '\.\.\/chamber-v82-coherence\/dist\/Federalis-Chamber-V8\.2-1217\.zip', 'bytes': 38302489/);
+  assert.match(build83, /'zip': \{'path': '\.\.\/chamber-v82-coherence\/dist\/Republic-Chamber-V8\.2-1217\.zip', 'bytes': 38302489/);
   assert.match(build83, /'ch43Integration': \{/);
   assert.match(build83, /'corrections': \[/);
   assert.equal((build83.match(/'id': 'office-carry-pledge-contrast'|'id': 'ohio-rank-strip-accessible-name'|'id': 'energy-generation-legend-clipping'|'id': 'history-timeline-quarter-label-clipping'|'id': 'nation-rank-strip-abbreviation-clipping'|'id': 'history-record-filter-zoom-overflow'/g) || []).length, 6);
