@@ -1,14 +1,14 @@
 # Federalis development baseline
 
-The owner selected **development/portrait-baseline** on 31 December 2026. This supersedes the earlier test-only instruction for development. Public release and default-branch changes remain separate decisions.
+The owner selected **development/federalis** on 1 January 2027. This supersedes the earlier test-only instruction for development. Public release and default-branch changes remain separate decisions.
 
 ## Start a task
 
-Fetch origin, check the working tree, then start a new topic branch from origin/development/portrait-baseline. Preserve other work in its original tree. Bring existing changes forward on a separate integration branch and review overlapping work before merging. Use the following checks before claiming a branch is current.
+Fetch origin, check the working tree, then start a new topic branch from origin/development/federalis. Preserve other work in its original tree. Bring existing changes forward on a separate integration branch and review overlapping work before merging. Use the following checks before claiming a branch is current.
 
 ~~~sh
-git fetch origin development/portrait-baseline
-git merge-base --is-ancestor origin/development/portrait-baseline HEAD
+git fetch origin development/federalis
+git merge-base --is-ancestor origin/development/federalis HEAD
 npm run verify:baseline
 ~~~
 
@@ -18,7 +18,11 @@ The ancestry check should exit zero. The verification command compares the unmod
 
 Use a full checkout and Node.js 22 or newer. Run npm run dev or the repository root START-FEDERALIS.cmd. Close any other Federalis edition first because they share save storage. The generated .federalis-dev folder is disposable build output. Make changes in desktop-preview and art/new-portraits. The raw source tree omits the assembled portrait bundle. For Windows packaging use python tools/new-portraits/windows-zip.py with a fresh ZIP path.
 
-The 1 January 2027 development baseline includes campaign contact, Senate crossover, the orchestral score and the corrected campaign tester at c859d5e7f. Its 6,056-file inventory is 3312731742e4540e40528c48e3bcf35bb90692a96974d497bf1b8f12a953fd41 with 1,852 new portraits. All 3,000 seeded careers completed on this build. Public release remains subject to the asset policy.
+The Federalis build at 683f821f606a9fe75fefb481fe56e9ed63279bbf has 6,056 files, including 1,852 new portraits. Its inventory is 00f79b71a67fff451227ea7b4ee4ddfc3c8e9f59ba95b6511b79d11005948307.
+
+## Comparison builds
+
+Keep development/portrait-baseline at 79fe1d33796527e8e0b9d60a8392ae7647b5de13 for comparison. This earlier build includes campaign contact, Senate crossover, the orchestral score and the corrected campaign tester at c859d5e7f. Its 6,056-file inventory is 3312731742e4540e40528c48e3bcf35bb90692a96974d497bf1b8f12a953fd41 with 1,852 new portraits. All 3,000 seeded careers completed on this build. Public release remains subject to the asset policy.
 
 The prior runtime includes the owner-approved committee chair correction from commit 958f648db. A candidate standing alone cannot back an absent rival. Its inventory is 9ab0654015591115281684ae3120352296e664c7bc8d8d7ac760b07655e2ab06. The five chair regression tests are in tests/chair-race-1231.test.js.
 
