@@ -219,14 +219,14 @@ pdRule("year", "h", /^(\d+) in review: (?!the nation$)(.+)$/, 5.5, [3.4, 2, 2], 
 pdRule("miShifts", "h", /^Michigan plants review Work Share shifts$/, 4.6, [1.8, 3, 2.4], { ic: "trend", sc: "economic-office" }, (e, x) => {
  const cut = /Employers cut ([\d,]+) jobs/.exec(x.b);
  if (cut) return {
-  led: [`Michigan plants cut ${cut[1]} jobs as Work Share ends`, "Factory orders remained weak at the end of a year of shorter shifts."],
+  led: [`Michigan plants cut ${cut[1]} jobs as Work Share ends`, "Factory orders were weak at the end of a year of shorter shifts."],
   her: [`${cut[1]} workers lose jobs after a year on shorter shifts`, "Michigan workers shared the available hours for a year. Weak orders still led to layoffs when support expired."],
   dis: ["Michigan factories trim payrolls as orders lag", `Employers cut ${cut[1]} positions at the end of the Work Share period.`]
  };
  if (/restored full shifts/.test(x.b)) return {
-  led: ["Full shifts return at Michigan plants", "Orders picked up as the year of shorter shifts ended."],
+  led: ["Full shifts return at Michigan plants", "Plants had enough orders for full shifts at the end of the year."],
   her: ["Michigan workers get their hours back", "Employees at participating plants are back on full shifts after a year of reduced hours."],
-  dis: ["Rebound in orders puts Michigan plants back on full shifts", "Stronger demand allowed employers to restore hours when the Work Share period ended."]
+  dis: ["Michigan plants resume regular hours as Work Share ends", "Employers had enough orders to restore hours when the program ended."]
  };
  return { led: [x.h], her: ["Michigan workers await shift decisions"], dis: ["Michigan factories review staffing"] };
 });

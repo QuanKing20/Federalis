@@ -274,7 +274,8 @@ STY.sec={gap:99,title:s=>`${sn(s.sc)}’s ${INDS[s.d.k].n} under strain`,scan:()
    if(!s.open||G.n.q-d.share.q<4)return;
    const z=G.S[s.sc].ec.ind[d.i],lost=z.d<1?Math.round(d.share.jobs*.5):0;
    if(lost)sxJobs(s.sc,d.i,-lost);
-   const result=lost?"Orders stayed weak. Employers cut "+lost.toLocaleString()+" jobs as support expired.":"Orders recovered. Participating plants restored full shifts.";
+   const result=lost?"Orders were weak at the review. Employers cut "+lost.toLocaleString()+" jobs as support expired.":"Orders supported a return to normal hours. Participating plants restored full shifts.";
+   s.slant={}; // Opening reactions describe the slump, not the staffing review.
    sxCover(s,"Michigan plants review Work Share shifts",result,"A year of shorter shifts ends","Michigan employers review staffing");
    sxEnd(s,result);return
   }

@@ -174,7 +174,8 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
  if(hd&&runs&&hd.aff=="I"&&!hd.P){C.ind=hd;C.indN=hd.pl||"Independent";regCand(C,hd)}
- const district=C.player&&C.k==="seat"&&C.ch==="SH"&&C.st==="MI"&&C.seat===me&&districtProfile(me.dst);
+ const district=C.player&&C.k==="seat"&&C.ch==="SH"&&C.st==="MI"&&!C.away&&
+  (C.seat===me||G.off<0&&!me.dst?.lv&&(!C.seat?.dst?.miSite||C.seat.dst.miSite===me.dst?.miSite))&&districtProfile(me.dst);
  C.bl=blocsOf(C.st);
  if(district?.local){
   C.miSite=me.dst.miSite;
