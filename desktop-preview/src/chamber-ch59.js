@@ -6,7 +6,7 @@
   const html = document.documentElement, qs = new URLSearchParams(location.search), q = qs.get("ch59"), VARS = ["", "A", "B"];
   let obs = null, raf = 0;
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
-  const LEAD = { Justice: /crime, quarter/i, Economy: /growth, prices/i, Energy: /power comes from/i, History: /career timeline/i };
+  const LEAD = { Justice: /crime, quarter/i, Economy: /growth, prices/i, Energy: /power comes from|power mix has changed/i, History: /career timeline/i };
   function tagLead(main, tab) {
     for (const c of main.querySelectorAll(".cols .c")) { const h = c.querySelector("h3"); if (h && LEAD[tab].test(h.textContent)) { c.dataset.ch59Lead = "1"; return; } }
   }

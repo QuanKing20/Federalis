@@ -96,6 +96,9 @@ test("the average-state line is the average of the fifty records, the bill butto
     await go("Economy", "ESUB='st';TXT='Spend $5 million on education.'"); await p.locator(".cp-econ-go").click(); assert.equal(await p.evaluate(() => TXT), "Spend $5 million on education.", "a draft on the sheet stays");
     // A very hot quarter: the page says why the cuts are long.
     await go("Energy", "ENSUB='st';Object.assign(G.S[G.home].en,{hot:.8,rm:.22,H:60,H0:7})"); assert.match(await p.locator(".ch76-lead").innerText(), /Extreme weather.*power cuts longer/); await go("Energy", "G.S[G.home].en.H=7"); assert.doesNotMatch(await p.locator(".ch76-lead").innerText(), /weather/);
+    // Spare capacity is one figure: the gauge has it, its history stands under the gauge, and no tile repeats it.
+    assert.equal(await p.locator(".cpe-gaugebox .ch76-spare svg").count(), 1);
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll(".economic-report small, .economic-report h4")].filter(x => x.textContent === "Spare capacity" && x.offsetParent).length), 0);
     // The gold button answers the headline with the bill that fits it, and it lands on the desk.
     const fit = p.locator(".ch76-act .en-fit"); assert.equal(await fit.count(), 1); await p.evaluate(() => { TXT = ""; TTL = ""; DR = null; }); const k = await p.evaluate(() => enWorst(G.S[G.home].en, G.S[G.home].pop).k); assert.equal(await fit.innerText(), await p.evaluate(k => ENFIT[k][1], k)); await fit.click(); assert.deepEqual(await p.evaluate(k => [tab, TXT === enTpl(G.S[G.home])[ENFIT[k][0]][2], parse(TXT, G.S[G.home], false).bad.length], k), ["Draft", true, 0]);
     assert.deepEqual(s.errs, []);

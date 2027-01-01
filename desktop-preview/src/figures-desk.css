@@ -83,10 +83,13 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .ch76-workspace::before{content:none!important}
  & .ch76-head{border:0!important;padding:0!important;margin:0 0 16px!important} & .ch76-head h3{font:500 20px/28px var(--serif)!important;color:var(--on)!important}
  & .ch76-grid.ch76-energy{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)!important;gap:0!important}
+ & .ch76-grid.ch76-energy:not(:has(>.ch76-trend:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ & .cpe-gaugebox .ch76-spare{padding:16px 0 0!important;border:0!important} & .ch76-spare :is(h4,.ch76-reading strong){display:none!important} & .ch76-spare>.kp{display:none!important} & .ch76-spare .ch76-reading{margin:0!important}
+ & .ch76-spare>svg{max-width:460px} & .ch76-spare>.ch76-axis{max-width:372px;margin-right:0!important} & .ch76-trend>svg{height:auto!important;max-height:none!important;aspect-ratio:260/74}
  & .ch76-trend{background:none!important;border:0!important;border-left:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important;padding:0 20px!important;display:flex!important;flex-direction:column} & .ch76-trend:first-child{border-left:0!important;padding-left:0!important}
  & .ch76-trend h4{font:500 15px/20px var(--sans)!important;letter-spacing:0!important;color:var(--on2)!important;margin:0!important}
  & .ch76-reading{min-height:0!important;margin:4px 0 8px!important} & .ch76-reading strong{font:500 28px/36px var(--serif)!important;color:var(--on)!important} & .ch76-reading strong{line-height:48px!important} & .ch76-trend:first-child strong{font-size:40px!important}
- & .ch76-trend>svg{background:none!important;width:100%;height:116px!important} & .ch76-trend path{stroke:#f3ead61f} & .ch76-trend svg line{stroke:#9fb4c6} & .ch76-trend svg circle{fill:#9fb4c6} & .ch76-trend:first-child svg line{stroke:#efcf8a} & .ch76-trend:first-child svg circle{fill:#efcf8a}
+ & .ch76-trend>svg{background:none!important;width:100%} & .ch76-trend path{stroke:#f3ead61f} & .ch76-trend svg line{stroke:#9fb4c6} & .ch76-trend svg circle{fill:#9fb4c6} & .ch76-trend:first-child svg line{stroke:#efcf8a} & .ch76-trend:first-child svg circle{fill:#efcf8a}
  & .ch76-trend .kp{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 0!important} & .ch76-trend .kp *{color:var(--on2)!important}
  & .economic-report .kp :is(small,span,b){-webkit-text-fill-color:currentColor!important}
  & .economic-report .kpis{gap:0!important;margin:20px 0 0!important;padding:16px 0 0!important;border-top:1px solid var(--rule)!important}
@@ -174,4 +177,4 @@ html body .shell #main-content#main-content[data-screen="State"] .nat-q{font:600
 html body .shell #main-content#main-content[data-screen="Energy"] .economic-report:has(.ch76-stack) table.tb tr>:nth-child(3){display:none!important}
 html body .shell #main-content#main-content[data-screen="Energy"] .economic-report:has(.ch76-stack):has(.cp-energy) table.tb tr>:nth-child(2){display:none!important}
 /* Energy on the first day: nothing is being built yet, so that card is a strip under the plants, not an empty box beside them */
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):has(.en-open) .ch59-etop{grid-template-columns:minmax(0,1fr)!important; & >*{grid-column:1/-1!important;grid-row:auto!important}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):has(.en-open) .ch59-etop{grid-template-columns:repeat(2,minmax(0,1fr))!important; & >*{grid-column:auto!important;grid-row:auto!important} & >.kpis{grid-column:1/-1!important} & >.en-plants{grid-row:span 2!important} @media(max-width:899px){& >*{grid-column:1/-1!important}}}
