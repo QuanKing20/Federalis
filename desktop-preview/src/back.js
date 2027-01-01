@@ -51,6 +51,16 @@ function bkEnergy(m) {
   for (const g of m.querySelectorAll(".ch76-seg")) { const pic = bkSrc(g.dataset.src, g.style.backgroundColor); if (!pic) continue; const i = document.createElement("i"); i.className = "bk-src"; i.setAttribute("aria-hidden", "true"); i.style.backgroundImage = pic; g.prepend(i); g.classList.add("bk-drawn"); }
   if (pipe) pipe.classList.add("bk-blue");
 }
+// Justice: the people counted are cut from paper like the one in the picture behind them, and the five figures lie in a case file.
+const BK_FOLK = [ // standing, 24 by 34: the whole body, then its shaded half
+  ["M12 1.500a3.700 3.900 0 1 1 0 7.800a3.700 3.900 0 1 1 0-7.800M7.600 10.500h8.800l2.400 10.500-2.200.6-1-4v15.400h-3v-10h-1.200v10h-3V17.600l-1 4-2.200-.6z", "M12 1.500a3.700 3.900 0 0 1 0 7.800zM12 10.500h4.400l2.400 10.500-2.200.6-1-4v15.400h-3v-10H12z"],
+  ["M12 1.300q5 0 5 5.200v4.200l1.900 10.300-2.200.5-.9-3.500 1.600 7.400h-2.200v7.600h-2.400v-7.600h-1.600v7.600H8.800v-7.600H6.600l1.600-7.400-.9 3.500-2.200-.5L7 10.700V6.500q0-5.200 5-5.200z", "M12 1.300q5 0 5 5.200v4.200l1.900 10.300-2.200.5-.9-3.500 1.600 7.400h-2.200v7.600h-2.400v-7.600H12z"],
+  ["M7.700 5q0-4 4.300-4t4.300 3.400l2.400.9-2.600.3q0 3.900-4.100 3.900T7.900 5.600zM6.800 10.500h10.400l1.800 11-2.400.4-.8-4.300v15.400h-3.200v-9h-1.200v9H8.200V17.600l-.8 4.300-2.400-.4z", "M12 1q4.300 0 4.300 3.400l2.400.9-2.600.3q0 3.900-4.100 3.900zM12 10.500h5.200l1.800 11-2.400.4-.8-4.300v15.400h-3.200v-9H12z"]];
+function bkJustice(m) {
+  bkPlace(m, "justice", m.querySelector(".economic-report .subnav"), 500);
+  [...m.querySelectorAll(".cpj-hundred svg>path")].forEach((p, i) => { if (!/^M12 3a5/.test(p.getAttribute("d"))) return; const f = BK_FOLK[(i * 7 + (i / 20 | 0) * 2) % 3], s = p.cloneNode(); p.setAttribute("d", f[0]); s.setAttribute("d", f[1]); s.setAttribute("class", "bk-sh"); p.after(s); });
+  const r = m.querySelector(".cpj-row"); if (r) r.classList.add("bk-file");
+}
 // Press: the front page carries a picture of what its first story is about, printed in newspaper ink.
 function bkPress(m) {
   bkPlace(m, "press", m.querySelector("header.scene"), 92, 1);
@@ -59,7 +69,7 @@ function bkPress(m) {
 }
 const bkRep = (k, pad) => m => bkPlace(m, k, m.querySelector(".economic-report .subnav"), pad);
 // Pages mount their parts after the first drawing, so the place is put in when they stand, and again when the open story changes. What it needs is there before the window is painted.
-const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkRep("justice", 500)], Economy: [".economic-report", bkRep("economy", 470)],
+const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkJustice], Economy: [".economic-report", bkRep("economy", 470)],
   Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev", m => bkPlace(m, "race", m.querySelector(".pc-ev"), 220)],
   Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now", m => bkPlace(m, /address|speech/i.test((m.querySelector(".xg-t.on") || m.querySelector(".xg-now h2") || {}).textContent || "") ? "address" : "corridor", m.querySelector(".xg-tl") || m.querySelector(".xhero"), 380)],
   Draft: [".draft-workspace", m => bkPlace(m, "law", m.querySelector("header.scene"), 24, 1)], State: [".nation-map-caption", m => bkPlace(m, "atlas", m.querySelector("header.scene"), 24, 1)], News: [".mp-spread,.mp-A", bkPress] };
