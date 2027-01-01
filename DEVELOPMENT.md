@@ -1,3 +1,7 @@
+## Sound (2027-01-01)
+- `desktop-preview/src/sound.js` plays original music, a chamber murmur and action sounds; it only reads `G`. `render()` calls `SND.sync()`, which compares the game with the last draw to decide on a cue. Sources, licenses, levels and how to rebuild: docs/SOUND.md. Tests: tests/launcher-sound.test.js.
+- **Known.** Checked by measurement and scoring tools, not by ear. Opening index.html directly has no chamber murmur and one election layer.
+
 ## The Federalis review (2027-01-01)
 - The game is called Federalis wherever a player reads it. Kept on the old name so saves and shortcuts work: the save mark, the browser store, `/__republic/`, START- and STOP-REPUBLIC.cmd. The top-level `index.html` and `src/` are frozen by the comparison gates and keep it too.
 - Same save, different last move: in 116 close State House careers the single best last move was meeting voters in 97, worth about 0.6 points; 9 of 37 lost races turned. The hidden part of a result is fixed in the save, so a replay has the same luck.
