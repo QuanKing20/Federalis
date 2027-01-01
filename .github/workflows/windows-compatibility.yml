@@ -143,12 +143,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           node previous-release/tools/package.js
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $prior = 'previous-release/dist/Federalis.zip'
+          # This pinned release predates the rename. Verify its original bytes.
+          $prior = 'previous-release/dist/Republic.zip'
           if ((Get-FileHash $prior).Hash -ne '7d4ee6f4bb2a1f7dd109d4ed1527e10255431769825b021a342af81376f04c4f') { throw 'Previous release mismatch' }
           Expand-Archive $prior 'Prior desktop'
           Expand-Archive dist/Federalis.zip 'New desktop ü'
           foreach ($channel in 'msedge','chromium') {
-            node tools/qa/desktop-recovery.js 'Prior desktop/Federalis' 'New desktop ü/Federalis' $channel
+            node tools/qa/desktop-recovery.js 'Prior desktop/Republic' 'New desktop ü/Federalis' $channel
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

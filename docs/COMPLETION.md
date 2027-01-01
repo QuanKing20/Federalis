@@ -1,5 +1,7 @@
 # Completion tracker
 
+- 2027-01-01 — #1201 offline recovery passed locally in Edge and Chromium using the two verified ZIPs. Awaiting hosted acceptance.
+
 - 2027-01-01 — #1201 follow-up fixes the Windows runtime checkout and the governor storyline fixture. Hosted verification pending. No game files changed in this revision.
 
 - 2027-01-01 — #1201 now uses eight regression shards with four concurrent jobs. Local verification found all 708 files exactly once. Desktop files unchanged since 300a6e42c. Hold pending hosted results and review.
