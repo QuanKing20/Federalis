@@ -78,7 +78,7 @@ test("pre-tuning aid retains original value and new terms apply only to new offe
 });
 function slump(){
   const run=game();
-  run('G.n.q=15;indTick();let t=G.sx.st.find(s=>s.k==="sec");G.S.MI.res=2000;sxAsk(t,0)');
+  run('G.n.q=25;indTick();let t=G.sx.st.find(s=>s.k==="sec");G.S.MI.res=2000;sxAsk(t,0)');
   return run;
 }
 for(const demand of [.8,1.05]){
@@ -108,4 +108,27 @@ test("Work Share respects state, office and funding limits",()=>{
   assert.ok(run('miShare({...t,sc:"OH"})===null'));
   assert.ok(run('G.off=0;!STY.sec.ask(t)'));
   assert.ok(run('G.off=1;G.S.MI.res=0;!sxDo(t.id,"share")&&!t.d.aid'));
+});
+test("a governor with no reserves can recruit employers once for a slot",()=>{
+  const run=slump();
+  assert.equal(run('G.S.MI.res=0;G.cap=0;sxDo(t.id,"recruitShare")'),"");
+  assert.ok(run('G.cap=1;sxDo(t.id,"recruitShare")'));
+  assert.ok(run('G.cap===0&&sxRes("MI")===0&&t.d.share.jobs===Math.round(t.d.jobs*.15)'));
+  assert.equal(run('G.cap=1;sxDo(t.id,"recruitShare")'),"");
+  assert.equal(run('G.cap'),1);
+});
+test("industry timing follows the saved career and leaves old calendars intact",()=>{
+  const run=game();
+  run('let baseline=JSON.stringify({G,R,v:SAVE_VER});function firstSlump(){for(G.n.q=6;G.n.q<=60;G.n.q++){indTick();if(G.me.indq)return G.me.indq}}');
+  assert.equal(run('firstSlump()'),25);
+  assert.equal(run('loadText(baseline);firstSlump()'),25);
+  assert.equal(run('loadText(baseline);delete G.me.dst0.miSite;firstSlump()'),15);
+});
+test("Work Share appears in the case and inbox and settles once across a change of office",()=>{
+  const run=slump();
+  assert.ok(run('sxDecH(t).includes("Recruit employers")&&G.inbox.find(x=>x.sid===t.id).opts.some(o=>o.id==="recruitShare")'));
+  assert.ok(run('sxDo(t.id,"share")'));
+  run('G.off=-1;G.n.q++;STY.sec.step(t)');
+  assert.ok(run('t.open&&!STY.sec.ask(t)'));
+  assert.ok(run('G.n.q+=3;let z=G.S.MI.ec.ind[1];z.d=.8;STY.sec.step(t);let f=z.f;STY.sec.step(t);!t.open&&f===z.f'));
 });
