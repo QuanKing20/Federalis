@@ -314,3 +314,17 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 @media (min-width:900px) and (max-width:1099px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .office-head-figs:has(>:nth-child(3))>:first-child{display:none!important}html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .office-head-figs .ohf-person dd{font-size:1.3rem!important}}
 /* A long race heading wraps, so the dates on the timeline keep their room. */
 @media (min-width:900px) and (max-width:1399px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .rk-phase{grid-template-columns:fit-content(calc(100% - 470px)) minmax(430px,1fr)!important}}
+
+/* IMPECCABLE PASS, 2027-01-01 (detector 4.13.22 over the real launcher at 1138x613; docs/screens/impeccable-0101.md). Edit here; nothing else repeats these. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  /* The reading under "Where you stand" touched the buttons below it. */
+  &[data-screen="People"] .bst-people .bst-f:is(dl,#_#_){margin-bottom:12px!important}
+  /* A picture at 13% behind a story's words was a smudge, not a picture. */
+  & .bst-story>.bst-art{display:none!important}
+  /* A dark or tan stripe marked these rows and nothing said what it meant. */
+  &[data-screen="Legislature"] .lgx-biz .lgx-biz-row{border:1px solid #d3bf90!important}
+  /* Lines longer than about 80 letters are hard to follow back to the start. */
+  & :is(.sty-stake p,.trail-map p,.rk-fine,.rk-staff p.m,.rk-fieldp p.m,.lgx-note){max-width:62ch!important}
+}
+/* The chosen row in the menu is shown by its fill, its colored icon and its bold name; the stripe down one side is gone (lg-paper.css, ch61-r1.css). */
+body[data-shell="a"] .shell .rail .nv.on:is(.nv,#_#_#_#_){border-left-color:transparent!important;border-radius:4px}

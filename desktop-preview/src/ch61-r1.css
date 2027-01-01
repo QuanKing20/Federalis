@@ -61,7 +61,7 @@ html .view .dkv .dk-q:hover { background: #1c2634 !important; border-color: #7b8
 html .view .dkv .dk-q.on,
 html .view .dkv .dk-q[aria-pressed="true"] {
   background: #1c2634 !important; border-color: #f4cd85 !important;
-  box-shadow: inset 3px 0 0 #f4cd85 !important;
+  box-shadow: none !important;
 }
 html .view .dkv .dk-q:focus-visible { outline: 2px solid #ffe0a6 !important; outline-offset: 2px !important; }
 html .view .dkv .dk-q small { color: #f4cd85 !important; }

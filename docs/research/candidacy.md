@@ -36,6 +36,20 @@ Verified 2026-12-05: **Indiana** Constitution Art. 5 §1 ([Justia](https://law.j
 | Indiana, Oregon | eight years in any twelve, constitution text read (see above) | |
 | Montana, Wyoming | eight in sixteen: Montana by constitutional initiative, Wyoming by statute; verbatim text not read | |
 
+### Verification round 3 (2027-01-01, each text opened and read unless marked)
+| Rule | Text | Source |
+|---|---|---|
+| President | "No person shall be elected to the office of the President more than twice" (Twenty-Second Amendment, section 1) | [National Archives](https://www.archives.gov/founding-docs/amendments-11-27) |
+| Nebraska | Art. IV-1: the governor "shall be ineligible to the office of Governor for four years next after the expiration of two consecutive terms" | [Nebraska Legislature](https://nebraskalegislature.gov/laws/articles.php?article=IV-1) |
+| Kentucky | Section 71: "ineligible for the succeeding four years after the expiration of any second consecutive term" | [Kentucky Legislature](https://apps.legislature.ky.gov/law/constitution/Constitution/ViewConstitution?rsn=79) |
+| Montana | Art. IV, sec. 8: off the ballot if, "at the end of the current term of that office", the candidate will have served "8 or more years in any 16-year period as governor" | [Montana Legislature](https://archive.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html) |
+| Wyoming | W.S. 22-5-103: eight or more years in any sixteen, governor included. Search result only, the page refused this machine | [FindLaw](https://codes.findlaw.com/wy/title-22-elections/wy-st-sect-22-5-103/) |
+| Indiana, Oregon, Tennessee | not opened again; see the rows above | |
+
+The wait runs from the end of the old term to the start of the new one, so it is measured to the next race for governor (`govGapYr`). Until 2027-01-01 the shipped game counted quarters since election night instead: through the whole filing season four years later it still said "one more year", so a former governor of IN, OR, KY, TN or NE lost the first race the law opens to them, and one of MT or WY the first after two terms out.
+
+Simplifications, on purpose: (1) a governor who resigns early waits from the year they left. (2) Montana is read as two terms out, as Ballotpedia describes it; a strict count of "any 16-year period" could be longer. (3) The amendment's second clause (more than two years of another President's term counts toward the limit) is not tracked by length of service. Tests: `tests/term-rules-live-0101.test.js`; `tools/qa/planted-faults.js` proves they notice.
+
 A one-term gap (IN, OR, KY, TN, NE) is satisfied automatically in the game because the next election is four years after a governor leaves; only Montana and Wyoming (two terms out) change eligibility. States still classed "two consecutive terms" from the Ballotpedia table without a constitution read: AK, AZ, CO, FL, GA, HI, KS, LA, ME, MD, NJ, NM, NC, OH, PA, RI, SC, SD, WV, and the other consecutive-limit states. Next step for a session with access to the state constitutions: read each clause and record it here.
 
 ## Minimum ages by state (opened 2026-12-28)

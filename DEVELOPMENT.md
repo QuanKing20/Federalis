@@ -1,3 +1,9 @@
+## Former governors, planted mistakes and rules for Codex (2027-01-01)
+- A former governor of IN, OR, KY, TN or NE can file for the first race the law opens, and one of MT or WY after two terms out. The shipped game counted quarters since election night and barred them through that whole filing season. `govGapYr` gives the year, and the desk names it. Sources: docs/research/candidacy.md, round 3. The frozen copy in `src/` still counts the old way.
+- `node tools/qa/planted-faults.js` breaks each rule on who may run, in memory, and checks that a test notices. Add a line there with every new rule. tests/govlimits.test.js reads the frozen copy, so it never saw the shipped rule: tests/term-rules-live-0101.test.js does.
+- `AGENTS.md` sends Codex to CLAUDE.md and docs/OWNER-DIRECTIVE.md, which it does not load by itself. `main` has its own AGENTS.md: keep both texts when the lines meet.
+- Impeccable pass on seven pages: docs/screens/impeccable-0101.md.
+
 ## The Federalis review (2027-01-01)
 - The game is called Federalis wherever a player reads it. Kept on the old name so saves and shortcuts work: the save mark, the browser store, `/__republic/`, START- and STOP-REPUBLIC.cmd. The top-level `index.html` and `src/` are frozen by the comparison gates and keep it too.
 - Same save, different last move: in 116 close State House careers the single best last move was meeting voters in 97, worth about 0.6 points; 9 of 37 lost races turned. The hidden part of a result is fixed in the save, so a replay has the same luck.
