@@ -73,7 +73,7 @@ test("a save that lost half a chamber, or a member without a number, is refused 
   const { run } = newGame("GA", "R", 11); run("tick(1);globalThis.sv=saveText()");
   const open = f => run(`(()=>{const o=JSON.parse(sv),g=o.G;${f};msg="";return loadText(JSON.stringify(o))+"|"+msg+"|"+(saveText()===sv)})()`);
   assert.match(open(""), /^true/);
-  for (const f of ["g.leg.length=90", "g.sen.length=28", "g.USH.length=200", "g.USS.length=50", "delete g.leg[7].id", "g.USH[3]=null"]) assert.match(open(f), /^false\|.*(damaged|could not be read).*untouched.*\|true$/, f);
+  for (const f of ["g.leg.length=90", "g.sen.length=28", "g.USH.length=200", "g.USS.length=50", "delete g.leg[7].id", "g.USH[3]=null", "delete g.S.TX", "g.S.WY=null"]) assert.match(open(f), /^false\|.*(damaged|could not be read).*untouched.*\|true$/, f);
   for (const st of ["NE", "WY", "NH"]) { const g = newGame(st, "D", 3); assert.equal(g.run("loadText(saveText())"), true, st); }
 });
 test("no label on election night is smaller than 12 pixels", () => {

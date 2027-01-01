@@ -3,6 +3,8 @@
 - Same save, different last move: in 116 close State House careers the single best last move was meeting voters in 97, worth about 0.6 points; 9 of 37 lost races turned. The hidden part of a result is fixed in the save, so a replay has the same luck.
 - Election night now says what the last quarter's work was worth (`lastWorkNote`, `lastWorkSay`, career.js) and names the two largest small causes instead of none. The Visit button counts recognition and good will as well as coverage. Tests: tests/federalis-review-0101.test.js.
 - `saveSeats` refuses a save that lost part of a chamber or a member without a number: it used to open and then stop the game. Labels on election night are at least 12 px.
+- Tab and Shift+Tab stay inside the election night window when a quarter report waits behind it (tests/launcher-night-tab-0101.test.js).
+- A save that lost a whole state is refused, and the running career stays.
 - Each further visit in a quarter is worth half of the one before (`TRIPHALF`, career.js; docs/research/last-quarter-moves.md). Half is a judgment, not a sourced figure.
 - **Known.** A card that asks the player to choose between two people can show one without a face: painting them early left a leader without one 14 to 16 years later. It waits for the new portraits.
 
