@@ -931,7 +931,7 @@ function cpJusticeH() {
 // What has become of a ready-made bill the player already took: {run: bill} while it is in motion, {law: 1} once it is in force, or null. Reading only.
 function tplDone(title) {
   const same = t => { t = String(t || "").replace(/^\[Federal\] /, ""); return t === title || t.startsWith(title + " "); };
-  const run = (G.bills || []).find(b => b.sp && b.sp.id == 0 && !b.req && b.st != "dead" && b.st != "law" && same(b.t)); if (run) return { run };
+  const run = (G.bills || []).find(b => (b.req /* filed by the player as governor or President: a legislator carries it */ || b.sp && b.sp.id == 0) && b.st != "dead" && b.st != "law" && same(b.t)); if (run) return { run };
   return ((G.S[G.home] && G.S[G.home].laws) || []).concat(G.laws || []).some(L => L && L.st != "repealed" && same(L.title)) ? { law: 1 } : null;
 }
 const tplOpen = b => `tab='Legislature';PRO=null;CHV='${b.ch}';G.foc=${b.id};render()`;
@@ -948,7 +948,7 @@ function cpJustDoH(weak) {
 function cpNationUSay() {
   const S = Object.values(G.S), n = Math.min(...S.map(s => (s.hist || []).length)); if (n < 2) return "";
   const back = Math.min(4, n - 1), up = S.filter(s => +f1(s.u) > +f1(s.hist[s.hist.length - 1 - back][0])).length, when = back === 4 ? "than a year ago" : back === 1 ? "than last quarter" : `than ${nn(back, "quarter")} ago`;
-  return up ? `Unemployment is higher in ${up} of ${S.length} states ${when}` : `No state has higher unemployment ${when}`;
+  return up ? `Unemployment is higher in ${up === S.length ? "all " + up : up + " of " + S.length} states ${when}` : `No state has higher unemployment ${when}`;
 }
 function cpNationSay(sid, M) {
   if (G.off === 2 && sid === G.home) { const t = cpNationUSay(); if (t) return t; }

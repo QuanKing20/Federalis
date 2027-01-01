@@ -78,7 +78,7 @@ test("Nation names what the home state is behind on, and the list under the map 
     assert.ok(red > 0, "the career has something to name"); assert.deepEqual(s.errs, []);
   } finally { await s.close(); }
 });
-test("the average-state line is the average of the fifty records, the bill button fits the figure and never replaces a draft", { skip: !pw }, async () => {
+test("the average-state line is the average of the fifty records, the bill button fits the figure and asks before it replaces a draft", { skip: !pw }, async () => {
   const L = require("../tools/qa/screens/lib"), s = await L.boot(1280, 720), p = s.p;
   try {
     await L.career(p, "legislator"); await L.adv(p, 3);
@@ -93,7 +93,9 @@ test("the average-state line is the average of the fifty records, the bill butto
       const d = await p.evaluate(() => ({ tab, TXT, bad: parse(TXT, G.S[G.home], false).bad.length })); assert.equal(d.tab, "Draft"); assert.match(d.TXT, text); assert.equal(d.bad, 0); }
     // The page opens on what home is worst at, and a state whose minimum wage is already high for local pay is not told to raise it.
     assert.deepEqual(await p.evaluate(() => { const h = G.S[G.home], o = [h.u, h.pov]; h.u = 30; h.pov = 1; const a = stWorst(["u", "w", "pov", "h"]); h.u = o[0]; h.pov = 60; const b = stWorst(["u", "w", "pov", "h"]); h.pov = o[1]; const w = h.why.u; h.why.u = "The minimum wage is high for local pay, which costs some low-paid jobs."; const c = billForSay("w"); h.why.u = w; return [a, b, c]; }), [0, 2, "Write a bill"]);
-    await go("Economy", "ESUB='st';TXT='Spend $5 million on education.'"); await p.locator(".cp-econ-go").click(); assert.equal(await p.evaluate(() => TXT), "Spend $5 million on education.", "a draft on the sheet stays");
+    await go("Economy", "ESUB='st';TXT='Spend $5 million on education.'"); let asked = 0; const no = d => { asked++; d.dismiss(); }; p.on("dialog", no); await p.locator(".cp-econ-go").click(); assert.deepEqual([asked, await p.evaluate(() => TXT)], [1, "Spend $5 million on education."], "asks first, and a refused draft stays");
+    await go("Justice", "JSUB='st'"); await p.locator('.cpj-do button[onclick^="jDraft"]').first().click(); assert.deepEqual([asked, await p.evaluate(() => TXT)], [2, "Spend $5 million on education."], "Justice asks too");
+    p.off("dialog", no); p.once("dialog", d => d.accept()); await p.locator('.cpj-do button[onclick^="jDraft"]').first().click(); assert.match(await p.evaluate(() => tab + TXT), /^Draft(?!Spend \$5 million).+/);
     // A very hot quarter: the page says why the cuts are long.
     await go("Energy", "ENSUB='st';Object.assign(G.S[G.home].en,{hot:.8,rm:.22,H:60,H0:7})"); assert.match(await p.locator(".ch76-lead").innerText(), /Extreme weather.*power cuts longer/); await go("Energy", "G.S[G.home].en.H=7"); assert.doesNotMatch(await p.locator(".ch76-lead").innerText(), /weather/);
     // Spare capacity is one figure: the gauge has it, its history stands under the gauge, and no tile repeats it.
@@ -113,4 +115,24 @@ test("the national Energy view opens on a finding for each measure, with the ave
   assert.ok(r.most < 2 || r.o.coal[0].startsWith(r.most + " states"), r.o.coal[0]);
   for (const k in r.o) assert.ok(/^[A-Z0-9].{20,}\.$/.test(r.o[k][0]) && /average state is at [\d.]+/.test(r.o[k][1]), k + ": " + r.o[k]);
   } finally { await b.close(); }
+});
+
+test("a governor and a President who file a ready-made bill are shown that bill, not offered it again", { skip: !pw }, async () => {
+  const L = require("../tools/qa/screens/lib");
+  for (const [role, page, sub, title] of [["governor", "Justice", "JSUB='st'", "Second Chances Act"], ["president", "Energy", "ENSUB='st'", "Clean Energy Standard Act"]]) {
+    const s = await L.boot(1280, 720), p = s.p;
+    try {
+      await L.career(p, role); await L.adv(p, 1);
+      const f = await p.evaluate(([page, title]) => { const T = page === "Justice" ? jTpl(G.S[G.home]) : enTpl(G.S[G.home]), i = T.findIndex(t => t[1] === title); G.mm = []; window.confirm = () => true; page === "Justice" ? jDraft(i) : eDraft(i); return { off: G.off, n: G.bills.filter(b => b.req).length, ch: introOpts()[0] }; }, [page, title]);
+      const filed = await p.evaluate(([title, ch]) => { an(); intro(); const b = G.bills.find(b => b.req && String(b.t).replace(/^\[Federal\] /, "").startsWith(title)); return b && { id: b.id, sp: b.sp.id, ch: b.ch }; }, [title, f.ch]);
+      assert.ok(filed && filed.sp !== 0, role + " filed through a sponsor: " + JSON.stringify([f, filed]));
+      assert.equal(await p.evaluate(t => (tplDone(t) || {}).run && tplDone(t).run.id, title), filed.id, role);
+      await p.evaluate(async ([page, sub]) => { loadText(saveText()); G.mm = []; tab = page; render(); (0, eval)(page === "Justice" ? sub : "ENSUB='law'"); render(); await new Promise(r => setTimeout(r, 400)); }, [page, sub]);
+      const open = p.locator(page === "Justice" ? ".jbill button" : ".energy-policy-card button", { hasText: "Open your bill" }).first(); await open.click();
+      assert.deepEqual(await p.evaluate(() => [tab, CHV, G.foc]), ["Legislature", filed.ch, filed.id], role);
+      assert.equal(await p.evaluate(() => G.bills.filter(b => b.req).length), f.n + 1, "one bill");
+      if (role === "president") assert.match(await p.evaluate(() => { const S = Object.values(G.S), o = S.map(s => s.u); S.forEach(s => s.u = 40); const t = cpNationUSay(); S.forEach((s, i) => s.u = o[i]); return t || "in all 50 states"; }), /in all 50 states/);
+      assert.deepEqual(s.errs, []);
+    } finally { await s.close(); }
+  }
 });

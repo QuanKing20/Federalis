@@ -50,8 +50,7 @@ function enTemplateBlock(i,ch=enDraftCh()){
 }
 function eDraft(i){
  const ch=enDraftCh(),t=enTpl(G.S[G.home])[i];if(!t||enTemplateBlock(i,ch))return;
- const changed=dfTitle()||String(TXT||"").trim()&&TXT!==DFTXT;
- if(changed&&!window.confirm("Replace the draft currently on your desk? Save it first if you want to keep it."))return;
+ if(!dfMayReplace(t[2],t[1]))return;
  TTL=t[1];TTLX=0;TXT=t[2];DFID=0;DR=null;DRC=0;ICH=ch;tab="Draft";PRO=null;render()
 }
 function enPeopleH(s){const E=s.en,A=E.act||{},row=(r,id,t)=>{const m=id!=null&&who(id);if(!m)return"";return`<div class="n"><b>${esc(m.nm)}</b> <small class="m">${esc(t)}</small><br><small class="m">${esc(r)}</small></div>`};
@@ -78,7 +77,8 @@ function enWorst(E,pop){const U=enUsual(),n=esc(sn(G.home)),c=enPct(E.g||{},["wi
  const g=L.map(([k,v,me,bad,t])=>[(me-v.reduce((a,b)=>a+b,0)/v.length)*bad/(Math.max(...v)-Math.min(...v)||1),{k,t}]).sort((a,b)=>b[0]-a[0])[0];return g[0]>=.06?g[1]:null}
 // The ready-made bill (a row of enTpl) that answers the headline: too little spare power, dear power, dirty power. "" when none fits, this office cannot file it, or it is already filed or law.
 const ENFIT={short:[4,"Write a faster permits bill"],p:[7,"Write a rate cap bill"],cl:[0,"Write a clean power bill"],co2:[1,"Write a carbon price bill"],aq:[5,"Write a coal phase-out bill"]};
-function enFitH(k){const f=ENFIT[k];if(!f||!introOpts().length||enTemplateBlock(f[0],enDraftCh())||tplDone(enTpl(G.S[G.home])[f[0]][1]))return"";if(k==="aq"&&!(enPreviewGrid(G.S[G.home]).en.c.coal>.05))return"";return`<button type="button" class="s en-fit" onclick="eDraft(${f[0]})">${f[1]}</button>`}
+// Congress can only speed reactor licenses, which answers no power cut: there the grid itself is the fit.
+function enFitH(k){const f=k==="short"&&introOpts().length&&FEDQ(enDraftCh())?[6,"Write a grid investment bill"]:ENFIT[k];if(!f||!introOpts().length||enTemplateBlock(f[0],enDraftCh())||tplDone(enTpl(G.S[G.home])[f[0]][1]))return"";if(k==="aq"&&!(enPreviewGrid(G.S[G.home]).en.c.coal>.05))return"";return`<button type="button" class="s en-fit" onclick="eDraft(${f[0]})">${f[1]}</button>`}
 const enTone=(v,me,good)=>{const a=v.reduce((x,y)=>x+y,0)/v.length,sp=Math.max(...v)-Math.min(...v);return Math.abs(me-a)<sp*.06?"":(me-a)*good>0?"kg":"kb"};
 function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab(G.n.q-H.length+1+i)),cap=ENS.map(k=>[k,E.c[k]]).filter(x=>x[1]>.005),pj=E.pj.filter(j=>j.st!="dead");
  const U=enUsual(),kp=[kpi("Electricity price",f1(E.p)+"¢","A kilowatt-hour; the average state pays "+f1(U.p)+"¢. Bill: $"+Math.round(E.bill).toLocaleString("en-US")+" a year",E.p>E.p0*1.12?"bad":enTone(U.L.p,E.p,-1)),

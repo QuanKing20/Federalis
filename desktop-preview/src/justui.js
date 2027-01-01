@@ -15,7 +15,7 @@ function jTpl(s){const J=s.jx||jxInit(s),m=x=>Math.max(1,Math.round(x));
 const jCanFile=()=>introOpts().some(c=>!FEDQ(c));
 // What the federal government does here, for the people who work for it.
 const jFedH=()=>usView()?`<p class="jfed"><span>Police, courts and most prisons belong to the states, so no federal bill in this game changes them. What Washington can do is change what drives crime: jobs, poverty and the grants states live on.</span> <button type="button" class="jgo" onclick="tab='Economy';ESUB='fed';render()">Open the federal budget</button> <button type="button" class="jgo" onclick="tab='Economy';ESUB='ov';render()">Open the economy</button></p>`:"";
-function jDraft(i){const s=G.S[G.home],t=jTpl(s)[i];TTL="";DFID=0;TXT="Title: "+t[1]+"\n"+t[2];tab="Draft";PRO=null;render()}
+function jDraft(i){const s=G.S[G.home],t=jTpl(s)[i];if(!dfMayReplace(t[2],t[1]))return;TTL="";DFID=0;DR=null;DRC=0;TXT="Title: "+t[1]+"\n"+t[2];tab="Draft";PRO=null;render()}
 const JLAW=["jus","prison","sent","mand","decrim","divert"];
 function jActive(s){const o=[];for(const L of s.laws)if(L.st!="repealed")for(const it of L.items)if(JLAW.includes(it.p.t)&&it.st!="ended"&&it.st!="void"){o.push([L.title,it]);break}return o}
 function vJust(){if(JSUA!==G){JSUA=G;J109SEL="";JSUB=usView()&&G.S[G.home].jx?"cmp":"st"}const s=G.S[G.home],J=s.jx;if(!J)return`<section class="economic-report institutional-report" aria-label="Justice report">${reportMastH("Public safety and justice","Justice in "+sn(G.home))}<div class="c"><p class="m">The justice system fills in after your first quarter.</p></div></section>`;
