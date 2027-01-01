@@ -1,3 +1,8 @@
+## The AI-look check (2027-01-01)
+- `tools/ailook/` counts what gives AI work away on every page for four roles, in letters, news and history, in names and in code; `docs/AI-LOOK-REVIEW.md` is the reviewer's sheet; accuracy and sources: `docs/research/ai-look.md`. Nothing in the game changed.
+- First result: 7 of 60 page views have 4 or more habits (the President's and a legislator's Elections; the governor's and President's Office and Executive; the President's Chamber).
+- **Open.** 72% of a state house shares a surname with a colleague (real: 12%), and a third of letters and news are the same line with only names changed. Both are the strongest signs found.
+
 ## The new portraits are in the regular game (2027-01-01)
 - All 256 cast members and 15 judges show their new drawings; 15 retired people in older careers have a flat version of their own painting. Rules, tools and open points: docs/research/new-portraits.md. Campaign posters moved out of the game to `art/posters`.
 - Settings switches to the original paintings. Both nominees for President have a portrait on election night.

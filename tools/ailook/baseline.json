@@ -1,0 +1,63 @@
+{
+ "reasons": [
+  "2027-01-01 First measurement, before any fixes."
+ ],
+ "screens": {
+  "citizen/Courts": 1,
+  "citizen/Elections": 3,
+  "citizen/Legislature": 2,
+  "citizen/News": 2,
+  "citizen/Office": 1,
+  "citizen/State": 1,
+  "governor/Courts": 1,
+  "governor/Draft": 3,
+  "governor/Elections": 3,
+  "governor/Executive": 4,
+  "governor/Laws": 2,
+  "governor/Legislature": 3,
+  "governor/News": 2,
+  "governor/Office": 4,
+  "governor/State": 1,
+  "legislator/Courts": 1,
+  "legislator/Draft": 3,
+  "legislator/Elections": 5,
+  "legislator/Executive": 1,
+  "legislator/Legislature": 2,
+  "legislator/News": 2,
+  "legislator/Office": 1,
+  "legislator/People": 2,
+  "legislator/State": 1,
+  "president/Courts": 1,
+  "president/Draft": 3,
+  "president/Elections": 5,
+  "president/Executive": 4,
+  "president/Legislature": 4,
+  "president/News": 2,
+  "president/Office": 4,
+  "president/People": 2,
+  "president/State": 1
+ },
+ "writing": {
+  "letters": {
+   "habitCount": 0,
+   "sameOpening": 35.4,
+   "sameMold": 29.5
+  },
+  "news": {
+   "habitCount": 0,
+   "sameOpening": 26.8,
+   "sameMold": 35.6
+  },
+  "history": {
+   "habitCount": 16,
+   "sameOpening": 49.9,
+   "sameMold": 34.9
+  }
+ },
+ "names": {
+  "State house": 0.72,
+  "State senate": 0.36,
+  "U.S. House": 1,
+  "U.S. Senate": 0.69
+ }
+}
