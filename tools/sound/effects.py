@@ -6,6 +6,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 from orchestra import Mix, SR, hall, k_loud, save
+import music
 
 rng = np.random.default_rng(1787)
 band = lambda x, lo, hi, o=2: sosfilt(butter(o, (lo, hi), "band", fs=SR, output="sos"), x, axis=0)
@@ -104,6 +105,7 @@ def effects():
         "sign": (both((sheet(1), 0, .45), (notes(2.2, [(H, 50, 0, .6), (H, 57, .07, .6), (H, 62, .14, .62), (H, 66, .21, .64), (H, 69, .28, .66)]), .3, .75)), -22),
         "gavel": (gavel(), -19),
         "applause": (applause(), -24),
+        "sworn": (music.sworn(), -19), "honor": (music.honor(), -20), "farewell": (music.farewell(), -21),
     }
 
 

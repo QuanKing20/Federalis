@@ -7,11 +7,11 @@ const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs")
 function seconds(f) { const b = fs.readFileSync(path.join(dir, f)), h = b.indexOf("\x01vorbis", 0, "latin1"), p = b.lastIndexOf("OggS", undefined, "latin1"); return Number(b.readBigInt64LE(p + 6)) / b.readUInt32LE(h + 12); }
 const load = () => { const c = vm.createContext({}); vm.runInContext(src + ";globalThis.SND=SND", c); return c; };
 test("every recording the code names is shipped, and every shipped recording is used", () => {
-  const S = load().SND, used = new Set(["effects", "room-chamber", "election-count", "election-tension", "night-win", "night-loss", "night-result", ...Object.keys(S.PIECES), ...Object.values(S.PAGE)]);
+  const S = load().SND, used = new Set(["effects", "room-chamber", "election-count", "election-tension", "night-win", "night-loss", "night-result", ...Object.keys(S.PIECES), ...Object.values(S.TURNS).flat(), ...Object.values(S.PAGE)]);
   assert.deepEqual(fs.readdirSync(dir).map(f => f.replace(".ogg", "")).sort(), [...used].sort());
 });
 test("the action sounds sit inside their file without overlapping", () => {
-  const F = Object.values(load().SND.FX), len = seconds("effects.ogg"); assert.equal(F.length, 15);
+  const F = Object.values(load().SND.FX), len = seconds("effects.ogg"); assert.equal(F.length, 18);
   F.forEach(([a, d], i) => { assert.ok(d > .1); assert.ok(a + d <= (F[i + 1] ? F[i + 1][0] : len) + .001, "sound " + i); });
   assert.ok(Math.abs(seconds("election-count.ogg") - seconds("election-tension.ogg")) < .001, "the two election layers must stay in step");
   assert.ok(seconds("room-chamber.ogg") > 60);
@@ -25,6 +25,12 @@ test("every page has music, and the sources are written down", () => {
 test("tension follows only the reports on screen", () => {
   const S = load().SND, fr = [{ D: 50, R: 50 }, { D: 51, R: 49 }, { D: 50, R: 50 }, { D: 60, R: 40 }], a = { fr, t: 2 }, b = { fr: [fr[0], fr[1], { D: 90, R: 10 }, { D: 1, R: 99 }], t: 2 };
   assert.equal(S.tension(a), S.tension(b)); assert.ok(S.tension({ fr, t: 3 }) > S.tension({ fr, t: 1 })); assert.ok(S.tension({ fr, t: 3 }) > S.tension({ fr: [0, 0, { D: 70, R: 30 }, 0], t: 3 }));
+});
+test("a card for a moment in the career has its own short music", () => {
+  const { MOMENT, FX } = load().SND, js = fs.readdirSync(path.join(root, "src")).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n");
+  const keys = [...new Set([...js.matchAll(/moment\("([a-z]+)"\+/g)].map(m => m[1]))], of = k => (MOMENT.find(m => m[0].test(k)) || [])[1];
+  for (const k of ["office", "sworn", "spe", "lt", "nompres", "chair", "lose"]) { assert.ok(keys.includes(k), k + " is no longer a moment in the game"); assert.ok(FX[of(k)], k); }
+  assert.equal(of("law"), undefined, "a law has the sound of a signature or a passage already");
 });
 test("sound uses no game randomness", () => assert.doesNotMatch(src.replace(/\/\/ .*/g, ""), /\brnd\(|Math\.random|\bpick\(|sxRng/));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -54,4 +60,16 @@ for (const [lay, port] of [[0, 31872], [1, 31873]]) test("election night, layout
   const end = won ? "night-win" : "night-loss"; await p.waitForFunction(e => seen.some(x => x[0] === e), end, { timeout: 40000 }); await sleep(1500);
   const seen = await p.evaluate(() => seen), nights = seen.filter(x => /^night-/.test(x[0])); assert.ok(seen.some(x => x[0] === "election")); assert.deepEqual(nights, [[end, true]]);
   await p.evaluate(() => enClose()); await playing(p, "play-trail");
+}));
+
+test("pieces take turns, a meeting and an emergency have their own music, and a piece picked in Settings is heard at once", { skip, timeout: 120000 }, async () => play(31874, async p => {
+  await career(p); await p.mouse.click(3, 3); await playing(p, "play-office");
+  const before = await p.evaluate(() => JSON.stringify(G));
+  await p.evaluate(() => { tab = "Courts"; render(); }); await playing(p, "play-courts");
+  await p.evaluate(() => { window.em0 = G.ex.em; G.ex.em = { ...em0, S: { q0: G.n.q, q1: G.n.q + 2, k: "Flood" } }; tab = "Office"; render(); }); await playing(p, "play-crisis");
+  await p.evaluate(() => { G.ex.em = { ...em0, S: { q0: G.n.q - 3, q1: G.n.q, k: "Flood" } }; render(); }); await playing(p, "play-office");
+  await p.evaluate(() => { G.ex.em = em0; }); assert.equal(await p.evaluate(() => JSON.stringify(G)) , before);
+  await p.evaluate(() => { SND.log.length = 0; moment("sworn" + G.n.q, "Sworn in", "You are now in office", [["A", "b"]]); render(); }); assert.deepEqual(await p.evaluate(() => SND.log), ["sworn"]);
+  await p.evaluate(() => { G.mm = []; MN.on = 1; MN.v = "set"; stSet("trk", "play-chamber2"); SND.set(); }); await playing(p, "play-chamber2");
+  await p.evaluate(() => { stSet("trk", "auto"); MN.on = 0; tab = "Office"; render(); }); await playing(p, "play-office");
 }));

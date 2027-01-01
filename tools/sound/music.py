@@ -158,21 +158,25 @@ def election():
 
 
 def win():
-    """The theme's answer, complete at last: brass, drums and a full close in D."""
-    s = Score(84, 5, seed=51)
-    c = [[(0, 4, 38, (57, 62, 66))], [(0, 2, 43, (59, 62, 67)), (2, 2, 45, (57, 61, 64))], [(0, 4, 38, (57, 62, 66))], [(0, 4, 38, (57, 62, 66))]]
-    t = [[(0, .5, 57), (.5, .5, 62), (1, .5, 64), (1.5, .5, 66), (2, 2, 69)], [(0, 1, 71), (1, 1, 74), (2, 1, 73), (3, 1, 76)], [(0, 6, 74)]]
-    s.line("TrumpetSusVib", t, 0, .7, pan=.15, depth=.5, lead=.03, rel=.35, gain=.7); s.line("FHornSus", t, 0, .76, pan=-.25, depth=.5, lead=.04, rel=.4)
-    s.line("ViolinEnsSusVib", t, 0, .7, tr=12, pan=-.45, depth=.42, lead=.06, rel=.5)
-    s.pad(c[:3], 0, .66, parts=("a", "c", "b")); s.pad([[(0, 3, 38, (57, 62, 66))]], 3, .5)
-    for i, b in enumerate(c[:3]):
-        for beat, n, bass, v in b:
-            for q, g in ((v[0], .6), (v[1], .55)): s.note("TromboneSus", q, s.at(i, beat), n * s.b, .6, pan=.35, depth=.5, lead=.03, rel=.35, gain=g)
-            s.note("TubaSus", bass, s.at(i, beat), n * s.b, .6, pan=.45, depth=.5, lead=.03, rel=.4, gain=.7)
-    s.timp(0, 0, 38, .72); s.timp(0, 2, 45, .6); s.timp(1, 0, 43, .62); s.timp(1, 2, 45, .62, roll=2); s.timp(2, 0, 38, .76); s.timp(2, 2, 38, .5); s.timp(3, 0, 38, .5)
-    s.perc("cymbal-crash1_f", 0, 0, .6, 6, .25, gain=.6); s.perc("suscymb1-cresc-short", 1, 1, .5, 4, .3, gain=.5); s.perc("cymbal-crash1_ff", 2, 0, .62, 7, .25, gain=.6)
-    for j in (0, 1, 1.5, 2, 3, 3.5): s.perc("snare2-hitsn", 0, j, .45, .5, -.1, .5, gain=.45)
-    for j, p in enumerate((62, 66, 69, 74, 78, 81, 86)): s.note("Harp", p, s.at(2, .12 * j), 2.5, .55, pan=-.3, depth=.45, rel=.9); s.note("Glockenspiel", 86, s.at(2, 0), 2, .3, depth=.5, rel=.9, gain=.5) if j == 0 else None
+    """The theme's answer, complete at last. Strings lift it, brass carries it, and the last chord is allowed to ring."""
+    s = Score(88, 8, seed=51)
+    c = chords("D G,A D,Bm G,A D,G A D D")
+    t = tune("A3:.5 D4:.5 E4:.5 F#4:.5 A4:2 | B4 D5 C#5 E5 | F#5:2 D5:2 | B4:1.5 D5:.5 C#5:2 | A4:1.5 F#4:.5 B4 D5 | C#5:2 E5:2 | D5:5")
+    s.line("FHornSus", t, 0, .7, pan=-.25, depth=.52, lead=.05, rel=.4)
+    s.line("ViolinEnsSusVib", t, 0, .66, tr=12, pan=-.45, depth=.42, lead=.07, rel=.5)
+    s.line("TrumpetSusVib", t[4:], 4, .66, pan=.15, depth=.55, lead=.03, rel=.35, gain=.65)
+    s.line("CelloEnsSusVib", tune("r:2 D4 C#4 | B3:2 A3:2 | F#3 A3 B3:2 | G3 B3 A3:2 | F#3:2 G3:2 | E3 A3 G3 E3 | F#3:4"), 0, .5, pan=.35, depth=.45, lead=.06, rel=.4)
+    s.pad(c[:7], 0, .54, parts=("v", "a", "c", "b"), swell=.1); s.pad([[(0, 3, *c[7][0][2:])]], 7, .44)
+    s.harp(c[:6], 0, .5)
+    for i, bar in enumerate(c[:7]):
+        for beat, n, bass, v in bar:
+            g = .4 if i < 4 else .55
+            for q in v[:2]: s.note("TromboneSus", q, s.at(i, beat), n * s.b, .54, pan=.35, depth=.55, lead=.04, rel=.4, gain=g)
+            s.note("TubaSus", bass if bass >= 34 else bass + 12, s.at(i, beat), n * s.b, .52, pan=.45, depth=.55, lead=.04, rel=.4, gain=g)
+    for bar, beat, p, v in ((0, 0, 38, .62), (1, 0, 43, .5), (1, 2, 45, .52), (2, 0, 38, .56), (3, 0, 43, .5), (3, 2, 45, .54), (4, 0, 38, .62), (4, 2, 43, .54), (6, 0, 38, .7), (6, 1.5, 45, .46), (6, 2, 38, .5), (7, 0, 38, .5)): s.timp(bar, beat, p, v)
+    s.timp(5, 0, 45, .58, roll=4)
+    s.perc("cymbal-crash1_mf", 0, 0, .5, 6, .25, gain=.5); s.perc("suscymb1-cresc-median", 5, .4, .5, 4, .3, gain=.35); s.perc("cymbal-crash1_f", 6, 0, .58, 7, .25, gain=.55)
+    for j, p in enumerate((62, 66, 69, 74, 78, 81, 86)): s.note("Harp", p, s.at(6, .12 * j), 2.5, .55, pan=-.3, depth=.45, rel=.9)
     return s, s.render(), -18, 0
 
 
@@ -218,12 +222,15 @@ def tune(text):
 def chords(text, beats=4, mid=60.5):
     """Three inner voices for each chord, moving as little as possible from the last, and a bass below them."""
     out, last = [], None
-    for name in text.split():
-        root = pc(name.rstrip("m")); third = 3 if name.endswith("m") else 4
-        tri = [(root + k) % 12 for k in (0, third, 7)]
-        opts = [tuple(sorted(o)) for a in range(52, 70) for b in range(a + 2, 70) for c in range(b + 2, 72) for o in [(a, b, c)] if sorted(x % 12 for x in o) == sorted(tri)]
-        last = min(opts, key=lambda o: sum(abs(x - y) for x, y in zip(o, last)) + .2 * abs(sum(o) / 3 - mid) if last else abs(sum(o) / 3 - mid) + .1 * (o[2] - o[0]))
-        out.append([(0, beats, 33 + (root - 9) % 12, last)])
+    for names in text.split():
+        bar, names = [], names.split(",")                         # "G,A" is two chords sharing a bar
+        for i, name in enumerate(names):
+            root = pc(name.rstrip("m")); third = 3 if name.endswith("m") else 4
+            tri = [(root + k) % 12 for k in (0, third, 7)]
+            opts = [tuple(sorted(o)) for a in range(52, 70) for b in range(a + 2, 70) for c in range(b + 2, 72) for o in [(a, b, c)] if sorted(x % 12 for x in o) == sorted(tri)]
+            last = min(opts, key=lambda o: sum(abs(x - y) for x, y in zip(o, last)) + .2 * abs(sum(o) / 3 - mid) if last else abs(sum(o) / 3 - mid) + .1 * (o[2] - o[0]))
+            n = beats / len(names); bar.append((i * n, n, 33 + (root - 9) % 12, last))
+        out.append(bar)
     return out
 
 
@@ -334,7 +341,180 @@ def quiet():
     return s, s.render(loop=True, wet=.8), -22, .2
 
 
-PLAY = ("office", "chamber", "trail", "executive", "state", "quiet")
+def low_end(s, c, at, vel, pluck=True, beats=(0,)):
+    """Cellos and basses on the root of each chord."""
+    for i, bar in enumerate(c):
+        for beat, n, b, v in bar:
+            for k in beats:
+                if k >= n: continue
+                s.note("ContrabassPizz" if pluck else "ContrabassSusVB", b if b >= 28 else b + 12, s.at(at + i, beat + k), 1.3 if pluck else n * s.b, vel, pan=.5, depth=.36, rel=.5)
+                s.note("CelloEnsPizz" if pluck else "CelloEnsSusVib", b if b >= 36 else b + 12, s.at(at + i, beat + k), 1.2 if pluck else n * s.b, vel - .04, pan=.35, depth=.36, rel=.5)
+
+
+def office2():
+    """Late at the desk: the lamp is on and the building has emptied. Cello first, then oboe, then both."""
+    s = Score(66, 24, seed=71)
+    P = [("G D Em Bm C G Am D", "r D4 G4 B4 | A4:3 F#4 | G4:1.5 F#4:.5 E4:2 | D4:3 r | r E4 G4 C5 | B4:2 G4:2 | C5:1.5 B4:.5 A4:2 | A4:3 r"),
+         ("Em C G D C G Am D", "B4:2 G4 E4 | G4:1.5 E4:.5 C4:2 | D4 G4 B4:2 | A4:3 r | E5:2 C5:2 | D5:1.5 B4:.5 G4:2 | C5 A4 E4:2 | F#4:3 r"),
+         ("G D Em Bm C G C,D G", "r D4 G4 B4 | A4:3 F#4 | G4:1.5 F#4:.5 E4:2 | D4:3 r | r E4 G4 C5 | D5:2 B4:2 | A4:1.5 G4:.5 F#4:2 | G4:3 r")]
+    for k, (c, t) in enumerate(P):
+        c, t, at = chords(c), tune(t), 8 * k
+        s.pad(c, at, (.32, .36, .38)[k], parts=("v", "a", "c", "b") if k else ("v", "a"))
+        for i, bar in enumerate(c):
+            for beat, n, b, v in bar:
+                s.piano(b + 12 if b < 38 else b, at + i, beat, n, .42)
+                for j, q in enumerate((v[1], v[2], v[0] + 12, v[2]) if n > 2 else (v[1], v[2])): s.piano(q, at + i, beat + .75 + .75 * j, 1.8, .31 - .02 * j)
+        if k != 1: s.line("CelloEnsSusVib", t, at, .5, tr=-12, pan=.3, depth=.42, rel=.4, lead=.06)
+        if k: s.line("OboeSusVib", t, at, .42, pan=-.05, depth=.47, rel=.3, lead=.03, gain=.8)
+        if k: s.harp(c[4:], at + 4, .34, (0, 1, 2, 3))
+    return s, s.render(loop=True, wet=.75), -22, .2
+
+
+def chamber2():
+    """The roll is called: one voice enters, another answers it, then the whole floor is talking."""
+    s = Score(88, 24, seed=72)
+    ta = "D4:1.5 E4:.5 F4 A4 | G4:1.5 F4:.5 E4:2 | F4 D4 C4 A3 | C4:3 r | D4:1.5 E4:.5 F4 A4 | Bb4:2 G4:2 | A4 F4 E4 C#4 | D4:3 r"
+    tb = "A4:2 C5:2 | Bb4:1.5 A4:.5 G4:2 | A4 F4 C4:2 | E4:3 r | F4:2 A4:2 | D5:1.5 C5:.5 Bb4:2 | G4 Bb4 A4 G4 | A4:3 r"
+    ca, cb = "Dm C F,Am C Dm Gm A Dm", "F Gm F C Dm Bb Gm A"
+    for k, (c, t) in enumerate(((ca, ta), (cb, tb), (ca, ta))):
+        c, t, at = chords(c), tune(t), 8 * k
+        for i, bar in enumerate(c):
+            walk = []
+            for beat, n, b, v in bar:
+                b = b if b >= 36 else b + 12; walk += [(beat, b), (beat + 1, b + 7)] + ([(beat + 2, b + 12), (beat + 3, b + 7)] if n > 2 else [])
+            for beat, p in walk: s.note("CelloEnsPizz", p, s.at(at + i, beat), 1, .47 - .05 * (beat % 2), pan=.35, depth=.36, rel=.45)
+            s.note("ContrabassPizz", bar[0][2] if bar[0][2] >= 28 else bar[0][2] + 12, s.at(at + i), 1.2, .5, pan=.5, depth=.36, rel=.5)
+            if k:
+                v = bar[0][3]
+                for j, q in ((.5, v[1]), (1.5, v[2]), (2.5, v[1]), (3, v[0]), (3.5, v[2])): q = bar[-1][3][v.index(q)] if j >= 2 else q; s.note("ViolaEnsSpic", q, s.at(at + i, j), .3, .36, pan=.1, depth=.4, rel=.2)
+        if k == 0:                                               # the same tune, two bars behind, a fourth lower in the strings
+            s.line("ClarinetSus", t, at, .46, pan=.15, depth=.43, rel=.3, lead=.03); s.pad(c[2:], at + 2, .3, parts=("v", "a"))
+        else:
+            s.pad(c, at, .36, parts=("v", "a", "c")); s.line("FHornSus" if k == 1 else "ViolinEnsSusVib", t, at, .46, pan=-.3, depth=.5, rel=.3, lead=.05)
+            s.line("BassoonSus" if k == 2 else "OboeSusVib", t, at, .42, tr=-12 if k == 2 else 0, pan=.15, depth=.45, rel=.3, lead=.03, gain=.8)
+        for b in (0, 4): s.timp(at + b, 0, 38 if k != 1 else 41, .34)
+    return s, s.render(loop=True, wet=.7), -22, .15
+
+
+def trail2():
+    """A county fair at dusk: a fiddle tune that the whole band picks up."""
+    s = Score(100, 32, seed=73)
+    ta = ("F#4:.5 G4:.5 A4 D5 A4 | B4 A4:.5 G4:.5 F#4:2 | G4 B4 A4 F#4 | E4:3 r | F#4:.5 G4:.5 A4 D5 E5 | F#5 E5:.5 D5:.5 B4:2 | A4 D5 C#5:1.5 E5:.5 | D5:3 r |"
+          "B4:1.5 C#5:.5 D5 B4 | A4:2 F#4:2 | G4 A4:.5 B4:.5 A4 F#4 | E4:3 r | F#4:.5 G4:.5 A4 D5 E5 | F#5 E5:.5 D5:.5 B4:2 | A4 D5 C#5:1.5 E5:.5 | D5:3 r")
+    ca = "D G,D G,D A D Bm D,A D G D G,D A D Bm D,A D"
+    tb = ("D5:2 B4 G4 | A4 D5 F#5:2 | E5:1.5 D5:.5 B4:2 | A4:3 r | B4 D5 G5:2 | F#5 D5 A4:2 | B4 E5 D5 B4 | C#5:3 r |"
+          "D5:2 B4 G4 | A4 D5 F#5:2 | G5:1.5 F#5:.5 E5 B4 | F#5:3 r | G5 F#5:.5 E5:.5 D5 B4 | A4 D5 F#5:2 | E5:2 C#5:2 | D5:3 r")
+    cb = "G D Em A G D Em A G D Em Bm G D A D"
+    for k, (c, t) in enumerate(((ca, ta), (cb, tb))):
+        c, t, at = chords(c), tune(t), 16 * k
+        low_end(s, c, at, .5, beats=(0, 2))
+        for i, bar in enumerate(c):
+            for beat in (.5, 1, 1.5, 2.5, 3, 3.5):
+                v = [b for b in bar if b[0] <= beat][-1][3]; strong = beat in (1, 3)
+                for q, inst, pan in ((v[0], "ViolaEnsPizz", .1), (v[1], "ViolaEnsPizz", .15), (v[2], "ViolinEnsPizz", -.35)): s.note(inst, q, s.at(at + i, beat), .45, .4 if strong else .3, pan=pan, depth=.36, rel=.35)
+            if k or i >= 8:
+                for j in range(4): v = [b for b in bar if b[0] <= j][-1][3]; s.piano((v[2], v[0] + 12, v[1] + 12, v[0] + 12)[j], at + i, j, 1, .32, .1)
+            if i % 4 == 3: s.perc("tamb", at + i, 2, .25, 1, .2, .45, gain=.22)
+        s.pad(c, at, .34 if k else .26, parts=("v", "a", "c") if k else ("a", "c"))
+        if k == 0:
+            s.line("SViolinVib", t[:8], at, .5, pan=-.28, depth=.4, rel=.3, lead=.05); s.line("ClarinetSus", t[8:], at + 8, .46, pan=.15, depth=.42, rel=.25, lead=.03); s.line("SViolinVib", t[8:], at + 8, .42, pan=-.28, depth=.42, rel=.3, lead=.05, gain=.8)
+        else:
+            s.line("ViolinEnsSusVib", t, at, .5, pan=-.4, depth=.42, rel=.3, lead=.06); s.line("FHornSus", t[8:], at + 8, .42, tr=-12, pan=-.2, depth=.55, rel=.3, lead=.05); s.line("FluteSusVib", t[8:], at + 8, .36, pan=0, depth=.5, rel=.25, lead=.04)
+    return s, s.render(loop=True, wet=.65), -22, .1
+
+
+def courts():
+    """The bench: a slow hymn for low strings. A single cello argues, a horn decides."""
+    s = Score(58, 20, seed=74)
+    c = chords("Cm Ab Eb Bb Fm Cm Ab,Bb G Cm Ab Eb Bb Fm Cm Ab,G Cm Ab Eb Fm,G Cm")
+    t = tune("r G3 C4 D4 | Eb4:2 C4:2 | Bb3:1.5 C4:.5 D4 Eb4 | D4:3 r | F4:2 Eb4 C4 | G4:2 Eb4:2 | C4 Eb4 D4 F4 | D4:3 r |"
+             "r G4 C5 D5 | Eb5:2 C5:2 | Bb4:1.5 C5:.5 D5 Eb5 | D5:3 r | C5:2 Ab4 F4 | G4:2 Eb4:2 | C5:2 B4 D5 | C5:3 r |"
+             "Eb4:2 Ab4:2 | G4:2 Bb4:2 | Ab4 F4 G4 B3 | C4:3.5")
+    s.pad(c, 0, .36, parts=("v", "a", "c", "b"), swell=.05)
+    for i in (0, 8, 16): s.piano(36, i, 0, 4, .44); s.piano(48, i, 0, 4, .34); s.timp(i, 0, 36, .34)
+    s.line("CelloEnsSusVib", t[:8], 0, .52, pan=.3, depth=.42, rel=.45, lead=.07)
+    s.line("ViolinEnsSusVib", t[8:16], 8, .48, pan=-.4, depth=.45, rel=.4, lead=.07)
+    s.line("FHornSus", t[12:16], 12, .42, tr=-12, pan=-.25, depth=.58, rel=.4, lead=.05)
+    s.line("FHornSus", t[16:], 16, .46, pan=-.25, depth=.58, rel=.4, lead=.05)
+    s.harp(c[8:16], 8, .34, (0, 1, 2, 3))
+    return s, s.render(loop=True, wet=.85), -22, .2
+
+
+def crisis():
+    """An emergency is in force: a low pulse that never quite settles, with muted brass far off."""
+    s = Score(92, 24, seed=75)
+    c = chords("Em C Am B Em G Am,C B Em C Am B C G Am B Em Em C Am Em C Am B")
+    t = tune("E4:3 F#4 | G4:2 E4:2 | C5:1.5 B4:.5 A4:2 | F#4:3 r | G4:2 B4:2 | D5:2 B4:2 | A4 C5 E5:2 | D#5:3 r |"
+             "B4:3 C5 | G4:2 E4:2 | A4:1.5 B4:.5 C5:2 | B4:3 r | E5:2 C5:2 | D5:1.5 C5:.5 B4:2 | C5:2 A4:2 | B4:3 r")
+    for i, bar in enumerate(c):
+        b, v = bar[0][2], bar[0][3]; lo = b if b >= 36 else b + 12
+        for j in (0, 1.5, 2, 3.5): s.note("CelloEnsSpic", lo, s.at(i, j), .35, .44 + .05 * (j == 0), pan=.35, depth=.34, rel=.2)
+        for j in (0, 2): s.note("ContrabassSpic", b if b >= 28 else b + 12, s.at(i, j), .4, .46, pan=.5, depth=.34, rel=.25)
+        if i >= 8:
+            for j in range(8): q = bar[-1][3] if j >= 4 else v; s.note("ViolaEnsSpic", q[(0, 2, 1, 2)[j % 4]], s.at(i, j / 2), .25, .33 + .05 * (j % 4 == 0), pan=.1, depth=.38, rel=.18)
+        if i % 4 == 0: s.timp(i, 0, 40, .42)
+        if i % 4 == 3: s.timp(i, 2, 47 if b != 28 else 40, .32); s.timp(i, 3, 47, .36)
+    s.pad(c, 0, .36, parts=("v", "a", "c"))
+    s.line("ClarinetSus", t[:8], 0, .44, pan=.15, depth=.48, rel=.3, lead=.03); s.line("ViolinEnsSusVib", t[8:], 8, .48, pan=-.4, depth=.43, rel=.35, lead=.06)
+    s.line("TrumpetStraightMuteSus", tune("r:2 E4 B4 | G4:3.5 | r:2 E4 G4 | E4:3.5 | r:2 E4 B4 | G4:3.5 | A4:2 C5:2 | B4:3.5"), 16, .38, pan=.15, depth=.65, rel=.3, lead=.03, gain=.5)
+    return s, s.render(loop=True, wet=.7), -22, .15
+
+
+def meeting():
+    """A private word: two people and a closed door. Clarinet and viola-range strings, with a careful piano."""
+    s = Score(70, 16, seed=76)
+    c = chords("Am F C G Dm Am F E Am F C G F Dm E Am")
+    t = tune("r E4 A4 B4 | C5:2 A4:2 | G4:1.5 A4:.5 G4 E4 | D4:3 r | F4:1.5 E4:.5 D4 F4 | E4:2 C4:2 | A4 G4 F4 A4 | G#4:3 r |"
+             "r E4 A4 B4 | C5:2 F5:2 | E5:1.5 D5:.5 C5 G4 | B4:3 r | A4:2 C5:2 | D5:1.5 C5:.5 A4:2 | G#4:2 B4:2 | A4:3.5")
+    for i, ((_, _, b, v),) in enumerate(c):
+        s.piano(b if b > 35 else b + 12, i, 0, 4, .4)
+        for j, q in ((1, v[0]), (2, v[1]), (3, v[2])): s.piano(q, i, j, 1.4, .28)
+    low_end(s, c[8:], 8, .36)
+    s.pad(c, 0, .3, parts=("v", "a", "c"))
+    s.line("ClarinetSus", t[:8], 0, .44, pan=.18, depth=.42, rel=.35, lead=.03); s.line("SViolinVib", t[8:], 8, .44, pan=-.3, depth=.42, rel=.35, lead=.05)
+    return s, s.render(loop=True, wet=.7), -23, .2
+
+
+def quiet2():
+    """Margins: harp and clarinet, with long breaths between phrases."""
+    s = Score(63, 20, seed=77)
+    c = chords("F C Dm Bb F Am Bb C Dm Am Bb F Gm Dm Bb C F C Bb,C F")
+    t = tune("A4:2 C5:2 | G4:3 r | F4 A4 D5:2 | Bb4:3 r | C5:2 A4:2 | E4:3 r | D4 F4 Bb4:2 | G4:3 r | A4:2 D5:2 | C5:1.5 B4:.5 A4:2 | Bb4 D5 F5:2 | C5:3 r | D5:2 Bb4:2 | A4:1.5 G4:.5 F4:2 | D4 F4 Bb4:2 | G4:3 r | A4:2 C5:2 | E5:2 C5:2 | D5 Bb4 G4:2 | F4:3.5")
+    s.harp(c, 0, .38, (0, 1, 2, 3, 2, 1)); s.pad(c, 0, .27, parts=("v", "a", "c"))
+    for i, bar in enumerate(c): s.piano(bar[0][2] if bar[0][2] > 35 else bar[0][2] + 12, i, 0, 4, .32)
+    s.line("ClarinetSus", t[:8], 0, .4, pan=.15, depth=.48, rel=.35, lead=.03); s.line("CelloEnsSusVib", t[8:16], 8, .42, tr=-12, pan=.3, depth=.46, rel=.45, lead=.07); s.line("ClarinetSus", t[16:], 16, .38, pan=.15, depth=.48, rel=.35, lead=.03)
+    return s, s.render(loop=True, wet=.85), -22, .2
+
+
+# ---- short pieces for moments in a career. They sit inside effects.ogg.
+def sworn():
+    """Taking office."""
+    s = Score(80, 4, seed=81)
+    c = chords("D G,A D"); t = tune("A3 D4 E4 F#4 | G4:2 A4 C#5 | D5:3.5")
+    s.line("FHornSus", t, 0, .6, pan=-.25, depth=.55, lead=.05, rel=.4); s.line("ViolinEnsSusVib", t, 0, .56, tr=12, pan=-.45, depth=.45, lead=.06, rel=.5); s.pad(c, 0, .5, swell=.08)
+    s.timp(0, 0, 38, .5); s.timp(1, 2, 45, .5, roll=2); s.timp(2, 0, 38, .6); s.perc("cymbal-crash1_mp", 2, 0, .45, 6, .25, gain=.4)
+    for j, p in enumerate((62, 66, 69, 74, 78)): s.note("Harp", p, s.at(2, .13 * j), 2.5, .5, pan=-.3, depth=.45, rel=.9)
+    return s.render()
+
+
+def honor():
+    """A goal reached along the way."""
+    s = Score(92, 3, seed=82)
+    c = chords("G,A D"); t = tune("D4:.5 G4:.5 B4 A4:.5 C#5:.5 E5 | D5:3")
+    s.line("ViolinEnsSusVib", t, 0, .52, pan=-.4, depth=.45, lead=.06, rel=.5); s.line("FHornSus", t, 0, .48, pan=-.25, depth=.55, lead=.05, rel=.4); s.pad(c, 0, .44); s.harp(c[:1], 0, .48); s.timp(1, 0, 38, .44)
+    return s.render()
+
+
+def farewell():
+    """The last day: the theme's four notes, alone, and a warm chord."""
+    s = Score(60, 4, seed=83)
+    for beat, p in ((0, 57), (1, 62), (2, 64), (3, 69)): s.piano(p, 0, beat, 2.5, .5)
+    for beat, p in ((0, 67), (1.5, 66), (2, 64)): s.piano(p, 1, beat, 2.5, .44)
+    s.piano(62, 2, 0, 4, .44); s.pad(chords("D G,A D"), 0, .36, swell=-.03); s.line("CelloEnsSusVib", tune("r:4 | B3:2 C#4:2 | D4:3.5"), 0, .44, pan=.3, depth=.46, lead=.06, rel=.5)
+    return s.render()
+
+
+PLAY = ("office", "office2", "chamber", "chamber2", "trail", "trail2", "executive", "state", "quiet", "quiet2", "courts", "crisis", "meeting")
 
 
 if __name__ == "__main__":

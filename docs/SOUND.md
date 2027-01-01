@@ -18,8 +18,11 @@ The earlier recordings from the other sound branch are not used. Its notes call 
 ## What plays when
 
 - Title theme: main menu and the character screens.
-- Six quiet pieces, chosen by screen (`PAGE` in `desktop-preview/src/sound.js`). Each plays twice, rests for 50 seconds, then returns. A screen must stay open for about 3.5 seconds before its piece replaces the last one.
-- Election night: two recordings in step. The second (drums and fast strings) rises as reports come in and the race is close. It reads only the reports already on the screen, so it cannot give away the result. Then a win, a loss or a neutral ending plays once.
+- Eleven quiet pieces, chosen by screen (`PAGE` in `desktop-preview/src/sound.js`). Office, Chamber, Elections and the reading pages have two each, which take turns (`TURNS`). A piece plays twice, rests for 50 seconds, then the next one starts. A screen must stay open for about 3.5 seconds before its piece replaces the last one.
+- Two pieces for a situation: "A private word" during a private meeting, and "State of emergency" on the Office, Executive and Nation pages while a declared emergency is in force. The emergency piece takes turns with the office piece.
+- Short music when a card marks a moment (`MOMENT`): taking office, reaching a goal (a nomination, a chair, a local victory), a farewell, and a loss. The page's music steps almost fully back, because two tunes at once would clash.
+- A piece picked under Settings is heard at once, so Settings is also where to listen to the soundtrack.
+- Election night: two recordings in step. The second (drums and fast strings) rises as reports come in and the race is close. It reads only the reports already on the screen, so it cannot give away the result. Then a win, a loss or a neutral ending plays once, with applause under a win.
 - The chamber murmur: on the Chamber page only, under the music.
 - Action sounds: clicks, pages, switches, and short cues for a vote, a signature, a bill moving, becoming law or dying, an urgent matter, a new quarter, and applause after a win. The music drops to half while a cue plays.
 
@@ -32,7 +35,7 @@ The earlier recordings from the other sound branch are not used. Its notes call 
 
 ## Measured loudness (LUFS, the standard loudness scale; closer to 0 is louder)
 
-Recordings: title -20, election -21, win -18, loss -20, neutral -19.5, screen pieces -22, chamber -26. Single-player console games aim for about -24. The default volumes (80, 85 and 60) leave room to turn it up or down.
+Recordings: title -20, election -21, win -18, loss -20, neutral -19.5, screen pieces -22 (private meeting -23), chamber -26. Single-player console games aim for about -24. The default volumes (80, 85 and 60) leave room to turn it up or down.
 
 ## Rated in numbers
 

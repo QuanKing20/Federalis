@@ -48,6 +48,31 @@ Every file is cut the same way and set to the same loudness.
 
 Comparison recordings: the [Musopen Collection](https://archive.org/details/MusopenCollectionAsFlac), Public Domain Mark.
 
+## The whole soundtrack, second round (2027-01-01, late)
+
+Average enjoyment of the 18 pieces: 7.37. Only the win ending changed among the older ones: it went from 7.09 to 7.11, which is no real change. It was kept because it now finishes the theme's second phrase instead of stopping after three bars.
+
+| Piece | Enjoy | Quality | Votes, large | Votes, small |
+|---|---|---|---|---|
+| On the road | 7.61 | 7.98 | 0.42 | 0.21 |
+| County fair | 7.53 | 7.78 | 0.49 | 0.17 |
+| On the floor | 7.53 | 7.85 | 0.35 | 0.24 |
+| A private word | 7.49 | 7.91 | 0.02 | 0.25 |
+| State of emergency | 7.45 | 7.87 | 0.33 | 0.24 |
+| At the desk | 7.45 | 7.83 | 0.36 | 0.16 |
+| Roll call | 7.45 | 7.78 | 0.55 | 0.51 |
+| Reading room | 7.43 | 7.87 | 0.16 | 0.26 |
+| The bench | 7.41 | 7.94 | 0.16 | 0.30 |
+| Late at the desk | 7.39 | 7.86 | 0.09 | -0.16 |
+| Margins | 7.35 | 7.82 | 0.10 | 0.38 |
+| Title | 7.30 | 7.82 | 0.26 | 0.12 |
+| The executive office | 7.28 | 7.95 | 0.11 | 0.39 |
+| Home | 7.23 | 7.76 | 0.36 | 0.01 |
+| Neutral ending | 7.22 | 8.14 | 0.06 | -0.05 |
+| Loss | 7.21 | 7.94 | 0.16 | 0.23 |
+| Election night, both layers | 7.20 | 7.65 | 0.08 | -0.16 |
+| Win (rewritten) | 7.11 | 8.05 | 0.06 | 0.27 |
+
 ## How to read them
 
 - Wrong notes put in on purpose cost the office piece 1.0 and the trail piece 0.5, so the listener does notice mistakes, but weakly.
