@@ -148,8 +148,11 @@ function hqPay(C){
  }
  return plan.paid
 }
-// What the player's own work in this quarter did, in points of their share: the campaign estimate at the moment the player advances against the one the quarter opened with. Nothing but the player's moves and answers changes it in between. Kept for the result of the vote. Draws nothing.
-function lastWorkNote(C){if(!C)return;delete C.lw;if(C.ph!=="gen"||C.k==="pres"||C.ind||!inRace(C)||!C.nom||C.nom[G.me.p]!==G.me)return;const h=(C.hist||[]).at(-1);if(!h||h[0]!==G.n.q)return;try{C.lw=+((pollAsMe(C,{}).sh-h[1])*(G.me.p==="D"?1:-1)).toFixed(1)}catch(e){}}
+// What the player's own work in this quarter did, in points of their share: the campaign estimate at the moment the player advances against the one they found when the quarter opened (`workStart`, the last step of `tick`, after the rival's
+// moves, the debate and everything that fades). Only the player's moves and answers change it in between. Kept for the result of the vote. Draws nothing.
+const workRace=C=>!!(C&&C.ph==="gen"&&C.k!=="pres"&&!C.ind&&inRace(C)&&C.nom&&C.nom[G.me.p]===G.me);
+function workStart(C){if(!C)return;delete C.lq;if(workRace(C)&&quartersToElection(C)===1)try{C.lq=[G.n.q,pollAsMe(C,{}).sh]}catch(e){}}
+function lastWorkNote(C){if(!C)return;delete C.lw;const h=C.lq;if(!h||h[0]!==G.n.q||!workRace(C))return;try{C.lw=+((pollAsMe(C,{}).sh-h[1])*(G.me.p==="D"?1:-1)).toFixed(1)}catch(e){}}
 // One sentence for election night: what the last quarter's work was worth, and whether the race was closer than that.
 function lastWorkSay(en){const w=en&&en.lw,sh=en&&en.myShare;if(!Number.isFinite(w)||!Number.isFinite(sh)||en.ro||Math.abs(w)<.05)return"";
  return`Your campaign work in the last quarter ${w>0?"added":"cost you"} about ${f1(Math.abs(w))} points.${w>0&&sh>50&&sh-50<w?" You won by less than that, so it decided the race.":""}`}

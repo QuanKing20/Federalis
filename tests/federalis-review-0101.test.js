@@ -50,11 +50,12 @@ let met = 0; // the line gives way to a debate or a filing date in some quarters
 });
 test("election night says what the last quarter's work was worth, and the same save replays the same luck", () => {
   const { run } = newGame("GA", "R", 11);
-  run(`for(let i=0;i<6;i++){if(G.camp&&inC()){campPlanDo("fund");campPlanDo(i%2?"org":"fund")}tick(1)}globalThis.sv=saveText();globalThis.rep=f=>{loadText(sv);f();const at=pollAsMe(G.camp).sh,was=G.camp.hist.at(-1)[1];tick(1);return{share:G.en.myShare,lw:G.en.lw,moved:was-at,say:lastWorkSay(G.en),why:pollMoved(G.en)}}`);
+  run(`for(let i=0;i<6;i++){if(G.camp&&inC()){campPlanDo("fund");campPlanDo(i%2?"org":"fund")}tick(1)}globalThis.sv=saveText();globalThis.was0=pollAsMe(G.camp).sh;globalThis.rep=f=>{loadText(sv);f();const at=pollAsMe(G.camp).sh,was=was0;tick(1);return{share:G.en.myShare,lw:G.en.lw,moved:was-at,say:lastWorkSay(G.en),why:pollMoved(G.en)}}`);
   assert.equal(run('G.camp.ph+quartersToElection(G.camp)'), "gen1");
   const play = f => JSON.parse(run(`JSON.stringify(rep(()=>{${f}}))`));
   const doors = play('campPlanDo("org");campPlanDo("fund")'), again = play('campPlanDo("org");campPlanDo("fund")'), visits = play('campPlanDo("meet");appear("s");appear("r")');
   assert.deepEqual(again, doors, "the same moves from the same save give the same result");
+  const idle = play(""); assert.equal(idle.lw, 0); assert.equal(idle.say, "", "a player who did nothing is not told their work cost votes");
   assert.ok(visits.share > doors.share + .3, "a different last move changes the vote");
   for (const r of [doors, visits]) { assert.ok(Math.abs(r.lw - r.moved) <= .051, "the figure is the estimate's own change"); assert.match(r.say, new RegExp("added about " + r.lw.toFixed(1).replace(".", "\\.") + " points")); assert.match(r.why, /After that poll: /); }
   assert.equal(run('lastWorkSay({lw:1.3,myShare:50.1})'), "Your campaign work in the last quarter added about 1.3 points. You won by less than that, so it decided the race.");
@@ -67,4 +68,14 @@ test("the Visit button promises what a visit gives", () => {
     const real = run(`(()=>{const sv=saveText(),C=G.camp,was=pollAsMe(C).sh;const r0=rnd;rnd=()=>.99;G.cap=4;appear("${b}");rnd=r0;const g=was-pollAsMe(G.camp).sh;loadText(sv);return g})()`);
     assert.ok(Math.abs(shown - real) <= .051, b + ": shown " + shown + ", gives " + real);
   }
+});
+test("a save that lost half a chamber, or a member without a number, is refused and the running game stays", () => {
+  const { run } = newGame("GA", "R", 11); run("tick(1);globalThis.sv=saveText()");
+  const open = f => run(`(()=>{const o=JSON.parse(sv),g=o.G;${f};msg="";return loadText(JSON.stringify(o))+"|"+msg+"|"+(saveText()===sv)})()`);
+  assert.match(open(""), /^true/);
+  for (const f of ["g.leg.length=90", "g.sen.length=28", "g.USH.length=200", "g.USS.length=50", "delete g.leg[7].id", "g.USH[3]=null"]) assert.match(open(f), /^false\|.*(damaged|could not be read).*untouched.*\|true$/, f);
+  for (const st of ["NE", "WY", "NH"]) { const g = newGame(st, "D", 3); assert.equal(g.run("loadText(saveText())"), true, st); }
+});
+test("no label on election night is smaller than 12 pixels", () => {
+  for (const l of read("src/night.css").split("\n")) { if (/nva-axis/.test(l)) continue; for (const m of l.matchAll(/font(?:-size)?:[^;}]*?([\d.]+)px/g)) assert.ok(+m[1] >= 12, l.slice(0, 90)); }
 });

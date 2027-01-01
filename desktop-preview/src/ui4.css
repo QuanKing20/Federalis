@@ -1460,7 +1460,7 @@ html body .night.nv-a .nva-personal{font-size:1.15rem}
 html body .night.nv-a .nva-split{height:60px;margin:4px 0 12px}
 html body .night.nv-a .nva-split b{font-size:1.6rem}
 html body .night.nv-a .nva-result .nva-rows{display:none}
-html body .night.nv-a .nva-also-wrap>summary{cursor:pointer;font:650 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#d9bd88;padding:8px 0}
+html body .night.nv-a .nva-also-wrap>summary{cursor:pointer;font:650 12px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#d9bd88;padding:8px 0}
 html body .night.nv-a .nva-also-wrap>summary b{background:#d9bd8833;border-radius:9px;padding:1px 8px;margin-left:6px}
 html body .night.nv-a .nva-result .nva-outcome{margin-top:6px}
 /* moment card: seal moves to the title so it no longer crowds the portrait */

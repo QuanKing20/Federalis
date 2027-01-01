@@ -2,7 +2,8 @@
 - The game is called Federalis wherever a player reads it. Kept on the old name so saves and shortcuts work: the save mark, the browser store, `/__republic/`, START- and STOP-REPUBLIC.cmd. The top-level `index.html` and `src/` are frozen by the comparison gates and keep it too.
 - Same save, different last move: in 116 close State House careers the single best last move was meeting voters in 97, worth about 0.6 points; 9 of 37 lost races turned. The hidden part of a result is fixed in the save, so a replay has the same luck.
 - Election night now says what the last quarter's work was worth (`lastWorkNote`, `lastWorkSay`, career.js) and names the two largest small causes instead of none. The Visit button counts recognition and good will as well as coverage. Tests: tests/federalis-review-0101.test.js.
-- **Known.** Visiting voters with every slot does as well as varied play over the last four quarters, so visits may need to wear off when repeated. A card that asks the player to choose between two people can show one without a face: painting them early left a leader without one 14 to 16 years later. Both wait.
+- `saveSeats` refuses a save that lost part of a chamber or a member without a number: it used to open and then stop the game. Labels on election night are at least 12 px.
+- **Known.** Visiting voters with every slot does as well as varied play over the last four quarters, so visits may need to wear off when repeated (proposal with measurements: docs/research/last-quarter-moves.md; not built). A card that asks the player to choose between two people can show one without a face: painting them early left a leader without one 14 to 16 years later. Both wait.
 
 ## Bills of a real size, and no answer that does nothing (2026-12-30)
 - Leaders bring bills that can pass (`leadBill`; docs/research/leaders-bills.md). State bills by others have the size of real state laws (`realSize`, parser.js; docs/research/bill-sizes.md).

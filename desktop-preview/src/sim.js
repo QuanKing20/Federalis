@@ -22,7 +22,7 @@ function tick(sim){homeKeep();leaveKeep();fwSettle();apClose();const n=G.n,S=G.S
  campTick();openNotice();seasonTick();rsTick();
  // cards posted earlier in this quarter may be about an office that an election or a special election has just given or taken
  staleInbox();exStale();if(typeof pnMoved=="function")pnMoved();
- lbills();G.cap=slotMax();ooPlanRun();if(typeof runFresh=="function")runFresh();/* the comeback cards state how fast signatures come in: stories and elections above may have changed that since the card was written */apClose();if(!sim)sv("A",1)}
+ lbills();G.cap=slotMax();ooPlanRun();if(typeof runFresh=="function")runFresh();/* the comeback cards state how fast signatures come in: stories and elections above may have changed that since the card was written */apClose();workStart(G.camp);if(!sim)sv("A",1)}
 const seatUp=(o,yr)=>(o==0&&seatUpC(G.home,"SH",yr,G.me))||(o==4&&yr%2==0)||(o==3&&seatUpC(G.home,"SS",yr,G.me))||(o==5&&((members("USS").find(m=>m.P)||{}).cls==clsOf(yr)));
 function driftDist(){const seen=new Set(),f=m=>{if(!m||seen.has(m)||m.dl==null||!m.ar||(m.dst&&m.dst.sw))return;seen.add(m);const t=DK.find(k=>k.k==m.ar);if(!t)return;m.dl=cl(m.dl+t.tr*.7+(rnd()-.5)*.5,-85,85);if(m.dst)m.dst.dl=m.dl};for(const c of CHALL)members(c).forEach(f);f(G.me)}
 // After a presidential election, say what the new balance of power means for laws and nominees, and whether it changed (G.rg remembers the last one; optional, absent in older saves).
@@ -132,7 +132,10 @@ function validObligations(g){
 // News, laws, conversations and the rest of the office desk have been in every save since the office arrived (version 5), and migration or initOffice adds them to older ones,
 // so a save without them here is damaged. It used to load, replace the career in progress and stop with an error on the next quarter.
 const saveDesk=g=>["news","laws","sto","arch","ms","con"].every(k=>Array.isArray(g[k]))&&plainObj(g.sal);
-function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&saveDesk(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
+// A chamber that lost part of its members, or a member without a number, opens without a word and stops the game at the next turn. The number of seats never changes in play (40 quarters in two states, 2027-01-01);
+// two fewer are allowed, because older versions counted one state's Senate one seat shorter.
+function saveSeats(g){const Z=SIZES[g.home]||[0,0],A=Array.isArray,full=(M,n)=>!n||A(M)&&M.length>=n-2;return full(g.leg,Z[0])&&full(g.sen,Z[1])&&full(g.USH,435)&&full(g.USS,100)&&[g.leg,g.sen,g.USH,g.USS].every(M=>!A(M)||M.every(m=>m&&typeof m==="object"&&Number.isFinite(m.id)))}
+function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&saveDesk(g)&&saveSeats(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
 // JSON writes the player once per place they appear (chamber seat, candidate list, executive office...). After loading, every copy must be the one live object again,
 // otherwise votes, campaigns and the chamber read a stale player that no longer changes (this was the source of saved games drifting from the same game played straight through).
 function relinkMe(){const me=G.me,seen=new Set(),walk=o=>{if(!o||typeof o!="object"||seen.has(o))return;seen.add(o);for(const k in o){const v=o[k];if(v&&typeof v=="object"){if(v!==me&&v.P&&v.id===0&&v.nm===me.nm&&v.st==null&&v.cls==null&&v.dist==null)o[k]=me;else walk(v)/* a federal or state-senate seat is its own record (it carries st, dist and cls: a state senator has no st but has cls and dist); only plain duplicates of the player are re-linked */}}};walk(G)}
