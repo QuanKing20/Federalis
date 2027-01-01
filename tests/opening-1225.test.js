@@ -11,9 +11,9 @@ test("portrait filters narrow the real library and keep every face reachable", (
   run("pfFilter('gl',1)");
   const withGlasses = run("pfList().length");
   assert.ok(withGlasses > 0 && withGlasses < all);
-  assert.equal(run("pfList().every(e=>e.gl)"), true, "every listed portrait wears glasses");
+  assert.equal(run("pfList().every(naGlasses)"), true, "every listed portrait wears glasses");
   run("pfFilter('fh',1)");
-  assert.equal(run("pfList().every(e=>e.gl&&e.fh)"), true, "filters combine");
+  assert.equal(run("pfList().length>0&&pfList().every(e=>naGlasses(e)&&naFacial(e,NG.age))"), true, "filters combine");
   run("pfFilter('fh',1)"); assert.equal(run("pffOf().fh"), 0, "pressing a filter again clears it");
   run("pfClear()"); assert.equal(run("pfList().length"), all, "Show all restores every portrait");
   assert.match(run("pfGridH()"), /Pick for me/);

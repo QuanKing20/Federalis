@@ -1,0 +1,252 @@
+{
+  "batch": "05",
+  "approved": "2026-12-31, Republic-Style-Batch-05.pdf, finished list from the next batch plan, verified against PDF",
+  "people": {
+    "pilot3006": {
+      "h": "Sdk",
+      "g": 1,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio0001": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2044": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2061": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2142": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio4101": {
+      "h": "Llr",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "cast107": {
+      "h": "Ulr",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast184": {
+      "h": "Slk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast185": {
+      "h": "Ulk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast189": {
+      "h": "Mlk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast193": {
+      "h": "Ulk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast194": {
+      "h": "Smk",
+      "g": 0,
+      "f": 0,
+      "ages": "fabcgde"
+    },
+    "cast195": {
+      "h": "Lmk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "cast198": {
+      "h": "Sdk",
+      "g": 0,
+      "f": 30,
+      "ages": "fabgcde"
+    },
+    "cast200": {
+      "h": "Slk",
+      "g": 0,
+      "f": 0,
+      "ages": "fabgcde"
+    },
+    "cast203": {
+      "h": "Mlk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "cast206": {
+      "h": "Slk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast211": {
+      "h": "Cmk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast214": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast215": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast220": {
+      "h": "Slk",
+      "g": 1,
+      "f": 30,
+      "ages": "fabgcde"
+    },
+    "cast223": {
+      "h": "Llk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast225": {
+      "h": "Ulk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast234": {
+      "h": "Smk",
+      "g": 0,
+      "f": 30,
+      "ages": "fabgcde"
+    },
+    "cast235": {
+      "h": "Lmk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast237": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "cast241": {
+      "h": "Llk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast242": {
+      "h": "Slk",
+      "g": 0,
+      "f": 30,
+      "ages": "fabcgde"
+    },
+    "cast243": {
+      "h": "Llk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast249": {
+      "h": "Umk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast253": {
+      "h": "Lmk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast255": {
+      "h": "Llk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast258": {
+      "h": "Bdk",
+      "g": 0,
+      "f": 0,
+      "ages": "fabgcde"
+    },
+    "cast259": {
+      "h": "Slk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast261": {
+      "h": "Ulk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast262": {
+      "h": "Slk",
+      "g": 0,
+      "f": 40,
+      "ages": "fabgcde"
+    },
+    "cast263": {
+      "h": "Llk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "cast265": {
+      "h": "Ulk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast267": {
+      "h": "Mlk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "cast269": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast272": {
+      "h": "Smk",
+      "g": 0,
+      "f": 0,
+      "ages": "fabcgde"
+    }
+  }
+}

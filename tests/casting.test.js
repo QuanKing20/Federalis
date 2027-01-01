@@ -339,17 +339,13 @@ test("judicial portraits are age-limited, pinned, reversible across saves and ne
   run("G.ct.sc.S=[];G.ct.sc.F=[];castSync('test')");
   for(const id of ids)assert.equal(run("G.cast.f["+id+"]"),before[id]);
 });
-test("every senior court portrait has its approved source bytes and matching poster palettes", () => {
+test("every senior court portrait has its approved source bytes", () => {
   const sha = require("node:crypto"), sources = require("../tools/casting/judges.json");
   const dir = path.join(ROOT,"assets","judges");
   const list = fs.readdirSync(path.join(dir,"portraits")).sort();
   const names = J(game(4,0), "[...courtPortraits.keys()]");
   assert.equal(names.length,17);
   assert.deepEqual(list,names.flatMap(id=>[..."defg"].map(c=>id+c+".webp")).sort());
-  assert.deepEqual(fs.readdirSync(path.join(dir,"posters")).sort(),list.map(f=>f.replace(".webp",".svg")));
-  const template=fs.readFileSync(path.join(ROOT,"assets","posters","studio0020d.svg"),"utf8");
-  const palettes=s=>[...s.matchAll(/tableValues="[^"]+"/g)].map(m=>m[0]);
-  assert.ok(palettes(template).length>=18);
   assert.equal(Object.keys(sources).length,list.length);
   const unique = new Set();
   for(const file of list){
@@ -360,9 +356,6 @@ test("every senior court portrait has its approved source bytes and matching pos
     const hash=sha.createHash("sha256").update(bytes).digest("hex");
     assert.equal(hash,sources[source],file);
     unique.add(hash);
-    const svg=fs.readFileSync(path.join(dir,"posters",file.replace(".webp",".svg")),"utf8");
-    assert.deepEqual(palettes(svg),palettes(template));
-    assert.ok(svg.includes("data:image/webp;base64,"+bytes.toString("base64")+'"'));
   }
   assert.equal(unique.size,list.length);
 });
@@ -405,9 +398,9 @@ test("opening reserves exclude the player's own portrait even when it is not in 
   }
 });
 
-test("a missing painted or poster frame retries with the replacement crop",()=>{
+test("a missing painted frame retries with the replacement crop",()=>{
   const run=game(4,0);
-  for(const src of ["assets/judges/portraits/bench0041f.webp","assets/judges/posters/bench0041f.svg#R"]){
+  for(const src of ["assets/judges/portraits/bench0041f.webp"]){
     const result=J(run,`(()=>{
       const img={parentNode:1,dataset:{},src:${JSON.stringify(src)},getAttribute(k){return k==="width"?"118":this.src},
         style:{setProperty(k,v){this[k]=v}}};
