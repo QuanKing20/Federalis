@@ -362,6 +362,62 @@
    ],
    "status": "simplified",
    "checked": "2026-12-29"
+  },
+  "start-dawn": {
+   "real": "The West Virginia Capitol in Charleston",
+   "links": [
+    "https://www.loc.gov/item/2011633221/"
+   ],
+   "photo": "LC-DIG-highsm-15028",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A gold dome on a ring of columns, a columned porch with a triangular gable, and long wings of two rows of windows",
+    "Broad steps lead up to the porch"
+   ],
+   "gaps": [
+    "The ribs, lantern and carving of the dome are simplified, and the rays, trees and lit windows are added for the early hour",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/start-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "start-chamber": {
+   "real": "The Georgia House of Representatives chamber, Atlanta",
+   "links": [
+    "https://www.loc.gov/item/2017884166/"
+   ],
+   "photo": "LC-DIG-highsm-47535",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Rows of wooden desks on both sides of a wide center aisle, tall windows between pilasters, a wood rail across the room"
+   ],
+   "gaps": [
+    "Seen from the front toward the doors, with members at their desks; the windows are arched and the carpet is plain red",
+    "Every desk seats one member",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/start-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "start-hall": {
+   "real": "The gymnasium of Westminster College, Fulton, Missouri, where Winston Churchill gave a public speech in 1946",
+   "links": [
+    "https://www.loc.gov/item/2021756073/"
+   ],
+   "photo": "LC-DIG-highsm-67852",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Open roof trusses with hanging lights, plain walls and arched windows in a hall that also holds public meetings"
+   ],
+   "gaps": [
+    "A crowd, a double door and a night outside are added; the bleachers, banners and court are left out",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/start-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
   }
  }
 }

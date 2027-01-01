@@ -291,21 +291,21 @@ const SCENE_PAINT = {
     "file": "start-dawn.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 160580,
-    "sha256": "029fb454764848eca8bf1a75fd8830b7ebe3c278f78e9722f33008f9343a4815"
+    "bytes": 160458,
+    "sha256": "0f4f8c018bbabef6aef8635d9f17fcb020ba16863b3d8687b2d022a13b14a32a"
   },
   "start-chamber": {
     "file": "start-chamber.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 181710,
-    "sha256": "fec60d67e6d206e14d90509111d857c607ceee9eaf7f435712a29204f9945533"
+    "bytes": 182156,
+    "sha256": "bed3c7c7a35eb2d6a12e6807cd2ba64cf818c50304494a5c10f330dda93ccfdf"
   },
   "start-hall": {
     "file": "start-hall.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 209304,
-    "sha256": "402e2957d7011cf725a08aeb18744a5eddb184e312dc1762defe72b9c16210bc"
+    "bytes": 219562,
+    "sha256": "843b76fe74c545f49cd6b32d2433e5c2829f7fff8a58cf5ce452c3cd4bbe44fb"
   }
 };

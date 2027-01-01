@@ -245,7 +245,7 @@ html body .op .pr-has.st .op-made-up{max-width:46vw}
 html body .op-load:has(.pr-room) :is(.slotc,.load-none){background:linear-gradient(160deg,#f0d9a4e0,#d3ad68e0),url("../assets/scenes/wide-paper.webp") 0 0/700px;background-blend-mode:multiply}
 html body .op-load:has(.pr-room) .slotc:nth-child(odd){rotate:-.5deg}html body .op-load:has(.pr-room) .slotc:nth-child(even){rotate:.4deg}
 html body .op-load:has(.pr-room) .slotc:nth-child(odd)>:is(img,svg){rotate:1.3deg}
-html body .op-load:has(.pr-room) .slotc[data-lab="Autosave"]:before{background:#a63a33;color:#fff4d9}
+html body .op-load:has(.pr-room) .slotc[data-lab^="Autosave"]:before{background:#a63a33;color:#fff4d9}
 html body .op-load:has(.pr-room) .slotc .nb{white-space:nowrap}
 html body .op-load:has(.pr-room) .slotc span:has(>button){display:flex!important}
 html body .op-load:has(.pr-room) .slotc button:not(.s){flex:1;text-align:center}
@@ -279,7 +279,7 @@ html body .op .pr #stp .pz .pz-tune>summary:after{content:" +"}html body .op .pr
  html body .op .pr #stp .pz .pz-spec svg{height:40px}
  html body .op .pr #stp .pz .pz-told{display:block;margin:2px 5px 0;min-height:1.5em;font:italic 400 1.3rem/1.35 var(--serif);color:#f6edda;text-align:center}
 }
-html body .op .pr #stp .pz .pz-map svg .sl{font:600 11.5px var(--sans);fill:#fff8ea;stroke:none;text-shadow:none}
+html body .op .pr #stp .pz .pz-map svg .sl{font:700 13.5px var(--sans);fill:#fff8ea;stroke:none;text-shadow:none}
 html body .op .pr #stp .pz .pz-map svg .sl.dk{fill:#1d1a14;stroke:none}
 html body .op .pr #stp .pz .pz-map svg .atlas-outline.selected{stroke:#f4cd85;stroke-width:5;filter:drop-shadow(0 0 1px #1d1a14) drop-shadow(0 0 1.5px #1d1a14) drop-shadow(0 5px 5px #1d1a1488)}
 html body .op .pr.op-step-5 #wnav #wnext{padding:18px 40px;font:400 1.4rem/1.15 var(--serif)}
@@ -513,3 +513,51 @@ html body .op .pr-new.st .st-cast .pr-ppt small{white-space:nowrap}
  html body .op .pr #stp .pz-life h3{margin-bottom:6px}
 }
 @media(max-width:1000px){html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>.slotc.lead{order:-1}html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>:is(h2,h2+p.m){order:-2}}
+#st-arr .st-place img{filter:blur(.7px) brightness(.72) saturate(.88)}
+html body .op-load:has(.pr-room) .slotc:before{width:max-content;min-width:min(54%,200px);padding-right:26px}
+@media(min-width:1500px){html body .op .pr #stp .pz .pz-idn .pz-c[data-v="custom"]{margin-left:10px}}
+/* Small windows: the four people stand below the buttons, and no line of a name leaves the window. */
+@media(max-width:1000px){
+ html body .op .st .st-cast .st-fig,html body .op .st .st-cast .pr-pp:nth-child(2n) .st-fig{width:min(118%,calc((var(--high) - var(--band) - 268px)*.78))}
+}
+@media(max-width:1000px) and (max-height:700px){.pr-new.st{--band:176px}html body .op .pr-new.st .pr-ready h2{bottom:134px}html body .op .st .st-cast .pr-ppt{bottom:44px}
+ html body .op .st .st-cast .st-fig,html body .op .st .st-cast .pr-pp:nth-child(2n) .st-fig{width:min(118%,calc((var(--high) - var(--band) - 222px)*.8))}}
+@media(max-width:760px){
+ html body .op .st .st-cast .st-fig,html body .op .st .st-cast .pr-pp:nth-child(2n) .st-fig{width:min(118%,calc((var(--high) - var(--band) - 345px)*.8))}
+ .pr-new.st{--band:252px}html body .op .pr-new.st .pr-ready h2{bottom:212px}
+ html body .op .st .st-cast .pr-pp:nth-child(odd) .pr-ppt{left:2%;right:51%}html body .op .st .st-cast .pr-pp:nth-child(even) .pr-ppt{left:51%;right:2%}
+ html body .op .st .st-cast .pr-pp:nth-child(-n+2) .pr-ppt{bottom:138px}html body .op .st .st-cast .pr-pp:nth-child(n+3) .pr-ppt{bottom:60px}
+ html body .op .pr-new.st .st-cast .pr-ppt em:is(em,#_#_#_){display:none!important}
+}
+@media(max-width:480px){html body .op .pr-new.st .op-foot .op-made-up{font-size:.6rem!important;line-height:1.2;margin-left:8px}html body .op .pr-new.st .st-cast .pr-ppt small{font-size:.68rem!important}}
+html body .op .pr:has(.op-stat.keep) #pz-down{display:none!important} /* the promise about your earlier career is never hidden behind "More below" */
+html body .op .pr #wnav .op-stat.keep{visibility:visible!important}
+/* Politics: the party is the big choice. Three signs in three places; fine-tuning waits beside the style heading. */
+.pz-stwrap{position:relative;display:flex;flex-direction:column;gap:inherit}
+@media(min-width:1500px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-parties:not(.pz-nop) .pz-pface{height:17.4vh}
+ html body .op .pr #stp .pz .pz-parties .pz-yard{width:100%;height:100%}
+ html body .op .pr #stp .pz .pz-stwrap .pz-tune>summary{position:absolute;right:5px;top:-8px;margin:0;padding:5px 12px}
+ html body .op .pr #stp .pz .pz-stwrap .pz-tune{margin:0;padding:0;min-height:0}
+/* The flyer: each column opens on its picture, whole, like a printed panel. */
+ html body .op .pr.op-step-5 #stp .pz .pz-cols .pz-s{padding-top:0}
+ html body .op .pr.op-step-5 #stp .pz .pz-cols .pz-s>.pa,html body .op .pr.op-step-5 #stp .pz .pz-cols .pz-s>.pz-hang{order:-1;width:auto;margin:0 -18px 4px;height:18.4vh}
+ html body .op .pr.op-step-5 #stp .pz .pz-cols .pz-hang .pz-yard{height:100%}
+ html body .op .pr.op-step-5 #stp .pz .pz-cols .pz-s+.pz-s{border-left:3px solid #f3ead7}
+}
+@media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-parties.pz-nop .pz-pface{height:20vh;min-height:0}html body .op .pr #stp .pz .pz-parties.pz-nop .pz-yard{width:100%;height:100%}}
+/* Fifth review: no cut shoulder, one gold rule, facts on their own lines, open slots beside the first file. */
+html body .op .pr-has.st .pr-heroface.st-fig{-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 17%);mask-image:linear-gradient(90deg,#0000 0,#000 17%)}
+.pr-has.st:after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--band) - 1px);height:3px;background:#d9b765;z-index:2;pointer-events:none}
+html body .op-load:has(.pr-room) .slotc .nb-off{display:block!important}html body .op-load:has(.pr-room) .slotc .nb-dot{display:none}
+.slot-open{display:none}
+@media(min-width:1101px){
+ html body .op-load:has(.pr-room) .pane:has(.load-none){width:min(90vw,1540px)!important;margin-inline:5vw!important;display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:3.5vw;justify-content:stretch}
+ html body .op-load:has(.pr-room) .pane:has(.load-none)>*{grid-column:1/-1}
+ html body .op-load:has(.pr-room) .pane:has(.load-none)>.load-none{grid-column:1}
+ html body .op-load:has(.pr-room) .pane:has(.load-none)>.slot-open{grid-column:2;display:flex;flex-direction:column;justify-content:space-between;gap:46px;margin-top:0}
+ .slot-open span{position:relative;flex:1;display:flex;align-items:center;padding:0 18px;border:2px dashed #e9c98a59;color:#f0e0c4;font:500 1rem/1.3 var(--sans)}
+ .slot-open span:nth-child(odd){rotate:-.4deg}.slot-open span:nth-child(even){rotate:.3deg}
+ .slot-open i{position:absolute;left:-2px;top:-32px;width:34%;height:30px;padding:6px 14px;box-sizing:border-box;border:2px dashed #e9c98a59;border-bottom:0;border-radius:8px 12px 0 0;font:600 .92rem/1.2 var(--sans)}
+}
+@media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-stwrap{margin-top:8px}html body .op .pr #stp .pz .pz-stwrap .pz-tune>summary{top:-17px}}

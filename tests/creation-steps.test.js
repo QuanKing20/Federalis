@@ -9,7 +9,7 @@ test("every choice of the older pages is on the new ones, once", () => {
   const run = wiz();
   assert.deepEqual(vals(run("pzPast()"), "bg"), J(run, "BGS.map(b=>b.id)")); assert.deepEqual(vals(run("pzPast()"), "pri"), J(run, "Object.keys(CATS)"));
   const home = run("pzHome()"); assert.deepEqual(vals(home, "start"), J(run, "STARTS.map(x=>x[0])")); assert.deepEqual(vals(home, "se"), ["safe", "comp", "up"]); assert.equal((home.match(/<option /g) || []).length, 50);
-  for (const p of ["D", "R", "I"]) { run(`ngParty("${p}")`); const h = run("pzPolitics()"); assert.deepEqual(vals(h, "pa"), ["D", "R", "I"]); assert.deepEqual(vals(h, "idn"), [...J(run, `IDN.${p}.map(x=>x[0])`), "custom"]); assert.equal(vals(h, "sty").length, 3); assert.equal(h.includes("You caucus with"), p === "I"); }
+  for (const p of ["D", "R", "I"]) { run(`ngParty("${p}")`); const h = run("pzPolitics()"); assert.deepEqual(vals(h, "pa"), ["D", "R", "I"]); const ids = vals(h, "idn"), ix = ids.slice(0, -1).map(k => run(`ixOf(IDN.${p}.find(x=>x[0]==="${k}")[3])`)); assert.deepEqual([...ids].sort(), [...J(run, `IDN.${p}.map(x=>x[0])`), "custom"].sort()); assert.equal(ids.at(-1), "custom"); assert.deepEqual(ix, [...ix].sort((a, b) => a - b), p + ": the identities stand from left to right"); assert.equal(vals(h, "sty").length, 3); assert.equal(h.includes("You caucus with"), p === "I"); }
   const seen = new Set(); for (const t of [0, 1, 2]) { run(`PZT=${t}`); const h = run("pzQuiz()"); for (let i = 0; i < 14; i++) { const v = vals(h, "pol" + i); if (v.length) { assert.deepEqual(v, ["-2", "-1", "0", "1", "2"]); assert.equal(seen.has(i), false); seen.add(i); } } }
   assert.equal(seen.size, 14, "all fourteen issues can be answered");
 });
@@ -23,7 +23,7 @@ test("a typed name is always escaped, and every picture is drawn in the colors o
 test("the pages say what is true: years, ages, seats and the ballot's own rules", () => {
   const run = wiz();
   assert.match(run("pzTimeline()"), /45–54<\/b><small>from 2032/, "40 in 2027 is 45 in 2032"); assert.match(run("pzTimeline()"), /data-k="pz-age6"[^>]*disabled/, "nobody starts at 75");
-  const b = run("pzName()"); assert.ok(b.indexOf("State Representative") < b.indexOf("Vote for not more than one") && b.indexOf("Vote for not more than one") < b.indexOf("pz-bn"), "office, then how many, then the names");
+  const b = run("pzName()"); assert.ok(b.indexOf("State Representative") < b.indexOf("Vote for not more than one") && b.indexOf("Vote for not more than one") < b.indexOf('id="ng-nm"'), "office, then how many, then the line for the name");
   run("NG.age=19;NG.start='citizen';NG.st='AZ'"); assert.match(run("pzHome()"), /data-v="office"[^>]*disabled/); assert.match(run("pzHome()"), /Arizona asks for age 25, you are 19\./);
   assert.equal(J(run, "PZ_SE.map(x=>x[1])").join(), "20,0,-10", "the same leans as seatLean and sim.js");
   run("NG.age=40;NG.start='office';NG.st='NE'"); assert.match(run("pzReview()"), /State senator in the unicameral Legislature/); assert.doesNotMatch(run("pzHome()"), /undefined|NaN/);
@@ -42,7 +42,7 @@ test("what the player promised is theirs: another job never changes it, and a fo
   const run = wiz(); run("ngBg('nurse');ngBg('owner')"); assert.deepEqual(J(run, "NG.pri"), ["inf", "edu", "hlt"], "an untouched card follows the job"); run("ngPri('inf')"); assert.deepEqual(J(run, "NG.pri"), ["edu", "hlt"]);
   for (const b of J(run, "BGS.map(b=>b.id)")) { run(`ngBg("${b}")`); assert.deepEqual(J(run, "NG.pri"), ["edu", "hlt"], b); }
   run("NG.pri=['edu','hlt','inf'];ngPri('wel')"); assert.deepEqual(J(run, "NG.pri"), ["edu", "hlt", "inf"]);
-  assert.ok(parseFloat(run('pzNmSize("Bo Li")')) > parseFloat(run('pzNmSize("Montgomeryfeatherstonehaughwhit")')), "a long word is printed smaller");
+  assert.ok(+run('pzNmFit("Bo Li")') > +run('pzNmFit("Montgomeryfeatherstonehaughwhit")'), "a long name is written smaller");
 });
 test("the Politics page counts beliefs alone, and the parties' figures come from the game's chambers", () => {
   const run = wiz(); run("NG.st='TX';ngParty('D')"); const at = () => run("prEffects(2)[1].join('|')"), was = at(); run("NG.bg='broker'"); assert.equal(at(), was, "the job is not counted before it is chosen");
@@ -56,8 +56,10 @@ test("drawing the pages changes nothing: no seeded random draw, no change to an 
   const run = wiz(); run("NG.nm='Dana Reyes';wzBegin();var before=JSON.stringify(G),ng=JSON.stringify(NG)"); run("for(let i=1;i<6;i++)pzStep(i)");
   assert.equal(run("JSON.stringify(G)===before&&JSON.stringify(NG)===ng"), true);
 });
-test("shares on the Home state page use one scale and one color", () => {
-  const run = wiz(); for (const st of ["OH", "TX", "NV", "WY"]) { run(`NG.st="${st}"`); const h = run("pzHome()"), L = [...h.matchAll(/<u style="width:([\d.]+)%([^"]*)"><\/u><\/i><b>(\d+)%/g)].map(m => [+m[1], m[2], +m[3]]); assert.equal(L.length, 6); for (const a of L) { assert.equal(a[1], ""); for (const b of L) if (a[2] > b[2]) assert.ok(a[0] > b[0], st + ": " + a[2] + "% is longer than " + b[2] + "%"); } }
+test("shares on the Home state page are the state's own largest, in order, in every state", () => {
+  const run = wiz(); for (const st of J(run, "Object.keys(LEGSPLIT)")) { run(`NG.st="${st}"`); const L = [...run("pzHome()").matchAll(/<p class="pz-say"><b>(Jobs|Districts)<\/b> ([^]*?)<\/p>/g)]; assert.deepEqual(L.map(m => m[1]), ["Jobs", "Districts"], st);
+    for (const m of L) { const v = [...m[2].matchAll(/<b>(\d+)%<\/b>/g)].map(x => +x[1]); assert.equal(v.length, 2, st + " " + m[2]); assert.ok(v[0] >= v[1] && v[1] > 0 && v[0] + v[1] <= 100, st + " " + m[2]); }
+    assert.equal([...L[0][2].matchAll(/<b>(\d+)%/g)][0][1], run(`Math.round(ngEcon("${st}").ind[0][1]*100)`) + "", st); }
 });
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 test("launcher: the whole way by mouse and keyboard, readable and inside the window at every size", { skip: chromium ? false : "playwright is not installed", timeout: 240000 }, async () => {
@@ -70,7 +72,7 @@ test("launcher: the whole way by mouse and keyboard, readable and inside the win
       const lum = c => { const v = c.map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
       if (document.documentElement.scrollHeight > innerHeight) out.push("the window itself scrolls");
       if (st.scrollWidth > st.clientWidth + 1) out.push("the page scrolls sideways");
-      for (const e of st.querySelectorAll("*")) { if (e.closest("svg,option") || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect(); if (!r.width) continue;
+      for (const e of st.querySelectorAll("*")) { if (e.closest("svg,option") || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).clipPath === "inset(50%)") continue; /* for screen readers only; the chosen line is printed in full below */
         if (r.right > box.right + 1) out.push("outside: " + e.textContent.slice(0, 40)); if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== "inline") out.push("cut: " + e.textContent.slice(0, 40));
         const h = e.closest("button,.pz-top,.pz-ballot"); if (h && r.right > h.getBoundingClientRect().right + 1) out.push("off its card: " + e.textContent.slice(0, 40));
         let b = e, bg = null; while (b && b !== document.body) { const c = rgb(getComputedStyle(b).backgroundColor); if (c.length === 3 || c[3] > .8) { bg = c.slice(0, 3); break; } b = b.parentElement; } bg = bg || [10, 14, 21];
@@ -81,11 +83,11 @@ test("launcher: the whole way by mouse and keyboard, readable and inside the win
       const at = width + "x" + height; await p.evaluate(() => { startFresh(); });
       for (const tab of [0, 1]) { const low = await p.evaluate(tab => { const seen = []; for (const i of CW_LOOKS.map(r => r.split(" ")).filter(r => r.length > 1).slice(0, 6).map(r => r[0].split(":")[0]).filter(i => pfIdx().has(i) && !PF_OUT.has(i))) { ngPid(i); if (document.querySelector('[data-k="cw-tab' + tab + '"]')) cwTab(tab); const b = document.querySelector(".cw-info").getBoundingClientRect(), e = Math.max(...[...document.querySelectorAll(".cw-info *")].map(x => x.getBoundingClientRect().bottom)); if (e > b.bottom - 4) seen.push(i + " " + Math.round(e - b.bottom)); } cwTab(0); return seen; }, tab); assert.deepEqual(low, [], at + ": everything under the portrait is whole, tab " + tab); }
       await p.evaluate(() => ngPid("pilot3009")); await p.locator("#wnext").click();
-      await p.locator("#ng-nm").fill("Alexandria Montgomery-Whitfiel"); assert.equal(await p.locator("#pz-bn").textContent(), "Alexandria Montgomery-Whitfiel", "the ballot follows the typing"); assert.deepEqual(await look(), [], at + " name");
+      await p.locator("#ng-nm").fill("Alexandria Montgomery-Whitfiel"); assert.equal(await p.evaluate(() => { const e = $("ng-nm"); return e.closest(".pz-ballot") && e.scrollWidth <= e.clientWidth + 1 ? NG.nm : "cut: " + e.scrollWidth + " of " + e.clientWidth; }), "Alexandria Montgomery-Whitfiel", at + ": the longest name fits on the ballot line"); assert.deepEqual(await look(), [], at + " name");
       await p.locator('[data-k="pz-age4"]').click(); assert.equal(await p.evaluate(() => NG.age + $("ng-agev").textContent + $("ng-age").value + document.activeElement.dataset.k), "606060pz-age4");
       await p.locator("#wnext").click(); assert.deepEqual(await p.evaluate(() => [MN.step, $("wnext").disabled, document.querySelectorAll('[data-g="pa"].on').length, ppNew(), document.querySelector('[data-k="op-step5"]').disabled]), [2, true, 0, "U", true], at + ": no party is chosen for the player, and the poster stays gray"); assert.deepEqual(await look(), [], at + " before a party");
       await p.locator('[data-g="pa"][data-v="R"]').click(); assert.equal(await p.locator("#wnext").isEnabled(), true); assert.equal(await p.evaluate(() => NG.pa + document.activeElement.dataset.v), "RR", "the keyboard stays on the chosen party"); assert.deepEqual(await look(), [], at + " politics");
-      const was = await p.evaluate(() => $("pz-where").querySelector("i").style.left); await p.locator('[data-k="pz-t1"]').click(); await p.locator('[data-g="pol3"][aria-checked="true"]').focus(); await p.keyboard.press("ArrowLeft"); await p.keyboard.press("ArrowLeft");
+      const was = await p.evaluate(() => $("pz-where").querySelector("i").style.left); if (!await p.locator('[data-k="pz-t1"]').isVisible()) await p.locator(".pz-tune>summary").click(); await p.locator('[data-k="pz-t1"]').click(); await p.locator('[data-g="pol3"][aria-checked="true"]').focus(); await p.keyboard.press("ArrowLeft"); await p.keyboard.press("ArrowLeft");
       assert.equal(await p.evaluate(() => NG.idn), "custom"); assert.notEqual(await p.evaluate(() => $("pz-where").querySelector("i").style.left), was, "the line moves with the answers"); assert.deepEqual(await look(), [], at + " answers");
       await p.locator('[data-g="pa"][data-v="I"]').click(); assert.deepEqual(await look(), [], at + " independent");
       await p.locator("#wnext").click(); assert.equal(await p.evaluate(() => $("stp").scrollTop), 0, "a new page opens at its top"); await p.locator('[data-g="bg"][data-v="nurse"]').click(); await p.locator('[data-g="pri"][data-v="hou"]').click(); assert.match(await p.locator("#pri-n").textContent(), /^\d of 3 chosen$/); assert.deepEqual(await look(), [], at + " past");
