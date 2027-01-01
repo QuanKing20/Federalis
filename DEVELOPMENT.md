@@ -1,6 +1,13 @@
+<<<<<<< HEAD
 ## Sound (2027-01-01)
 - `desktop-preview/src/sound.js` plays original music, a chamber murmur and action sounds; it only reads `G`. `render()` calls `SND.sync()`, which compares the game with the last draw to decide on a cue. Sources, licenses, levels and how to rebuild: docs/SOUND.md. Tests: tests/launcher-sound.test.js.
 - **Known.** Checked by measurement and scoring tools, not by ear. Opening index.html directly has no chamber murmur and one election layer.
+=======
+## The new portraits are in the regular game (2027-01-01)
+- All 256 cast members and 15 judges show their new drawings; 15 retired people in older careers have a flat version of their own painting. Rules, tools and open points: docs/research/new-portraits.md. Campaign posters moved out of the game to `art/posters`.
+- Settings switches to the original paintings. Both nominees for President have a portrait on election night.
+- `tests/casting-careers.test.js` has no exception left. Open: late in some 25-year careers a leader can still show an initials card.
+>>>>>>> 1a77a74525fb346a71373b42a3901f3e744b0625
 
 ## The Federalis review (2027-01-01)
 - The game is called Federalis wherever a player reads it. Kept on the old name so saves and shortcuts work: the save mark, the browser store, `/__republic/`, START- and STOP-REPUBLIC.cmd. The top-level `index.html` and `src/` are frozen by the comparison gates and keep it too.

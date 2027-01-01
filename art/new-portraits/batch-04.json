@@ -1,0 +1,360 @@
+{
+  "batch": "04",
+  "approved": "2026-12-31, Republic-Style-Batch-04.pdf, finished list from the next batch plan, verified against PDF",
+  "people": {
+    "cast196": {
+      "h": "Cdk",
+      "g": 1,
+      "f": 0,
+      "ages": "fabcgde"
+    },
+    "cast108": {
+      "h": "Sdk",
+      "g": 1,
+      "f": 0,
+      "ages": "fagbcde"
+    },
+    "cast130": {
+      "h": "Bdk",
+      "g": 0,
+      "f": 0,
+      "ages": "fabcgde"
+    },
+    "c102_13": {
+      "h": "Bdk",
+      "g": 0,
+      "f": 30,
+      "ages": "deabfcg"
+    },
+    "cast278": {
+      "h": "Bdk",
+      "g": 0,
+      "f": 0,
+      "ages": "fabgcde"
+    },
+    "civic4201": {
+      "h": "Bdk",
+      "g": 1,
+      "f": 0,
+      "ages": "abcdefg"
+    },
+    "pilot3019": {
+      "h": "Lmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2004": {
+      "h": "Ulr",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2006": {
+      "h": "Rdk",
+      "g": 1,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2012": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2022": {
+      "h": "Clb",
+      "g": 0,
+      "f": 30,
+      "ages": "abcdfeg"
+    },
+    "studio2032": {
+      "h": "Sdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2034": {
+      "h": "Mmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2039": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "c102_01": {
+      "h": "Cmk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "c102_05": {
+      "h": "Umk",
+      "g": 1,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "c102_07": {
+      "h": "Clr",
+      "g": 0,
+      "f": null,
+      "ages": "deafbcg"
+    },
+    "c102_08": {
+      "h": "Cmk",
+      "g": 0,
+      "f": 0,
+      "ages": "deabfcg"
+    },
+    "c102_10": {
+      "h": "Bdk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "c102_11": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "deafbcg"
+    },
+    "c102_15": {
+      "h": "Clk",
+      "g": 1,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "c102_17": {
+      "h": "Slk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "c102_19": {
+      "h": "Clr",
+      "g": 0,
+      "f": 0,
+      "ages": "deabfcg"
+    },
+    "c102_20": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "deafbcg"
+    },
+    "c102_24": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "c102_25": {
+      "h": "Mlr",
+      "g": 1,
+      "f": null,
+      "ages": "deafbcg"
+    },
+    "c102_32": {
+      "h": "Slk",
+      "g": 0,
+      "f": 0,
+      "ages": "deabfcg"
+    },
+    "c102_34": {
+      "h": "Slk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "cast025": {
+      "h": "Llr",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast031": {
+      "h": "Mlk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast046": {
+      "h": "Blk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast047": {
+      "h": "Llk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "cast049": {
+      "h": "Lmk",
+      "g": 0,
+      "f": null,
+      "ages": "fagbcde"
+    },
+    "cast055": {
+      "h": "Ulk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast063": {
+      "h": "Ulk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast065": {
+      "h": "Clr",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast066": {
+      "h": "Slk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast075": {
+      "h": "Clk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast097": {
+      "h": "Cmk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast100": {
+      "h": "Slr",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast102": {
+      "h": "Slk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast103": {
+      "h": "Llk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast105": {
+      "h": "Mlk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast109": {
+      "h": "Mmk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast120": {
+      "h": "Slk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast121": {
+      "h": "Mlr",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast124": {
+      "h": "Slk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast126": {
+      "h": "Cmk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast127": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast135": {
+      "h": "Lmk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast140": {
+      "h": "Slk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast145": {
+      "h": "Llk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast146": {
+      "h": "Cmk",
+      "g": 0,
+      "f": 30,
+      "ages": "fabgcde"
+    },
+    "cast151": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast161": {
+      "h": "Clr",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast171": {
+      "h": "Mlk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast172": {
+      "h": "Smk",
+      "g": 1,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast173": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "cast179": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "fabcgde"
+    }
+  }
+}
