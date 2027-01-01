@@ -949,13 +949,15 @@ function cpNationH() {
   const ids = Object.keys(G.S).filter(k => G.S[k] && Number.isFinite(G.S[k].u)); if (ids.length < 10 || !G.S[G.home]) return "";
   const sid = typeof SSEL !== "undefined" && SSEL && G.S[SSEL] ? SSEL : G.home, own = sid === G.home;
   const M = [["Unemployment", "u", v => f1(v) + "%", -1], ["Average pay", "w", v => "$" + f1(v) + "k", 1], ["Poverty", "pov", v => f1(v) + "%", -1], ["Home price", "h", v => homeYrs(v), -1], ["Voter mood", "mood", v => moodWord(v), 1], ["Net migration", "mig", v => sg(+v.toFixed(2)) + "%", 1]];
+  const behind = [];
   const rows = M.map(([l, k, fm, good]) => { const v = ids.map(i => G.S[i][k]).filter(Number.isFinite), lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1, me = G.S[sid][k], avg = v.reduce((a, b) => a + b, 0) / v.length;
     // Counted from the nearer end, and the word says which end that is, so "2nd lowest unemployment" can never be read as "2nd worst".
     const same = hi - lo < 1e-9, pos = x => ((x - lo) / sp * 100).toFixed(1), better = (me - avg) * good > 0, near = Math.abs(me - avg) < sp * .06, say = stRankSay(v, me);
     // On the first day every state starts equal on mood and migration: nothing to compare, so no tile until they differ.
     if (same) return "";
+    if (!near && !better) behind.push(l.toLowerCase());
     return `<li class="cpn-${near ? "n" : better ? "g" : "b"}"><span class="cpn-l">${l}</span><b>${k == "h" ? fm(me).replace(/ (years.*)$/, ' <span class="cpn-u">$1</span>') : fm(me)}</b><span class="cpn-track" role="img" aria-label="${esc(l + ": " + sn(sid) + " " + fm(me) + ", " + say + "; fifty-state average " + fm(avg))}"><i class="cpn-avg" style="left:${pos(avg)}%"></i><i class="cpn-me ${near ? "n" : better ? "g" : "b"}" style="left:${pos(me)}%"></i></span><small>${own ? `${say.charAt(0).toUpperCase() + say.slice(1)} · ${k === "mood" && fm(avg) === fm(me) ? near ? "about average" : better ? "better than average" : "worse than average" : "average " + fm(avg).replace("’ income", "")}` : `${esc(sn(G.home))}: ${fm(G.S[G.home][k])}`}</small></li>`; }).join("");
-  return `<section class="cp cp-nation" aria-label="${esc(sn(sid))} against the nation"><h3>${cpNationSay(sid, M)}</h3><ul>${rows}</ul><p class="cpn-key"><span><i class="cpn-me g"></i> better than average</span><span><i class="cpn-me n"></i> about average</span><span><i class="cpn-me b"></i> worse</span><span><i class="cpn-avg"></i> the average state</span></p></section>`;
+  return `<section class="cp cp-nation" aria-label="${esc(sn(sid))} against the nation"><h3>${cpNationSay(sid, M)}</h3>${behind.length && behind.length < M.length ? `<p class="cpn-behind">Behind on ${andList(behind)}.</p>` : ""}<ul>${rows}</ul><p class="cpn-key"><span><i class="cpn-me g"></i> better than average</span><span><i class="cpn-me n"></i> about average</span><span><i class="cpn-me b"></i> worse</span><span><i class="cpn-avg"></i> the average state</span></p></section>`;
 }
 // ---- Press: what the papers have been covering, by kind and quarter (G.news only; reading creates nothing).
 function cpPressH() {

@@ -61,3 +61,20 @@ test("the parts of the Nation budget add up to the totals the page states, and d
     }
   } finally { await s.close(); }
 });
+test("Nation names what the home state is behind on, and the list under the map says what moved instead of repeating the level", { skip: !pw }, async () => {
+  const L = require("../tools/qa/screens/lib"), s = await L.boot(1440, 900), p = s.p;
+  try {
+    await L.career(p, "legislator"); let red = 0;
+    for (const q of [0, 5]) { if (q) await L.adv(p, q);
+      const r = await p.evaluate(() => { QREP = null; PRO = null; G.mm = []; SSEL = null; tab = "State"; render(); const t = e => e.textContent.trim(), li = [...document.querySelectorAll(".cp-nation li")], ks = [...document.querySelectorAll(".nation-metric-grid .k")];
+        return { all: li.length, red: li.filter(e => e.classList.contains("cpn-b")).map(e => t(e.querySelector(".cpn-l")).toLowerCase()), say: (document.querySelector(".cpn-behind") || { textContent: "" }).textContent, top: li.slice(0, 4).map(e => t(e.querySelector("b"))), list: ks.map(k => t(k.querySelector("b"))), d: (H => H.length ? H.at(-1)[0] - H[0][0] : 0)(G.S[G.home].hist) }; });
+      red += r.red.length; assert.equal(r.list.length, 6); assert.equal(r.top.length, 4);
+      if (r.red.length && r.red.length < r.all) for (const m of r.red) assert.ok(r.say.includes(m), r.say + " names " + m); else assert.equal(r.say, "");
+      assert.equal(r.say ? r.say.split(/,| and /).filter(x => x.trim()).length : 0, r.red.length < r.all ? r.red.length : 0, r.say);
+      for (const v of r.list.slice(0, 4)) assert.match(v, q ? /^(Up|Down) |^About the same$/ : /^No change yet$/, "a level is printed twice: " + v);
+      if (q && Math.abs(r.d) >= .1) assert.match(r.list[0], r.d > 0 ? /^Up / : /^Down /);
+      assert.match(r.list[4], /^[\d.]+M/); assert.match(r.list[5], /\$\d+/);
+    }
+    assert.ok(red > 0, "the career has something to name"); assert.deepEqual(s.errs, []);
+  } finally { await s.close(); }
+});
