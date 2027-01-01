@@ -25,7 +25,7 @@ function grpOf(p){const g=k=>p[POLX[k]],c=x=>Math.max(-14,Math.min(14,Math.round
 const FEMS=["Maria","Elena","Dana","Robin","Jordan","Taylor","Priya","Naomi","Grace","Camille","Imani","Sofia"],LASTS=LN;
 // suggested names follow the chosen presentation: feminine and masculine names from the game's own pools, neutral names that suit anyone
 const NMF=()=>[...FEMN],NMM=()=>[...MALN],NMN=()=>FN.filter(x=>!FEMN.has(x)&&!MALN.has(x));
-function rndName(g,k){const f=g==0?NMF():g==2?NMM():NMN(),l=LN;return f[Math.floor(hs(k,41)*f.length)]+" "+l[Math.floor(hs(k,43)*l.length)]}
+function rndName(g,k){const N=NMN();return nmFit(g==0?"f":g==2?"m":N[Math.floor(hs(k,41)*N.length)],hs(k,42),hs(k,43),null,NG.st,NG.app.sk).join(" ")}
 function ngPreset(i){const P=LK.presets[NG.app.g||0],p=P[((i%P.length)+P.length)%P.length];NG.pst=i;Object.assign(NG.app,{hair:p.hair,facial:p.facial,cloth:p.cloth,acc:p.acc,brows:p.brows,mouth:p.mouth,face:p.face,glasses:p.glasses});stpUp();pvUp()}
 // a genuinely fresh character: new face, blank name, default beliefs of the default party
 function NGD(){const t=(Date.now()%90000)+13,g=hs(t,1)<.5?0:2,a=lkRand(t,g);return{nm:"",pa:"D",cp:"D",st:"OH",se:"comp",start:"office",bg:"teacher",sd:"",age:30+Math.floor(hs(t,5)*25),idn:"mainD",pos:IDN.D[2][3].slice(),sty:0,pri:["edu","hlt"],app:a,app0:{...a},seed0:t,n:t}}

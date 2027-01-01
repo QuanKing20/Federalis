@@ -12,6 +12,7 @@ Every system in Republic that imitates a real institution has a note here **befo
 | --- | --- | --- |
 | [legislative-procedure.md](legislative-procedure.md) | Roll calls, quorum, passage thresholds, cloture, veto override | Rules implemented in `src/congress.js` (M15) |
 | [electricity.md](electricity.md) | Power sector, rate making, permitting | Implemented in `src/energy.js` (M14); baseline numbers are rounded approximations |
+| [names.md](names.md) | Names of the people in the game | Implemented in `desktop-preview/src/names.js` (2027-01-01) |
 | [criminal-justice.md](criminal-justice.md) | Policing, courts, prisons | Implemented in `src/justice.js` (M14) |
 
 Honesty rule: a note says "verified" only for facts read from the cited source in this repository's history. Facts written from background knowledge are marked **to verify** and are checked the next time the system is touched.

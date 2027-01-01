@@ -346,7 +346,7 @@ const NSGRP=[[0,4,6],[2,5],[1,3]];
 const pnsNew=()=>Object.values(G.pool||{}).filter(p=>p&&p.nsj&&p.out==null&&!p.P);
 // Makes three, one of each leaning where the draw allows: one from the military, one from diplomacy, one from universities or the policy staff. Changes the game: called only when the post is offered or the staff fill it, never while drawing a screen.
 function pnsMake(){if(pnsNew().length>=3||typeof sxPerson!=="function")return;const p=G.prs&&G.prs.p||G.me.p,want=["hawk","dove","pragmatist"];sxRng(()=>{let n=pnsNew().length;
- for(let i=0;i<18&&n<3;i++){const m=sxPerson(0,p),lean=PNL(m);if(i<12&&!want.includes(lean))continue;want.splice(want.indexOf(lean),want.includes(lean)?1:0);
+ for(let i=0;i<18&&n<3;i++){const m=sxPerson(0,p,"US"),lean=PNL(m);if(i<12&&!want.includes(lean))continue;want.splice(want.indexOf(lean),want.includes(lean)?1:0);
   const g=NSGRP[(n+Math.floor(hn(careerSalt(),57)*3))%3],j=g[Math.floor(hn(careerSalt()+m.id,57)*g.length)];
   if(typeof bornAt==="function")bornAt(m,54+Math.floor(hs(m.id,57)*14));Object.assign(m,{job:NSJOB[j],nsj:1,hi:1,yrs:0});G.pool[m.id]=m;n++}return 0});IX=null}
 function pnsCands(){const made=pnsNew();if(made.length>=2)return made.sort((a,b)=>a.id-b.id).slice(0,3);const skip=new Set(),v=typeof vpOf==="function"?vpOf():null;if(v)skip.add(v.id);for(const a of ags("F")){const h=headOf(a);if(h)skip.add(h.id)}for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead!=null)skip.add(G.ld[ch].lead);
