@@ -7,7 +7,8 @@ Left: no names with an apostrophe or a space (O'Brien, De La Cruz); American Ind
 ## The AI-look check (2027-01-01)
 - `tools/ailook/` counts what gives AI work away on every page for four roles, in letters, news and history, in names and in code; `docs/AI-LOOK-REVIEW.md` is the reviewer's sheet; accuracy and sources: `docs/research/ai-look.md`. Nothing in the game changed.
 - First result: 8 of 60 page views have 4 or more habits (the President's, a legislator's and a citizen's Elections; the governor's and President's Office and Executive; the President's Chamber).
-- **Open.** A third of letters and news are the same line with only names changed. Both are the strongest signs found.
+- **Open.** About a third of letters and news are the same line with only names changed.
+
 ## Former governors, planted mistakes and rules for Codex (2027-01-01)
 - A former governor of IN, OR, KY, TN or NE can file for the first race the law opens, and one of MT or WY after two terms out. The shipped game counted quarters since election night and barred them through that whole filing season. `govGapYr` gives the year, and the desk names it. Sources: docs/research/candidacy.md, round 3. Resigning in the second term does not shorten the wait. The frozen copy in `src/` still counts the old way.
 - `node tools/qa/planted-faults.js` breaks each rule on who may run, in memory, and checks that a test notices. Add a line there with every new rule. tests/govlimits.test.js reads the frozen copy, so it never saw the shipped rule: tests/term-rules-live-0101.test.js does.
