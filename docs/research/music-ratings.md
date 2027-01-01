@@ -50,7 +50,7 @@ Comparison recordings: the [Musopen Collection](https://archive.org/details/Muso
 
 ## The whole soundtrack, second round (2027-01-01, late)
 
-Average enjoyment of the 18 pieces: 7.37. Only the win ending changed among the older ones: it went from 7.09 to 7.11, which is no real change. It was kept because it now finishes the theme's second phrase instead of stopping after three bars.
+Average enjoyment of the 18 pieces: 7.37. Only the win ending changed among the older ones: 7.09, then 7.11 when it was extended to finish the theme's second phrase, then 7.23 when it was slowed from 88 to 78 beats a minute and the opening cymbal was dropped, so there is one climax. Nine variants all landed between 7.09 and 7.18; only that last pair of changes together went higher.
 
 | Piece | Enjoy | Quality | Votes, large | Votes, small |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ Average enjoyment of the 18 pieces: 7.37. Only the win ending changed among the 
 | Neutral ending | 7.22 | 8.14 | 0.06 | -0.05 |
 | Loss | 7.21 | 7.94 | 0.16 | 0.23 |
 | Election night, both layers | 7.20 | 7.65 | 0.08 | -0.16 |
-| Win (rewritten) | 7.11 | 8.05 | 0.06 | 0.27 |
+| Win (third version) | 7.23 | 8.02 | 0.28 | 0.16 |
 
 ## How to read them
 

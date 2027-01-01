@@ -7,7 +7,7 @@ const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs")
 function seconds(f) { const b = fs.readFileSync(path.join(dir, f)), h = b.indexOf("\x01vorbis", 0, "latin1"), p = b.lastIndexOf("OggS", undefined, "latin1"); return Number(b.readBigInt64LE(p + 6)) / b.readUInt32LE(h + 12); }
 const load = () => { const c = vm.createContext({}); vm.runInContext(src + ";globalThis.SND=SND", c); return c; };
 test("every recording the code names is shipped, and every shipped recording is used", () => {
-  const S = load().SND, used = new Set(["effects", "room-chamber", "election-count", "election-tension", "night-win", "night-loss", "night-result", ...Object.keys(S.PIECES), ...Object.values(S.TURNS).flat(), ...Object.values(S.PAGE)]);
+  const S = load().SND, used = new Set(["effects", ...Object.values(S.ROOMS), "election-count", "election-tension", "night-win", "night-loss", "night-result", ...Object.keys(S.PIECES), ...Object.values(S.TURNS).flat(), ...Object.values(S.PAGE)]);
   assert.deepEqual(fs.readdirSync(dir).map(f => f.replace(".ogg", "")).sort(), [...used].sort());
 });
 test("the action sounds sit inside their file without overlapping", () => {
@@ -49,8 +49,9 @@ test("music starts on the first click, can be muted, remembers it, and never cha
   await p.reload(); await p.waitForFunction(() => document.getElementById("snd-b")); await p.mouse.click(900, 300); await sleep(600); assert.equal(await off(), 0, "still off after a restart");
   await p.click("#snd-b"); await p.waitForFunction(() => SND._().out.gain.value > .9); await career(p); await playing(p, "play-office");
   const same = await p.evaluate(() => { const a = JSON.stringify(G); SND.sync(); for (const n in SND.FX) SND.fx(n); SND.sync(); return a === JSON.stringify(G); }); assert.ok(same);
-  await p.click('.nv[aria-label="Chamber"]'); await playing(p, "play-chamber"); assert.ok(await p.evaluate(() => SND.state().room));
-  await p.click('.nv[aria-label="Office"]'); await p.waitForFunction(() => !SND.state().room);
+  await p.click('.nv[aria-label="Chamber"]'); await playing(p, "play-chamber"); assert.equal(await p.evaluate(() => SND.state().room), "room-chamber");
+  await p.click('.nv[aria-label="Elections"]'); await p.waitForFunction(() => SND.state().room === "room-crowd"); await p.click('.nv[aria-label="People"]'); await p.waitForFunction(() => !SND.state().room);
+  await p.click('.nv[aria-label="Office"]'); await p.waitForFunction(() => SND.state().room === "room-office");
   await p.evaluate(() => { SND.log.length = 0; stSet("fxv", 0); SND.set(); SND.fx("gavel"); }); assert.equal(await p.evaluate(() => SND.log.length), 0, "effects at zero are silent while music goes on"); assert.ok(await p.evaluate(() => SND.state().cur), "the music goes on");
   await p.evaluate(() => { stSet("fxv", 80); SND.set(); SND.log.length = 0; for (let i = 0; i < 20; i++) SND.fx("gavel"); }); assert.equal(await p.evaluate(() => SND.log.length), 1, "repeated cues do not pile up");
 }));
@@ -59,6 +60,7 @@ for (const [lay, port] of [[0, 31872], [1, 31873]]) test("election night, layout
   await p.evaluate(() => { G.mm = []; window.seen = []; setInterval(() => { const s = SND.state().cur, done = electionReportCursor(G.en) >= G.en.fr.length; if (seen.at(-1)?.[0] !== s) seen.push([s, done]); }, 40); tab = "Elections"; render(); }); await p.mouse.click(3, 3);
   const end = won ? "night-win" : "night-loss"; await p.waitForFunction(e => seen.some(x => x[0] === e), end, { timeout: 40000 }); await sleep(1500);
   const seen = await p.evaluate(() => seen), nights = seen.filter(x => /^night-/.test(x[0])); assert.ok(seen.some(x => x[0] === "election")); assert.deepEqual(nights, [[end, true]]);
+  assert.equal(await p.evaluate(() => SND.state().room), "", "no campaign crowd over the count");
   await p.evaluate(() => enClose()); await playing(p, "play-trail");
 }));
 

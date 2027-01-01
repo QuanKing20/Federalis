@@ -10,6 +10,8 @@ Everything you hear was made for this game or has a clear free license (CC0: fre
 | Page turns | Kenney, [RPG Audio](https://kenney.nl/assets/rpg-audio), SHA-256 `6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b` | CC0, in its License.txt | 2027-01-01 |
 | Clicks and switches | Kenney, [Interface Sounds](https://kenney.nl/assets/interface-sounds), SHA-256 `f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232` | CC0, in its License.txt | 2027-01-01 |
 | Chamber murmur | Made here: 34 computer voices (eSpeak NG) read lines of the U.S. Constitution at once, blurred by a hall. The words cannot be made out. | The text is public domain; the program's own GPL license covers the program and it is not shipped | 2027-01-01 |
+| Campaign crowd | Made here the same way: 44 computer voices outdoors, with three short rounds of our own clapping | As above | 2027-01-01 |
+| Office room | Made here: a wall clock, the packs' page turns, and computer voices behind a closed door | As above | 2027-01-01 |
 | Gavel, clapping, footsteps, the hall | Made here from calculated sound | Ours | |
 | All the tunes | Written here as notes in `tools/sound/music.py` | Ours | |
 
@@ -23,7 +25,7 @@ The earlier recordings from the other sound branch are not used. Its notes call 
 - Short music when a card marks a moment (`MOMENT`): taking office, reaching a goal (a nomination, a chair, a local victory), a farewell, and a loss. The page's music steps almost fully back, because two tunes at once would clash.
 - A piece picked under Settings is heard at once, so Settings is also where to listen to the soundtrack.
 - Election night: two recordings in step. The second (drums and fast strings) rises as reports come in and the race is close. It reads only the reports already on the screen, so it cannot give away the result. Then a win, a loss or a neutral ending plays once, with applause under a win.
-- The chamber murmur: on the Chamber page only, under the music.
+- Room sounds, under the music (`ROOMS`): the murmur on the Chamber page, a campaign crowd on Elections, and the clock in the Office. None during an election count. The other pages have none on purpose.
 - Action sounds: clicks, pages, switches, and short cues for a vote, a signature, a bill moving, becoming law or dying, an urgent matter, a new quarter, and applause after a win. The music drops to half while a cue plays.
 
 ## Rules
@@ -35,7 +37,7 @@ The earlier recordings from the other sound branch are not used. Its notes call 
 
 ## Measured loudness (LUFS, the standard loudness scale; closer to 0 is louder)
 
-Recordings: title -20, election -21, win -18, loss -20, neutral -19.5, screen pieces -22 (private meeting -23), chamber -26. Single-player console games aim for about -24. The default volumes (80, 85 and 60) leave room to turn it up or down.
+Recordings: title -20, election -21, win -18, loss -20, neutral -19.5, screen pieces -22 (private meeting -23), chamber room -26, campaign crowd -27, office room -34. Single-player console games aim for about -24. The default volumes (80, 85 and 60) leave room to turn it up or down.
 
 ## Rated in numbers
 
@@ -44,8 +46,9 @@ Recordings: title -20, election -21, win -18, loss -20, neutral -19.5, screen pi
 ## Simplifications
 
 - A real chamber has one presiding officer's gavel. Ours also sounds when one of the player's bills moves on, as a signal.
+- The Elections page has a crowd even when no rally is taking place. It stands for the season, as the painting does.
 - Applause after a win stands in for the crowd; no venue is modeled.
 
 ## Rebuild
 
-`pip install numpy scipy soundfile espeakng-loader`, put the downloads at the paths named in `orchestra.py` and `effects.py` (or set `VSCO_ZIP` and `KENNEY`), then `python3 tools/sound/music.py <folder>` and `python3 tools/sound/effects.py <folder>`. Copy the results to `desktop-preview/assets/audio/` (`chamber.ogg` becomes `room-chamber.ogg`), update `FX` in `sound.js` with the printed times, and run `node tools/qa/repin.js`.
+`pip install numpy scipy soundfile espeakng-loader`, put the downloads at the paths named in `orchestra.py` and `effects.py` (or set `VSCO_ZIP` and `KENNEY`), then `python3 tools/sound/music.py <folder>` and `python3 tools/sound/effects.py <folder>`. Copy the results to `desktop-preview/assets/audio/`, update `FX` in `sound.js` with the printed times, and run `node tools/qa/repin.js`.

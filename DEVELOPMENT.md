@@ -1,5 +1,5 @@
 ## Sound (2027-01-01)
-- Second round, same day: seven new pieces (pages heard most have two that take turns; courts, a private meeting and an emergency have their own), short music for taking office, a goal and a farewell, a rewritten win ending, stronger election drums. Scores: docs/research/music-ratings.md. Open: no page but the Chamber has room sound; real listeners' ratings have not come in.
+- Second round, same day: seven new pieces (pages heard most have two that take turns; courts, a private meeting and an emergency have their own), short music for taking office, a goal and a farewell, a rewritten win ending, stronger election drums. Scores: docs/research/music-ratings.md. Room sounds: Chamber, Elections, Office. Open: real listeners' ratings have not come in.
 - `desktop-preview/src/sound.js` plays original music, a chamber murmur and action sounds; it only reads `G`. `render()` calls `SND.sync()`, which compares the game with the last draw to decide on a cue. Sources, licenses, levels and how to rebuild: docs/SOUND.md. Tests: tests/launcher-sound.test.js.
 - **Known.** Checked by measurement and scoring tools, not by ear. Opening index.html directly has no chamber murmur and one election layer.
 ## The new portraits are in the regular game (2027-01-01)

@@ -14,6 +14,7 @@ const TURNS={"play-office":["play-office","play-office2"],"play-chamber":["play-
 const choice=()=>{const t=S().trk;return t&&t!=="auto"&&PIECES[t]?t:""},piece=s=>{const l=!choice()&&TURNS[s];return l?l[(turn[s]||0)%l.length]:s};
 // music for a card that marks a moment in the career, by the start of its name (moment() in office.js)
 const MOMENT=[[/^(office|sworn|spe)/,"sworn"],[/^lt/,"farewell"],[/^(primwin|nompres|chair|clo|site|prj|gra)/,"honor"],[/^(lose|primlose|removed)/,"bad"]];
+const ROOMS={Legislature:"room-chamber",Elections:"room-crowd",Office:"room-office"};
 const TRIM={"play-quiet":.63,"play-quiet2":.63,title:1};// reading and writing get the softest music
 const has=typeof window!=="undefined"&&typeof document!=="undefined"&&(window.AudioContext||window.webkitAudioContext),DIRECT=typeof location!=="undefined"&&location.protocol==="file:";
 let ac=null,out,musBus,duckBus,fxBus,amBus,fxBuf=null,cur=null,want="",wantT=0,timer=null,last=null,lastFx={},hushed=0,busy={n:"",t:-9},loads=0;
@@ -27,9 +28,9 @@ function boot(){ // browsers allow sound only after the first click or key
   out=g();musBus=g();duckBus=g();fxBus=g();amBus=g();out.gain.value=0;duckBus.connect(musBus);for(const b of[musBus,fxBus,amBus])b.connect(out);out.connect(lim);lim.connect(ac.destination);levels(1);
   load("effects").then(b=>{fxBuf=b})}
  if(ac.state==="suspended"&&on()&&!document.hidden)ac.resume().catch(()=>{});step();if(!timer)timer=setInterval(step,500)}
-function load(n){if(buf.has(n)){const p=buf.get(n);buf.delete(n);buf.set(n,p);return p} // keep the last four recordings ready and let older ones go
+function load(n){if(buf.has(n)){const p=buf.get(n);buf.delete(n);buf.set(n,p);return p} // keep the last six recordings ready and let older ones go
  loads++;const p=fetch(DIR+n+".ogg").then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).catch(()=>{buf.delete(n);return null});
- buf.set(n,p);for(const k of buf.keys()){if(buf.size<=5)break;if(k!=="effects")buf.delete(k)}return p}
+ buf.set(n,p);for(const k of buf.keys()){if(buf.size<=7)break;if(k!=="effects")buf.delete(k)}return p}
 function levels(now){if(!ac)return;if(ac.direct){if(cur&&cur.el)cur.el.volume=on()?Math.min(1,vol("musv")*cur.g):0;if(!on()&&cur&&cur.el)cur.el.pause();return}
  const s=now?0.01:.15;ramp(out.gain,on()?1:0,s);ramp(musBus.gain,vol("musv"),s);ramp(fxBus.gain,1.7*vol("fxv"),s);ramp(amBus.gain,1.5*vol("amv"),s)}
 // ---- what should be playing now
@@ -58,9 +59,9 @@ function play(n,o={}){const old=cur,c=cur={n,set:o.set||n,g:TRIM[n]||1,once:o.on
  if(!old||old.failed)return;if(o.hold!==1&&!buf.has(parts[0]))stop(old,2.5)}
 function ending(n){const me=typeof G!=="undefined"&&G.me;return n.myShare==null||!n.mine?"night-result":n.w===me.nm?"night-win":"night-loss"}
 function step(){if(!ac)return;
- if(!ac.direct){if(!on()||document.hidden){room(0);return}if(ac.state==="suspended")return}else if(!on())return;
+ if(!ac.direct){if(!on()||document.hidden){room("");return}if(ac.state==="suspended")return}else if(!on())return;
  let s=scene();const n=s==="ending"||s==="election"?night():null,now=Date.now();
- room(s==="play-chamber"&&typeof tab!=="undefined"&&tab==="Legislature"||S().trk!=="auto"&&!menuOn()&&typeof tab!=="undefined"&&tab==="Legislature"&&!n&&typeof G!=="undefined"&&G);
+ room(!menuOn()&&!n&&s!=="ending"&&typeof G!=="undefined"&&G&&typeof tab!=="undefined"?ROOMS[tab]:"");
  if(s==="ending"){const e=ending(n);
   if(cur&&cur.key===n&&cur.once){if(cur.over&&!ac.direct){play("play-quiet",{fade:4});cur.key=n}return}
   if(cur&&cur.key===n)return;
@@ -74,10 +75,11 @@ function step(){if(!ac)return;
 // A background piece plays twice through, rests for most of a minute, then returns. Music that never stops wears thin.
 function rest(){const c=cur;if(!c.src||c.n==="title"||c.once)return;const t=ac.currentTime-c.t0,len=2*c.dur-c.at0;
  if(!c.quiet&&t>len-6){c.quiet=ac.currentTime;ramp(c.gain.gain,0,6)}else if(c.quiet&&ac.currentTime-c.quiet>50){stop(c,.1);delete spot[c.n];cur=null;turn[c.set]=(turn[c.set]||0)+1;play(piece(c.set),{set:c.set,fade:1.5})}}
-// ---- the chamber: a murmur of many voices, only on the floor page
+// ---- rooms: a murmur of members on the floor, people waiting at a campaign stop, a clock and a closed door in the office
 let rm=null;
-function room(y){if(!ac||ac.direct)return;if(y&&!rm){const r=rm={};load("room-chamber").then(b=>{if(!b||rm!==r)return;r.g=ac.createGain();r.g.gain.value=0;r.s=ac.createBufferSource();r.s.buffer=b;r.s.loop=true;r.s.connect(r.g);r.g.connect(amBus);r.s.start(0,Date.now()/1000%b.duration);ramp(r.g.gain,1,2.5)})}
- else if(!y&&rm){const r=rm;rm=null;if(r.s){ramp(r.g.gain,0,1.5);r.s.stop(ac.currentTime+1.6)}}}
+function room(y){if(!ac||ac.direct||rm&&rm.n===y)return;
+ if(rm){const r=rm;rm=null;r.dead=1;if(r.s){ramp(r.g.gain,0,1.5);r.s.stop(ac.currentTime+1.6)}}
+ if(y){const r=rm={n:y};load(y).then(b=>{if(!b||rm!==r)return;r.g=ac.createGain();r.g.gain.value=0;r.s=ac.createBufferSource();r.s.buffer=b;r.s.loop=true;r.s.connect(r.g);r.g.connect(amBus);r.s.start(0,Date.now()/1000%b.duration);ramp(r.g.gain,1,2.5)})}}
 // ---- action sounds
 function fx(n,late=0,soft=0){if(!ac||!on()||!FX[n]||!vol("fxv")||typeof document!=="undefined"&&document.hidden)return false;const t=Date.now();if(n==="page")n="page1";
  if(t-(lastFx[n]||0)<(NEWS[n]?900:70))return false;
@@ -114,8 +116,8 @@ function toggle(){stSet("snd",on()?0:1);boot();set();if(on())setTimeout(()=>fx("
 function set(){if(!ac)return;if(!ac.direct&&on()&&ac.state==="suspended")ac.resume().catch(()=>{});levels();if(ac.direct&&on()&&cur&&cur.el&&cur.el.paused)cur.el.play().catch(()=>{});step()}
 // ---- Settings
 const bar=(k,t,sub)=>setRow(t,sub,`<input type="range" id="st-${k}" min="0" max="100" step="5" value="${ST[k]}" style="--p:${ST[k]}%" aria-label="${t}" oninput="stRange('${k}',this);SND.set()" onchange="${k==="fxv"?"SND.fx('good')":""}"><b id="sv-${k}" style="min-width:48px">${ST[k]}%</b>`);
-const settings=()=>`<h3 class="settings-group">Sound</h3>${setRow("Sound","Music, the chamber room and action sounds together.",swc(on(),"SND.toggle()"))}${bar("musv","Music volume","The theme, the pieces behind each screen, and election night.")}${bar("fxv","Action sounds","Clicks, pages, votes, the gavel and signing.")}${bar("amv","Chamber room","The murmur of members on the floor.")}${setRow("Music choice","Automatic picks a piece for each screen. Pick one to hear it now and keep it. Election night always has its own music.",`<select id="st-trk" aria-label="Music choice" onchange="stSet('trk',this.value);SND.set()"><option value="auto">Automatic</option>${Object.entries(PIECES).map(([k,l])=>`<option value="${k}"${ST.trk===k?" selected":""}>${l}</option>`).join("")}</select>`)}`;
+const settings=()=>`<h3 class="settings-group">Sound</h3>${setRow("Sound","Music, room sounds and action sounds together.",swc(on(),"SND.toggle()"))}${bar("musv","Music volume","The theme, the pieces behind each screen, and election night.")}${bar("fxv","Action sounds","Clicks, pages, votes, the gavel and signing.")}${bar("amv","Room sounds","Members on the floor, a campaign crowd, and the clock in your office.")}${setRow("Music choice","Automatic picks a piece for each screen. Pick one to hear it now and keep it. Election night always has its own music.",`<select id="st-trk" aria-label="Music choice" onchange="stSet('trk',this.value);SND.set()"><option value="auto">Automatic</option>${Object.entries(PIECES).map(([k,l])=>`<option value="${k}"${ST.trk===k?" selected":""}>${l}</option>`).join("")}</select>`)}`;
 if(has&&document.addEventListener){const first=()=>boot();for(const e of["pointerdown","keydown"])document.addEventListener(e,first,true);document.addEventListener("click",click,true);
  document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="s"||e.key==="S")&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(range|checkbox|radio|button)$/.test(t.type))))toggle()});
  document.addEventListener("visibilitychange",()=>{if(!ac)return;if(ac.direct){if(cur&&cur.el)document.hidden?cur.el.pause():on()&&cur.el.play().catch(()=>{});return}if(document.hidden)ac.suspend().catch(()=>{});else if(on())ac.resume().then(step).catch(()=>{})})}
-return{sync,fx,set,toggle,settings,railH,boot,FX,PAGE,PIECES,TURNS,MOMENT,tension,log:[],state:()=>({ac:ac&&(ac.state||"direct"),cur:cur&&cur.n,set:cur&&cur.set,scene:scene(),room:!!rm,loads,tension:cur&&cur.tg?cur.tg.gain.value:0}),_:()=>({ac,out,duckBus})}})();
+return{sync,fx,set,toggle,settings,railH,boot,FX,PAGE,PIECES,ROOMS,TURNS,MOMENT,tension,log:[],state:()=>({ac:ac&&(ac.state||"direct"),cur:cur&&cur.n,set:cur&&cur.set,scene:scene(),room:rm?rm.n:"",loads,tension:cur&&cur.tg?cur.tg.gain.value:0}),_:()=>({ac,out,duckBus})}})();

@@ -158,8 +158,9 @@ def election():
 
 
 def win():
-    """The theme's answer, complete at last. Strings lift it, brass carries it, and the last chord is allowed to ring."""
-    s = Score(88, 8, seed=51)
+    """The theme's answer, complete at last. Strings lift it, brass carries it, and the last chord is allowed to ring.
+    One cymbal only, kept for the arrival."""
+    s = Score(78, 8, seed=51)
     c = chords("D G,A D,Bm G,A D,G A D D")
     t = tune("A3:.5 D4:.5 E4:.5 F#4:.5 A4:2 | B4 D5 C#5 E5 | F#5:2 D5:2 | B4:1.5 D5:.5 C#5:2 | A4:1.5 F#4:.5 B4 D5 | C#5:2 E5:2 | D5:5")
     s.line("FHornSus", t, 0, .7, pan=-.25, depth=.52, lead=.05, rel=.4)
@@ -175,7 +176,7 @@ def win():
             s.note("TubaSus", bass if bass >= 34 else bass + 12, s.at(i, beat), n * s.b, .52, pan=.45, depth=.55, lead=.04, rel=.4, gain=g)
     for bar, beat, p, v in ((0, 0, 38, .62), (1, 0, 43, .5), (1, 2, 45, .52), (2, 0, 38, .56), (3, 0, 43, .5), (3, 2, 45, .54), (4, 0, 38, .62), (4, 2, 43, .54), (6, 0, 38, .7), (6, 1.5, 45, .46), (6, 2, 38, .5), (7, 0, 38, .5)): s.timp(bar, beat, p, v)
     s.timp(5, 0, 45, .58, roll=4)
-    s.perc("cymbal-crash1_mf", 0, 0, .5, 6, .25, gain=.5); s.perc("suscymb1-cresc-median", 5, .4, .5, 4, .3, gain=.35); s.perc("cymbal-crash1_f", 6, 0, .58, 7, .25, gain=.55)
+    s.perc("suscymb1-cresc-median", 5, .4, .5, 4, .3, gain=.35); s.perc("cymbal-crash1_f", 6, 0, .58, 7, .25, gain=.55)
     for j, p in enumerate((62, 66, 69, 74, 78, 81, 86)): s.note("Harp", p, s.at(6, .12 * j), 2.5, .55, pan=-.3, depth=.45, rel=.9)
     return s, s.render(), -18, 0
 

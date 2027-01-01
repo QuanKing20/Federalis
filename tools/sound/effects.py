@@ -1,4 +1,4 @@
-"""Federalis action sounds and the chamber room. python3 tools/sound/effects.py <folder> [effects room]
+"""Federalis action sounds and the chamber room. python3 tools/sound/effects.py <folder> [effects room crowd office]
 Notes: VSCO 2 CE (CC0). Pages and clicks: Kenney's RPG Audio and Interface Sounds (CC0). Gavel, clapping and footsteps are made here.
 The murmur is eSpeak NG reading the U.S. Constitution in many voices at once, blurred by the hall. No recording of a real person is used."""
 import hashlib, io, json, os, sys, zipfile
@@ -163,7 +163,51 @@ def room(seconds=84, people=34):
     return x * 10 ** ((-26 - k_loud(x)) / 20)
 
 
+def ring(x, n):
+    """What sounds past the end belongs under the next start."""
+    k = len(x) - n; x[:k] += x[n:]; return x[:n]
+
+
+def air(n, cut, level):
+    """Still air: soft noise that is darker the higher it goes."""
+    y = low(np.fft.irfft(np.fft.rfft(rng.normal(size=(n, 2)), axis=0) / np.maximum(1, np.arange(n // 2 + 1))[:, None] ** .5, n, axis=0), cut, 1)
+    return y * 10 ** ((level - k_loud(y)) / 20)
+
+
+def crowd(seconds=72, people=44):
+    """A campaign stop outdoors: people talking before the speech, and three short rounds of clapping. Little echo, because there are no walls."""
+    say, n = voices(), sec(seconds); dry = np.zeros((n + sec(12), 2)); k = 0
+    for who in range(people):
+        t, pan, far = rng.uniform(0, 5), rng.uniform(-.95, .95), rng.uniform(.2, 1)
+        while t < seconds:
+            y = low(say(who + 10 * (k % 9)), 1300 + 1900 * far); k += 1
+            r = rng.uniform(.96, 1.14); i = np.arange(0, len(y) - 1, r); y = np.interp(i, np.arange(len(y)), y)            # no two people share a voice
+            y /= np.sqrt((y ** 2).mean()) + 1e-9
+            place(dry, y * np.minimum(1, np.minimum(np.arange(len(y)), np.arange(len(y))[::-1]) / 2400), t, pan, .2 + .5 * far); t += len(y) / SR + rng.exponential(1.6) + .3
+    x = .3 * dry + .55 * fftconvolve(dry, hall(.7), axes=0)[:len(dry)]; x /= np.sqrt((x ** 2).mean())
+    for t, d, m, g in ((14, 4.5, 30, .9), (37, 3.2, 16, .6), (55, 5.5, 42, 1.)):
+        c = applause(d, m); c = low(c, 5000) / (np.abs(c).max() + 1e-9) * 5 * g; i = sec(t); x[i:i + len(c)] += c
+    x = ring(x, n); x += air(n, 900, k_loud(x) - 14)
+    return x * 10 ** ((-27 - k_loud(x)) / 20)
+
+
+def office(seconds=80):
+    """The office with the door shut: a wall clock, a page now and then, staff talking in the next room, the building's air."""
+    say, n = voices(), sec(seconds); far = np.zeros((n + sec(12), 2)); near = np.zeros_like(far)
+    for who, t in ((0, 4), (3, 9), (1, 15), (3, 33), (5, 38), (0, 43), (4, 62), (2, 67)):                                   # short exchanges, then quiet
+        y = say(who); y = low(low(y, 650), 650); y /= np.sqrt((y ** 2).mean()) + 1e-9; place(far, y * np.minimum(1, np.arange(len(y))[::-1] / 4800), t, .55)
+    x = .25 * far + fftconvolve(far, hall(1.1), axes=0)[:len(far)]; x *= .05 / (np.sqrt((x ** 2).mean()) + 1e-9)
+    for s in range(seconds):                            # a tick and a softer tock
+        f = 1. if s % 2 else .88; place(near, low(modes(.06, [(1450 * f, 1, .02), (2600 * f, .5, .012), (620 * f, .6, .03)]), 3200), s + .01, -.5, .1 if s % 2 else .075)
+    for t, k in ((7, 1), (24, 3), (29, 2), (51, 1), (58, 3), (74, 2)): place(near, low(leaf(k), 5000), t, .15, .16)
+    for t in (20, 47.3, 71): place(near, modes(.1, [(180, 1, .05), (420, .5, .03)]) + .3 * hit(.1, 600, 3000, .02), t, .2, .08)   # a cup or a folder set down
+    x = ring(x + near + .3 * fftconvolve(near, hall(.5), axes=0)[:len(near)], n); x += air(n, 160, k_loud(x) - 20)
+    return x * 10 ** ((-34 - k_loud(x)) / 20)
+
+
 if __name__ == "__main__":
-    folder, want = sys.argv[1], sys.argv[2:] or ["effects", "room"]
+    folder, want = sys.argv[1], sys.argv[2:] or ["effects", "room", "crowd", "office"]
     if "effects" in want: write_effects(folder)
-    if "room" in want: y = room(); save(f"{folder}/chamber.ogg", y, 4); print("room", len(y) / SR, "s", round(k_loud(y), 1), "peak", round(float(np.abs(y).max()), 2), "seam", float(np.abs(y[0] - y[-1]).max()))
+    for name, make, file in (("room", room, "room-chamber"), ("crowd", crowd, "room-crowd"), ("office", office, "room-office")):
+        if name not in want: continue
+        y = make(); save(f"{folder}/{file}.ogg", y, 4); print(name, len(y) / SR, "s", round(k_loud(y), 1), "peak", round(float(np.abs(y).max()), 2), "seam", round(float(np.abs(y[0] - y[-1]).max()), 4))

@@ -2116,7 +2116,7 @@
   "src/graphics-office.js": "db85948be5685b75ee299a7b1a66b1f6ecbddf0d80b1de27fdda46ef4e3b00bf",
   "src/graphics-people.css": "5abc7f8dc951c8e7c2543e33f646beed4ec4de6535c800d527e24d82d0be2316",
   "src/grassroots.js": "056f8e513f3de0e44e9895b4c1f412fdb6b8db485d11fd8f32aeaa7c883131c3",
-  "src/help.js": "a71c82d4c30d600f475bd987e90e751e063b562bebe369d2a4247d17859085aa",
+  "src/help.js": "c4600715ba6391de541aca547c6729db16cccf84fd7e34923585bddcd8c2fa3e",
   "src/helpers.js": "6fe0b607af814108be1770c2a242073b06b30328c55821a3ab983fbd8d35c209",
   "src/highoffice.js": "a885e924dd7190736269c82c2574f7417485a0b83f0c54628b7dc370ee091c42",
   "src/history-desk.css": "991cd399975dea5a249adc4748117b59c6c7afffbba2c0b97dadde7c68bf4959",
@@ -4163,13 +4163,13 @@
   "assets/portraits-new/unique05g.webp": "7b059d7a766ccf3bd277b3616e8aa21303760462151361a74c491eb241fb3c8f",
   "src/newart.js": "64d542e151d90c90ef392d9b8bf0f4baba2a9193a443aeccf8280a887fa3e097",
   "src/sound.css": "7feca5a6780d259dac75c20a4294bbbad877929ff0b4b1b24d5c9ce70dc13785",
-  "src/sound.js": "803916e11c10e5b32edae3b177d627b76e19b53f87b7c03296202a815ddc6f81",
+  "src/sound.js": "9f05706877a46dce5083d25041617f6b9695ab209e7cdef94c496a2e16403fce",
   "assets/audio/effects.ogg": "cdcfaac1dced6600869d368ba1190f9dabf6693f91e64012d43b0e662bf65e8c",
   "assets/audio/election-count.ogg": "9a7998558b174574e355390ea3a8d0b5f7bf87a347561c5a6c664a907296f980",
   "assets/audio/election-tension.ogg": "cfb6fb95a6f2bc74b8fae9096614eca63a4a22b44958d6644624eb6bd68c6199",
   "assets/audio/night-loss.ogg": "6da723aec354a19de11ad8ccbab150b91e9877a783f229b4f85e129b026aec88",
   "assets/audio/night-result.ogg": "069fc83476cacc971a62f4cc2662811822906c0d2e8cda0456d90db3ca0d0f42",
-  "assets/audio/night-win.ogg": "97fe83d612f3cde16dffc60d7f63455b457d9de99a219aa8a2cee51757e44dbc",
+  "assets/audio/night-win.ogg": "23cc825ab3e34ac7a911147e2c9d5b5a2184ef2317c3aea0b10f7b6f7f407374",
   "assets/audio/play-chamber.ogg": "1480ba73db6d3b305a581167bb011fb71b76b224ac20dd7463f03df96d888a86",
   "assets/audio/play-chamber2.ogg": "e6cbd2509590a29dc724dd9e822587f79f109d656da7e90767ff283fbdee0667",
   "assets/audio/play-courts.ogg": "69788b2a244bc61c73e61fa1f43bb3541e0848c7532738681035597103e51138",
@@ -4184,5 +4184,7 @@
   "assets/audio/play-trail.ogg": "2aabff566252aaa6abec971dd682fd7d9d7abdfbe0a65f922a09ab54affbd12b",
   "assets/audio/play-trail2.ogg": "180aff904c6bf245f9702646c24d5b8dbc4801f3aa8941277b9f56e570e95a47",
   "assets/audio/room-chamber.ogg": "423b14f2111b826a55973242069575d04db15183debc5e60c574fa0c546b3a45",
-  "assets/audio/title.ogg": "302c78ead866f7b2a43f8edcc07d6f4e4f70c77f3239bef2578b4d4a6b4e2660"
+  "assets/audio/title.ogg": "302c78ead866f7b2a43f8edcc07d6f4e4f70c77f3239bef2578b4d4a6b4e2660",
+  "assets/audio/room-crowd.ogg": "0918df0a1db7c54c5a4ee08dfc696b13986f745de69892bab891149d6549beca",
+  "assets/audio/room-office.ogg": "ecde856a3359043df12d9965c15ee59f278cf3e45a0f4ca1334241036082a819"
 }
