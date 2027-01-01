@@ -29,7 +29,7 @@ existing pilot must be investigated before any further submission.
 
 ## Hourly diagnostics evidence
 
-The separate `republic-diagnostics` workflow reads seven fixed GitHub reports.
+The separate `federalis-diagnostics` workflow reads seven fixed GitHub reports.
 It resolves each report branch once, reads all files at the resulting commit,
 and records a hash, timestamp, and retrieval state for each report. It verifies
 the exact four Office pilot preview names and source-hash paths, checks the PNG

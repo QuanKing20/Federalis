@@ -4,7 +4,7 @@ This is a local desktop integration of [draft #1189](https://github.com/QuanKing
 
 ## Try it
 
-Use Node 22 or newer and desktop-preview/START-REPUBLIC.cmd. The normal launcher uses the same port and local browser storage as other Federalis builds. Use a separate browser profile for testing and avoid running another Federalis server at the same time. Automated checks use separate ports and temporary browser profiles.
+Use Node 22 or newer and desktop-preview/START-FEDERALIS.cmd. The normal launcher uses the same port and local browser storage as other Federalis builds. Use a separate browser profile for testing and avoid running another Federalis server at the same time. Automated checks use separate ports and temporary browser profiles.
 
 Open **Settings → Sound → Chamber ambience**, press Space or click the switch, then return to **Chamber**. The preference stays on this computer. Existing settings without the preference default to off. The player makes no audio request while disabled. Leaving Chamber, opening Settings or hiding the page pauses playback. The browser can deny playback without blocking play.
 
@@ -26,7 +26,7 @@ node tools/qa/qa.js gui --quick --width=1440 --sd=5
 
 The career sweep opens 1,000 synthetic careers across five states and both major parties. It advances four quarters per seed and checks that Chamber renders without allocating an audio controller or requesting the recording. The separate 200-quarter test exercises the root simulation and save round trip. Neither certifies a future consolidated release.
 
-The GUI command exercises the root game. Set REPUBLIC_QA_TRACE_DIR to an absolute private directory outside the checkout to record synthetic high-severity failures. Clean runs discard traces. The browser test creates a synthetic failure trace, checks its contents, then removes its own temporary directory. Never upload private traces or real saves without review. The GUI audit now compares pressed control labels as well as markup length when checking for inert controls.
+The GUI command exercises the root game. Set FEDERALIS_QA_TRACE_DIR to an absolute private directory outside the checkout to record synthetic high-severity failures. Clean runs discard traces. The browser test creates a synthetic failure trace, checks its contents, then removes its own temporary directory. Never upload private traces or real saves without review. The GUI audit now compares pressed control labels as well as markup length when checking for inert controls.
 
 ## Remaining release checks
 
