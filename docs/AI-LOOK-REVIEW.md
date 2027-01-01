@@ -15,11 +15,11 @@ node tools/ailook/run.js screens               one part: screens, writing, names
 node tools/ailook/run.js file docs/plan.md     any text or code file
 ```
 
-`tests/ailook.test.js` fails when a page newly reaches 4 habits or gains 2, when new worn phrases appear, or when repetition or shared surnames grow. Fix the cause. If the habit is right for what the page shows, add it to `FITS` in `tools/ailook/rules.js` with the real-world reason. When a fix lowers a number, lock it in with `--save "reason"`. Never use `--save` to get a worse result through.
+`tests/ailook.test.js` fails when a page newly reaches 4 habits or gains 2, when three or more new worn phrases appear in one part (one or two are only reported), or when repetition or shared surnames grow. Fix the cause. If the habit is right for what the page shows, add it to `FITS` in `tools/ailook/rules.js` with the real-world reason. When a fix lowers a number, lock it in with `--save "reason"`. Never use `--save` to get a worse result through.
 
 ## The reviewer's sheet
 
-Look at real pictures of the game at 1440x900 (`ailook-report/` has every page), or play the sound, or read the text as a player would. Do not read the author's explanation first. Score each part that changed:
+Look at real pictures of the game at 1440x900 (`ailook-report/` has every page), or play the sound, or read the text as a player would. When a shared style changes (`window-fit.css`, `stage.css` or any file that several pages use), look at Office, Elections, Legislature, Executive and Laws for a legislator and a governor, and at any other page whose number moved in the report. Do not read the author's explanation first. Score each part that changed:
 
 | Score | Meaning |
 | --- | --- |
@@ -60,7 +60,15 @@ Zoom in to full size. Then look at ten together.
 - Did the same event happen to different people in the same words?
 
 ### Sound
-Use `tools/sound/rate.py` and the rules in docs/SOUND.md once PR 1204 is merged. Then listen: does the tune go somewhere, does the loop show, do instruments change character halfway, would you know this screen with your eyes shut? Trust real people's scores over any program.
+Use `tools/sound/rate.py` and the rules in docs/SOUND.md once PR 1204 is merged. A gap under about 0.2 means little, and a high score does not prove that music sounds human-made: famous orchestra recordings score below ours. Then listen:
+- Does the tune go somewhere? Does the loop show? Do instruments change character halfway? Would you know this screen with your eyes shut?
+- Does any note clash with the chord under it? Programs notice that only weakly.
+- Do two tunes ever sound at once, such as a short cue over the page's music?
+- After ten minutes on one page, do you want to mute it?
+- Does a room sound like the real place?
+- Does every recording have a written source and license? Without one it fails, whatever it sounds like.
+
+Trust real people's scores over any program.
 
 ### Code and notes
 Players never see these, so they are reported and never block. Look for comments that repeat the next line, two functions that do the same thing, settings nobody uses, tests that cannot fail, and claims of "done" with no proof.

@@ -39,6 +39,10 @@ Read and measured 2027-01-01. Used by `tools/ailook/` and [the reviewer's page](
 
 **Limits.** The AI pages are shop and business sites, not games. The organizations' pages are assumed, not proven, to be designed by people. The older pages are from before this style existed. A choice game needs some equal boxes, so a high count means "look again".
 
+**Cards made as buttons (added the same evening after review).** A choice drawn as a card now counts whether it is a box, a button or a link, as does a stripe drawn as an inset shadow and a row up to 12 pixels out of line. Measured again on the same pages: still 167 of 173 AI pages, and 0 of 241 people's pages with more than 80 words.
+
+**Known limits of the screen check:** it misses cards that each sit in their own wrapper, rows more than 12 pixels out of line, and a button under 72 pixels high however card-like it looks.
+
 ## Writing
 
 Passages: TextSight's [2026 benchmark](https://huggingface.co/datasets/textsightai/ai-text-detection-benchmark-2026) (CC BY-SA 4.0), 56 written by five AI models, 155 from Wikipedia before 2022 and 183 from research papers. Worn phrases were never found in two kinds at once in Claude Opus 5 or Qwen 3.8 passages. TextSight reports the same for a real detector. So the list only catches careless writing.

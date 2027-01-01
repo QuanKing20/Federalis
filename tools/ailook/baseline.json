@@ -1,10 +1,12 @@
 {
  "reasons": [
-  "2027-01-01 First measurement, before any fixes."
+  "2027-01-01 First measurement, before any fixes.",
+  "2027-01-01 Stricter check, not a worse game: cards drawn as buttons or links, inset stripes and slightly uneven rows now count (review of PR 1208); the Laws lawbook is excused."
  ],
  "screens": {
   "citizen/Courts": 1,
-  "citizen/Elections": 3,
+  "citizen/Elections": 4,
+  "citizen/History": 2,
   "citizen/Legislature": 2,
   "citizen/News": 2,
   "citizen/Office": 1,
@@ -13,7 +15,8 @@
   "governor/Draft": 3,
   "governor/Elections": 3,
   "governor/Executive": 4,
-  "governor/Laws": 2,
+  "governor/History": 2,
+  "governor/Laws": 1,
   "governor/Legislature": 3,
   "governor/News": 2,
   "governor/Office": 4,
@@ -31,6 +34,7 @@
   "president/Draft": 3,
   "president/Elections": 5,
   "president/Executive": 4,
+  "president/History": 2,
   "president/Legislature": 4,
   "president/News": 2,
   "president/Office": 4,

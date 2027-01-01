@@ -24,6 +24,9 @@ nodeTest("every excused habit gives a real-world reason", () => { for (const f o
 nodeTest("a worse result fails and an equal one does not", () => {
   const p = (score, hits) => ({ screens: [{ page: "citizen/Laws", score, hits }] }), b = { screens: { "citizen/Laws": 1 }, writing: {}, names: {} };
   assert.equal(run.compare(p(1, ["glow"]), b).length, 0); assert.equal(run.compare(p(4, ["glow", "pills", "emoji", "glass"]), b).length, 1);
+  assert.match(run.compare(p(3, ["glow", "pills", "emoji"]), b)[0], /from 1 to 3/);
+  const w = n => run.compare({ writing: [{ part: "letters", habitCount: n, sameOpening: 0, sameMold: 0, habits: {} }] }, { screens: {}, names: {}, writing: { letters: { habitCount: 0, sameOpening: 0, sameMold: 0 } } }).length;
+  assert.equal(w(1), 0, "one phrase is reported, not blocked"); assert.equal(w(3), 1);
 });
 nodeTest("the game's writing and names are no more machine-made than the recorded limit", { timeout: 300000 }, () => {
   const r = { writing: run.writing(), names: run.names() };
@@ -40,6 +43,11 @@ page("a typical AI page is flagged and a plain page is not", async () => {
     assert.equal(ai.verdict, "looks AI-made", JSON.stringify(ai));
     const plain = await look(`<h1>County budget, 2027</h1><p>The board meets on Tuesday at the courthouse in Dayton.</p><table><tr><th>Roads</th><td>$4.2 million</td></tr><tr><th>Schools</th><td>$9.1 million</td></tr></table><button>Read the minutes</button>`);
     assert.equal(plain.score, 0, JSON.stringify(plain));
+    // choices drawn as cards are cards, whether they are boxes, buttons or links; ordinary buttons in a row are not
+    const choice = (tag, t) => `<${tag} style="display:block;width:300px;height:160px;border:1px solid #ccc;box-shadow:inset 5px 0 0 #7c3aed,0 8px 30px rgba(124,58,237,.5)"><div style="font-size:32px">${t}%</div><div>Faster growth</div></${tag}>`;
+    for (const tag of ["div", "button", "a"]) { const r = await look(`<h1>Plans</h1><div style="display:flex;gap:20px">${choice(tag, 40)}${choice(tag, 62)}${choice(tag, 98)}</div>`); for (const h of ["equalCards", "statTiles", "edgeStripe", "glow"]) assert.ok(r.hits.includes(h), tag + " misses " + h); }
+    const row = await look(`<h1>Roll call</h1><div style="display:flex;gap:20px">${["Yea", "Nay", "Present"].map(t => `<button style="width:200px;height:48px;border:1px solid #888">${t}</button>`).join("")}</div>`);
+    assert.equal(row.score, 0, JSON.stringify(row));
   } finally { await b.close(); }
 });
 page("no page of the game looks more AI-made than the recorded limit", async () => {

@@ -10,7 +10,8 @@ function aiLookProbe(rootSel){
   for(const e of root.querySelectorAll("*")){if(/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD|OPTION)$/.test(e.tagName)||e.closest("svg")&&e.tagName.toLowerCase()!=="svg")continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<0||r.top+scrollY>H)continue;const s=getComputedStyle(e);if(s.visibility==="hidden"||+s.opacity<.05)continue;els.push({e,r,s})}
   const map=new Map(els.map(x=>[x.e,x])),own=e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ").trim(),say=e=>(e.innerText||"").replace(/\s+/g," ").trim().slice(0,70);
   const px=v=>parseFloat(v)||0,border=s=>["Top","Right","Bottom","Left"].map(k=>s["border"+k+"Style"]==="none"?0:px(s["border"+k+"Width"]));
-  const bg=s=>{const k=hue(s.backgroundColor);return!!k&&k.a>.05},boxed=x=>x.r.width>90&&x.r.height>44&&x.r.width<W*.96&&(border(x.s).filter(b=>b>0).length>=3||((bg(x.s)||x.s.backgroundImage!=="none")&&(px(x.s.borderTopLeftRadius)>0||x.s.boxShadow!=="none")))&&!/^(BUTTON|INPUT|SELECT|TEXTAREA|IMG|A)$/.test(x.e.tagName);
+  const bg=s=>{const k=hue(s.backgroundColor);return!!k&&k.a>.05},boxed=x=>x.r.width>90&&x.r.height>44&&x.r.width<W*.96&&(border(x.s).filter(b=>b>0).length>=3||((bg(x.s)||x.s.backgroundImage!=="none")&&(px(x.s.borderTopLeftRadius)>0||x.s.boxShadow!=="none")))&&!/^(INPUT|SELECT|TEXTAREA|IMG)$/.test(x.e.tagName)
+    &&(!/^(BUTTON|A)$/.test(x.e.tagName)||x.r.height>=72&&(x.e.innerText||"").trim().split(/\n+/).filter(t=>t.trim()).length>=2); // a choice drawn as a card counts; an ordinary button does not
   const hit={},add=(k,e)=>{(hit[k]=hit[k]||[]).push(e?say(e):"")};
   const box=els.filter(boxed),boxSet=new Set(box.map(x=>x.e));
   // text
@@ -35,12 +36,13 @@ function aiLookProbe(rootSel){
     const sh=x.s.boxShadow;if(sh&&sh!=="none")for(const m of sh.matchAll(/(rgba?\([^)]+\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px/g))if(+m[4]>=12&&vivid(m[1].replace(/, ?0?\.\d+\)/,")"))&&hue(m[1]).a>=.12){add("glow",x.e);break}
     if(/^(BUTTON|A)$/.test(x.e.tagName)&&x.r.height>=26&&x.r.width>=50&&(purple(x.s.backgroundColor)||/gradient/.test(im)&&(im.match(/rgba?\([^)]+\)/g)||[]).some(purple)))add("purpleButtons",x.e)}
   for(const x of box){const b=border(x.s),c=["Top","Right","Bottom","Left"].map(k=>x.s["border"+k+"Color"]);for(const i of[0,3])if(b[i]>=2&&b[i]>=b[(i+2)%4]+2&&vivid(c[i])){add("edgeStripe",x.e);break}
+    if((x.s.boxShadow.match(/(rgba?\([^)]+\)) (-?[\d.]+)px 0px 0px 0px inset/g)||[]).some(m=>vivid(m)&&Math.abs(px(m.split(") ")[1]))>=2))add("edgeStripe",x.e);
     const r=px(x.s.borderTopLeftRadius);if(r>0)radii[Math.round(r)]=(radii[Math.round(r)]||0)+1;
     let d=0;for(let p=x.e.parentElement;p&&p!==root;p=p.parentElement)if(boxSet.has(p)){const P=map.get(p).r;if(P.width-x.r.width>6||P.height-x.r.height>6)d++}if(d>=2)add("boxInBoxInBox",x.e)}
   // rows of three or more equal boxes built the same way
   const seen=new Set();let big=0;
   for(const x of box){const p=x.e.parentElement;if(!p||seen.has(p))continue;const k=[...p.children].map(c=>map.get(c)).filter(c=>c&&boxSet.has(c.e));if(k.length<3)continue;seen.add(p);
-    const shape=c=>[...c.e.children].map(n=>n.tagName).join(">"),same=k.filter(c=>Math.abs(c.r.width-k[0].r.width)<4&&Math.abs(c.r.top-k[0].r.top)<4&&Math.abs(c.r.height-k[0].r.height)<8);
+    const shape=c=>[...c.e.children].map(n=>n.tagName).join(">"),same=k.filter(c=>Math.abs(c.r.width-k[0].r.width)<4&&Math.abs(c.r.top-k[0].r.top)<12&&Math.abs(c.r.height-k[0].r.height)<8);
     if(same.length>=3&&new Set(same.map(shape)).size<=2){add("equalCards",p);big=Math.max(big,same.length);
       const icon=same.filter(c=>{const f=c.e.querySelector("svg,i,img");if(!f)return false;const r=f.getBoundingClientRect();return r.width<64&&r.width>8&&r.top-c.r.top<60});if(icon.length>=3)add("iconCards",p);
       const stat=same.filter(c=>[...c.e.querySelectorAll("*")].some(n=>/^[~<>+−-]?[$€£]?\d[\d.,]*\s?([%+kMBx]|million|billion)?\+?$/.test(own(n))&&px(getComputedStyle(n).fontSize)>=20));if(stat.length>=3)add("statTiles",p)}}

@@ -23,7 +23,9 @@ const SCREEN={
 const FITS=[
   {page:/\/News$/,habit:"eyebrow",why:"newspapers print the section name above a story"},
   {page:/\/News$/,habit:"smallCaps",why:"newspapers set section names in capitals"},
-  {page:/\/Draft$/,habit:"cream",why:"a bill is printed on paper"}
+  {page:/\/Draft$/,habit:"cream",why:"a bill is printed on paper"},
+  {page:/\/Laws$/,habit:"cream",why:"the laws are shown as the paper pages of a bound lawbook"},
+  {page:/\/Laws$/,habit:"edgeStripe",why:"the leather cover shows past the edge of the lawbook's pages"}
 ];
 const FLAG=4,WATCH=3; // 4 habits on one page: 97% of 173 AI pages, 0 of 268 pages made by people
 function judge(m,page=""){const all=Object.keys(SCREEN).filter(k=>m[k]>=SCREEN[k].at),fits=FITS.filter(f=>f.page.test(page)&&all.includes(f.habit)).map(f=>f.habit),hits=all.filter(h=>!fits.includes(h));return{fits,score:hits.length,hits,verdict:hits.length>=FLAG?"looks AI-made":hits.length>=WATCH?"watch":"clear"}}
