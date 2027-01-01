@@ -1,0 +1,228 @@
+{
+  "batch": "07",
+  "approved": "2026-12-31, Republic-Style-Batch-07.pdf, seven-age review, studio0002 held for mustache correction",
+  "people": {
+    "cast197": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgcde"
+    },
+    "cast299": {
+      "h": "Rdk",
+      "g": 0,
+      "f": null,
+      "ages": "fabgced"
+    },
+    "cast292": {
+      "h": "Smk",
+      "g": 1,
+      "f": null,
+      "ages": "fabcgde"
+    },
+    "pilot3010": {
+      "h": "Mmk",
+      "g": 1,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3011": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3012": {
+      "h": "Clr",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3013": {
+      "h": "Mmk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3014": {
+      "h": "Sdk",
+      "g": 0,
+      "f": 30,
+      "ages": "abcdefg"
+    },
+    "pilot3015": {
+      "h": "Llr",
+      "g": 1,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3016": {
+      "h": "Cmk",
+      "g": 0,
+      "f": 30,
+      "ages": "abcdefg"
+    },
+    "pilot3018": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "pilot3020": {
+      "h": "Smk",
+      "g": 1,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio0020": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio0022": {
+      "h": "Smk",
+      "g": 1,
+      "f": 30,
+      "ages": "abcdefg"
+    },
+    "studio0023": {
+      "h": "Mlb",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2001": {
+      "h": "Mmk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2002": {
+      "h": "Cmk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2005": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "deafbcg"
+    },
+    "studio2007": {
+      "h": "Slb",
+      "g": 1,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2008": {
+      "h": "Lmk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2010": {
+      "h": "Smk",
+      "g": 1,
+      "f": null,
+      "ages": "deafbcg"
+    },
+    "studio2011": {
+      "h": "Slb",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2013": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2014": {
+      "h": "Slk",
+      "g": 0,
+      "f": 0,
+      "ages": "deafbcg"
+    },
+    "studio2015": {
+      "h": "Umk",
+      "g": 1,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2016": {
+      "h": "Cdk",
+      "g": 0,
+      "f": null,
+      "ages": "deabfcg"
+    },
+    "studio2017": {
+      "h": "Sdk",
+      "g": 1,
+      "f": null,
+      "ages": "abcdfeg"
+    },
+    "studio2018": {
+      "h": "Llr",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2019": {
+      "h": "Smk",
+      "g": 0,
+      "f": 0,
+      "ages": "abdcfeg"
+    },
+    "studio2021": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdfeg"
+    },
+    "studio2023": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2024": {
+      "h": "Smk",
+      "g": 1,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2025": {
+      "h": "Sdk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2026": {
+      "h": "Smk",
+      "g": 0,
+      "f": null,
+      "ages": "abcedfg"
+    },
+    "studio2027": {
+      "h": "Umk",
+      "g": 0,
+      "f": null,
+      "ages": "abcdefg"
+    },
+    "studio2029": {
+      "h": "Mlr",
+      "g": 0,
+      "f": null,
+      "ages": "abcedfg"
+    },
+    "studio2030": {
+      "h": "Cdk",
+      "g": 1,
+      "f": null,
+      "ages": "abcedfg"
+    }
+  }
+}

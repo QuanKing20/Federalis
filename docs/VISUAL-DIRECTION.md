@@ -2,16 +2,15 @@
 
 Rewritten 2026-12-28 at the owner's request. The December 5 version described painted portraits as the look of the game; that is no longer true. The older text is in the file's Git history. This file says how the game looks now. Scores and faults per screen are in `docs/SCREEN-CHECKLIST.md`.
 
-## People are campaign posters
+## People are angular illustrations
 
-DQuann chose this look on 2026-12-28 ("this is perfect"). Every person is shown as a flat campaign poster in four tones. How the posters are made, who gets which color, and their limits: `docs/research/portrait-posters.md`.
+Since 2027-01-01 everybody has a new drawing: flat angular planes, few tones, simple hair shapes, on a blue wall. It replaces the campaign posters of 2026-12-28. Details and rules: `docs/research/new-portraits.md`.
 
-- Blue for Democrats, red for Republicans. Plum for independents, judges, constituents, neighbors, staff, company heads and a new character who has no party yet. The color follows the party.
-- Skin tone matches the person's painting: darker skin fills with the middle tones, and cream is only the highlight.
-- Someone with no portrait yet gets an initials card in the same poster colors, never a dark plate.
-- Two people in one picture share it half and half. At the size of a coin, a poster shows only the face.
-- The paintings stay in the package. Settings, "Portrait style", brings them back, and everybody keeps the same face in both. Old careers keep every face they have.
-- No portraits are generated or trained unless DQuann asks. A poster is made only from a painting that already exists.
+- The drawing has no party color. The name plate, the party badge and the edge of a card carry it: blue for Democrats, red for Republicans, plum for independents, judges, constituents, staff, company heads, gray for a new character who has no party yet.
+- All drawings are framed alike. A wide slot cuts from the bottom, never from the head. At the size of a coin only the face is shown.
+- Someone with no portrait yet gets a pale initials card in flat party colors, never a dark plate.
+- The original paintings stay in the package behind Settings, "Portrait style". Everybody keeps the same face in both, and old careers keep every face they have.
+- No portraits are generated or trained unless DQuann asks.
 
 ## Background pictures are real places
 

@@ -1,0 +1,25 @@
+{
+  "batch": "01",
+  "approved": "2026-12-30, Claude's review of Republic-Style-Batch-01.pdf in the project chat",
+  "people": {
+    "cast302": {"h": "Sdk", "g": 0, "f": 0, "ages": "fabgcde"},
+    "cast305": {"h": "Udk", "g": 0, "f": null, "ages": "fabgcde"},
+    "cast133": {"h": "Umk", "g": 0, "f": null, "ages": "fabgcde"},
+    "cast028": {"h": "Cdk", "g": 0, "f": 0, "ages": "fabgcde"},
+    "cast032": {"h": "Smk", "g": 1, "f": 0, "ages": "fabgcde"},
+    "cast041": {"h": "Ulk", "g": 0, "f": null, "ages": "fabgcde"},
+    "cast054": {"h": "Smk", "g": 0, "f": null, "ages": "fabgcde"},
+    "cast057": {"h": "Mmk", "g": 1, "f": null, "ages": "fabcgde"},
+    "cast068": {"h": "Sdk", "g": 1, "f": 0, "ages": "fabgcde"},
+    "cast080": {"h": "Slk", "g": 0, "f": null, "ages": "fabgcde"},
+    "cast116": {"h": "Cmk", "g": 1, "f": 0, "ages": "fabgcde"},
+    "cast169": {"h": "Mmk", "g": 1, "f": null, "ages": "fabcgde"},
+    "c102_30": {"h": "Smk", "g": 0, "f": null, "ages": "deafbcg"},
+    "c102_21": {"h": "Cmk", "g": 0, "f": null, "ages": "deabfcg"},
+    "c102_22": {"h": "Cmk", "g": 0, "f": 0, "ages": "deabfcg"},
+    "c102_26": {"h": "Umk", "g": 0, "f": null, "ages": "deabfcg"},
+    "c102_31": {"h": "Smk", "g": 0, "f": null, "ages": "deabfcg"},
+    "c102_35": {"h": "Mmk", "g": 0, "f": null, "ages": "deabfcg"},
+    "studio2033": {"h": "Smk", "g": 0, "f": null, "ages": "abcdefg"}
+  }
+}
