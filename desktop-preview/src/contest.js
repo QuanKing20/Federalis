@@ -382,8 +382,8 @@ function rivalAnswer(C,c,poll){const me=G.me;if(C.depth!==1||!C.player||!inRace(
  C.ans={q:G.n.q,k,nm};C.log.unshift({q:G.n.q,t})}
 function aiAct(C,f){const targets=C.k=="pres"?adTargets(C):null,gen=C.ph=="gen",all=gen?[C.nom.D,C.nom.R,C.ind]:[...C.hop.D,...C.hop.R],poll=gen?shareOf(C,{poll:1}):null;
  for(const c of all){if(!c||c.P)continue;const s=cs(C,c),inc=C.seat===c;rivalAnswer(C,c,poll);
-  // A nominee for President spends the general election on the road too: each quarter two days, among the voters they have seen least, worth what the same days are worth to the player.
-  if(gen&&C.k==="pres"&&C.depth===1&&C.player&&c!==C.ind){for(const b of["s","u","r"].sort((x,y)=>s.pr[x]-s.pr[y]).slice(0,2))s.pr[b]=cl(s.pr[b]+.4,0,1);s.fav=cl(s.fav+3,-60,60)}
+  // A nominee for President spends the general election on the road too: each quarter two days, among the voters they have seen least, worth what the same days are worth to the player: the second is worth half (TRIPHALF, career.js).
+  if(gen&&C.k==="pres"&&C.depth===1&&C.player&&c!==C.ind){["s","u","r"].sort((x,y)=>s.pr[x]-s.pr[y]).slice(0,2).forEach((b,i)=>{const w=Math.pow(TRIPHALF,i);s.pr[b]=cl(s.pr[b]+.4*w,0,1);s.fav=cl(s.fav+1.5*w,-60,60)})}
   if(gen&&poll){const own=campaignOwnShare(C,c,poll);s.st=aiStyle(own,s.cash,s.gnd,s.st,C.depth===1?persona(c):undefined)}
   s.cash+=Math.round((6+rnd()*8)*FS[contestOffice(C)]*(.6+c.amb*.6)*(inc?1.3:1)*(f>.2?1:.5)*donorFactor(C,c,gen,poll));
   // The purchase helpers debit actual NPC spending; reserving amt here would charge the campaign twice.
