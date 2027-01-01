@@ -10,7 +10,7 @@ function game(st) {
 }
 // Each strain, made on the live state, and the field and direction that relieves it.
 const CASES = [
-  ["Back within 3 years", "", "x.jx.rr", -1],
+  ["Arrested again", "", "x.jx.rr", -1],
   ["In prison", "J.rr=.4;J.cap*=.8;J.oc/=.8;", "x.jx.oc", -1],
   ["Convicted", "J.rr=.4;J.bl=.4;J.A0*=.7;", "x.jx.cf", 1],
   ["Cleared by police", "J.rr=.4;J.clr.v=.3;", "x.jx.clr.v", 1],

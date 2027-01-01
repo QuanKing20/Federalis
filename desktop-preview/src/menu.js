@@ -388,7 +388,7 @@ function banner(ni){if(!G||!G.me)return"";if(typeof natOn==="function"&&natOn(ta
   case"People":return peopleStripH(sceneH("people","Who’s who","People","Everyone who matters to your career.","",17));
   case"Draft":return sceneH("draft","Drafting desk","Write the law","Draft, analyze and introduce bills. Every provision is explained, costed and counted.","",5);
   case"Laws":return sceneH("laws","The lawbook","Laws","Every enacted law, its provisions, its effects and its challenges.","",9);
-  case"State":return sceneH("nation","The Nation","The fifty states",ch103On()&&!(+ST.nat)?"":"Click a state to see who governs it and what it has done.","",4);
+  case"State":return sceneH("nation","The Nation",natTitleH(),ch103On()&&!(+ST.nat)?"":"Click a state to see who governs it and what it has done.","",4);
   case"News":return sceneH("press","The press","Newspapers and polls","What the papers say, and what the numbers show.","",15)}
  return""}
 function momentScene(m){const k=(m.kicker||"")+" "+(m.title||"");const kd=/^(law|veto|office|removed)\d/.test(String(m.k||""))?"ceremony":/^lose\d/.test(String(m.k||""))?"hq":/scandal|setback|crisis|lost|fail|veto|strike|default/i.test(k)?"crisis":/elect|won|comeback|campaign|mandate/i.test(k)?"hq":"ceremony";return sceneH(kd,"","","","",String(m.k||"").length+3)}

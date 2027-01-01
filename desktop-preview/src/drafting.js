@@ -75,6 +75,11 @@ function provFin(P,h,fed){const v=fed?natView(h):h;return P.map(p=>({p,v:Math.ro
 const TPLF={0:["Raise federal excise taxes by 0.5 points.","Excise taxes"],2:["Spend $20 billion on education.","Fund a service"],5:["Build 200,000 homes over 5 years at $200,000 each.","Build homes"],8:["Grant $5 billion to schools over 3 years.","Give a grant"]};
 const tplOf=i=>{let f=0;try{f=FEDQ(draftCh())}catch(e){}return f&&TPLF[i]||TPL[i]};
 function dfTplRange(text,i){const t=tplOf(i);if(!t)return null;const src=String(text||""),needle=t[0].trim().split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s+");const m=new RegExp("(^|[.!?;]\\s*|\\n\\s*)("+needle+")(?=\\s|$)","i").exec(src);return m?[m.index+m[1].length,m.index+m[0].length]:null}
+// "Write a bill" beside a figure names that figure's bill and lays its sample on an empty sheet. A draft already on the sheet is never replaced.
+const BILLFOR={w:[/minimum wage/i,"Write a minimum wage bill"],pov:[/tax credit/i,"Write a child tax credit bill"],h:[/^Build/i,"Write a housing bill"]};
+// not where the economy page itself says the minimum wage is already high for local pay (economy.js)
+const billForI=k=>k==="w"&&/minimum wage is high/.test((G.S[G.home].why||{}).u||"")?-1:BILLFOR[k]?TPL.findIndex(t=>BILLFOR[k][0].test(t[0])):-1,billForSay=k=>billForI(k)<0?"Write a bill":BILLFOR[k][1];
+function billForGo(k){const i=billForI(k);PRO=null;tab="Draft";if(i<0||dfUsed())return render();TTL="";TTLX=0;TXT=tplOf(i)[0];DR=null;DRC=0;DFID=0;msg="";render();dfShow()}
 const TPLO=[0,1,4,2,3,8,5,6,7,9]; // taxes, then money going out, then rules, then timing
 const dfTplLabel=(i,text=TXT)=>(dfTplRange(text,i)?"Show in draft: ":"Add: ")+tplOf(i)[1];
 // Each button carries the exact sentence it adds, and says so when that sentence is already in the draft.

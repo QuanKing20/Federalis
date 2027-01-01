@@ -54,10 +54,10 @@ test("the parts of the Nation budget add up to the totals the page states, and d
   try {
     await L.career(p, "legislator");
     for (const q of [0, 5]) { if (q) await L.adv(p, q);
-      const r = await p.evaluate(() => { QREP = null; PRO = null; G.mm = []; SSEL = null; tab = "State"; render(); const c = document.querySelector(".nation-budget"), t = c.innerText.replace(/\s+/g, " "), [a, b] = t.split("Spending"), sum = x => (x.match(/\$([\d,]+)/g) || []).reduce((n, v) => n + +v.replace(/[$,]/g, ""), 0), h = G.S[G.home];
+      const r = await p.evaluate(() => { QREP = null; PRO = null; G.mm = []; SSEL = null; tab = "State"; render(); const c = document.querySelector(".nation-budget"), said = [...c.innerText.matchAll(/, \$([\d,]+) in all/g)].map(m => +m[1].replace(",", "")), t = c.innerText.replace(/\s+/g, " ").replace(/, \$[\d,]+ in all/g, ""), [a, b] = t.split("Spending"), sum = x => (x.match(/\$([\d,]+)/g) || []).reduce((n, v) => n + +v.replace(/[$,]/g, ""), 0), h = G.S[G.home];
         const pts = Object.values(G.S).map(enPreviewGrid).map(x => [enAir(x.en), x.en.deaths / x.pop]).sort((x, y) => x[0] - y[0]);
-        return { rv: sum(a), sp: sum(b), RV: h.rv, SP: h.tot, air: pts.every((x, i) => !i || x[1] >= pts[i - 1][1] - 1e-6) }; });
-      assert.ok(Math.abs(r.rv - r.RV) <= 4 && Math.abs(r.sp - r.SP) <= 4, "quarter " + q + " " + JSON.stringify(r)); assert.ok(r.air, "air and deaths agree in quarter " + q);
+        return { said, rv: sum(a), sp: sum(b), RV: h.rv, SP: h.tot, air: pts.every((x, i) => !i || x[1] >= pts[i - 1][1] - 1e-6) }; });
+      assert.ok(Math.abs(r.rv - r.RV) <= 4 && Math.abs(r.sp - r.SP) <= 4, "quarter " + q + " " + JSON.stringify(r)); assert.deepEqual(r.said, [Math.round(r.RV), Math.round(r.SP)], "the card states both totals"); assert.ok(r.air, "air and deaths agree in quarter " + q);
     }
   } finally { await s.close(); }
 });
@@ -71,10 +71,31 @@ test("Nation names what the home state is behind on, and the list under the map 
       red += r.red.length; assert.equal(r.list.length, 6); assert.equal(r.top.length, 4);
       if (r.red.length && r.red.length < r.all) for (const m of r.red) assert.ok(r.say.includes(m), r.say + " names " + m); else assert.equal(r.say, "");
       assert.equal(r.say ? r.say.split(/,| and /).filter(x => x.trim()).length : 0, r.red.length < r.all ? r.red.length : 0, r.say);
-      for (const v of r.list.slice(0, 4)) assert.match(v, q ? /^(Up|Down) |^About the same$/ : /^No change yet$/, "a level is printed twice: " + v);
+      for (const v of r.list.slice(0, 4)) assert.match(v, q ? /^(Up|Down) |^About the same$/ : / (over|under)$|^As the average$/, "a level is printed twice: " + v);
       if (q && Math.abs(r.d) >= .1) assert.match(r.list[0], r.d > 0 ? /^Up / : /^Down /);
       assert.match(r.list[4], /^[\d.]+M/); assert.match(r.list[5], /\$\d+/);
     }
     assert.ok(red > 0, "the career has something to name"); assert.deepEqual(s.errs, []);
+  } finally { await s.close(); }
+});
+test("the average-state line is the average of the fifty records, the bill button fits the figure and never replaces a draft", { skip: !pw }, async () => {
+  const L = require("../tools/qa/screens/lib"), s = await L.boot(1280, 720), p = s.p;
+  try {
+    await L.career(p, "legislator"); await L.adv(p, 3);
+    const go = (t, js) => p.evaluate(async ([t, js]) => { QREP = null; PRO = null; G.mm = []; tab = t; if (js) (0, eval)(js); render(); await new Promise(r => setTimeout(r, 400)); }, [t, js]);
+    const r = await p.evaluate(() => { const S = Object.values(G.S), a = natAvg(0); return [a.length, G.S[G.home].hist.length, a.at(-1), S.reduce((x, y) => x + y.u, 0) / S.length, natAvg(null)]; });
+    assert.ok(r[0] === r[1] && r[0] >= 2 && Math.abs(r[2] - r[3]) < 1e-9 && r[4] === null, JSON.stringify(r));
+    await go("State", "kp='u'"); assert.equal(await p.locator(".nation-trend polyline.viz-line").count(), 2); await go("State", "kp='pop'"); assert.equal(await p.locator(".nation-trend polyline.viz-line").count(), 1);
+    await go("State", "kp='u'"); const nb = await p.evaluate(() => [document.querySelector(".cpn-behind").textContent, document.querySelector(".cpn-go").textContent]); assert.ok({ "Write a minimum wage bill": /average pay/, "Write a child tax credit bill": /poverty/, "Write a housing bill": /home price/, "Write a bill": /./ }[nb[1]].test(nb[0]), nb.join(" | "));
+    const rule = await p.evaluate(() => [document.querySelector(".c103-rule").innerText, ["SS", "SH"].map(c => { const M = members(c), d = M.filter(m => m.p === "D").length, r = M.filter(m => m.p === "R").length; return Math.max(d, r) + " to " + Math.min(d, r); })]); for (const x of rule[1]) assert.ok(rule[0].includes(x), rule[0]);
+    for (const [tile, say, text] of [["Home price", "Write a housing bill", /^Build/], ["Poverty", "Write a child tax credit bill", /tax credit/], ["Average pay", "Write a minimum wage bill", /minimum wage/]]) {
+      await go("Economy", "ESUB='st';TXT='';DR=null"); await p.locator(".cp-tile", { hasText: tile }).click(); const b = p.locator(".cp-econ-go"); assert.equal(await b.innerText(), say); assert.match(await p.locator("#cp-econ-t").innerText(), { "Home price": /home/i, Poverty: /poverty/i, "Average pay": /^Pay/ }[tile], "the headline follows the chosen figure"); await b.click(); await p.waitForTimeout(200);
+      const d = await p.evaluate(() => ({ tab, TXT, bad: parse(TXT, G.S[G.home], false).bad.length })); assert.equal(d.tab, "Draft"); assert.match(d.TXT, text); assert.equal(d.bad, 0); }
+    // The page opens on what home is worst at, and a state whose minimum wage is already high for local pay is not told to raise it.
+    assert.deepEqual(await p.evaluate(() => { const h = G.S[G.home], o = [h.u, h.pov]; h.u = 30; h.pov = 1; const a = stWorst(["u", "w", "pov", "h"]); h.u = o[0]; h.pov = 60; const b = stWorst(["u", "w", "pov", "h"]); h.pov = o[1]; const w = h.why.u; h.why.u = "The minimum wage is high for local pay, which costs some low-paid jobs."; const c = billForSay("w"); h.why.u = w; return [a, b, c]; }), [0, 2, "Write a bill"]);
+    await go("Economy", "ESUB='st';TXT='Spend $5 million on education.'"); await p.locator(".cp-econ-go").click(); assert.equal(await p.evaluate(() => TXT), "Spend $5 million on education.", "a draft on the sheet stays");
+    // A very hot quarter: the page says why the cuts are long.
+    await go("Energy", "ENSUB='st';Object.assign(G.S[G.home].en,{hot:.8,rm:.22,H:60,H0:7})"); assert.match(await p.locator(".ch76-lead").innerText(), /Extreme weather.*power cuts longer/); await go("Energy", "G.S[G.home].en.H=7"); assert.doesNotMatch(await p.locator(".ch76-lead").innerText(), /weather/);
+    assert.deepEqual(s.errs, []);
   } finally { await s.close(); }
 });

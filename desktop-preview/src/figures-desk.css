@@ -9,7 +9,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .cp-econ>header{position:relative}
  & .ec-unit{margin:0 0 8px!important;font:400 15px/22px var(--sans)!important;color:var(--on2)!important}
  & .cp-econ-go{position:absolute;right:0;bottom:0;min-height:44px;margin:0!important;padding:8px 24px!important;background:#efcf8a!important;border:0!important;border-radius:8px!important;color:#1c1508!important;font:500 16px/24px var(--sans)!important;box-shadow:none!important} & .cp-econ-go:hover{background:#f6dda3!important}
- & .cp-econ>header:has(.cp-econ-go) .cp-verdict-sub{padding-right:170px!important}
+ & .cp-econ>header:has(.cp-econ-go) :is(h2,.cp-verdict-sub){padding-right:228px!important}
  & .cpv-key.cpv-up i{transform:scaleX(-1)}
  & .cp-econ .cp-verdict-sub{font-size:16px!important;line-height:24px!important;color:var(--on2)!important}
  & .cp-econ>header{margin:0!important;padding:0!important} & .cp-econ-main{gap:0!important}
@@ -67,6 +67,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & :is(.ch76-act,.en-open) button:hover{background:#f6dda3!important}
  & .ch76-stack{background:#fffaf0!important;border:0!important;border-radius:4px!important;padding:20px 24px!important;margin:0!important;box-shadow:none!important}
  & .ch76-sbar{height:88px!important;border-radius:2px!important;gap:2px!important;background:none!important;box-shadow:none!important;border:0!important} & .ch76-seg{box-shadow:none!important;border:0!important}
+ & .ch76-legend li.mid{display:none!important} @media(max-width:1100px){& .ch76-seg b.mid{display:none!important} & .ch76-legend li.mid{display:flex!important}}
  & .ch76-seg b{font:500 18px/24px var(--serif)!important}
  & .ch76-legend{gap:4px 24px!important;margin:12px 0 0!important} & .ch76-legend li{font-size:16px!important;line-height:24px!important;color:var(--ink)!important} & .ch76-legend b{font-weight:500!important;color:var(--ink)!important}
  & .ch76-stack small{display:block;margin-top:8px!important;font-size:13px!important;line-height:18px!important;color:var(--ink2)!important}
@@ -94,6 +95,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .cp-energy .cpe-cap{height:72px!important;border-radius:2px!important;box-shadow:none!important} & .cp-energy .cpe-verdict{font-size:16px!important;line-height:24px!important} & .cp-energy .cpe-verdict b{font:500 20px/28px var(--serif)!important}
  & .cp-energy .cp-valmap{background:none!important;padding:0!important;border:0!important} & .ch59-etop{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important} & .cols .c+.c{margin-top:12px!important}
  & .cols .gd-history-card{padding:0!important} & .cols .gd-history{background:none!important;border:0!important} & .cols .gd-history h3{font:500 18px/24px var(--serif)!important} & .cols .gd-history summary svg{display:none!important}
+ & .ch59-etop table.tb th:last-child{text-align:right!important}
  & .cp-energy svg{border:0!important;background:none!important;box-shadow:none!important}
  & :is(.ch59-etop,.cols) .c{margin:0!important;padding:20px!important;background:#0e1720!important;border:1px solid var(--rule)!important;border-radius:12px!important;box-shadow:none!important}
  & :is(.ch59-etop,.cols) .c>h3{font:500 20px/28px var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--on)!important;border:0!important;padding:0!important;margin:0 0 12px!important}
@@ -123,7 +125,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .cp-nation .cpn-track{grid-area:1/2/2/3!important;margin:0!important;height:2px!important;width:auto!important;background:#f3ead640!important;align-self:start!important;margin-top:7px!important;justify-self:stretch!important}
  & .cp-nation li small{grid-area:2/2/3/3!important;margin:0!important;font:400 13px/18px var(--sans)!important;color:var(--on2)!important;align-self:start}
  & .cp-nation .cpn-track>i{top:1px!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important}
- & .nation-atlas{position:relative} & .nation-atlas:has(.cpn-go) .nation-map-caption{padding-right:160px!important;min-height:44px} & .cpn-go{position:absolute;right:18px;bottom:16px;margin:0!important;min-height:44px;padding:8px 24px!important;background:#efcf8a!important;border:0!important;border-radius:8px!important;color:#1c1508!important;font:500 16px/24px var(--sans)!important;box-shadow:none!important} & .cpn-go:hover{background:#f6dda3!important}
+ & .nation-atlas{position:relative} & .nation-atlas{align-self:stretch!important;height:auto!important} & .cpn-next{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 10px} & .cpn-next .cpn-behind{margin:0!important} & .cpn-go{flex:none;margin:0 0 0 auto!important;min-height:44px;padding:8px 20px!important;background:#efcf8a!important;border:0!important;border-radius:8px!important;color:#1c1508!important;font:500 16px/24px var(--sans)!important;box-shadow:none!important} & .cpn-go:hover{background:#f6dda3!important}
  & .cp-nation .cpn-avg{background:var(--on)!important} & .cp-nation .cpn-key span{white-space:nowrap;margin-right:8px} & .cp-nation .cpn-key span i{margin-right:6px!important} & .cp-nation .cpn-key{font-size:13px!important;line-height:18px!important;color:var(--on2)!important;margin:12px 0 0!important}
  & :is(.nation-trend,.nation-metric-panel,.nation-state-record,.nation-budget,.nation-conditions){margin:0!important;padding:20px!important;background:#0e1720!important;border:1px solid var(--rule)!important;border-radius:12px!important;box-shadow:none!important}
  & :is(.nation-trend,.nation-metric-panel,.nation-state-record,.nation-budget,.nation-conditions)>h3{font:500 20px/28px var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--on)!important;border:0!important;padding:0!important;margin:0 0 12px!important}
@@ -132,7 +134,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .nation-state-record :is(h2,h3){font:500 20px/28px var(--serif)!important} & .nation-conditions p{max-width:none!important;font-size:16px!important;line-height:24px!important}
  & .c103-record-head span{font:400 14px/20px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--on2)!important}
  & .c103-notes{background:none!important;border:0!important;box-shadow:none!important;padding:16px 0 0!important;margin:0!important} & .c103-notes h4{font:500 15px/20px var(--sans)!important;color:var(--on)!important;letter-spacing:0!important} & .c103-notes p{font-size:15px!important;line-height:22px!important;color:var(--on2)!important}
- & .nation-trend :is(.cp-econ-say,.cp-econ-vs figcaption){display:none!important}
+ & .nation-trend :is(.cp-econ-say,.cp-econ-vs figcaption,.viz-current b,.viz-current b~small){display:none!important} & .nation-trend .viz-current small{font-size:14px!important;color:var(--on2)!important}
  /* a President reads the country before the home state */
  &:has(.nation-conditions.first) .nation-conditions{grid-row:4!important} &:has(.nation-conditions.first) :is(.nation-trend,.nation-metric-panel){grid-row:5!important} &:has(.nation-conditions.first) :is(.nation-state-record,.nation-budget){grid-row:6!important}
  & .cpn-behind{margin:0 0 8px!important;font:400 16px/24px var(--sans)!important;color:var(--on)!important}
@@ -140,7 +142,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .nation-trend .cp-econ-vs{margin:0 0 12px!important;display:grid;gap:10px} & .nation-trend .cp-econ-vs figcaption{font:500 16px/24px var(--sans);color:var(--on)}
  & .nation-trend .ev-r{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 64px;gap:16px;align-items:center;font-size:15px;color:var(--on2)} & .nation-trend .ev-r i{display:block;height:12px;background:#f3ead61f;border-radius:1px} & .nation-trend .ev-r i b{display:block;height:100%;background:#7d94a8;border-radius:1px} & .nation-trend .ev-r.me i b{background:#efcf8a} & .nation-trend .ev-r.me{color:var(--on)} & .nation-trend .ev-r em{font-style:normal;text-align:right}
  & .nation-trend .cp-econ-first{margin:4px 0 0!important;font-size:15px!important;line-height:22px!important;color:var(--on2)!important}
- & .nation-trend .viz-chart{background:none!important;border:0!important;padding:0!important} & .nation-trend .viz-line{stroke:#efcf8a}
+ & .nation-trend .viz-chart{background:none!important;border:0!important;padding:0!important} & .nation-trend .viz-line{stroke:#efcf8a} & .nation-trend .viz-line~.viz-line,& .nation-trend .viz-current+.viz-current .viz-swatch path{stroke:#9db4c8}
  & .nation-metric-help{margin:0 0 8px!important;font-size:14px!important;color:var(--on2)!important}
  & .nation-metric-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;border-top:1px solid var(--rule)}
  & .nation-metric-grid .k{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 112px!important;gap:12px!important;align-items:center;text-align:left!important;min-height:44px!important;height:auto!important;padding:6px 8px!important;color:var(--on)!important;background:none!important;border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;box-shadow:none!important}
@@ -160,3 +162,10 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 @media(max-width:899px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){ & .energy-policy-card{grid-template-columns:minmax(0,1fr) auto} & .energy-policy-card-head{grid-row:1} & .energy-policy-card>p{grid-column:1/-1} & .energy-policy-card>button{grid-column:2;grid-row:1}}}
 
 @media(max-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){ & .ch76-act{padding-top:12px!important}}}
+/* Nation in a narrow window: the button takes its own line under the weak spots */
+@media(max-width:1000px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="State"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){ & .cpn-next{flex-wrap:wrap;gap:8px} & .cpn-go{width:100%} }}
+/* Nation: the two map menus are one pair; the home box is a short table */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="State"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){ & .cp-nation h3{color:#fbf3e0!important} & .nation-atlas :is(h3,h3 label,.c103-state-pick,.c103-state-pick span){font:400 15px/20px var(--sans)!important;color:var(--on2)!important} & .c103-rule{width:100%;margin-top:12px} & .c103-rule th{text-align:left;color:var(--on2)!important} & .c103-rule td{text-align:right;font:400 16px/24px var(--sans)!important} }
+html body .shell #main-content#main-content[data-screen="State"] .nat-q{font:600 15px/1.2 var(--serif)!important;color:#eee0c6!important;margin-left:8px;white-space:nowrap}
+/* Energy on the first day: nothing is being built yet, so that card is a strip under the plants, not an empty box beside them */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):has(.en-open) .ch59-etop{grid-template-columns:minmax(0,1fr)!important; & >*{grid-column:1/-1!important;grid-row:auto!important}}
