@@ -139,5 +139,47 @@ const SCENE_PAINT = {
     "height": 900,
     "bytes": 25368,
     "sha256": "7febfd2df5a90b870c96eb5443d67e039daf5cbb1923b161c302c7f3168bb0a3"
+  },
+  "wide-legislator": {
+    "file": "wide-legislator.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 111396,
+    "sha256": "50b1e5276527fd4628fb9c5620d28f3f058559ecf6a6f1f3e4688aef053cb060"
+  },
+  "wide-governor": {
+    "file": "wide-governor.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 105858,
+    "sha256": "5516ec9aab459f6467a484e17e3d1ff0fd6cfa067fdfa33afa620def51b3da8b"
+  },
+  "wide-president": {
+    "file": "wide-president.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 49662,
+    "sha256": "8630a6aae8ae1cba8332bbfa26d7219c7dbdff084645b9669ec6b2580daa0706"
+  },
+  "wide-desk": {
+    "file": "wide-desk.webp",
+    "width": 1600,
+    "height": 1000,
+    "bytes": 212968,
+    "sha256": "2f4c8744ddedcd029dccd3b4c81ee1cd6bcecf8e5e0d755b81df978dd20dd5f6"
+  },
+  "wide-paper": {
+    "file": "wide-paper.webp",
+    "width": 900,
+    "height": 900,
+    "bytes": 19044,
+    "sha256": "858ed6229dcfa76118a5399c00b7c49ee35a50ee3d3431b7665700ce1fd7c312"
+  },
+  "wide-hall": {
+    "file": "wide-hall.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 299810,
+    "sha256": "266f4e3ad8ac6e4de01ddc1bc557baac7f39b5a282f617ba34c1d6b52901eb33"
   }
 };
