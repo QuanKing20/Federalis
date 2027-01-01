@@ -52,25 +52,31 @@ function bkEnergy(m) {
   if (pipe) pipe.classList.add("bk-blue");
 }
 // Justice: the people counted are cut from paper like the one in the picture behind them, and the five figures lie in a case file.
-const BK_FOLK = [ // standing, 24 by 34: the whole body, then its shaded half
-  ["M12 1.500a3.700 3.900 0 1 1 0 7.800a3.700 3.900 0 1 1 0-7.800M7.600 10.500h8.800l2.400 10.500-2.200.6-1-4v15.400h-3v-10h-1.200v10h-3V17.600l-1 4-2.200-.6z", "M12 1.500a3.700 3.900 0 0 1 0 7.800zM12 10.500h4.400l2.400 10.500-2.200.6-1-4v15.400h-3v-10H12z"],
-  ["M12 1.300q5 0 5 5.200v4.200l1.900 10.300-2.200.5-.9-3.500 1.600 7.400h-2.200v7.600h-2.400v-7.600h-1.600v7.600H8.800v-7.600H6.600l1.600-7.400-.9 3.500-2.200-.5L7 10.700V6.500q0-5.200 5-5.200z", "M12 1.300q5 0 5 5.200v4.200l1.900 10.300-2.200.5-.9-3.500 1.600 7.400h-2.200v7.600h-2.400v-7.600H12z"],
-  ["M7.700 5q0-4 4.300-4t4.300 3.400l2.400.9-2.600.3q0 3.900-4.100 3.900T7.900 5.600zM6.800 10.500h10.400l1.800 11-2.400.4-.8-4.300v15.400h-3.200v-9h-1.200v9H8.200V17.600l-.8 4.300-2.400-.4z", "M12 1q4.300 0 4.300 3.400l2.400.9-2.600.3q0 3.900-4.100 3.900zM12 10.500h5.200l1.800 11-2.400.4-.8-4.300v15.400h-3.200v-9H12z"]];
+const BK_FOLK = [ // standing, 24 by 34, with air around each: the whole body, then its shaded half
+  ["M12 3a3.200 3.400 0 1 1 0 6.800a3.200 3.400 0 1 1 0-6.800M7.800 11h8.400q1.600 0 1.600 2v8h-2.300v11H12.600V23h-1.200v9H8.500V21H6.200v-8q0-2 1.600-2z", "M12 3a3.200 3.400 0 0 1 0 6.800zM12 11h4.200q1.600 0 1.600 2v8h-2.300v11H12.600V23H12z"],
+  ["M12 3a3.200 3.400 0 1 1 0 6.800a3.200 3.400 0 1 1 0-6.800M8.800 11h6.400q1.200 0 1.500 1.400L18.400 25h-3v7h-2.600v-7h-1.600v7H8.600v-7h-3L7.300 12.400Q7.600 11 8.800 11z", "M12 3a3.200 3.400 0 0 1 0 6.800zM12 11h3.200q1.200 0 1.500 1.400L18.400 25h-3v7h-2.600v-7H12z"]];
 function bkJustice(m) {
   bkPlace(m, "justice", m.querySelector(".economic-report .subnav"), 500);
-  [...m.querySelectorAll(".cpj-hundred svg>path")].forEach((p, i) => { if (!/^M12 3a5/.test(p.getAttribute("d"))) return; const f = BK_FOLK[(i * 7 + (i / 20 | 0) * 2) % 3], s = p.cloneNode(); p.setAttribute("d", f[0]); s.setAttribute("d", f[1]); s.setAttribute("class", "bk-sh"); p.after(s); });
-  const r = m.querySelector(".cpj-row"); if (r) r.classList.add("bk-file");
+  [...m.querySelectorAll(".cpj-hundred svg>path")].forEach((p, i) => { if (!/^M12 3a5/.test(p.getAttribute("d"))) return; const f = BK_FOLK[(i * 7 + (i / 20 | 0) * 3) % 5 % 2], s = p.cloneNode(); p.setAttribute("d", f[0]); s.setAttribute("d", f[1]); s.setAttribute("class", "bk-sh"); p.after(s); });
+  const r = m.querySelector(".cpj-row"); if (!r) return; r.classList.add("bk-file");
+  // what the headline and the hundred people already say stays small in the file
+  const told = (m.querySelector(".cpj-hundred p b") || {}).textContent; for (const c of r.querySelectorAll(".cpj-s")) if (told && parseInt(c.querySelector("b").textContent, 10) === +told && /bad|warn/.test(c.className)) c.classList.add("bk-told");
+  // the folder, and in it the sheet of ordinary figures with the sheet of trouble clipped over it: each sheet takes the columns of the figures it holds
+  const sheet = (c, d) => { const e = document.createElement("li"); e.className = "bk-folder " + c; e.setAttribute("aria-hidden", "true"); e.innerHTML = d; r.append(e); }, svg = d => `<svg viewBox="0 0 1000 200" preserveAspectRatio="none">${d}</svg>`;
+  sheet("bk-back", svg('<path fill="#9a743a" d="M1 3L998 0l2 196L3 200z"/><path fill="#c69f5d" d="M0 6L996 2l3 192L2 197z"/><path fill="#d8b87c" d="M0 6L996 2v2L0 8.500z"/>'));
+  sheet("bk-under", svg('<path fill="#00000030" d="M6 14L1000 4v188L4 198z"/><path fill="#ece0c5" d="M2 8L1000 0v186L0 192z"/>'));
+  sheet("bk-over", svg('<path fill="#00000030" d="M8 16L996 20l-4 178L0 200z"/><path fill="#dfd0ae" d="M10 6L992 14l-5 180L4 188z"/><path fill="#00000038" d="M4 14L1000 6v184L8 200z"/><path fill="#fbf4e2" d="M0 6L996 0l4 186L4 194z"/><path fill="#e8dabb" d="M940 189L1000 186l-1-26z"/>') + '<svg class="bk-clip" viewBox="0 0 30 74"><path d="M9 20v36a6 6 0 0 0 12 0V14a8.500 8.500 0 0 0-17 0v44" fill="none" stroke="#0003" stroke-width="3" transform="translate(2 2)"/><path d="M9 20v36a6 6 0 0 0 12 0V14a8.500 8.500 0 0 0-17 0v44" fill="none" stroke="#6f7f88" stroke-width="2.600"/><path d="M4.500 13a8.300 8.300 0 0 1 8-7.500" fill="none" stroke="#dfe7ea" stroke-width="1.200"/></svg>');
 }
 // The President's race: the country itself, each state in the color of whoever leads it, close ones outlined and numbered, and the count laid along the 270 line.
 function bkRace(m) {
   const box = m.querySelector(".pc-ev"), d = typeof rkData === "function" && rkData(), g = d && d.gp;
-  bkPlace(m, "race", box, 220);
+  bkPlace(m, "race", box, 300);
   if (!g || !g.states || !box) return;
   const near = new Set((g.close || []).map(x => x[0])), R = g.states, at = 975 * g.ev / g.total, goal = 975 * g.majority / g.total;
-  const one = id => { const r = R[id]; return r ? `<path d="${MAPD[id].d}" class="${r.win ? "bk-us" : "bk-them"}${near.has(id) ? " bk-near" : ""}"><title>${esc(sn(id))}: ${r.win ? "you lead" : "you trail"}, ${r.ev} electoral votes</title></path>` : ""; };
+  const one = id => { const r = R[id]; return r ? `<path d="${MAPD[id].d}" class="${r.win ? "bk-us" : "bk-them"}${near.has(id) ? " bk-near" : Math.abs(r.mg) < 12 ? "" : " bk-safe"}"><title>${esc(sn(id))}: ${r.win ? "you lead" : "you trail"}, ${r.ev} electoral votes</title></path>` : ""; };
   const ids = Object.keys(MAPD).sort((a, b) => near.has(a) - near.has(b));
   const old = box.querySelector(".pc-arc>svg"); if (!old) return;
-  old.outerHTML = `<svg class="bk-us-map" viewBox="-4 -8 983 690" role="img" aria-label="Electoral map: you lead in states worth ${g.ev} of ${g.total} electoral votes; ${g.majority} win. Closest: ${[...near].map(i => esc(sn(i))).join(", ")}."><g transform="translate(7 11)" class="bk-drop">${ids.map(i => `<path d="${MAPD[i].d}"/>`).join("")}</g>${ids.map(one).join("")}${[...near].filter(i => MAPD[i]).map(i => `<text x="${MAPD[i].c[0]}" y="${MAPD[i].c[1] + 9}">${R[i] ? R[i].ev : ""}</text>`).join("")}<path class="bk-them" d="M0 640H975V668H0z"/><path class="bk-us" d="M0 640H${at.toFixed(1)}V668H0z"/><path class="bk-goal" d="M${goal.toFixed(1)} 624V678"/><text class="bk-270" x="${goal.toFixed(1)}" y="615">${g.majority}</text></svg>`;
+  old.outerHTML = `<svg class="bk-us-map" viewBox="-4 2 996 682" role="img" aria-label="Electoral map: you lead in states worth ${g.ev} of ${g.total} electoral votes; ${g.majority} win. Closest: ${[...near].map(i => esc(sn(i))).join(", ")}."><g transform="translate(7 11)" class="bk-drop">${ids.map(i => `<path d="${MAPD[i].d}"/>`).join("")}</g>${ids.map(one).join("")}${[...near].filter(i => MAPD[i]).map(i => `<text x="${MAPD[i].c[0] + (i === "NH" ? 34 : 0)}" y="${MAPD[i].c[1] + 10}">${R[i] ? R[i].ev : ""}</text>`).join("")}<path class="bk-them" d="M0 640H975V668H0z"/><path class="bk-us" d="M0 640H${at.toFixed(1)}V668H0z"/><path class="bk-goal" d="M${goal.toFixed(1)} 624V678"/><text class="bk-270" x="${goal.toFixed(1)}" y="615">${g.majority}</text></svg>`;
 }
 // Press: the front page carries a picture of what its first story is about, printed in newspaper ink.
 function bkPress(m) {

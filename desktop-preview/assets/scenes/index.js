@@ -235,8 +235,8 @@ const SCENE_PAINT = {
     "file": "wide-justice.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 182798,
-    "sha256": "4fe9ef8e3cd8483b05cc4432561d093f8abd6517b80e2b81138481f01d0520ea"
+    "bytes": 186414,
+    "sha256": "7668ad9a90a7ba5646a49cb5fc3df1e254c8c59261ca0d4469c5ecf25601b0ca"
   },
   "wide-address": {
     "file": "wide-address.webp",
