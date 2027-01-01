@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');const {openLauncher}=require('/tmp/hot/tests/helpers/launcher'),out=process.argv[2];
+(async()=>{const g=await openLauncher(),b=await chromium.launch();const p=await(await b.newContext({viewport:{width:1138,height:613},deviceScaleFactor:1.5})).newPage();p.on('pageerror',e=>console.log('PAGE ERROR',String(e).slice(0,150)));await p.goto(g.url);await p.waitForTimeout(900);await p.screenshot({path:out+'/s00-title.png'});
+await p.evaluate(()=>{MN.on=0;startFresh();newGame({st:"OH",pt:"D",sd:5,ix:-40,se:"comp",nm:"Jordan Ellis",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});G.intro=0;for(let i=0;i<3;i++){if(G.en)enClose();tick(1)}G.mm=[];QREP=null;const M=members("SH").filter(m=>!m.P);M[0].rel=60;M[1].rel=-60;G.apH=[50,49];tab="Office";render()});
+const N=await p.evaluate(()=>TABS.map(t=>t[0]));let i=0;for(const n of N){await p.evaluate(n=>{tab=n;render();scrollTo(0,0)},n);await p.waitForTimeout(900);await p.screenshot({path:`${out}/s${String(++i).padStart(2,'0')}-${n}.png`})}
+await b.close();await g.close()})()

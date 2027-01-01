@@ -14,10 +14,17 @@ Left: no names with an apostrophe or a space (O'Brien, De La Cruz); American Ind
 - `AGENTS.md` sends Codex to CLAUDE.md and docs/OWNER-DIRECTIVE.md, which it does not load by itself. `main` has its own AGENTS.md: keep both texts when the lines meet.
 - Impeccable pass on seven pages: docs/screens/impeccable-0101.md.
 
+## Sound (2027-01-01)
+- Second round, same day: seven new pieces (pages heard most have two that take turns; courts, a private meeting and an emergency have their own), short music for taking office, a goal and a farewell, a rewritten win ending, stronger election drums. Scores: docs/research/music-ratings.md. Room sounds: Chamber, Elections, Office. Open: real listeners' ratings have not come in.
+- `desktop-preview/src/sound.js` plays original music, a chamber murmur and action sounds; it only reads `G`. `render()` calls `SND.sync()`, which compares the game with the last draw to decide on a cue. Sources, licenses, levels and how to rebuild: docs/SOUND.md. Tests: tests/launcher-sound.test.js.
+- **Known.** Checked by measurement and scoring tools, not by ear. Opening index.html directly has no chamber murmur and one election layer.
+
 ## The new portraits are in the regular game (2027-01-01)
 - All 256 cast members and 15 judges show their new drawings; 15 retired people in older careers have a flat version of their own painting. Rules, tools and open points: docs/research/new-portraits.md. Campaign posters moved out of the game to `art/posters`.
 - Settings switches to the original paintings. Both nominees for President have a portrait on election night.
 - `tests/casting-careers.test.js` has no exception left. Open: late in some 25-year careers a leader can still show an initials card.
+
+
 - Courts shows every judge's whole head, and the Chief Justice label sits under the chin (tests/launcher-judges-whole-heads-0101.test.js).
 
 ## The Federalis review (2027-01-01)
