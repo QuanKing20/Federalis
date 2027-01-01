@@ -144,12 +144,12 @@ c+=A('Draft')+""".bk-on button[data-tpl]:hover{background:#fdeec4!important}"""
 c+=A('Courts')+""".bk-on{
   & .judicial-bench .jus{border:0!important;border-radius:3px!important;"""+PAPER+"""}
   & .judicial-bench .jus .pf{border-radius:3px 3px 0 0!important;max-height:196px!important;aspect-ratio:auto!important;height:196px!important;border-bottom:4px solid #c98f55!important}
-  & .judicial-bench .jus .pf :is(img,.pt){object-position:50% 2%!important}
+  & .judicial-bench .jus .pf :is(img,.pt){object-position:50% 0!important}
   & .judicial-bench .jus :is(h4,button,.lnk){color:#14202e!important} & .judicial-bench .jus :is(small,p,span,summary){color:#3b3527!important}
   & .judicial-bench .jus::before{top:156px!important}
   & .judicial-bench .jus .jus-n{}
   & .judicial-bench .jus .jus-mark{color:#7a4a00!important}
-  & .judicial-bench .jus{position:relative} & .judicial-bench .jus .jus-chief{top:184px!important;padding:1px 9px!important;font-size:12px!important;left:50%!important;transform:translateX(-50%);border-radius:2px!important;white-space:nowrap;box-shadow:0 2px 5px #0008} & .judicial-bench .jus-more{border-top:0!important}
+  & .judicial-bench .jus{position:relative} & .judicial-bench .jus .jus-chief{top:auto!important;padding:1px 9px!important;font-size:12px!important;left:50%!important;transform:translate(-50%,-100%)!important;border-radius:2px!important;white-space:nowrap;box-shadow:0 2px 5px #0008} & .judicial-bench .jus-more{border-top:0!important}
   & .court-nav{border:0!important} & .bk-pic::after{background:linear-gradient(90deg,#0a1220e0 0,#0a1220b8 34%,#0a122026 56%,#0a122000 64%),linear-gradient(180deg,#0a122000 78%,#0c1420 100%)}
   & .ct-top:has(.court-nominations-empty){display:contents!important}
   & .ct-lead{margin:10px 0 18px!important}
@@ -465,6 +465,10 @@ c+='@media(min-width:1400px) and (max-width:1599px){'+A('Justice')+""".bk-on .cp
 c+="""@media(max-width:1299px){"""+A('Stories')+""".bk-on .bk-pic::after{background:linear-gradient(90deg,#0a1220f5 0,#0a1220ee 60%,#0a1220c4 72%,#0a122059 86%,#0a122014 100%),linear-gradient(180deg,#0a122000 66%,#0c1420 100%)!important}}
 """
 c+=P+'.bk-still:is(main,'+'#_'*60+') :is(*,*::before,*::after){transition:none!important}\n'
+c+='@media(max-width:1399px){'+A('Courts')+""".bk-on .judicial-bench .jus .jus-chief{padding:1px 2px!important;font-size:11px!important;letter-spacing:-.2px!important;max-width:100%}}
+"""
+c+='@media(min-width:1400px) and (max-width:1599px){'+A('Office')+""".bk-on .dk-hero{& >.office-head-copy{max-width:500px!important} & >.office-head-figs{gap:14px!important} & .office-head-figs dd{font-size:20px!important;white-space:nowrap}}}
+"""
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
