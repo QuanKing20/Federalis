@@ -9,7 +9,7 @@ Every portrait in the game since 2027-01-01. The owner saw the campaign posters 
 - `index.js` in that folder lists everybody and what each drawing shows (hair, skin, glasses, first age with a beard), for the filters and for screen readers. `tools/new-portraits/index.js` writes it from `art/new-portraits/batch-*.json`.
 
 ## Rules
-- Display only. Who owns which face, saves and the seeded random stream are never touched. Older careers keep the same people and show the new drawings.
+- Saves and the seeded random stream are never touched, and nobody who had a face loses or changes it. One rule gives out a face: on election night both nominees for President get one. In an older career that can change which face a few people who had none receive later.
 - The drawings follow the corrected age order (`pfAgeFix`) in every career.
 - A drawing that does not load falls back to the same person's painting. Settings, "Portrait style", shows the original paintings. A player who had picked paintings instead of posters starts with the new portraits and can choose again.
 - A drawing has no party color. The name plate, the party badges and the yard signs on the Politics step carry it.
