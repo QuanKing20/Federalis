@@ -384,16 +384,30 @@ function hit(C,from,to,u,scope){const w=weak(C,to),t=cs(C,to),f=cs(C,from);const
 // supplies the current two-party position.
 function aiStyle(sh,cash,gnd,cur,z){const h=z?z.hawk:.5;if(sh>=56-6*(.5-h))return"frontrunner";if(sh<=44+4*(h-.5))return cash>=8&&h>=.35?"attack":cash>=8&&z&&z.purse>.5?"air":"ground";if(gnd<28&&!(z&&z.purse>.62&&z.field<.6))return"ground";return cur||"air"}
 function campaignOwnShare(C,c,poll){return C.ind?100*poll.V[c===C.ind?"I":c===C.nom.D?"D":"R"]:c.p==="D"?poll.sh:c.p==="R"?100-poll.sh:(poll.V.I||0)*100}
-function donorFactor(C,c,gen,poll){if(C.depth!==1)return 1;let sd=0;if(gen&&poll)sd=(campaignOwnShare(C,c,poll)-50)/120;else {const L=C.hop[c.p]||[];if(L.length>1&&L.every(x=>C.cs[x.id])){const p=primShares(C,L,c.p);sd=(p[c.id]*L.length/100-1)*.18}}return cl(1+sd+.04*Math.min(3,C.cs[c.id].end),.75,1.25)}
+// Existing strategy thresholds are two-party shares. A 12-point lead
+// corresponds to 56 vs 44, even when a third candidate takes votes.
+// Keep majority thresholds for runoff and ranked ballots. Do not read
+// transfer outcomes, change the reported share or persist an adjusted poll.
+function campaignStanding(C,c,poll){
+ const own=campaignOwnShare(C,c,poll);
+ if(!C.ind||rcvOn(C,C.st)||genRunOn(C,C.st))return own;
+ const rivals=[C.nom.D,C.nom.R,C.ind].filter(x=>x&&x!==c);
+ if(!rivals.length)return own;
+ const best=Math.max(...rivals.map(x=>campaignOwnShare(C,x,poll)));
+ return 50+(own-best)/2;
+}
+function donorFactor(C,c,gen,poll){if(C.depth!==1)return 1;let sd=0;if(gen&&poll)sd=(campaignStanding(C,c,poll)-50)/120;else {const L=C.hop[c.p]||[];if(L.length>1&&L.every(x=>C.cs[x.id])){const p=primShares(C,L,c.p);sd=(p[c.id]*L.length/100-1)*.18}}return cl(1+sd+.04*Math.min(3,C.cs[c.id].end),.75,1.25)}
 // Where a presidential campaign buys: the states closest for that candidate, measured by the lead over (or gap to) the strongest rival, so a three-way race counts all three.
 // One polling snapshot serves a whole spending round, with the sampling error of public polls: a later buyer cannot react to purchases made in the same round or see exact shares. `own` uses the player's own pollster.
-function adTargets(C,own){const rows=Object.keys(G.S).map(id=>{const x=pollOf(C,{st:id,dl:G.S[id].lean,...(own?{}:{pub:1})}),I=C.ind&&x.V?x.V.I||0:0,D=cl(x.sh/100,0,1)*(1-I);return[id,{D,R:1-I-D,I}]});
+function adTargets(C,own){const rows=Object.keys(G.S).map(id=>{const x=pollOf(C,{st:id,dl:G.S[id].lean,...(own?{}:{pub:1})}),D=cl(x.sh/100,0,1);
+  // Apply the same asymmetric vote draw as the count, to the noisy poll.
+  return[id,C.ind?indV(cl(D,.005,.995),indT(C,x,x.D,x.R,id)):{D,R:1-D,I:0}]});
  return c=>{const k=C.ind===c?"I":c.p;return rows.map(([id,v])=>[id,Math.abs(v[k]-Math.max(...["D","R","I"].filter(z=>z!==k).map(z=>v[z])))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}}
 // Rivals run campaigns too. In a race the player is in, the nominee they face practices for the debate (twice when behind), and a rival who is losing ground to the player answers the player's strongest suit
 // with a quarter of their own time: volunteers against a better organization, a press tour against a better-known name, otherwise a contrast on the player's record. In a primary only the strongest rival answers, and only once the player leads.
 // The same sizes as the player's own moves; no random draw, so no other seed changes. The answer is logged, and the panel tells the player (campNews).
 function rivalAnswer(C,c,poll){const me=G.me;if(C.depth!==1||!C.player||!inRace(C)||c===me||c===C.ind)return;const s=cs(C,c),m=cs(C,me),gen=C.ph==="gen";let hot;
- if(gen){if(C.ind===me||C.nom[me.p]!==me)return;const own=campaignOwnShare(C,c,poll),was=C.ro;if(!C.debated)s.prep=own<50||C.k==="pres"?2:1;C.ro=+own.toFixed(2);hot=own<50||was!=null&&own<was-1}
+ if(gen){if(C.ind===me||C.nom[me.p]!==me)return;const own=campaignOwnShare(C,c,poll),behind=campaignStanding(C,c,poll)<50,was=C.ro;if(!C.debated)s.prep=behind||C.k==="pres"?2:1;C.ro=+own.toFixed(2);hot=behind||was!=null&&own<was-1}
  else{const L=C.hop[me.p]||[];if(!L.includes(me)||L.length<2||!L.includes(c)||L.some(x=>!C.cs[x.id]))return;const sh=primShares(C,L,me.p),top=L.filter(x=>x!==me).sort((a,b)=>sh[b.id]-sh[a.id]||a.id-b.id)[0];hot=c===top&&sh[me.id]>sh[c.id]}
  if(!hot)return;const nm=c.nm;let k,t;
  if(m.gnd-s.gnd>10){k="gnd";s.gnd=cl(s.gnd+8,0,100);t=`${nm} answered your organization with a volunteer drive`}
@@ -413,7 +427,7 @@ function aiAct(C,f){const targets=C.k=="pres"?adTargets(C):null,gen=C.ph=="gen",
  for(const c of all){if(!c||c.P)continue;const s=cs(C,c),inc=C.seat===c;rivalAnswer(C,c,poll);
   // A nominee for President spends the general election on the road too: each quarter two days, among the voters they have seen least, worth what the same days are worth to the player.
   if(gen&&C.k==="pres"&&C.depth===1&&C.player&&c!==C.ind){for(const b of["s","u","r"].sort((x,y)=>s.pr[x]-s.pr[y]).slice(0,2))s.pr[b]=cl(s.pr[b]+.4,0,1);s.fav=cl(s.fav+3,-60,60)}
-  if(gen&&poll){const own=campaignOwnShare(C,c,poll);s.st=aiStyle(own,s.cash,s.gnd,s.st,C.depth===1?persona(c):undefined)}
+  if(gen&&poll){const standing=campaignStanding(C,c,poll);s.st=aiStyle(standing,s.cash,s.gnd,s.st,C.depth===1?persona(c):undefined)}
   s.cash+=Math.round((6+rnd()*8)*FS[contestOffice(C)]*(.6+c.amb*.6)*(inc?1.3:1)*(f>.2?1:.5)*donorFactor(C,c,gen,poll));
   // The purchase helpers debit actual NPC spending; reserving amt here would charge the campaign twice.
   const amt=Math.round(s.cash*f);if(amt<1)continue;const opp=gen?campaignAttackTarget(C,c,poll):(C.hop[c.p].filter(x=>x!==c)[0]);
