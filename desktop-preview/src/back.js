@@ -180,7 +180,8 @@ function bkGo() {
   try {
     const m = document.getElementById("main-content"), a = m && BK_AT[m.dataset.screen]; if (!a || typeof G === "undefined" || !G || !G.me) return;
     const e = m.querySelector(a[0]); if (!e) return; const has = m.querySelector(":scope>.bk"); if (has && bkFor === e) return;
-    if (has) has.remove(); bkFor = e; a[1](m);
+    // The page takes its place's colors at once: without this every button faded from its old color each time a page was drawn.
+    if (has) has.remove(); bkFor = e; m.classList.add("bk-still"); a[1](m); void m.offsetHeight; for (const x of m.querySelectorAll("button,a")) void getComputedStyle(x).color; m.classList.remove("bk-still");
   } catch (e) { console.error("back", e); }
 }
 { const go = () => new MutationObserver(bkGo).observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener("DOMContentLoaded", go); }

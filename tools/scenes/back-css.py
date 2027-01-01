@@ -461,6 +461,10 @@ c+=A('Justice')+""".bk-on{& .bk-does strong{display:block;margin-top:3px;font-we
 """
 c+='@media(min-width:1400px) and (max-width:1599px){'+A('Justice')+""".bk-on .cpj-row>.cpj-warn:nth-child(7)>em{right:14px;bottom:-16px;font-size:12px!important;padding:4px 7px!important}}
 """
+# a story in a smaller window: its words reach further over the picture, so the dark does too
+c+="""@media(max-width:1299px){"""+A('Stories')+""".bk-on .bk-pic::after{background:linear-gradient(90deg,#0a1220f5 0,#0a1220ee 60%,#0a1220c4 72%,#0a122059 86%,#0a122014 100%),linear-gradient(180deg,#0a122000 66%,#0c1420 100%)!important}}
+"""
+c+=P+'.bk-still:is(main,'+'#_'*60+') :is(*,*::before,*::after){transition:none!important}\n'
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
