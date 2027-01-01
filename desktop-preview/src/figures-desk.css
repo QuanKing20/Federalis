@@ -7,6 +7,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .cp-econ .cp-kick{font:500 15px/20px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#efcf8a!important}
  & .cp-econ h2{font:500 clamp(28px,3vw,42px)/1.12 var(--serif)!important;color:var(--on)!important;margin:4px 0 8px!important}
  & .cp-econ>header{position:relative}
+ & .ec-unit{margin:0 0 8px!important;font:400 15px/22px var(--sans)!important;color:var(--on2)!important}
  & .cp-econ-go{position:absolute;right:0;bottom:0;min-height:44px;margin:0!important;padding:8px 24px!important;background:#efcf8a!important;border:0!important;border-radius:8px!important;color:#1c1508!important;font:500 16px/24px var(--sans)!important;box-shadow:none!important} & .cp-econ-go:hover{background:#f6dda3!important}
  & .cp-econ>header:has(.cp-econ-go) .cp-verdict-sub{padding-right:170px!important}
  & .cpv-key.cpv-up i{transform:scaleX(-1)}

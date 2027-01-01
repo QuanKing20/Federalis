@@ -104,7 +104,7 @@ function jCmp(){if(j109On())return j109Cmp();const me=G.home,rows=Object.keys(G.
 
 // the institutions behind the numbers: the attorney general's department, the courts, corrections and policing, each with its condition
 function jInst(s,J){const a=G.ex&&G.ex.ag&&agOf("S","jus"),h=a&&headOf(a),row=(n,r,t)=>`<div class="n"><b>${esc(n)}</b> <small class="m">${esc(r)}</small><br><small class="m">${esc(t)}</small></div>`;
- return row(h?h.nm:"Vacant","Attorney General"+(a?` · department performance ${Math.round(a.perf)}`:""),"Runs the state justice department, prosecutes the largest cases and defends the state’s laws in court.")
+ return row(h?h.nm:"Vacant","Attorney General"+(a?` · department performance ${Math.round(a.perf)}`:""),h?"Runs the state justice department, prosecutes the largest cases and defends the state’s laws in court.":a?"Nobody holds this post. "+(G.off===1?"You can name someone on the Executive page.":"The governor names someone for it."):"This post is filled when the first quarter closes.")
   +row("State courts",`${Math.round((J.cf!=null?J.cf:J.cr)*100)}% of cases filed end in conviction · ${J.bl>.25?"backlogged":"keeping up"}`,J.bl>.25?"Cases pile up: delays free some offenders and push others to plead.":"Judges and prosecutors are keeping pace with arrests.")
   +row("Department of Corrections",`${Math.round(J.oc*100)}% full · ${Math.round(jsum(J.inm)).toLocaleString("en-US")} inmates`,J.oc>1.15?"Crowding strains staff and programs and raises re-offending.":J.oc>=.995?"No beds to spare.":J.oc>.92?"Nearly every bed is taken.":"There are beds to spare for now.")
   +row("Police departments",`${f1(J.po)} officers per 1,000 residents`,"Local forces whose size sets the odds of an arrest.")}

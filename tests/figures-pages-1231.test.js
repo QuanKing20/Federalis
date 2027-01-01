@@ -49,3 +49,15 @@ test("found by playing a career, 2027-01-01: a filed bill is not offered again, 
     assert.deepEqual(s.errs, []);
   } finally { await s.close(); }
 });
+test("the parts of the Nation budget add up to the totals the page states, and dirtier air never comes with fewer deaths", { skip: !pw }, async () => {
+  const L = require("../tools/qa/screens/lib"), s = await L.boot(1280, 720), p = s.p;
+  try {
+    await L.career(p, "legislator");
+    for (const q of [0, 5]) { if (q) await L.adv(p, q);
+      const r = await p.evaluate(() => { QREP = null; PRO = null; G.mm = []; SSEL = null; tab = "State"; render(); const c = document.querySelector(".nation-budget"), t = c.innerText.replace(/\s+/g, " "), [a, b] = t.split("Spending"), sum = x => (x.match(/\$([\d,]+)/g) || []).reduce((n, v) => n + +v.replace(/[$,]/g, ""), 0), h = G.S[G.home];
+        const pts = Object.values(G.S).map(enPreviewGrid).map(x => [enAir(x.en), x.en.deaths / x.pop]).sort((x, y) => x[0] - y[0]);
+        return { rv: sum(a), sp: sum(b), RV: h.rv, SP: h.tot, air: pts.every((x, i) => !i || x[1] >= pts[i - 1][1] - 1e-6) }; });
+      assert.ok(Math.abs(r.rv - r.RV) <= 4 && Math.abs(r.sp - r.SP) <= 4, "quarter " + q + " " + JSON.stringify(r)); assert.ok(r.air, "air and deaths agree in quarter " + q);
+    }
+  } finally { await s.close(); }
+});

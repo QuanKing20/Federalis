@@ -66,8 +66,10 @@ function vEnergy(s0){if(ENSUA!==G){ENSUA=G;ENSEL=null;ENSUB=usView()&&G.S[G.home
  return `<section class="economic-report institutional-report" aria-label="Energy report">${reportMastH("Grid operations",ENSUB==="map"?"Power across the nation":ENSUB==="law"?"Energy bills":"The power grid of "+sn(G.home))}`+base+`<div class="subnav">${T.map(t=>`<button class="${t[0]==ENSUB?"on":""}" aria-pressed="${t[0]===ENSUB}" onclick="ENSUB='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+(ENSUB=="map"?(!s0E?`<div class="c"><p class="m">The national comparison fills in after the first quarter, when every state’s grid has been measured. Until then only your own state’s inherited grid is shown (see Your grid).</p></div>`:enMapH()):ENSUB=="law"?enLawH(s):enMine(s,E))+"</section>"}
 // What the average state shows in this game today, so a figure can be judged. Read only: a state whose grid is not running yet is worked out on a copy.
 let ENUS=null;
+// The air today, on the scale of energy.js (enDisp), from the same soot the early deaths are counted from; E.aq follows it slowly and could rise while the deaths fell.
+const enAir=E=>Number.isFinite(E.PIpc)?25+110*(1-Math.exp(-E.PIpc/3)):E.aq;
 function enUsual(){const k=G.n.q+"|"+G.S[G.home].en?.p;if(ENUS&&ENUS.g===G&&ENUS.k===k)return ENUS;
- const S=Object.values(G.S).map(enPreviewGrid),L={p:S.map(x=>x.en.p),cl:S.map(x=>enPct(x.en.g||{},["win","sol","hyd","nuc"])),co2:S.map(x=>x.en.co2/x.pop),aq:S.map(x=>x.en.aq)},av=v=>v.reduce((a,x)=>a+x,0)/v.length;
+ const S=Object.values(G.S).map(enPreviewGrid),L={p:S.map(x=>x.en.p),cl:S.map(x=>enPct(x.en.g||{},["win","sol","hyd","nuc"])),co2:S.map(x=>x.en.co2/x.pop),aq:S.map(x=>enAir(x.en))},av=v=>v.reduce((a,x)=>a+x,0)/v.length;
  return ENUS={g:G,k,L,p:av(L.p),cl:av(L.cl),co2:av(L.co2),aq:av(L.aq)}}
 // Green edge: better than the average state. Amber: worse. No color: about average. Red stays for an alarm.
 const enTone=(v,me,good)=>{const a=v.reduce((x,y)=>x+y,0)/v.length,sp=Math.max(...v)-Math.min(...v);return Math.abs(me-a)<sp*.06?"":(me-a)*good>0?"kg":"kb"};
@@ -78,7 +80,7 @@ function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab
   kpi("Emissions",f1(E.co2/s.pop)+" t","of CO₂ per resident a year; the average state "+f1(U.co2)+" t",E.co2>(E.co20||0)*1.1?"bad":enTone(U.L.co2,E.co2/s.pop,-1)),
   Number.isFinite(E.rm)?kpi("Spare capacity",Math.round(E.rm*100)+"%",E.rm<.08?"dangerously thin":E.rm<.15?"thin; planners want 15 to 20%":"planners want 15 to 20%",E.rm<.08?"bad":E.rm>=.15?"kg":"kb"):"",
   kpi("Outages",Math.round(E.H)+" min","per customer a year"+(E.H>E.H0*1.8?"; "+Math.round(E.H0)+" is usual here":""),E.H>E.H0*1.8?"bad":""),
-  kpi("Air quality",Math.round(E.aq),"lower is cleaner; the average state has "+Math.round(U.aq)+". Costs about "+Math.round(E.deaths||0)+" lives a year",E.aq>(E.aq0||70)*1.1?"bad":enTone(U.L.aq,E.aq,-1))].join("");
+  kpi("Air quality",Math.round(enAir(E)),"lower is cleaner; the average state has "+Math.round(U.aq)+". Costs about "+Math.round(E.deaths||0)+" lives a year",enAir(E)>(E.aq0||70)*1.1?"bad":enTone(U.L.aq,enAir(E),-1))].join("");
  const acts=(s.laws||[]).filter(L=>L.st!="repealed").flatMap(L=>L.items.filter(it=>["ecredit","ctax","erps","estd","epermit","egrid","eeff","eenv","erate","eplant"].includes(it.p.t)&&it.st!="ended"&&it.st!="void").map(it=>[L.title,it])),
   fed=(s.laws||[]).filter(L=>L.st!="repealed"&&L.fed).length;
  return`<div class="kpis">${kp}</div><div class="cols"><div>
