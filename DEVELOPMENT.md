@@ -1,20 +1,23 @@
-<<<<<<< HEAD
 ## Sound (2027-01-01)
 - Second round, same day: seven new pieces (pages heard most have two that take turns; courts, a private meeting and an emergency have their own), short music for taking office, a goal and a farewell, a rewritten win ending, stronger election drums. Scores: docs/research/music-ratings.md. Open: no page but the Chamber has room sound; real listeners' ratings have not come in.
 - `desktop-preview/src/sound.js` plays original music, a chamber murmur and action sounds; it only reads `G`. `render()` calls `SND.sync()`, which compares the game with the last draw to decide on a cue. Sources, licenses, levels and how to rebuild: docs/SOUND.md. Tests: tests/launcher-sound.test.js.
 - **Known.** Checked by measurement and scoring tools, not by ear. Opening index.html directly has no chamber murmur and one election layer.
-=======
 ## The new portraits are in the regular game (2027-01-01)
 - All 256 cast members and 15 judges show their new drawings; 15 retired people in older careers have a flat version of their own painting. Rules, tools and open points: docs/research/new-portraits.md. Campaign posters moved out of the game to `art/posters`.
 - Settings switches to the original paintings. Both nominees for President have a portrait on election night.
 - `tests/casting-careers.test.js` has no exception left. Open: late in some 25-year careers a leader can still show an initials card.
->>>>>>> 1a77a74525fb346a71373b42a3901f3e744b0625
+<<<<<<< HEAD
+=======
+- Courts shows every judge's whole head, and the Chief Justice label sits under the chin (tests/launcher-judges-whole-heads-0101.test.js).
+>>>>>>> 1d92c75a6ce505ec8f98894a94147d0111ae8a44
 
 ## The Federalis review (2027-01-01)
 - The game is called Federalis wherever a player reads it. Kept on the old name so saves and shortcuts work: the save mark, the browser store, `/__republic/`, START- and STOP-REPUBLIC.cmd. The top-level `index.html` and `src/` are frozen by the comparison gates and keep it too.
 - Same save, different last move: in 116 close State House careers the single best last move was meeting voters in 97, worth about 0.6 points; 9 of 37 lost races turned. The hidden part of a result is fixed in the save, so a replay has the same luck.
 - Election night now says what the last quarter's work was worth (`lastWorkNote`, `lastWorkSay`, career.js) and names the two largest small causes instead of none. The Visit button counts recognition and good will as well as coverage. Tests: tests/federalis-review-0101.test.js.
 - `saveSeats` refuses a save that lost part of a chamber or a member without a number: it used to open and then stop the game. Labels on election night are at least 12 px.
+- Tab and Shift+Tab stay inside the election night window when a quarter report waits behind it (tests/launcher-night-tab-0101.test.js).
+- A save that lost a whole state is refused, and the running career stays.
 - **Known.** Visiting voters with every slot does as well as varied play over the last four quarters, so visits may need to wear off when repeated (proposal with measurements: docs/research/last-quarter-moves.md; not built). A card that asks the player to choose between two people can show one without a face: painting them early left a leader without one 14 to 16 years later. Both wait.
 
 ## Bills of a real size, and no answer that does nothing (2026-12-30)

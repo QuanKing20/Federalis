@@ -134,7 +134,7 @@ function validObligations(g){
 const saveDesk=g=>["news","laws","sto","arch","ms","con"].every(k=>Array.isArray(g[k]))&&plainObj(g.sal);
 // A chamber that lost part of its members, or a member without a number, opens without a word and stops the game at the next turn. The number of seats never changes in play (40 quarters in two states, 2027-01-01);
 // two fewer are allowed, because older versions counted one state's Senate one seat shorter.
-function saveSeats(g){const Z=SIZES[g.home]||[0,0],A=Array.isArray,full=(M,n)=>!n||A(M)&&M.length>=n-2;return full(g.leg,Z[0])&&full(g.sen,Z[1])&&full(g.USH,435)&&full(g.USS,100)&&[g.leg,g.sen,g.USH,g.USS].every(M=>!A(M)||M.every(m=>m&&typeof m==="object"&&Number.isFinite(m.id)))}
+function saveSeats(g){const Z=SIZES[g.home]||[0,0],A=Array.isArray,full=(M,n)=>!n||A(M)&&M.length>=n-2;return Object.keys(SIZES).every(k=>g.S[k]&&typeof g.S[k]==="object")&&full(g.leg,Z[0])&&full(g.sen,Z[1])&&full(g.USH,435)&&full(g.USS,100)&&[g.leg,g.sen,g.USH,g.USS].every(M=>!A(M)||M.every(m=>m&&typeof m==="object"&&Number.isFinite(m.id)))}
 function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&saveDesk(g)&&saveSeats(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
 // JSON writes the player once per place they appear (chamber seat, candidate list, executive office...). After loading, every copy must be the one live object again,
 // otherwise votes, campaigns and the chamber read a stale player that no longer changes (this was the source of saved games drifting from the same game played straight through).
