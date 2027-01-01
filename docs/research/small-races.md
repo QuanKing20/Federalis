@@ -42,3 +42,9 @@ In three-way general elections the old attack rule always sent independent chall
 ## Three-way campaign decisions, 2027-01-01
 
 Use half the first-place margin above or below 50 for existing two-party strategy thresholds in a plurality contest. A 45–32–23 leader therefore faces the same pressure as a 56.5–43.5 leader. Keep the original raw share in polls and campaign history. Keep majority thresholds for ranked and runoff contests. This is a strategy heuristic. It does not predict transfers. Presidential buyers apply the simulated independent's asymmetric draw to the noisy two-party poll before ranking states. No new random draws or fields are required.
+
+## Electoral forecasts, 2027-01-01
+
+Reuse the election-night district offsets and stEV allocation for Maine and Nebraska in the preview. Use each state's polling error for its districts and count their tossups separately. A three-way margin compares ballot shares only, keeping transfer metadata out of the arithmetic. Each opponent receives their own projected electoral votes.
+
+Twelve seeded Ohio checks (D and R with 311, 414, 9001, 21, 80 and 4) each allocated 538 electoral votes and left the serialized game unchanged. Comparing with the whole-state shortcut on the same polls, seed 80 changed from 336–202 to 337–201. This checks internal consistency. It does not establish real-world forecast calibration.
