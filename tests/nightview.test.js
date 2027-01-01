@@ -58,7 +58,7 @@ test("A is a live broadcast with real candidates, reporting, controls and a resu
   noBad(html, "A counting");
   controlsOk(html, "A");
   assert.match(html, /data-night-variant="A"/);
-  assert.match(html, /Federalis Election Desk/);
+  assert.match(html, /Republic Election Desk/);
   assert.match(html, /Precincts reporting/);
   assert.match(html, /LIVE/);
   const en = g.run("JSON.parse(JSON.stringify(G.en))");
@@ -103,7 +103,7 @@ test("B is a results dossier with victory, performance, consequences and career 
   assert.match(html, /Political Results Dossier/);
   assert.match(html, /Reporting ledger/);
   assert.match(html, /Count at this stage/);
-  assert.doesNotMatch(html, /usmap|scene-paint|Federalis Election Desk/, "dossier uses no map, scene or broadcast masthead");
+  assert.doesNotMatch(html, /usmap|scene-paint|Republic Election Desk/, "dossier uses no map, scene or broadcast masthead");
   const en = g.run("JSON.parse(JSON.stringify(G.en))");
   assert.ok(html.includes("Jerome Thatcher"));
   g.run("G.en.t=2;render=function(){}");

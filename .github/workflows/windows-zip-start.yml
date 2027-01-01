@@ -105,7 +105,7 @@ jobs:
           "start with a foreign program on the port said: $out"
           $f1 = Get-Page "http://127.0.0.1:47725/"; if ($foreign.HasExited -or -not $f1 -or ([Text.Encoding]::UTF8.GetString([byte[]]$f1.RawContentStream.ToArray())) -ne 'foreign') { throw "the launcher killed another program that was using the port" }
           Stop-Process -Id $foreign.Id -Force
-          if ($refusal -ne 1 -or $out -notmatch 'Republic was not started' -or $out -notmatch 'Nothing was changed') {
+          if ($refusal -ne 1 -or $out -notmatch 'Federalis was not started' -or $out -notmatch 'Nothing was changed') {
             throw "Expected the occupied-port refusal with exit 1, received $refusal"
           }
           exit 0 # Both ownership probes and the expected rejection passed.
@@ -123,7 +123,7 @@ jobs:
           $out = cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open < nul 2>&1" | Out-String
           "start with a non-web program on the port said: $out"
           if ($tcp.HasExited) { throw "the launcher closed a program it did not start" }
-          if ($out -notmatch 'Another program is already using the address Republic needs') { throw "no plain message about the taken port" }
+          if ($out -notmatch 'Another program is already using the address Federalis needs') { throw "no plain message about the taken port" }
           Stop-Process -Id $tcp.Id -Force; Start-Sleep 1
           # 2) the Windows commands the launcher uses to recognize an old Republic: a stranger is left alone, an old Republic is stopped
           $probe = "$env:RUNNER_TEMP\stop-probe.js"
