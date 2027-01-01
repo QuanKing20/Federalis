@@ -1,3 +1,4 @@
+Before any work, read CLAUDE.md and docs/OWNER-DIRECTIVE.md in full and follow both.
 # Federalis development
 
 Use [the common development baseline](docs/DEVELOPMENT-BASELINE.md) for all new work. Fetch origin/development/federalis and verify ancestry. Preserve unmerged work and review any divergence before integration. Run the portrait-enabled development build with npm run dev. Use the built output for QA and report the exact receipt. Keep the default branch and release process separate.
