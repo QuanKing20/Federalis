@@ -279,5 +279,12 @@ const SCENE_PAINT = {
     "height": 300,
     "bytes": 50348,
     "sha256": "93635eacce388decc7f92a7e2eb19346d8d97a7a20b81323de150db8503154ab"
+  },
+  "start-dawn": {
+    "file": "start-dawn.webp",
+    "width": 1920,
+    "height": 1034,
+    "bytes": 160580,
+    "sha256": "029fb454764848eca8bf1a75fd8830b7ebe3c278f78e9722f33008f9343a4815"
   }
 };

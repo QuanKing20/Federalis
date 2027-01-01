@@ -169,7 +169,7 @@ const Opening = (() => {
       const lab=slot.querySelector("b"),name=lab?lab.textContent.toLowerCase():(i?"slot "+i:"autosave");
       slot.querySelectorAll("button").forEach(b=>b.setAttribute("aria-label",b.textContent+" · "+name));
     });
-    return (load&&staged()?prRoomH("archives"):"")+heading()+host.innerHTML;
+    return (load&&staged()?prRoomH("wide-desk"):"")+heading()+host.innerHTML;
   }
   function screen(){
     if(!["main","new","load","newchoice"].includes(MN.v))return "";
@@ -177,10 +177,12 @@ const Opening = (() => {
     return `<div class="op op-${mode} op-${MN.v}">${view}</div>`;
   }
   function begin(){
-    if(G||ST.rm||!ST.fx||!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches)return wzBegin();
-    if($("wnext").disabled)return;
-    const go=$("wnext");go.disabled=true;go.classList.add("busy");go.textContent="Starting your career…"; // the world takes a moment to build: say so instead of turning grey
-    document.startViewTransition(()=>wzBegin());
+    if(G)return wzBegin(); // a career is open: wzBegin asks first
+    const go=$("wnext");if(go&&go.disabled)return;
+    const start=()=>{wzBegin();if(G&&!MN.on&&staged())stArrive()};
+    if(ST.rm||!ST.fx||!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches)return start();
+    go.disabled=true;go.classList.add("busy");go.textContent="Starting your career…"; // the world takes a moment to build: say so instead of turning grey
+    document.startViewTransition(start);
   }
   {
     // Only the separate preview entry loads this adapter. Leave gameplay renderers alone.

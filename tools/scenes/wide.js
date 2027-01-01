@@ -93,6 +93,7 @@ S["wide-hall"] = { w: 1800, h: 760, d: () => grad("w", ["#1b3350"], ["#122238"])
     + R(0, 504, 826, 256, U("fl")) + R(826, 524, 974, 236, U("fl")) + op(.35, P("M1170 524h260l150 236H1020z", "#8a5a38"))
     + crowd([[520, .62, 86, "#1a2436", "#c98f54"], [590, .84, 118, "#121a29", "#a56f40"], [680, 1.12, 156, "#0b111c", "#6e4a30"]], 1300, 41) };
 require("./wide-places.js")({ S, op, grad, glow, U, rn, head, crowd, books, shelf, flag, spot, buntings, frame, lampG });
+require("./start-places.js")({ S, op, grad, glow, U, rn });
 module.exports = { S };
 if (require.main === module) (async () => {
   const dst = path.join(__dirname, "..", "..", "desktop-preview", "assets", "scenes"), out = process.env.OUT || dst, keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(S);
