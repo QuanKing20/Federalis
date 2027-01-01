@@ -527,12 +527,12 @@ function stRankSay(v, me) {
   return up === 1 && dn === 1 ? "the same in every state" : `${Math.min(up, dn) === 1 ? "" : nth(Math.min(up, dn)) + " "}${dn <= up ? "lowest" : "highest"} of ${v2.length}`;
 }
 // A map coloured by a real per-state number (teal low, amber middle, red high), by rank, as on the Nation page, so a state never has two colors; the home state is outlined by usMap. Pure reading of G.S.
-function cpValMapH(val0, fmt, label, cap) {
+function cpValMapH(val0, fmt, label, cap, up) {
   const val = k => G.S[k] ? val0(k) : NaN;
   const ids = Object.keys(G.S).filter(k => G.S[k] && Number.isFinite(val(k))); if (ids.length < 10) return "";
-  const v = ids.map(val), lo = Math.min(...v), hi = Math.max(...v), heat = rankHeat(v, false), col = id => heat.of(val(id));
+  const v = ids.map(val), lo = Math.min(...v), hi = Math.max(...v), heat = rankHeat(v, !!up), col = id => heat.of(val(id));
   const svg = usMap({ fill: id => Number.isFinite(val(id)) ? col(id) : "#223140", home: G.home, small: true, labels: false, tip: id => sn(id) + (Number.isFinite(val(id)) ? ": " + fmt(val(id)) : "") });
-  return `<figure class="cp-map cp-valmap" aria-label="${esc(label)}">${svg}<figcaption><span class="cpv-key"><b>${esc(fmt(lo))}</b><i></i><b>${esc(fmt(hi))}</b></span>${esc(cap)} ${esc(sn(G.home))} is ${stRankSay(v, val(G.home))}.</figcaption></figure>`;
+  return `<figure class="cp-map cp-valmap" aria-label="${esc(label)}">${svg}<figcaption><span class="cpv-key${up ? " cpv-up" : ""}"><b>${esc(fmt(lo))}</b><i></i><b>${esc(fmt(hi))}</b></span>${esc(cap)} ${esc(sn(G.home))} is ${stRankSay(v, val(G.home))}.</figcaption></figure>`;
 }
 // Who carried a law: the player for their own bills, the recorded sponsor for state bills others carried; nobody is named where the game did not keep it.
 function lawSponsorOf(l) {
@@ -612,7 +612,7 @@ function cpEnergyH() {
   const tot = have.reduce((a, x) => a + x[1], 0) + Object.values(add).reduce((a, b) => a + b, 0) || 1;
   const seg = have.map(([k, v]) => `<i style="flex:${v};background:${ENC[k]}" data-t="${esc(ENN[k] + ": " + f1(v) + " GW")}"></i>`).join("") + Object.entries(add).map(([k, v]) => `<i class="cpe-new" style="flex:${v};--c:${ENC[k]}" data-t="${esc("Coming: " + ENN[k] + " " + f1(v) + " GW")}"></i>`).join("");
   const leg = have.map(([k, v]) => `<span><i style="background:${ENC[k]}"></i>${esc(ENN[k])} ${f1(v)} GW</span>`).join("") + (pj.length ? `<span><i class="cpe-new" style="--c:#aaa"></i>hatched = coming</span>` : "");
-  const rm = Math.round(E.rm * 100), pos = Math.max(0, Math.min(100, E.rm / .3 * 100)), tone = rm < 8 ? "bad" : rm < 15 ? "thin" : "ok";
+  const rm = Math.round(E.rm * 100), pos = Math.max(0, Math.min(100, rm / 30 * 100)), tone = rm < 8 ? "bad" : rm < 15 ? "thin" : "ok";
   const gauge = `<div class="cpe-gauge" role="img" aria-label="Spare capacity ${rm} percent of the summer peak; planners want 15 to 20 percent"><div class="cpe-band" style="left:50%;width:16.7%"></div><div class="cpe-mark cpe-${tone}" style="left:${pos}%"></div></div><div class="cpe-ticks"><span>0</span><span>15–20% wanted</span><span>30%</span></div>`;
   const mx = Math.max(4, ...pj.map(j => (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb) / 4));
   const rows = pj.map(j => { const q = (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb), y = Math.max(.5, Math.round(q / 4 * 10) / 10), pp = j.st == "permit" ? Math.round(j.tp / Math.max(1, q) * 100) : 0;
@@ -620,7 +620,7 @@ function cpEnergyH() {
   return `<section class="cp cp-energy" aria-label="The grid at a glance"><div><h3>Capacity by source · ${f1(tot)} GW with what is coming</h3><div class="cpe-cap" role="img" aria-label="${esc(have.map(([k, v]) => ENN[k] + " " + f1(v) + " GW").join(", "))}">${seg}</div><div class="cpe-leg">${leg}</div></div>
   <div class="cpe-gaugebox"><h3>Spare capacity at the summer peak</h3>${gauge}<p class="cpe-verdict"><b>${rm}% spare.</b> ${rm < 15 ? "That is under the 15 to 20 percent planners want." : rm > 20 ? "That is above the 15 to 20 percent planners want." : "That is inside the 15 to 20 percent planners want."}</p></div>
   ${cpValMapH(k => G.S[k].en && G.S[k].en.p, v => f1(v) + "¢", "Retail electricity price by state", "Retail electricity price per kWh.")}
-  <div class="cpe-pipe"><h3>${pj.length ? "When new plants come online" : "No plant is being permitted or built"}</h3>${pj.length ? `<ul>${rows}</ul><p class="cpe-note">Gold is time in permitting; blue is construction. Delays can add to these times. Wind and solar take one to two years, gas two to three, nuclear most of a decade.</p>` : ""}</div></section>`;
+  <div class="cpe-pipe"><h3>${pj.length ? "Years until new plants open" : "No plant is being permitted or built"}</h3>${pj.length ? `<ul>${rows}</ul><p class="cpe-note">A longer bar is a longer wait: gold is permitting, blue is construction. Delays can add to these times. Wind and solar take one to two years, gas two to three, nuclear most of a decade.</p>` : ""}</div></section>`;
 }
 // ---- Drafting: the verdict on an analysed bill before you file it: what it costs, who wins and loses, who would vote for it.
 const JAIM = ["jus", "prison", "sent", "mand", "decrim", "divert"];
@@ -702,8 +702,10 @@ function cpEconChartH(i, src) {
   const last = v.length - 1, gl = goal == null ? "" : `<line x1="${L}" x2="${W - R}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}" stroke="#7fd0c4" stroke-width="2"/><text x="${W - R + 8}" y="${(Y(goal) + (Math.abs(Y(goal) - Y(v[last])) < 20 ? 22 : 4)).toFixed(1)}" fill="#7fd0c4" font-size="13">goal ${T[2](goal)}</text>`;
   return `<svg class="cp-bigchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(T[0])} over the last ${v.length} quarters, now ${esc(T[2](v[last]).replace("%", " percent"))}">${grid}${gl}${xs}<polygon points="${L},${Hh - Bt} ${pts} ${X(last).toFixed(1)},${Hh - Bt}" fill="#d9b25f" opacity=".16"/><polyline points="${pts}" fill="none" stroke="#f0d28a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${v.map((x, k) => v.length > 16 && k !== last ? "" : `<circle cx="${X(k).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="${k === last ? 6 : 3.5}" fill="#f0d28a"/>`).join("")}<text x="${(X(last) + 12).toFixed(1)}" y="${(Y(v[last]) + 5).toFixed(1)}" fill="#fff" font-size="16" font-weight="700">${T[2](v[last])}</text></svg>${note}`;
 }
+// The state page's map shows the measure its chart shows.
+const cpEconMapH = T => T && T[7] ? cpValMapH(k => G.S[k][T[7]], T[2], T[0] + " by state", ({ u: "Unemployment rate", w: "Average pay", pov: "Poverty rate", h: "Home price" })[T[7]] + " by state.", T[7] === "w") : "";
 function cpEconSet(i) {
-  ECI = i; const c = document.getElementById("cp-econ-chart"); if (c) c.innerHTML = cpEconChartH(i);
+  ECI = i; if (typeof ESUB !== "undefined" && ESUB === "st") { const m = document.querySelector(".cp-econ .cp-econ-map"); if (m) m.innerHTML = cpEconMapH(cpEconSrc("st").T[i]); } const c = document.getElementById("cp-econ-chart"); if (c) c.innerHTML = cpEconChartH(i);
   document.querySelectorAll(".cp-econ .cp-tile").forEach((b, k) => { b.setAttribute("aria-pressed", k == i ? "true" : "false"); b.classList.toggle("on", k == i); });
 }
 // The verdict is arithmetic on the national figures, not a rating: "In recession" while the game's own recession label is on (natRec in macro.js, the one the briefing reads), else "Growing" or "Shrinking" by the sign of growth; inflation is set against
@@ -725,8 +727,8 @@ function cpEconH() {
     const dir = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down", tone = v.length < 2 && key && sub === "st" ? stTone(key, now, good || -1) : !good || dir == "flat" ? "n" : (d * good > 0 ? "g" : "b");
     return `<button type="button" class="cp-tile cp-t-${tone}${k == at ? " on" : ""}" aria-pressed="${k == at}" onclick="ECIS='${sub}';cpEconSet(${k})"><span class="cp-tl-l">${l}</span><b>${say(now).replace(/ (income)$/,' <span class="cp-tl-u">$1</span>')}</b><span class="cp-tl-d">${sub === "fed" ? "of the economy" + (v.length < 2 ? "" : ". ") : ""}${v.length < 2 ? (key ? stRankSay(Object.values(G.S).map(s => s[key]), now).replace(/^[a-z]/, c => c.toUpperCase()) : "") : dir == "flat" ? "About the same" : `<span aria-label="${dir == "up" ? "Up" : "Down"} ${step} since last quarter">${dir == "up" ? "▲" : "▼"} ${step}</span>`}</span></button>`;
   }).join("");
-  const side = sub === "fed" ? fiscalBalanceH(G.F.rev.tot, G.F.out.tot, G.F.gdp) : cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.");
-  return `<section class="cp cp-econ cp-econ-${sub}" aria-labelledby="cp-econ-t"><header><span class="cp-kick">${esc(S.kick)}</span><h2 id="cp-econ-t">${esc(S.t)}</h2><p class="cp-verdict-sub">${esc(S.s)}</p></header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose what the chart shows" style="--n:${S.T.length}">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(at, S)}</div></div><div class="cp-econ-map">${side}</div></section>`;
+  const side = sub === "st" ? cpEconMapH(S.T[at]) : sub === "fed" ? fiscalBalanceH(G.F.rev.tot, G.F.out.tot, G.F.gdp) : cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.");
+  return `<section class="cp cp-econ cp-econ-${sub}" aria-labelledby="cp-econ-t"><header><span class="cp-kick">${esc(S.kick)}</span><h2 id="cp-econ-t">${esc(S.t)}</h2><p class="cp-verdict-sub">${esc(S.s)}</p>${introOpts().length ? `<button type="button" class="cp-econ-go" onclick="tab='Draft';render()">Write a bill</button>` : ""}</header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose what the chart shows" style="--n:${S.T.length}">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(at, S)}</div></div><div class="cp-econ-map">${side}</div></section>`;
 }
 // Executive: every department on one board: its head, and how well it is performing.
 function cpExecH() {
@@ -907,11 +909,11 @@ function cpJusticeH() {
     ["Offenses", String(Math.round(J.O.v)), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) === 0 ? "No change yet" : (J.O.v > J.V0 ? "Up " : "Down ") + Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) + "% since the start"}. Property crime: ${Math.round(J.O.p).toLocaleString("en-US")}`, sp(0, 1, "#e0796f")],
     ["Cleared by police", Math.round(clr * 100) + "%", "of violent offenses", clr * 100, clr < .4 ? "bad" : "ok", f1(J.po) + " officers per 1,000 residents"],
     ["Convicted", Math.round(cf * 100) + "%", "of cases filed", cf * 100, J.bl > .25 ? "bad" : "ok", J.bl > .25 ? "Courts are backlogged" : "Courts are keeping up", sp(9, 100, "#c9a24e")],
-    ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1 ? "Over capacity" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],
+    ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1.005 ? "Over capacity" : occ >= .995 ? "No beds to spare" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],
     ["Back within 3 years", Math.round(J.rr * 100) + "%", "of those released are re-arrested", J.rr * 100, J.rr > .5 ? "bad" : "ok", "The lower, the better", sp(5, 100, "#e0796f")]];
   const cells = stg.map((x, i) => `<li class="cpj-s cpj-${x[4]}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b><span>${esc(x[2])}</span><em>${esc(x[5])}</em>${x[6] || ""}</li>${i < stg.length - 1 ? '<li class="cpj-arr" aria-hidden="true">›</li>' : ""}`).join("");
   const bad = stg.filter(x => x[4] == "bad"), warn = stg.filter(x => x[4] == "warn"), weak = bad[0] || warn[0];
-  const HEAD = { "Offenses": "Violent crime is climbing", "Cleared by police": "Most violent crimes go unsolved", "Convicted": "The courts cannot keep up", "In prison": occ > 1 ? "The prisons are over full" : "The prisons are nearly full", "Back within 3 years": "More than half of those released are arrested again" };
+  const HEAD = { "Offenses": "Violent crime is climbing", "Cleared by police": "Most violent crimes go unsolved", "Convicted": "The courts cannot keep up", "In prison": occ > 1.005 ? "The prisons are over full" : occ >= .995 ? "The prisons are full" : "The prisons are nearly full", "Back within 3 years": "More than half of those released are arrested again" };
   const also = bad.concat(warn).filter(x => x !== weak).map(x => (HEAD[x[0]] || x[0])), low = t => t.charAt(0).toLowerCase() + t.slice(1);
   const call = `<header class="cpj-weak${weak ? "" : " cpj-fine"}"><span class="cp-kick">Where it strains</span><h2>${esc(weak ? HEAD[weak[0]] : "No part of the system is under strain")}</h2><p>${esc(weak ? (also.length ? "Also, " + also.map(low).join(", and ") + ". " : "") + (weak[0] === "Back within 3 years" ? "Rehabilitation, less crowding, shorter sentences and more jobs all bring that down." : weak[0] === "In prison" ? Math.round(inm).toLocaleString("en-US") + " people are held in " + Math.round(J.cap).toLocaleString("en-US") + " beds." : weak[5] + ".") : "Every step from offense to release is holding.")}</p>${cpJustDoH(weak ? weak[0] : "")}</header>${cpHundredH(weak ? weak[0] : "", J, cf)}`;
   return `<section class="cp cp-justice" aria-label="How the justice system is working">${call}<ol class="cpj-row">${cells}</ol></section>`;
@@ -924,8 +926,8 @@ function cpJustDoH(weak) {
 }
 // The sentence above the tiles: the measure where the state stands best among the fifty, and the one where it stands worst.
 function cpNationSay(sid, M) {
-  const L = M.map(([l, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), me = G.S[sid][k]; return Math.max(...v) - Math.min(...v) < 1e-9 ? null /* no tile is shown for a measure on which all states are equal */ : [l, v.filter(x => (x - me) * good > 1e-9).length + 1]; }).filter(Boolean).sort((a, b) => a[1] - b[1]), a = L[0], z = L[L.length - 1], w = x => x[0].toLowerCase();
-  if (!a || a[1] === z[1]) return esc(sn(sid)) + " against the other states";
+  const L = M.map(([l, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), me = G.S[sid][k]; return Math.max(...v) - Math.min(...v) < 1e-9 ? null /* no tile is shown for a measure on which all states are equal */ : [l, (v.reduce((a, b) => a + b, 0) / v.length - me) * good / (Math.max(...v) - Math.min(...v))]; /* the same distance from the average that colors the dots */ }).filter(Boolean).sort((a, b) => a[1] - b[1]), a = L[0], z = L[L.length - 1], w = x => x[0].toLowerCase();
+  if (!a || Math.abs(a[1] - z[1]) < 1e-9) return esc(sn(sid)) + " against the other states";
   return `${esc(sn(sid))} does best on ${w(a)} and worst on ${w(z)}`;
 }
 // ---- Nation: the home state against the other forty-nine on six measures (rank and spread), pure reading of G.S.
@@ -938,7 +940,7 @@ function cpNationH() {
     const same = hi - lo < 1e-9, pos = x => ((x - lo) / sp * 100).toFixed(1), better = (me - avg) * good > 0, near = Math.abs(me - avg) < sp * .06, say = stRankSay(v, me);
     // On the first day every state starts equal on mood and migration: nothing to compare, so no tile until they differ.
     if (same) return "";
-    return `<li class="cpn-${near ? "n" : better ? "g" : "b"}"><span class="cpn-l">${l}</span><b>${k == "h" ? fm(me).replace(/ (years.*)$/, ' <span class="cpn-u">$1</span>') : fm(me)}</b><span class="cpn-track" role="img" aria-label="${esc(l + ": " + sn(sid) + " " + fm(me) + ", " + say + "; fifty-state average " + fm(avg))}"><i class="cpn-avg" style="left:${pos(avg)}%"></i><i class="cpn-me ${near ? "n" : better ? "g" : "b"}" style="left:${pos(me)}%"></i></span><small>${own ? `${say.charAt(0).toUpperCase() + say.slice(1)} · average ${fm(avg).replace("’ income", "")}` : `${esc(sn(G.home))}: ${fm(G.S[G.home][k])}`}</small></li>`; }).join("");
+    return `<li class="cpn-${near ? "n" : better ? "g" : "b"}"><span class="cpn-l">${l}</span><b>${k == "h" ? fm(me).replace(/ (years.*)$/, ' <span class="cpn-u">$1</span>') : fm(me)}</b><span class="cpn-track" role="img" aria-label="${esc(l + ": " + sn(sid) + " " + fm(me) + ", " + say + "; fifty-state average " + fm(avg))}"><i class="cpn-avg" style="left:${pos(avg)}%"></i><i class="cpn-me ${near ? "n" : better ? "g" : "b"}" style="left:${pos(me)}%"></i></span><small>${own ? `${say.charAt(0).toUpperCase() + say.slice(1)} · ${k === "mood" && fm(avg) === fm(me) ? near ? "about average" : better ? "better than average" : "worse than average" : "average " + fm(avg).replace("’ income", "")}` : `${esc(sn(G.home))}: ${fm(G.S[G.home][k])}`}</small></li>`; }).join("");
   return `<section class="cp cp-nation" aria-label="${esc(sn(sid))} against the nation"><h3>${cpNationSay(sid, M)}</h3><ul>${rows}</ul><p class="cpn-key"><i class="cpn-me g"></i> better than average <i class="cpn-me n"></i> about average <i class="cpn-me b"></i> worse <i class="cpn-avg"></i> the average state</p></section>`;
 }
 // ---- Press: what the papers have been covering, by kind and quarter (G.news only; reading creates nothing).

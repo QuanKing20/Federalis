@@ -80,7 +80,7 @@ function whyFresh(g){for(const s of Object.values(g.S)){const R=s.ec&&s.ec.R;if(
 // Plain-language reasons for a state's figures. Each phrase is switched on by the engine term that moves the figure; formula parts and index numbers stay out of the player's text (docs/research/plain-words.md).
 function whyWords(s,n,R,rv,tot){const ec=s.ec,hs=ec.hs,ws=[],inv=4*(1-s.inv),up=[],dn=[],pull=[],push=[];
  ws.push(R.Dn>=1.01?"Employers want more workers than usual.":R.Dn>=.985?"Employers want about as many workers as usual.":"Employers want fewer workers than usual.");
- if(inv>=.15)ws.push("Weak business investment is costing jobs.");else if(inv<=-.15)ws.push("Strong business investment is adding jobs.");
+ if(inv>=.15)ws.push("Weak business investment is costing jobs.");else if(inv<=-.15)ws.push(R.Dn<.985?"Strong business investment is softening the losses.":"Strong business investment is adding jobs.");
  if(s.sh>=.05)ws.push("Recent disasters are costing jobs.");
  if(R.m>.55)ws.push("The minimum wage is high for local pay, which costs some low-paid jobs.");
  if(s.reg>=6.5)ws.push("Heavy rules on business slow hiring.");

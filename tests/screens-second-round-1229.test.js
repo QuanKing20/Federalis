@@ -91,7 +91,7 @@ test("every picture ends above the first panel and reaches the window's edge; no
   }
 });
 test("the Nation page says where the state does best and worst", { skip, timeout: 60000 }, async () => {
-  await career(); await go("State"); const r = await p.evaluate(() => { const R = (k, g) => Object.values(G.S).filter(x => (x[k] - G.S.OH[k]) * g > 1e-9).length, L = [["unemployment", R("u", -1)], ["average pay", R("w", 1)], ["poverty", R("pov", -1)], ["home price", R("h", -1)]].sort((a, b) => a[1] - b[1]); return [document.querySelector(".cp-nation h3").textContent, `Ohio does best on ${L[0][0]} and worst on ${L[3][0]}`]; });
+  await career(); await go("State"); const r = await p.evaluate(() => { const R = (k, g) => { const v = Object.values(G.S).map(x => x[k]), sp = Math.max(...v) - Math.min(...v); return sp < 1e-9 ? NaN : (v.reduce((a, b) => a + b, 0) / v.length - G.S.OH[k]) * g / sp; }, /* distance from the average state */ L = [["unemployment", R("u", -1)], ["average pay", R("w", 1)], ["poverty", R("pov", -1)], ["home price", R("h", -1)]].filter(x => !isNaN(x[1])).sort((a, b) => a[1] - b[1]); return [document.querySelector(".cp-nation h3").textContent, `Ohio does best on ${L[0][0]} and worst on ${L[L.length - 1][0]}`]; });
   assert.equal(r[0], r[1]);
 });
 test("every scene stands whole: the band holds the picture's subject", { skip, timeout: 60000 }, async () => {

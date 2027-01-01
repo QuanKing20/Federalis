@@ -50,6 +50,8 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .cols .c{margin:0!important;padding:20px!important;background:#0e1720!important;border:1px solid var(--rule)!important;border-radius:12px!important;box-shadow:none!important}
  & .cols .c>h3{font:500 20px/28px var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--on)!important;border:0!important;padding:0!important;margin:0 0 12px!important}
  & .cols .c>h3 svg{display:none!important}
+ & .cols .viz-chart{background:none!important;border:0!important;padding:0!important} & .fiscal-chart .viz-summary small:first-child{display:none!important} & .cols .viz-summary b{font:500 28px/36px var(--serif)!important}
+ & .fiscal-chart{border-top:0!important;background:none!important} & .fiscal-chart figcaption{font:500 15px/20px var(--sans)!important;color:var(--on)!important}
 }
 @media(max-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
  & .cp-justice{grid-template-columns:minmax(0,1fr) minmax(0,372px);gap:16px 24px;padding:16px 20px!important}
