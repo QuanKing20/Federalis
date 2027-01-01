@@ -1,4 +1,4 @@
-# Republic · Graphics Recovery 12 — consolidated comparison V4
+# Federalis · Graphics Recovery 12 — consolidated comparison V4
 
 **Internal visual review package. No merge, production security clearance, release notice or spending.** Branch `freebuff/graphics-comparison-v4-1215` starts from the exact released V3 `aa78b7dcd5bc3dd27a3a31687405d23d9a7ab7df`. It adds the released Election Night Original/A/B designs from #281 to the V3 comparison system, keeps every earlier design group and preview namespace intact, and leaves production source and the blocked career holdout untouched.
 

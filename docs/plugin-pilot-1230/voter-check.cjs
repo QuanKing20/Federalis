@@ -1,5 +1,5 @@
 "use strict";
-process.env.REPUBLIC_ENGINE ||= require("path").resolve("desktop-preview");
+process.env.FEDERALIS_ENGINE ||= require("path").resolve("desktop-preview");
 const g=require("./senate.cjs").load();
 function check(){
  function same(a,b){if(!Number.isFinite(a)||Math.abs(a-b)>1e-9)throw Error([a,b].join(" vs "))}

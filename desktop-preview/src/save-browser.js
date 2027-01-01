@@ -21,7 +21,11 @@ const SB_WAIT={"Reading saved careers":["Finding your careers","This takes a mom
 function saveBrowserBusyH(){const w=SB_WAIT[SB.busy]||[SB.busy,"Keep this window open until it is done."],me=typeof G!=="undefined"&&G&&G.me;let face="";try{face=me?portrait(me,190,"priority"):""}catch(e){}
  return '<div class="mn sb-wait">'+(typeof scenePaintH==="function"?scenePaintH("legislative-office","sky menu-paint"):"")+'<div class="sb-wait-in'+(face?" has-face":"")+'">'+(face?'<div class="sb-face">'+face+'</div>':"")+'<div class="sb-say" role="status" aria-live="polite"><h2>'+esc(w[0])+'</h2><p>'+esc(w[1])+'</p>'+(me?'<p class="sb-who">'+esc(me.nm)+(typeof OFF==="function"?" · "+esc(OFF()):"")+(G.n?" · "+esc(dt()):"")+'</p>':"")+'<div class="sb-bar" aria-hidden="true"><i></i></div></div></div></div>'}
 function saveBrowserPendingText(pending){return pending?`Saving your career (${pending} ${pending===1?"save":"saves"} to finish). Keep this window open.`:Object.keys(SB.errors).length?"Part of your progress could not be saved.":"Nothing is waiting to be saved."}
-function saveBrowserStatusH(){const problems=Object.entries(SB.errors),pending=SB.pending;
+function saveBrowserStatusH(shownAutoError){
+ // Only the live shell has a separate autosave alert. Keep every other error.
+ const problems=Object.entries(SB.errors).filter(([key,message])=>
+  key!=="A" || !shownAutoError || message!==shownAutoError);
+ const pending=SB.pending;
  const unsaved=SBUnsavedImports.has(G);
  const refreshed=SB.continueNotice?'<p role="status">'+esc(SB.continueNotice)+'</p>':"";
  const blocked=!pending&&!unsaved&&!SB.errors.A&&SBUnsavedAutosaves.has(G);
@@ -66,7 +70,7 @@ async function saveBrowserInit(){
  if(SB.busy!=="Reading saved careers"){SB.busy="Reading saved careers";render();}
  try{
   let legacy=null;try{legacy=globalThis.localStorage}catch(e){}
-  SB.store=RepublicSaveStore.create({idb:globalThis.indexedDB,legacy,decodeLegacy:unpackText,requireObserved:true});
+  SB.store=FederalisSaveStore.create({idb:globalThis.indexedDB,legacy,decodeLegacy:unpackText,requireObserved:true});
   const slots=SB_ALL;
   if(typeof SB.store.readBatch==="function"){
    try{
@@ -201,10 +205,10 @@ function saveBrowserSameCareer(stored,career){
  if(stored.careerId)return stored.careerId===careerIdOf(career);
  return SBLoadedFrom.get(career)==="A"; // an older autosave without an id: the same career only if this one was loaded from it
 }
-// The browser keeps careers saved by a double-clicked index.html apart from careers saved by PLAY-REPUBLIC. With nothing saved here, the title screen says so.
+// The browser keeps careers saved by a double-clicked index.html apart from careers saved by PLAY-FEDERALIS. With nothing saved here, the title screen says so.
 function saveBrowserElsewhereH(){
  if(typeof location==="undefined"||location.protocol!=="file:"||!SB.enabled||!SB.ready||SB.busy||Object.values(SB.metas).some(Boolean))return"";
- return`<p class="op-unopened" role="note">No career is saved here yet. If you have been playing with <b>PLAY-REPUBLIC</b>, your careers are safe there; this page keeps its own. To bring one here, open it with PLAY-REPUBLIC, go to the main menu, then <b>Save &amp; load</b>, and choose <b>Export career to file</b>. Then come back to this page and choose <b>Load career</b> and <b>Import save file</b>.</p>`;
+ return`<p class="op-unopened" role="note">No career is saved here yet. If you have been playing with <b>PLAY-FEDERALIS</b>, your careers are safe there; this page keeps its own. To bring one here, open it with PLAY-FEDERALIS, go to the main menu, then <b>Save &amp; load</b>, and choose <b>Export career to file</b>. Then come back to this page and choose <b>Load career</b> and <b>Import save file</b>.</p>`;
 }
 async function saveBrowserKeepEarlier(meta){
  const career=G;if(!career||!SB.store||typeof SB.store.keep!=="function")return null;
@@ -383,6 +387,7 @@ async function saveBrowserContinue(){
  return saveBrowserLoad(newest[0],records[newest[0]]);
 }
 async function saveBrowserLoad(k,expected){
+ let loaded=false;
  k=String(k);if(SB.busy||!SB.ready||!SB.store)return false;
  // A worker can still be serializing a save which has not entered the IDB queue.
  // Do not read the previous committed snapshot while that newer save is pending.
@@ -420,9 +425,13 @@ async function saveBrowserLoad(k,expected){
       msg="Loaded "+(SB_KEPT.includes(k)?"your kept career":"slot "+k)+" ("+now+"). The autosave of this career is further along ("+am.when+"). It will be kept in Load career when you play on, so nothing is lost.";SB.keptShow=msg}}
    }catch(e){}
   }
+  loaded=true;
   return true;
  }catch(e){SB.store.forget(k);return saveBrowserRejectLoad(k,"Storage could not be read. Your current career is unchanged.")}
- finally{SB.busy="";render()}
+ finally{
+  SB.busy="";render();
+  if(loaded&&typeof focusCareer==="function"){menuReturn=null;focusCareer()}
+ }
 }
 async function saveBrowserThenProceed(k){
  if(SB.busy)return false;

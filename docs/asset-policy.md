@@ -1,6 +1,6 @@
-# Republic asset policy
+# Federalis asset policy
 
-Effective 31 December 2026 across all Republic editions, previews, ports, add-ons and promotional work.
+Effective 31 December 2026 across all Federalis editions, previews, ports, add-ons and promotional work.
 
 **Only distribute material with documented permission for the intended use and independent approval of the exact version.** Preserve existing release holds. Review local prototypes only where permitted. If evidence is missing, quarantine or replace the item before release. No developer, automated tool or AI may certify permission or human review by assumption.
 
@@ -34,13 +34,13 @@ For music records add composition, master and reviews. Use track for standalone 
 
 [The orchestral implementation](orchestral-score.md) uses two Sound recordings. The menu and live count retain synthesized fallbacks. Personal victory or defeat waits until dismissal. Streamer mute covers the orchestra, synthesis and Chamber ambience.
 
-Run `node tools/render-republic-score.cjs <review-directory>` to audit the synthesized fallback and historical alternate edit. See the orchestral implementation notes for the recordings in the desktop build.
+Run `node tools/render-federalis-score.cjs <review-directory>` to audit the synthesized fallback and historical alternate edit. See the orchestral implementation notes for the recordings in the desktop build.
 
 ## Plugin utilization report for the original synthesized build
 
-31 December 2026 · local/republic-integrated · base 7609d8840 · desktop inventory 3f711d5561fb1feb2c34fc5e2fb4dd407ec1240ed0adbd8a21cd5ba72a46a6a5
+31 December 2026 · local/federalis-integrated · base 7609d8840 · desktop inventory 3f711d5561fb1feb2c34fc5e2fb4dd407ec1240ed0adbd8a21cd5ba72a46a6a5
 
-- Live GitHub lookup confirmed [#1189](https://github.com/QuanKing20/Republic/pull/1189) remains a draft at cb7c2ef5e. No integration, publication or change to the hold.
+- Live GitHub lookup confirmed [#1189](https://github.com/QuanKing20/Federalis/pull/1189) remains a draft at cb7c2ef5e. No integration, publication or change to the hold.
 - Computer Use verified the opt-in switch by keyboard on interim 8010e2fa. Final controls are exercised by [Chromium tests](plugin-pilot-1230/score.test.js) and [Election Desk tests](plugin-pilot-1230/election-theme.test.js).
 - The existing Sound pilot ambience remains unchanged. No new Sound service call. Both revised themes use local Web Audio synthesis. Local review included listening to excerpts and offline stereo renders. Peak amplitudes were 0.209 for the title, 0.221 for the election sequence and 0.192 for the separate edit. Mono RMS retained over 97% of stereo RMS in each.
 - Automated tests and [gate fixtures](../tests/asset-clearance.test.js) complement human review. The registry starts on hold. Independent listener panels, extended sessions, legal evidence and remote CI enforcement remain outstanding.

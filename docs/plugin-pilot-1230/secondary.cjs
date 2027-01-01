@@ -1,7 +1,7 @@
 "use strict";
 const path=require("node:path"),fs=require("node:fs"),assert=require("node:assert/strict"),{chromium}=require("playwright");
-const base=process.argv.includes("--before"),out=path.resolve(__dirname,"../../../Republic-Events-QA",base?"before":"after");
-const root=path.resolve(__dirname,base?"../../../Republic-Fifty-QA/unpacked/desktop-preview":"../../desktop-preview");
+const base=process.argv.includes("--before"),out=path.resolve(__dirname,"../../../Federalis-Events-QA",base?"before":"after");
+const root=path.resolve(__dirname,base?"../../../Federalis-Fifty-QA/unpacked/desktop-preview":"../../desktop-preview");
 const game=require(root+"/tools/runtime-profile/launch.cjs").start(root,{desktop:true,testPort:30771});
 const report={receipt:game.receipt,checks:[],errors:[]};fs.mkdirSync(out,{recursive:true});
 (async()=>{await game.listen();const browser=await chromium.launch();

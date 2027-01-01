@@ -6,7 +6,7 @@ The [approved portrait baseline](DEVELOPMENT-BASELINE.md) passed its original 6,
 
 ## How to hear it
 
-Run the root START-REPUBLIC.cmd after closing any other edition that shares saves. In Settings → Sound, enable **Instrumental music** and choose **Automatic**. Leave Streamer mute and Chamber ambience off to hear the full adaptive score. The normal volume starts at 35. The named tracks are still available.
+Run the root START-FEDERALIS.cmd after closing any other edition that shares saves. In Settings → Sound, enable **Instrumental music** and choose **Automatic**. Leave Streamer mute and Chamber ambience off to hear the full adaptive score. The normal volume starts at 35. The named tracks are still available.
 
 - For an immediate comparison, spend a few bars in Office, move to Elections and return. Automatic remembers the next four-bar phrase within this career. A quick pass of less than a bar does not advance it. Related screens can share a continuous arrangement.
 - Leave the same desk open through 48 bars. The next pass changes instruments. Office uses 12 piano and harp patterns across four cycles. The strings and harmonic themes recur deliberately. The title remains a 153.6-second loop.
@@ -16,10 +16,10 @@ Run the root START-REPUBLIC.cmd after closing any other edition that shares save
 
 The [session driver](plugin-pilot-1230/portrait-music-session.cjs) uses an isolated Chromium profile, 1440 × 900 viewport, reduced motion and a synthetic Ohio career with seed 5. It enables music by keyboard. It uses game functions for setup, filing and advancing quarters, keyboard controls for debate practice and the count, and navigation with a direct render fallback. It records the in-game master audio, source starts, quarter-second level samples and screens. The playback clock runs at normal speed. Each run is an automated playthrough with selected listening checks.
 
-To reproduce with Playwright and Chromium available, run `node tools/dev/portrait-desktop.cjs --build-only`. Set REPUBLIC_ENGINE to the absolute output directory. Use a new evidence directory for every session.
+To reproduce with Playwright and Chromium available, run `node tools/dev/portrait-desktop.cjs --build-only`. Set FEDERALIS_ENGINE to the absolute output directory. Use a new evidence directory for every session.
 
 ~~~powershell
-node docs/plugin-pilot-1230/portrait-music-session.cjs $env:REPUBLIC_ENGINE ./session-evidence
+node docs/plugin-pilot-1230/portrait-music-session.cjs $env:FEDERALIS_ENGINE ./session-evidence
 node docs/plugin-pilot-1230/analyze-portrait-session.cjs ./session-evidence
 node --test --test-concurrency=1 docs/plugin-pilot-1230/*score.test.js docs/plugin-pilot-1230/returns-desk.test.js docs/plugin-pilot-1230/election-theme.test.js docs/plugin-pilot-1230/orchestra.test.js docs/plugin-pilot-1230/ensemble.test.js docs/plugin-pilot-1230/chamber-ambience.test.js tests/asset-clearance.test.js
 ~~~
@@ -56,9 +56,9 @@ The revised session logged 5,408 instrument starts and 123 successful portrait r
 
 | Source | Work and evidence | Limit |
 |---|---|---|
-| GitHub, live | Verified [portrait commit 709d557b6](https://github.com/QuanKing20/Republic/commit/709d557b61135965b486b0377e714a4194725df5). Local fetch and ancestry check agreed. | No matching open soundtrack PR or combined status entries surfaced. No remote changes. |
+| GitHub, live | Verified [portrait commit 709d557b6](https://github.com/QuanKing20/Federalis/commit/709d557b61135965b486b0377e714a4194725df5). Local fetch and ancestry check agreed. | No matching open soundtrack PR or combined status entries surfaced. No remote changes. |
 | Computer Use, live | Opened first build `c1f54ceb` in a second browser. Return opened Settings. Space toggled Instrumental music and Streamer mute independently. Restored both switches. [Automated coverage](plugin-pilot-1230/score.test.js) also checks audio state. | This UI check was separate from the timed session. |
-| Jam, live | Searched for Republic music and Republic audio reports after the timestamp gap. | Both searches returned zero matches. |
+| Jam, live | Searched for Federalis music and Federalis audio reports after the timestamp gap. | Both searches returned zero matches. |
 | Sound and instrument assets, reused | [Title and election masters](orchestral-score.md), Chamber ambience and [existing VSCO 2 CE note bank](ensemble-sources.json) matched the previous music build. | No new generation or rights decision. |
 | Local checks | 17/17 passed on a repeat build with an identical receipt. Includes [election music](plugin-pilot-1230/orchestra.test.js), [sample bank](plugin-pilot-1230/ensemble.test.js), [ambience](plugin-pilot-1230/chamber-ambience.test.js), [release checks](../tests/asset-clearance.test.js) and the session evidence above. | Local Chromium playback and FFmpeg analysis cannot establish hardware performance or subjective fatigue for every player. |
 

@@ -1,4 +1,4 @@
-# Republic • Graphics Recovery 08 — consolidated comparison V2
+# Federalis • Graphics Recovery 08 — consolidated comparison V2
 
 **Internal visual review package. No merge, release or spending.** This branch is an isolated comparison build, not a new source line. It starts from the exact #271 release `492597cce11ba748ed824009bbaba12601126968`, composes the exact released redesigns from #273 and #274, and preserves the existing game, campaign fixes, saves, portraits, artwork and original presentation.
 

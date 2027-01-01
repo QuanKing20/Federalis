@@ -1,7 +1,7 @@
 "use strict";
 // Run after balance-report.cjs. With --preview, produce just the media review.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
-const out=path.resolve(process.argv[2]||"../Republic-Session-QA"),prior=path.resolve(process.argv[3]||"../Republic-Returns-QA");
+const out=path.resolve(process.argv[2]||"../Federalis-Session-QA"),prior=path.resolve(process.argv[3]||"../Federalis-Returns-QA");
 const save=(n,s)=>fs.writeFileSync(path.join(out,n),s);
 const preview=process.argv.includes("--preview");
 function csv(dir){
@@ -40,9 +40,9 @@ if(!preview){
  <p><a href="comparison.csv">Paired changes</a> · <a href="careers.csv">Careers</a> · <a href="states.csv">State and strategy</a> · <a href="senate-attempts.csv">Senate attempts</a></p>
  <script>const rows=${JSON.stringify(table)},group=document.querySelector("#group");group.onchange=()=>{let r=rows[group.selectedIndex];document.querySelector("#numbers").innerHTML="<h3>"+r.n+" careers</h3>"+["senate","president"].map(k=>"<p>"+(k==="senate"?"US Senate":"Presidency")+" · "+r[k+"Before"]+" → "+r[k+"After"]+" · "+r[k+"Gain"]+" gained / "+r[k+"Loss"]+" lost</p><meter min=0 max="+r.n+" value="+r[k+"After"]+"></meter>").join("")};group.onchange()</script>`;
 }
-save("Review.html",`<!doctype html><html lang=en><meta charset=utf-8><title>Republic · Legislative session</title><style>
+save("Review.html",`<!doctype html><html lang=en><meta charset=utf-8><title>Federalis · Legislative session</title><style>
 body{background:#112533;color:#fff4d9;font:16px/1.55 system-ui;margin:3em auto;max-width:1080px;padding:0 18px}h1,h2{font:36px Georgia;color:#f3cf88}h2{font-size:27px}a{color:#efce8e}img,audio,meter{width:100%}select{font:inherit;padding:6px}p{max-width:82ch}button{background:#f1cb84;border:none;padding:10px;margin:0 5px 8px 0;border-radius:5px;cursor:pointer}</style>
-<h1>Republic · Legislative session</h1><a href="Republic-Session.zip">Play build</a> · <a href="Plugin-utilization.md">Plugin report</a>
+<h1>Federalis · Legislative session</h1><a href="Republic-Session.zip">Play build</a> · <a href="Plugin-utilization.md">Plugin report</a>
 <h2>Music by activity</h2><p>Eight seconds per excerpt. Select a cue to hear it with the accompanying arrangement.</p>
 ${["Writing","Analysis","Floor","Lobbying","Voting"].map((x,i)=>'<button onclick="const a=document.querySelector(\'audio\');a.currentTime='+i*8+';a.play()">'+x+'</button>').join("")}
 <audio controls src="Session.wav"></audio>

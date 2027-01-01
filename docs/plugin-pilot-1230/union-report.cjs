@@ -2,7 +2,7 @@
 // Run grassroots.cjs --union, then --union --direct AZ CT NJ.
 // Set GRASS_OUT to the same evidence directory for both runs and this report.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
-const dir=process.env.GRASS_OUT||path.resolve(__dirname,"../../../Republic-Union-QA/careers");
+const dir=process.env.GRASS_OUT||path.resolve(__dirname,"../../../Federalis-Union-QA/careers");
 const read=key=>JSON.parse(fs.readFileSync(path.join(dir,key+".json"),"utf8"));
 function check(batch,expected) {
   assert.equal(batch.horizons,180);

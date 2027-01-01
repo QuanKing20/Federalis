@@ -84,7 +84,7 @@ test("save-integrity evidence is genuine, names the changed sim.js blob, and the
   const blob = f => { const b = Buffer.from(read(f).replace(/\r\n/g, "\n")); return crypto.createHash("sha1").update("blob " + b.length + "\0").update(b).digest("hex"); };
   assert.equal(ev.source["src/sim.js"].gitBlob, blob("src/sim.js"), "save evidence was not measured on the current sim.js");
   assert.notEqual(ev.source["src/sim.js"].gitBlob, "db8477969eee74b98b8a75a15688785060f7c92a", "historical pre-CH66 sim.js blob is still attached to the current tree");
-  assert.equal(ev.schema, "republic.save.gov-integrity/1");
+  assert.equal(ev.schema, "federalis.save.gov-integrity/1");
   assert.deepEqual(ev.rejects, []); assert.equal(ev.summary.maxDiff, 0);
   assert.match(ev.head, /^[0-9a-f]{40}$/);
   assert.match(src, /check\(identical && row\.loadedDiffs === 0/); assert.match(src, /G\.me\.dst=\{ar:'inner',dl:4\.5/);

@@ -8,7 +8,7 @@ For the later portrait integration and revised playback behavior, see [the portr
 
 ## Source record
 
-Both masters came from the previous Republic Sound comparison. They are AI-generated instrumental performances. The private generation records remain outside the repository. The Sound WAV inputs were verified by SHA-256 before conversion to stereo Ogg Vorbis at quality 6 with metadata removed. Keep the originals for future edits.
+Both masters came from the previous Federalis Sound comparison. They are AI-generated instrumental performances. The private generation records remain outside the repository. The Sound WAV inputs were verified by SHA-256 before conversion to stereo Ogg Vorbis at quality 6 with metadata removed. Keep the originals for future edits.
 
 | Master | Length | Original WAV SHA-256 |
 |---|---:|---|
@@ -34,7 +34,7 @@ When the local recording cannot load or decode, the original Web Audio arrangeme
 
 ## Plugin utilization report
 
-- Live GitHub lookup confirmed [pilot #1189](https://github.com/QuanKing20/Republic/pull/1189) remains an open draft. The production hold remains in place.
+- Live GitHub lookup confirmed [pilot #1189](https://github.com/QuanKing20/Federalis/pull/1189) remains an open draft. The production hold remains in place.
 - Reused the two Sound masters above. No new generation, external upload or live Sound call. Local FFmpeg conversion added about 3.95 MB of compressed audio and replaced the old 3 MB WAV.
 - Local Playwright and Node runs passed 14 tests at the inventory above. [Score](plugin-pilot-1230/score.test.js) covers the title, manual selection, keyboard, visibility, mute and navigation. [Election playback](plugin-pilot-1230/election-theme.test.js) checks phase buffers, loop seams, repeated renders, playback controls and dismissal. [Delayed loading](plugin-pilot-1230/orchestra.test.js) covers skipping while the response is pending and missing-media fallback. [Returns](plugin-pilot-1230/returns-desk.test.js) covers four viewport widths and hidden results. Chamber ambience and release gate fixtures also passed.
 - The desktop approval check blocked 4,202 unapproved files as expected. Human listener panels, prolonged listening, commercial clearance and release approval remain outstanding.

@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path");
 const {chromium}=require("playwright");
-const desktop=process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview");
+const desktop=process.env.FEDERALIS_ENGINE||path.resolve(__dirname,"../../desktop-preview");
 const {start}=require(path.join(desktop,"tools/runtime-profile/launch.cjs"));
 test("Continue after the finale produces campaign audio without restarting output", {timeout:150000},async t=>{
   const game=start(desktop,{testPort:31944,desktop:true});

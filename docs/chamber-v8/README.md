@@ -1,4 +1,4 @@
-# Republic · CHAMBER 25 — FINAL V8 PLAYABLE INTEGRATION
+# Federalis · CHAMBER 25 — FINAL V8 PLAYABLE INTEGRATION
 
 **Internal review package. No production merge, owner acceptance, production security clearance, release approval or spending.** Branch `freebuff/chamber-v8-final-1217` starts from exact V8 checkpoint `e18805c086e50fcbec8b33a98bfa426f17d65900` (#305). It integrates the qualified CH22 national-screen refinement from draft PR #309 (`055c5c4ba0ca571cbecc894db7a48113a9994a49`) over the V8 CH19 integration, keeps every V7/V6/V5 design and package, and produces one single-extraction playable V8 ZIP.
 
@@ -33,7 +33,7 @@
 
 ## Single-extraction ZIP
 
-- **Windows path:** `D:\Documents\Republic\Republic-worktrees\chamber-v8-final\dist\Republic-Chamber-V8-Final-1217.zip`
+- **Windows path:** `D:\Documents\Federalis\Republic-worktrees\chamber-v8-final\dist\Republic-Chamber-V8-Final-1217.zip`
 - **Size:** 38,243,420 bytes
 - **SHA-256:** `86523598d02513f4dd701e6314dbab1aff9b5dbe9f6778339faa5f54fad9e488`
 - **Manifest revision:** `3de1d4840793c3c0375c2f729e833a5b6eb2f183`

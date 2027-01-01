@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("fs"),path=require("path"),assert=require("node:assert/strict");
-const out=path.resolve(process.argv[2]||"../Republic-Campaign-QA");
+const out=path.resolve(process.argv[2]||"../Federalis-Campaign-QA");
 const read=file=>JSON.parse(fs.readFileSync(path.join(out,file)));
 const {rows,pin}=read("results.json"),candidate=read("candidate/results.json");
 assert.deepEqual(rows,candidate.rows);
@@ -26,12 +26,12 @@ fs.writeFileSync(path.join(out,"summary.json"),JSON.stringify(summary,null,2));
 const labels=["Hold cash","Fundraise","Ask for support","Established ally","Record ad","Contrast ad","Moderate","Fundraise + ask + record ad"];
 const clips=read("event-cues.json");
 fs.writeFileSync(path.join(out,"Review.html"),`<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Republic · Campaign studio</title>
+<title>Federalis · Campaign studio</title>
 <style>
 body{font:16px/1.55 system-ui;background:#0b1724;color:#dfebf0;margin:0}main{max-width:1060px;padding:4vw;margin:auto}h1,h2{font:normal 42px Georgia;color:#fff0d3;margin:10px 0}h2{font-size:28px}section{border-top:1px solid #536675;margin-top:28px;padding-top:18px}p{max-width:81ch}
 button,select{cursor:pointer;background:#19354c;color:inherit;font:inherit;border-radius:6px;padding:8px 12px;border:1px solid #547690;margin:4px}button[aria-pressed=true],button:hover{background:#ffda94;color:#142738}
 small,a,output{color:#ffda94}label{display:inline-block;margin-right:15px}input{accent-color:#ffda94;vertical-align:middle}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;text-align:right;border-bottom:1px solid #364c5e}td:first-child,th:first-child{text-align:left}i{height:5px;display:block;background:#88dfcc;margin-top:4px}audio,img{width:100%;margin-top:12px}</style>
-<main><small>REPUBLIC &nbsp; / &nbsp; 31 DEC 2026</small><h1>Campaign studio</h1>
+<main><small>FEDERALIS &nbsp; / &nbsp; 31 DEC 2026</small><h1>Campaign studio</h1>
 <p>500 staged, two-party Senate matchups across 50 states. Each nominee faces eight scenarios with the same opponent and starting conditions. A win means more than half the modeled vote after the closing ad spend.</p>
 <a href="races.csv">Explore all 4,000 rows</a>
 <section><h2>How much could crossover change?</h2>

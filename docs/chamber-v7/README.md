@@ -1,8 +1,8 @@
-# Republic · CHAMBER 15 — PREMIUM V7 INTEGRATION
+# Federalis · CHAMBER 15 — PREMIUM V7 INTEGRATION
 
 **Internal visual review package. No production merge, owner acceptance, production security clearance, release approval or spending.** Branch `freebuff/chamber-v7-1216` starts from released V6 `a7886c038996f8bf8387b0b150f49980ef3cb253`. It integrates the qualified shared interface alternatives and career navigation corrections into V6, preserves Opening C, earlier alternatives, gameplay, portraits and saves, and unifies the visual controls in one Designs preview.
 
-Draft PR: https://github.com/QuanKing20/Republic/pull/303
+Draft PR: https://github.com/QuanKing20/Federalis/pull/303
 
 ## Outcome
 

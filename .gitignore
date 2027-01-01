@@ -11,4 +11,6 @@ __pycache__/
 .qa-cache/
 desktop-preview/launcher-log.txt
 
+/.federalis-dev/
+
 /.republic-dev/

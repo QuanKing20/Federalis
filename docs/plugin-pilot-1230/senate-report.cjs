@@ -1,6 +1,6 @@
 "use strict";
 const path=require("node:path"),fs=require("node:fs"),assert=require("node:assert/strict");
-const dir=path.resolve(process.argv[2]||"../Republic-Senate-QA");
+const dir=path.resolve(process.argv[2]||"../Federalis-Senate-QA");
 const read=f=>JSON.parse(fs.readFileSync(path.join(dir,f)));
 const stats=[],races=[];
 for(const f of fs.readdirSync(path.join(dir,"runs")).sort()){

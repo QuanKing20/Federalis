@@ -1,4 +1,4 @@
-# Republic · CHAMBER 03 — Chamber Integration Foundation V5
+# Federalis · CHAMBER 03 — Chamber Integration Foundation V5
 
 **Internal visual review package. No merge, owner acceptance, production security clearance, release notice or spending.** Branch `freebuff/chamber-integration-foundation-1215` starts from released V4 #286 `d8ba303724e1a4ecb9200b8ad5a18474b6da8274`. It fixes the stale save-integrity evidence, integrates #284 and #285, builds the shared Chamber comparison foundation while preserving Opening C, and transfers both released Chamber lanes (#287 and #289) as selectable review treatments. The frozen career holdout, the career gate/bot, normal saves and earlier preview namespaces are untouched.
 

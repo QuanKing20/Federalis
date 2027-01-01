@@ -1,8 +1,8 @@
 "use strict";
 // Local-only development profile. Historical root source/evidence remains untouched.
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto"),http=require("node:http"),cp=require("node:child_process"),assert=require("node:assert/strict");
-const MANIFEST_PIN="5fc111229b987c3ad87436100008113d411da6b7692ce77fc16cfc612a8ac5bc";
-const IMPORT_PIN="6af981a84ba3616018970466fd823d3dfa6f8650774416a1e44c5df6ee6f36ae";
+const MANIFEST_PIN="f5892a8598f91bfc946492b11d32041c01684f8d3e3074005ded9ba7d9604724";
+const IMPORT_PIN="b04ee1375cc6bd2ed7ad83a55da82032af6b3aa11b825999de0e37fa2a4d9275";
 const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
 const gitBlob=b=>crypto.createHash("sha1").update(Buffer.from("blob "+b.length+"\0")).update(b).digest("hex");
 function lf(b){
@@ -31,14 +31,9 @@ function manifest(profileDir){
  const imports=JSON.parse(next);
  assert.equal(imports.schema,"republic.import-profile/1");
  assert.equal(imports.parentSha256,MANIFEST_PIN);
- // Worker recovery and Continue ordering retain the original base pins.
- m.files["src/save-browser.js"].overlaySha256="ecf100a65140d2863d87765ab00924851cf23520e191b668d9a72e0791e6debe";
- m.files["src/menu.js"].overlaySha256="67863c98e69e253ec4dece29ebf80854e32ac3e39834b49cfb32335aadb31e7d";
- // Extend the verified profile in memory. Keep its original manifest and
- // historical save adapter intact for baseline and package comparisons.
  m.files["src/save-store.js"]={
-  baseSha256:"bdcfe747eabfdb47e9ad331fd13f7883d5889b547e60417ee40bf92066fb1333",
-  overlaySha256:"55b601210abe302ccbfa430efe1f4be12b1a2a046d32dd30dfd92fa69a86757c"
+  baseSha256:"85e2369697b8f4d257618c4fffda146419263785a2eeeb88b7b7275d2a91efbe",
+  overlaySha256:"37d69a451f1b23d4fc7478a7de6e3fdae5c494ea44ee8ed5829f31126f78790b"
  };
  return m
 }
@@ -114,5 +109,5 @@ if(desktop)assert.equal(power,"off","Desktop uses original arithmetic");
  return {url,origin,receipt:snap.receipt,server,listen:()=>new Promise((resolve,reject)=>{server.once("error",reject);server.listen(port,"127.0.0.1",()=>{server.removeListener("error",reject);resolve(url)})})}
 }
 function parseArgs(a){assert.ok(a.length===new Set(a).size&&a.every(x=>["--baseline","--no-ui","--sync","--power=off","--power=partition","--power=scalar","--power=hybrid"].includes(x))&&a.filter(x=>x.startsWith("--power=")).length<=1,"Options: --baseline OR --no-ui --sync --power=off|partition|scalar|hybrid");return {baseLine:a.includes("--baseline"),ui:!a.includes("--no-ui"),worker:!a.includes("--sync"),power:a.find(x=>x.startsWith("--power="))?.split("=")[1]||"off"}}
-if(require.main===module){try{const lab=start(path.resolve(__dirname,"../.."),parseArgs(process.argv.slice(2)));lab.listen().then(url=>console.log("Republic isolated repository runtime profile; dedicated test profile only. Original source retained.\n"+url+"\nSnapshot "+lab.receipt.hash+" ("+lab.receipt.files+" files)")).catch(e=>{console.error(e.message);process.exitCode=1})}catch(e){console.error(e.message);process.exitCode=1}}
+if(require.main===module){try{const lab=start(path.resolve(__dirname,"../.."),parseArgs(process.argv.slice(2)));lab.listen().then(url=>console.log("Federalis isolated repository runtime profile; dedicated test profile only. Original source retained.\n"+url+"\nSnapshot "+lab.receipt.hash+" ("+lab.receipt.files+" files)")).catch(e=>{console.error(e.message);process.exitCode=1})}catch(e){console.error(e.message);process.exitCode=1}}
 module.exports={start,snapshot,parseArgs,manifest,sha,gitBlob};

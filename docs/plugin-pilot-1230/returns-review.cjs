@@ -1,13 +1,13 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
 const {summary,rows,plans}=require("./balance-report.cjs");
-const dir=path.resolve(process.argv[2]||"../Republic-Returns-QA");
+const dir=path.resolve(process.argv[2]||"../Federalis-Returns-QA");
 const clips=JSON.parse(fs.readFileSync(path.join(dir,"event-cues.json")));
 const stats=rows.map(x=>[x.state,x.strategy,x.group,x.seed,x.office,x.senateGeneral?1:0,x.senate,x.governor,x.president,x.stateLeanD]);
 const scenes={Reports:"Live returns",Result:"Final result",Stage:"Debate preparation",Debate:"Debate recap",USH:"House leadership",USS:"Senate leadership"};
 const labels=["Standard","House route","Governor first","Governor to Senate","Moderate","Campaign control"];
 fs.writeFileSync(path.join(dir,"Review.html"),`<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Republic • Election night</title>
+<title>Federalis • Election night</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#dce9f2;background:#0c1521;font:16px/1.5 system-ui}
 main{max-width:1120px;margin:auto;padding:3vw}
@@ -21,7 +21,7 @@ td,th{padding:10px;text-align:right;border-bottom:1px solid #394958}th{color:#f5
 td:first-child,th:first-child{text-align:left;white-space:nowrap}td:nth-child(6){color:#86e0d0;font-weight:bold}
 td:last-child{min-width:98px}i{height:6px;display:block;margin-top:4px;background:#76d8c6}
 </style><main>
-<small>Republic • Campaign edition</small><h1>Election night</h1>
+<small>Federalis • Campaign edition</small><h1>Election night</h1>
 <section><div id=tabs></div><label>Window <select id=width><option>960</option><option selected>1280</option><option>1440</option><option>1706</option></select></label>
 <img id=screen alt="Campaign screen from the game"><p>Keyboard and mouse checks used staged campaigns. The game shows only the reports already released.</p></section>
 <section><h2>Music from the count</h2><p>The first six clips follow the count. Four more cover debate rehearsal and results. In the game, turn on music and select Automatic.</p>

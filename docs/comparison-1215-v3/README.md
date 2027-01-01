@@ -1,4 +1,4 @@
-# Republic · Graphics Recovery 10 — consolidated comparison V3
+# Federalis · Graphics Recovery 10 — consolidated comparison V3
 
 **Internal visual review package. No merge, release or spending.** Branch `freebuff/graphics-comparison-v3-1215` starts from the exact released V2 `46a26c2a475d695bd3ae1c12295c306f1a5f65be`. It composes the reviewed design groups in one offline build, keeps the V2 ZIP and earlier preview saves intact, and leaves production source and the blocked career holdout untouched.
 

@@ -186,7 +186,7 @@ async function run({ mode = "quick", outDir, quiet, only, width, sd, headed } = 
   for (const [w, h] of views) {
     phase(`${w}x${h}: main menu and character creation`);
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
-    const trace = await startFailureTrace(ctx, { directory: process.env.REPUBLIC_QA_TRACE_DIR, width: w, height: h, seed: cfg.sd, warn: m => limits.push(m) });
+    const trace = await startFailureTrace(ctx, { directory: process.env.FEDERALIS_QA_TRACE_DIR, width: w, height: h, seed: cfg.sd, warn: m => limits.push(m) });
     const page = await ctx.newPage(); page.setDefaultTimeout(4000);
     const errs = [];
     page.on("pageerror", e => errs.push("page error: " + e.message + " @ " + String(e.stack || "").split("\n")[1]));

@@ -1,4 +1,4 @@
-# Republic · CHAMBER 43 — V8.3 CHARTS AND ACCESSIBILITY
+# Federalis · CHAMBER 43 — V8.3 CHARTS AND ACCESSIBILITY
 
 **Internal incremental review package. No production merge, owner acceptance, production security clearance, release approval or spending.** Branch `freebuff/chamber-v83-chart-accessibility-1217` starts from exact base `1c7f21ccc2cf7673ad13c6965641998ad5b1553c` (V8.2 tooling and tests preserved). It adds one separate V8.3 comparison package over V8.2 and leaves production `src/`, `natview.*`, approved assets, the original national default and prior V7/V8/V8.1/V8.2 tooling and ZIPs untouched.
 
@@ -62,12 +62,12 @@ All five National A screens (Nation map/legend/rank strip, Economy overview/stat
 
 ## V8.3 ZIP (fresh extraction verified)
 
-- **Absolute path:** `D:\Documents\Republic\Republic-worktrees\chamber-v83-chart-accessibility\dist\Republic-Chamber-V8.3-1217.zip`
+- **Absolute path:** `D:\Documents\Federalis\Republic-worktrees\chamber-v83-chart-accessibility\dist\Republic-Chamber-V8.3-1217.zip`
 - **Bytes:** 38,307,403
 - **SHA-256:** `c399a6944329dab024965bb485481d8e19a8549c5c1eb80c20e329eb87fef7e5`
 - **Entries:** 788 (one top-level folder, no nested ZIP)
 - **Package manifest revision:** `a590114d95f8aa10d86bd2da77cf1063d362c894` (commit at which `bundle.py` built the ZIP; a later commit only updates documentation and verification tooling, not payload files)
-- **Fresh extraction:** extracted with Python `zipfile` to `D:\Documents\Republic\Freebuff-PoliticalIntelligence\qa-report\ch43\extract-V83`; `node tools/qa/comparison-v8_3/verify.cjs <extract>` passed **787 payload hashes**, images, 14 fields, Opening C lock, V7/V6/V5 preservation, CH19/CH22 national screens, CH27 playability and visible legislative guidance, shell/Executive hierarchy/People/Courts/Stories/Laws/Drafting and refinement interactions, and the six CH43 assertions (Office animation `none`, static pledge colors, rank-strip accessible name, Energy viewBox `0 0 584 <height>` with 0 label overflow, History timeline 0 overflow).
+- **Fresh extraction:** extracted with Python `zipfile` to `D:\Documents\Federalis\Freebuff-PoliticalIntelligence\qa-report\ch43\extract-V83`; `node tools/qa/comparison-v8_3/verify.cjs <extract>` passed **787 payload hashes**, images, 14 fields, Opening C lock, V7/V6/V5 preservation, CH19/CH22 national screens, CH27 playability and visible legislative guidance, shell/Executive hierarchy/People/Courts/Stories/Laws/Drafting and refinement interactions, and the six CH43 assertions (Office animation `none`, static pledge colors, rank-strip accessible name, Energy viewBox `0 0 584 <height>` with 0 label overflow, History timeline 0 overflow).
 - **V8.2 ZIP preserved unchanged:** `..\chamber-v82-coherence\dist\Republic-Chamber-V8.2-1217.zip`, 38,302,489 bytes, SHA-256 `01cca02b7d2d5168bbc35dd6f873497d7688bf37484b1c8c5dbdc1f37b34c385`. V7/V8/V8.1 packages, tooling and ZIPs remain untouched; production source hashes are unchanged.
 
 ### How to open the package (plain steps)

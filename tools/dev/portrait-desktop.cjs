@@ -20,7 +20,7 @@ async function main() {
   for (const file of fs.readdirSync(art,{recursive:true}).sort()) {
     if (/\.(json|webp)$/i.test(file)) add(path.join(art,file));
   }
-  const cache = path.join(ROOT,".republic-dev");
+  const cache = path.join(ROOT,".federalis-dev");
   const out = path.join(cache,digest.digest("hex").slice(0,20));
   if (!fs.existsSync(out)) {
     fs.mkdirSync(cache,{recursive:true});

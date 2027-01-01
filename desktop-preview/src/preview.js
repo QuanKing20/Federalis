@@ -143,7 +143,7 @@ const Preview = (() => {
       if (typeof window !== "undefined" && window.CHAMBER_LANES) return window.CHAMBER_LANES;
     } catch (e) {}
     return {
-      schema: "republic.chamber-lanes/2",
+      schema: "federalis.chamber-lanes/2",
       shell: { id: "shared-shell", label: "Interface shell", owner: "Claude (Chamber 08/11)", prs: [294, 297], status: "integrated_in_preview" },
       theme: { id: "shared-theme", label: "Shared theme", owner: "Claude (Chamber 01)", pr: 287, status: "integrated_in_preview" },
       art: { id: "scene-art", label: "Scene art", owner: "Freebuff 2 (Chamber 02)", pr: 289, status: "integrated_in_preview" },

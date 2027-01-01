@@ -11,7 +11,7 @@ fs.mkdirSync(dir,{recursive:true});
   try{
     const p=await browser.newPage();
     for(const [name,bars,tempo,phases] of [
-      ["Republic",48,76,null],
+      ["Federalis",48,76,null],
       ["Election-night",16,96,["opening","opening","count","count","late","late","close","turn","close","late","count","close","final","final","final","final"]],
       ["election-desk",6,96,["opening","count","late","close","turn","opening"]]
     ]){

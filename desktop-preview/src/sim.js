@@ -72,7 +72,7 @@ function newGame(c){SVWARN=0;SVFAIL="";c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt
 // What the office hands its holder on the day they are sworn in: the end of the seat ends the budget and staff; a new seat starts with at least its first quarter of budget, and an executive office with its standing staff.
 function officeStaffing(){if(G.off<0){G.bud=0;G.stf=0;return}if(typeof OFFB!=="undefined")G.bud=Math.max(G.bud||0,OFFB[G.off]||0);if(typeof OFFSTF!=="undefined")G.stf=Math.max(G.stf||0,OFFSTF[G.off]||0)}
 const SAVE_VER=11,MIGR={10:g=>{g.cau=g.cau||[]},9:g=>{const G0=G;G=g;g.cmo=g.cmo||{};try{sxInit()}finally{G=G0}},8:g=>{for(const id in g.S)if(!g.S[id].ec)ecInit(g.S[id]);const G0=G;G=g;natInit(g.n);fedInit();G=G0},7:g=>{g.ex=null;g.ct=null},6:g=>{g.pool={};g.hq={mgr:0,pol:0,fld:0,com:0};g.cid=0;g.camp=null;const me=g.me||g.leg.find(m=>m.P);if(me)me.acc=(g.done||[]).concat(g.arch||[]).filter(b=>b.sp&&b.sp.id==0&&b.st=="law").map(b=>({q:b.qn||0,t:b.t,iss:[],ch:b.ch}))},5:g=>{g.stf=0;g.fl=0;g.met={};g.bud=OFFB[g.off]||0;g.cap=Math.min(g.cap||4,4)},4:g=>{},3:g=>{g.floor=[]},2:g=>{g.lid=g.lid||1;for(const id in g.S){const s=g.S[id];s.laws=s.laws||[];if(s.pend&&s.pend.length){s.laws.push({id:g.lid++,title:"Earlier scheduled provisions",q:g.n.q,st:"active",items:s.pend.map(x=>({p:x.p,st:"pending",start:x.due,end:null,rt:{qa:0},out:{}}))});s.pend=[]}}},1:g=>{g.laws=g.laws||[];g.news=g.news||[];g.floor=g.floor||[];for(const id in g.S){const s=g.S[id];s.pend=s.pend||[];s.hist=s.hist||[];s.why=s.why||{};s.mn=s.mn||{}}}};
-function migrate(x){if(!x||typeof x!="object"||(x.app!=null&&x.app!=="republic")||!x.G||!x.G.S||!x.G.leg||!x.G.n||!x.G.S[x.G.home])return{err:"That save is damaged. Your current game is safe."};// A missing version is ambiguous, and guessing can erase the current person's history.
+function migrate(x){if(!x||typeof x!="object"||(x.app!=null&&x.app!=="federalis"&&x.app!=="republic")||!x.G||!x.G.S||!x.G.leg||!x.G.n||!x.G.S[x.G.home])return{err:"That save is damaged. Your current game is safe."};// A missing version is ambiguous, and guessing can erase the current person's history.
  // The original {G,R} snapshot has neither marker; a current one is restored as it is, with its retired people (ported from main's save-safety work).
  const bare=!Object.hasOwn(x,"app")&&!Object.hasOwn(x,"v")&&x.G.pool&&x.G.hq&&x.G.ct&&x.G.ex;
  if(!bare&&(!Number.isSafeInteger(x.v)||x.v<1))return{err:"That save has no valid version number. Your current game is untouched."};let v=bare?SAVE_VER:x.v;if(v>SAVE_VER)return{err:"That save is from a newer version of the game. Your current game is safe."};
@@ -101,7 +101,7 @@ function relinkShared(g,rows){if(!Array.isArray(rows))return;
  for(const r of rows){if(!Array.isArray(r))continue;const a=at(r[0]);if(!a)continue;let t=null;
   for(let i=1;i<r.length;i++){const b=at(r[i]);if(!b||b.v===a.v)continue;if(t===null)t=JSON.stringify(a.v);if(JSON.stringify(b.v)===t)b.o[b.k]=a.v}}}
 // One place builds what is written, for the direct path and for the browser's save worker (save-browser.js).
-const saveSnap=()=>({app:"republic",v:SAVE_VER,G,R,sh:saveShared(G)});
+const saveSnap=()=>({app:"federalis",v:SAVE_VER,G,R,sh:saveShared(G)});
 const saveText=()=>JSON.stringify(saveSnap());
 // loading is transactional: the new game is built and smoke-tested on the side, and the current career is only replaced when everything works
 // A save file is data from outside the game. Beyond the right fields it must have the right SHAPE: every loop over the states, the quarter counter and the office are
@@ -207,7 +207,7 @@ function sv(k,q){if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserWrite(
  try{localStorage.removeItem("rpm"+k)}catch(ignore){}
 }if(!q){msg="Saved to slot "+k+".";render()}return true}catch(e){const full=e&&/quota|storage/i.test((e.name||"")+(e.message||""));const reason=full?"Browser storage is full, so this save did not go through. Use Save & load → Export to keep a file copy of your game.":"Saving is unavailable in this view.";if(k==="A")SVFAIL=reason;if(!q||!SVWARN){SVWARN=1;msg=reason;render()}return false}}
 function ld(k){if(typeof SB!=="undefined"&&SB.enabled){MN.on=1;return mnLoad(k)}const raw=slotRaw(k);if(raw==null)msg="That slot is empty.";else{const t=unpackText(raw);if(t==null)msg="That save could not be read; your current game is untouched.";else if(loadText(t))msg="Loaded slot "+k+"."}render()}
-function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([saveText()],{type:"application/json"}));a.download=`republic-${G.home}-${dt().replace(" ","-")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
+function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([saveText()],{type:"application/json"}));a.download=`federalis-${G.home}-${dt().replace(" ","-")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
 // Both file pickers use the same replacement decision. Ignore reads after navigation or a newer selection.
 let importGeneration=0;
 function importSave(inp){
@@ -327,6 +327,7 @@ function nq(k){
   msg=dt()+(k>1?" (after "+k+" quarters)":"")+": "+[...headlines,inbox].join(" ");
   try{QREP=typeof qrBuild==="function"?qrBuild(QS0,k,desk,headlines,msg):null}catch(e){QREP=null}
  }
+ if(k===1&&typeof showQuarterFirst==="function"&&showQuarterFirst())return;
  render();
  if(QREP&&QREP.g===G)setTimeout(()=>{const b=document.getElementById("qr-ok");if(b)b.focus({preventScroll:true})},60);
 }

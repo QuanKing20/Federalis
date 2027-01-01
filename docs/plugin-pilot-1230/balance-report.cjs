@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("fs"),path=require("path"),assert=require("node:assert/strict");
 const {configs,plans}=require("./balance.cjs");
-const out=path.resolve(process.argv[2]||"../Republic-Returns-QA"),dir=path.join(out,"balance");
+const out=path.resolve(process.argv[2]||"../Federalis-Returns-QA"),dir=path.join(out,"balance");
 const partial=process.argv.includes("--partial");
 const read=f=>JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));
 const rows=[],attempts=[];

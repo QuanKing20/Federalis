@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
 const { chromium } = require("playwright");
-const desktop=process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview");
+const desktop=process.env.FEDERALIS_ENGINE||path.resolve(__dirname,"../../desktop-preview");
 const {start}=require(path.join(desktop,"tools/runtime-profile/launch.cjs"));
 
 test("Election orchestra follows published phases, survives redraws and yields to Chamber", {timeout: 90000}, async t => {

@@ -1,4 +1,4 @@
-# Republic • Graphics Recovery 05
+# Federalis • Graphics Recovery 05
 
 **Internal visual comparison only. No merge recommendation.** Try the dark preset first. The graphic direction remains open. Original returns to the #264 presentation with preview controls, isolated save storage and the same #267 campaign fixes. Legislature reconstruction is pending. The normal Legislature renderer and existing settings remain available.
 

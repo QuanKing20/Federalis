@@ -5,8 +5,8 @@ const fs = require("node:fs"), path = require("node:path"), assert=require("node
 const {chromium} = require("playwright");
 const baseline=process.argv[2]==="--baseline";
 const replay=process.argv[2]==="--replay";
-const output=path.resolve(__dirname,"../../../Republic-Deep-QA");
-const root=path.resolve(__dirname,baseline||replay?"../../../Republic-Wide-QA/unpacked/desktop-preview":"../../desktop-preview");
+const output=path.resolve(__dirname,"../../../Federalis-Deep-QA");
+const root=path.resolve(__dirname,baseline||replay?"../../../Federalis-Wide-QA/unpacked/desktop-preview":"../../desktop-preview");
 const game=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{testPort:30666,desktop:true});
 const cases=[
   ["OH","D",21,"office","comp","first"],

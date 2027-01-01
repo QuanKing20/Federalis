@@ -16,11 +16,11 @@ The [handoff test](plugin-pilot-1230/handoff-score.test.js) uses a separate Chro
 
 On the final pass, the longest interval between above-threshold blocks over the first 500 ms of each screen change was 5 ms for Office and 3 ms for each of the other 14 screens. The meter also checked the incoming score after the fade. This single circuit does not cover all screen pairings or every possible musical rest.
 
-To reproduce, run `node tools/dev/portrait-desktop.cjs --build-only`, set REPUBLIC_ENGINE to the absolute output directory and run `node --test docs/plugin-pilot-1230/handoff-score.test.js` with Playwright and Chromium available. The [full suite command](portrait-music-playtest.md#test-method) includes the new tests.
+To reproduce, run `node tools/dev/portrait-desktop.cjs --build-only`, set FEDERALIS_ENGINE to the absolute output directory and run `node --test docs/plugin-pilot-1230/handoff-score.test.js` with Playwright and Chromium available. The [full suite command](portrait-music-playtest.md#test-method) includes the new tests.
 
 ## Plugin utilization report
 
 - Computer Use, live on build 9e2f642b. Keyboard input enabled Automatic music and Chamber ambience, confirmed Streamer mute retained both choices, then restored the original switches.
-- Jam, live. No matching Republic election music reports were returned.
+- Jam, live. No matching Federalis election music reports were returned.
 - Sound assets reused. All four audio files and 1,852 portraits were unchanged. The built inventory only changed score.js, ambience.js and ui.js. All 14 review rows match the build. Release holds remain.
 - Local checks. Baseline ancestry and runtime pins passed. All 20 automated tests passed, including [slow decoding](plugin-pilot-1230/orchestra.test.js), [stall recovery](plugin-pilot-1230/transport-score.test.js) and [playback controls](plugin-pilot-1230/score.test.js). The additional transition interval measurements passed separately. This was targeted testing, without another full 30-minute session or independent hardware listening panel.

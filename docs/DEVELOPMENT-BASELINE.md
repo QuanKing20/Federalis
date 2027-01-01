@@ -1,4 +1,4 @@
-# Republic development baseline
+# Federalis development baseline
 
 The owner selected **development/portrait-baseline** on 31 December 2026. This supersedes the earlier test-only instruction for development. Public release and default-branch changes remain separate decisions.
 
@@ -16,7 +16,7 @@ The ancestry check should exit zero. The verification command compares the unmod
 
 ## Run and test
 
-Use a full checkout and Node.js 22 or newer. Run npm run dev or the repository root START-REPUBLIC.cmd. Close any other Republic edition first because they share save storage. The generated .republic-dev folder is disposable build output. Make changes in desktop-preview and art/new-portraits. The raw source tree omits the assembled portrait bundle. For Windows packaging use python tools/new-portraits/windows-zip.py with a fresh ZIP path.
+Use a full checkout and Node.js 22 or newer. Run npm run dev or the repository root START-FEDERALIS.cmd. Close any other Federalis edition first because they share save storage. The generated .federalis-dev folder is disposable build output. Make changes in desktop-preview and art/new-portraits. The raw source tree omits the assembled portrait bundle. For Windows packaging use python tools/new-portraits/windows-zip.py with a fresh ZIP path.
 
 The 1 January 2027 development baseline includes campaign contact, Senate crossover, the orchestral score and the corrected campaign tester at c859d5e7f. Its 6,056-file inventory is 3312731742e4540e40528c48e3bcf35bb90692a96974d497bf1b8f12a953fd41 with 1,852 new portraits. All 3,000 seeded careers completed on this build. Public release remains subject to the asset policy.
 
@@ -24,4 +24,4 @@ The prior runtime includes the owner-approved committee chair correction from co
 
 The original approved runtime comes from fbf2133ae2be4cda1f6bb8c40ac9aec2a993b322. Its original desktop inventory is 714e8c625687181e6b134519ec6339f344e2fd9c27164ee8d66ff2f61e865d27 with 6,054 files and 1,852 new portrait images. It includes 256 current people at seven ages each and 15 judges at four ages each. Retired identities can keep older paintings in existing saves.
 
-For a 3,000-career run set REPUBLIC_ENGINE to the absolute output directory shown by --build-only. Run node docs/plugin-pilot-1230/balance.cjs with a new output directory and then node docs/plugin-pilot-1230/balance-report.cjs with the same directory. Check the receipt. Do not mix different runs.
+For a 3,000-career run set FEDERALIS_ENGINE to the absolute output directory shown by --build-only. Run node docs/plugin-pilot-1230/balance.cjs with a new output directory and then node docs/plugin-pilot-1230/balance-report.cjs with the same directory. Check the receipt. Do not mix different runs.

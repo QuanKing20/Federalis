@@ -209,7 +209,7 @@ function pressWhyH(x){const R=typeof G!=="undefined"&&G&&G.rwl&&x.rk&&G.rwl[x.rk
 function vN(){if(PWV)return pollWatchH();const o=OUT[NWS]?NWS:"led",O=OUT[o],pr=pressOf(o);if(!pr.lead)return`${pwHead()}<div class="c"><p class="m">No news yet.</p></div>`;const f=x=>framed(x,o),L=f(pr.lead),buz=(G.buzz||[]).slice(0,6);
  return`${pwHead()}
  <div class="ticker">${buz.length?buz.map(b=>`<span><b>${b.k.toUpperCase()}</b> ${esc(b.t)}</span>`).join(""):"<span>Capitol quiet this quarter.</span>"}</div>
- <section class="paper press-edition" data-outlet="${esc(o)}"><div class="mast"><div class="press-mast-kicker"><span>Republic press service</span><span>${esc(dt())}</span></div><h2>${esc(O.n)}</h2><small><span>${esc(O.s)}</span><span>${esc(sn(G.home))} edition</span></small></div>
+ <section class="paper press-edition" data-outlet="${esc(o)}"><div class="mast"><div class="press-mast-kicker"><span>Federalis press service</span><span>${esc(dt())}</span></div><h2>${esc(O.n)}</h2><small><span>${esc(O.s)}</span><span>${esc(sn(G.home))} edition</span></small></div>
  <div class="press-columns${pr.rest.length?"":" single-story"}"><div class="lead"><span class="kick">${pr.lead.k=="law"?"New law":pr.lead.k=="scandal"?"Scandal":pr.lead.k=="politics"?"Politics":pr.lead.k=="econ"?"Economy":"Top story"} · ${esc(pr.lead.q)}</span><div class="press-lead-title"><h3>${esc(L.h)}</h3></div><div class="press-body-row"><p>${esc(L.b)}</p>${pressWhyH(pr.lead)}</div><div class="ed"><small class="press-opinion-label">EDITORIAL COMMENT</small>${esc(opinion(o,pr.lead))}<br><small>— The editors</small></div>${buz.length?`<div style="margin-top:16px"><span class="kick">Capitol notebook</span>${buz.slice(0,4).map(b=>`<article><p>${esc(b.t)}</p></article>`).join("")}</div>`:""}<div style="margin-top:12px"><span class="kick">Poll Watch · ${G.off>=0?"Approval of ":"Name recognition and favorability of "}${esc(G.me.nm)} · <button class="lnk" onclick="PWV=1;render()">Open the full report</button></span><div class="press-poll">${G.off>=0?lineChart([{n:"Approval",c:"var(--br2)",d:(G.apH||[]).slice(-16)}],{min:0,max:100,h:110,labels:[],title:"Approval"}):`<p>Name recognition: ${f1(pwTrue().nid)}%. No job approval is measured while out of office.</p>`}</div></div></div>
  ${pr.rest.length?`<aside class="side"><h4 class="press-section-label">More from this edition</h4>${pr.rest.slice(0,7).map(x=>{const g=f(x);return`<article><span class="kick">${esc(x.k)} · ${esc(x.q)}</span><h4>${esc(g.h)}</h4><p>${esc(g.b.slice(0,150))}${g.b.length>150?"…":""}</p></article>`}).join("")}</aside>`:""}</div></section>`}
 // ---- shell
@@ -254,7 +254,7 @@ function svCardH(k,pick){const m=slotMeta(k),ok=m&&!m.bad,auto=k==="A",ask=MNCON
  return`<section class="svc${ok?"":" svc-empty"}${k===pick?" svc-pick":""}" data-slot="${k}" aria-label="${auto?"Autosave":"Slot "+k}"><div class="svc-face">${ok?metaPort(m,92):`<i aria-hidden="true">${ic(auto?"clock":"save",26)}</i>`}</div>
  <div class="svc-t"><small class="svc-k">${auto?"Autosave · every quarter":"Slot "+k}${own&&!auto?" · this career":""}</small><b>${ok?esc(m.nm||"Career"):m?"This save could not be read":auto?"Empty until you advance a quarter":"Empty"}</b>${facts?`<span>${facts}</span>`:""}${ok&&m.ts?`<span>Saved ${esc(new Date(m.ts).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}))}</span>`:""}</div>
  ${ask?`<div class="svc-ask" role="alert"><p>Slot ${k} holds ${ok?esc(m.nm||"another career")+(m.when?" ("+esc(m.when)+")":""):"a save that could not be read"}. Saving here replaces it.</p><button onclick="svDrawer('${k}')">Replace it</button><button class="s" onclick="MNCONF='';render()">Keep it</button></div>`
- :`<div class="svc-b">${auto?"":`<button class="${k===pick?"":"s"}" onclick="svDrawer('${k}')">${own?"Save again":"Save here"}</button>`}${ok?`<button class="s" onclick="ld('${k}')">Load</button>`:""}</div>`}</section>`}
+ :`<div class="svc-b">${auto?"":`<button id="sv-save-${k}" class="${k===pick?"":"s"}" onclick="svDrawer('${k}')">${own?"Save again":"Save here"}</button>`}${ok?`<button class="s" onclick="ld('${k}')">Load</button>`:""}</div>`}</section>`}
 function menuH(){const pick=svSlotPick();return`<div class="svp"><div class="pane-eyebrow">Career archive</div><h2>Save &amp; load</h2><p class="m">Your careers are kept on this computer.</p>
  ${["A","1","2","3"].map(k=>svCardH(k,pick)).join("")}
  <div class="svp-file"><h3>A copy you can keep</h3><p class="m">Export this career to a file to back it up or move it to another computer.</p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button> <button class="s" onclick="mnGo('load')">All saved careers</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p></div></div>`}
@@ -303,20 +303,24 @@ const TF_UI_ON=typeof location!=="undefined"&&new URLSearchParams(location.searc
 let TF_UI_PREV=null,TF_UI_BAR=null;
 const TF_UI_STATS={full:0,patch:0,railKept:0,headerKept:0,barKept:0};
 function tfShellReset(){TF_UI_PREV=TF_UI_BAR=null}
-function tfShell(a,rail,head,view,overlay){
+function tfShell(a,rail,head,view,overlay,preview){
  const prefix='<a class="skip-link" href="#main-content" onclick="return skipToMain()">Skip to main content</a><div class="shell">';
  const full=()=>{a.innerHTML=prefix+rail+'\n <div class="main">'+head+'\n '+view+'</div></div>'+overlay;TF_UI_STATS.full++};
  if(!TF_UI_ON){full();return}
  const shell=a.querySelector(":scope > .shell"),oldRail=shell?.querySelector(":scope > aside.rail"),main=shell?.querySelector(":scope > .main"),oldHead=main?.querySelector(":scope > header.top"),oldView=main?.querySelector(":scope > main.view");
- // Reuse only original connected elements, with exact structural counts. Never reuse the interactive view or modal.
+ // Reuse only original connected elements, with exact structural counts. Always replace the view. Only the just-painted report can survive this refresh.
  if(!TF_UI_PREV||TF_UI_PREV.shell!==shell||!oldRail||!oldHead||!oldView||shell.children.length!==2||main.children.length!==2){full()}
  else{
    if(TF_UI_PREV.rail===rail&&TF_UI_PREV.railNode===oldRail&&TF_UI_PREV.railSnapshot===oldRail.outerHTML)TF_UI_STATS.railKept++;else oldRail.outerHTML=rail;
    if(TF_UI_PREV.head===head&&TF_UI_PREV.headNode===oldHead&&TF_UI_PREV.headSnapshot===oldHead.outerHTML)TF_UI_STATS.headerKept++;else oldHead.outerHTML=head;
    oldView.outerHTML=view;
    if(tab!==LT)main.scrollTop=0;
-   while(shell.nextSibling)shell.nextSibling.remove();
-   if(overlay)shell.insertAdjacentHTML("afterend",overlay);
+   // Keep focus, scroll position and open details when the same report is still on screen.
+   const keep=preview&&preview.report===QREP&&shell.nextSibling===preview.node&&overlay.startsWith(preview.html);
+   const anchor=keep?preview.node:shell;
+   if(keep)overlay=overlay.slice(preview.html.length);
+   while(anchor.nextSibling)anchor.nextSibling.remove();
+   if(overlay)anchor.insertAdjacentHTML("afterend",overlay);
    TF_UI_STATS.patch++;
  }
  const next=a.querySelector(":scope > .shell");
@@ -383,8 +387,37 @@ function qrepH(){if(typeof QREP==="undefined"||!QREP||QREP.g!==G||ST.qr==="brief
  ${stp}${figs?`<div class="qr-figs">${figs}</div>`:""}${r.camp?`<h3>Your campaign</h3><p class="qr-camp">${esc(r.camp)}</p>`:""}${two?`<h3>What mattered</h3><ul class="qr-ev">${owns}</ul>`:""}${r.came&&r.came.length?chxCameH(r.came):""}${evs?`<h3>${r.came&&r.came.length?"What else happened":"What mattered"}</h3><ul class="qr-ev">${evs}</ul>`:(al.length||dk>0||r.camp||r.came&&r.came.length?"":`<p class="qr-quiet">A quiet ${r.k>1?"year":"quarter"}: nothing needed you.</p>`)}${alH}
  
  <footer>${r.stop?"":`<p class="qr-desk">${dk>0?`<b>${dk}</b> decision${dk==1?" is":"s are"} waiting on your desk.`:"Your desk is clear."}</p>`}<button class="qr-go" onclick="qrClose('Office')">Go to my desk</button><button class="qr-ok" id="qr-ok" onclick="qrClose()">Continue</button></footer></section></div>`}
+// Let Chrome paint the finished report before rebuilding the Office underneath it.
+// The simulation, report contents and autosave have already been computed by nq.
+let paintedQuarter=null;
+function showQuarterFirst(){
+ if(!TF_UI_ON||typeof requestAnimationFrame!=="function"||typeof document==="undefined"||
+    !G||MN.on||tab!=="Office"||LT!==tab||ST.qr==="brief"||!QREP||QREP.g!==G||
+    PRO!=null||HLP||MNU||ADV||G.mm?.length||(G.en&&!G.en.seen&&!G.en.none)||
+    (typeof SB!=="undefined"&&SB.busy))return false;
+ const app=document.getElementById("app"),shell=TF_UI_PREV?.shell;
+ if(!app||!shell||shell.parentNode!==app||app.querySelector('[role="dialog"],.drawer'))return false;
+ const html=qrepH();
+ if(!html)return false;
+ shell.insertAdjacentHTML("afterend",html);
+ const entry=paintedQuarter={node:shell.nextElementSibling,report:QREP,html};
+ msg="";
+ document.getElementById("qr-ok")?.focus({preventScroll:true});
+ // Dismissal, navigation or an intervening render already refreshed the shell.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(paintedQuarter===entry&&entry.node.isConnected&&QREP===entry.report&&QREP.g===G)render();
+ }));
+ return true;
+}
 function qrBack(){const m=document.querySelector("main.view");if(m){m.setAttribute("tabindex","-1");try{m.focus({preventScroll:true})}catch(e){}}}
-function qrClose(go){QREP=null;if(go)tab=go;render();qrBack()}
+function qrClose(go){
+ QREP=null;if(go)tab=go;render();
+ const retry=document.querySelector("#main-content > .sv-fail #sv-retry");
+ if(retry&&!document.querySelector('[role="dialog"]')){
+  retry.focus({preventScroll:true});
+  retry.closest(".sv-fail").scrollIntoView({block:"nearest"});
+ }else qrBack();
+}
 function qrOpen(id){QREP=null;SXV=id;tab="Stories";render();const m=document.querySelector("main.view");if(m){m.scrollTop=0}window.scrollTo(0,0);qrBack();
  const find=()=>[...document.querySelectorAll("main.view [data-sid]")].find(x=>x.dataset.sid==String(id)&&x.offsetParent!==null||x.dataset.sid==String(id));
  const go=(again)=>{const c=find();if(!c)return;let d=c.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}const bar=document.querySelector(".top"),up=bar?bar.offsetHeight:0,dn=document.querySelector("#bar"),room=innerHeight-up-(dn?dn.offsetHeight:0)-16;const tall=c.getBoundingClientRect().height>room;/* the bars cover part of the window, so a card that would not fit between them opens at its top, just under the upper bar */c.scrollIntoView({block:tall?"start":"center",behavior:"auto"});if(bar){const off=c.getBoundingClientRect().top-bar.getBoundingClientRect().bottom-10;if(tall?Math.abs(off)>1:off<0){for(let n=c.parentElement;n;n=n.parentElement){const was=n.scrollTop;n.scrollTop+=off;if(n.scrollTop!==was)break}}}if(again)return;c.classList.add("qr-hit");setTimeout(()=>c.classList.remove("qr-hit"),2600)};
@@ -407,11 +440,12 @@ function ownElecLab(nxt){try{if(!G||!nxt||nxt.k!=="elect"||typeof calNext!=="fun
  const wins=k=="pres"?2:k=="gov"?govCap(G.home):0;if(wins&&Math.max(G.me.tm||1,k=="pres"?presTerms(G.me):0)>=wins)return"";
  return qlab((y-2027)*4+3)}catch(e){return""}}
 function render0(){const a=$("app"),b=$("bar");
+ const preview=paintedQuarter;paintedQuarter=null;
  if(typeof SB!=="undefined"&&SB.enabled&&SB.busy){tfShellReset();a.innerHTML=saveBrowserBusyH();b.style.display="none";LT=null;return}
  if(!G||MN.on){tfShellReset();a.innerHTML=menuScreen()+(typeof SB!=="undefined"&&SB.enabled?saveBrowserStatusH():"");msg="";b.style.display="none";LT=null;return}
  const ni=officeWork().total,ap=pwJob()?appr():0,nxt=calendar()[0];b.style.display="flex";if(!TABS.some(t=>t[0]==tab))tab="Office";
  const nv_=(t,f)=>typeof nvPick==="function"?nvPick(t,f):f,dk_=f=>typeof dkPick==="function"?dkPick(f):f,rk_=f=>typeof rkPick==="function"?rkPick(f):f,V={Office:dk_(vOf),Stories:vSt,State:nv_("State",vO),Economy:nv_("Economy",vEc),Justice:nv_("Justice",vJust),Energy:nv_("Energy",vEnergy),Legislature:vL,People:vP,Draft:vD,Laws:vLaws,Elections:rk_(vE),News:vN,Executive:vX,Courts:vCt,History:nv_("History",vHist)};
- const tfRail=`<aside class="rail" data-desk="${tab}"><div class="brand">${sealSvg()}<div><h1>Republic</h1><small>Political sandbox</small></div><button class="screen-find" type="button" onclick="openScreenFinder()" aria-label="Find a screen" aria-keyshortcuts="Control+k Meta+k" title="Find a screen (Ctrl+K)" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="5.75"/><path d="M12 12l6 6"/></svg></button></div><nav>${TABS.map(t=>`${NAVG[t[0]]?`<div class="ng">${NAVG[t[0]]}</div>`:""}<button class="nv ${t[0]==tab?"on":""}" data-key="${TABS.indexOf(t)<10?"1234567890"[TABS.indexOf(t)]:""}" onclick="tab='${t[0]}';PRO=null;render()" title="${t[2]}${TABS.indexOf(t)<10?` (keyboard shortcut: press ${"1234567890"[TABS.indexOf(t)]})`:""}" aria-label="${t[2]}" ${t[0]=="Office"&&ni?`aria-description="${ni} open items"`:""} ${t[0]==tab?'aria-current="page"':""}>${ic(t[1],19)}<span>${t[2]}</span>${t[0]=="Office"&&ni?`<span class="nb" aria-hidden="true" data-count="${ni}"></span>`:""}</button>`).join("")}</nav><div class="foot"><button class="nv looks" onclick="Preview.open()" aria-label="Designs" title="Designs (Alt+G)">◈ <span>Designs</span></button>${shellPinH()}<button class="nv" aria-label="How to play" onclick="openGuide('welcome',0)" title="Republic Handbook: the full guide (the H key opens help for the current screen)">${ic("help",19)}<span>How to Play</span></button><button class="nv" onclick="MNU=1;PRO=null;HLP=0;render()" aria-label="Save and load" title="Save and load">${ic("save",19)}<span>Save and Load</span></button><button class="nv" onclick="mnGo('set')" aria-label="Settings" title="Settings">${ic("gear",19)}<span>Settings</span></button><button class="nv" onclick="mnGo('main')" aria-label="Main menu" title="Main menu">${ic("home",19)}<span>Main Menu</span></button></div></aside>`,tfHead=dossierRibbonH(ap),tfView=`<main class="view${tab!=LT?" fx":""}" id="main-content" tabindex="-1" data-screen="${tab}">${typeof SB!=="undefined"&&SB.enabled?saveBrowserStatusH():""}${SVFAIL?`<div class="c sv-fail" role="alert"><div><b>This career was not saved</b><p>${esc(SVFAIL)} The last save on this computer may be older than what you see now.</p></div><div class="sv-fail-do"><button onclick="exportSave()">Export this career</button><button class="s" onclick="sv('A')">Retry autosave</button></div></div>`:""}${tab==="Elections"&&electionsPreviewActive()?cpInsert(tab,electionsView()):tab==="Legislature"&&typeof legRecoveryView==="function"?legRecoveryView(ni):banner(ni)+cpInsert(tab,V[tab]())}</main>`,tfOverlay=`${drawerH()}${(()=>nightH()||momentH()||qrepH())()}<div class="toasts">${msg&&ST.toast?toastH(msg):""}</div>`;tfShell(a,tfRail,tfHead,tfView,tfOverlay);msg="";LT=tab;LD=dKey();
+ const tfRail=`<aside class="rail" data-desk="${tab}"><div class="brand">${sealSvg()}<div><h1>Federalis</h1><small>Political sandbox</small></div><button class="screen-find" type="button" onclick="openScreenFinder()" aria-label="Find a screen" aria-keyshortcuts="Control+k Meta+k" title="Find a screen (Ctrl+K)" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="5.75"/><path d="M12 12l6 6"/></svg></button></div><nav>${TABS.map(t=>`${NAVG[t[0]]?`<div class="ng">${NAVG[t[0]]}</div>`:""}<button class="nv ${t[0]==tab?"on":""}" data-key="${TABS.indexOf(t)<10?"1234567890"[TABS.indexOf(t)]:""}" onclick="tab='${t[0]}';PRO=null;render()" title="${t[2]}${TABS.indexOf(t)<10?` (keyboard shortcut: press ${"1234567890"[TABS.indexOf(t)]})`:""}" aria-label="${t[2]}" ${t[0]=="Office"&&ni?`aria-description="${ni} open items"`:""} ${t[0]==tab?'aria-current="page"':""}>${ic(t[1],19)}<span>${t[2]}</span>${t[0]=="Office"&&ni?`<span class="nb" aria-hidden="true" data-count="${ni}"></span>`:""}</button>`).join("")}</nav><div class="foot"><button class="nv looks" onclick="Preview.open()" aria-label="Designs" title="Designs (Alt+G)">◈ <span>Designs</span></button>${shellPinH()}<button class="nv" aria-label="How to play" onclick="openGuide('welcome',0)" title="Federalis Handbook: the full guide (the H key opens help for the current screen)">${ic("help",19)}<span>How to Play</span></button><button class="nv" onclick="MNU=1;PRO=null;HLP=0;render()" aria-label="Save and load" title="Save and load">${ic("save",19)}<span>Save and Load</span></button><button class="nv" onclick="mnGo('set')" aria-label="Settings" title="Settings">${ic("gear",19)}<span>Settings</span></button><button class="nv" onclick="mnGo('main')" aria-label="Main menu" title="Main menu">${ic("home",19)}<span>Main Menu</span></button></div></aside>`,tfHead=dossierRibbonH(ap),tfView=`<main class="view${tab!=LT?" fx":""}" id="main-content" tabindex="-1" data-screen="${tab}">${typeof SB!=="undefined"&&SB.enabled?saveBrowserStatusH(SVFAIL):""}${SVFAIL?`<div class="c sv-fail" role="alert"><div><b>This career was not saved</b><p>${esc(SVFAIL)} The last save on this computer may be older than what you see now.</p></div><div class="sv-fail-do"><button onclick="exportSave()">Export this career</button><button id="sv-retry" class="s" onclick="sv('A')">Retry autosave</button></div></div>`:""}${tab==="Elections"&&electionsPreviewActive()?cpInsert(tab,electionsView()):tab==="Legislature"&&typeof legRecoveryView==="function"?legRecoveryView(ni):banner(ni)+cpInsert(tab,V[tab]())}</main>`,tfOverlay=`${drawerH()}${(()=>nightH()||momentH()||qrepH())()}<div class="toasts">${msg&&ST.toast?toastH(msg):""}</div>`;tfShell(a,tfRail,tfHead,tfView,tfOverlay,preview);msg="";LT=tab;LD=dKey();
  // The bar has room for one short line: the quarter already carries the year, so the date is not repeated in the
  // visible label (it was ellipsized under the primary key at 200 % zoom) and the full wording stays on the tooltip.
  const nxW=nxLabel,nxtT=nxt?nxW(nxt.t).split(", November")[0]:null, own=ownElecLab(nxt),nxtFull=nxt?`Next: ${nxW(nxt.t)} · ${nxt.lab}${own?` · Your election: ${own}`:""}`:"Nothing scheduled",petLast=G.off<0&&G.me.cit&&!G.me.held&&G.run==="none"&&typeof filingLeft==="function"&&filingLeft()===0&&typeof grSigNeed==="function"&&petHave("seat")<grSigNeed();

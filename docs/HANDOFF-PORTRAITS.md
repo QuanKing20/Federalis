@@ -32,19 +32,19 @@ All 179 pairs matched Republic-Style-Batch-08.pdf (SHA256 4f4d49fded5acc455616d3
 Republic-Style-Batch-09.pdf (SHA256 08e2b14cafed80e81dcfb01c48c00a7658b048b9ad4f116194c5b687ca96815c) revised 32 pictures. All 56 original and redraw pairs matched. All 14 held judges listed above passed after review at 50, 60, 70 and 80. Their faces now age along with the change in hair color. All 15 active judges are in the portrait test only.
 
 ## Add a batch
-1. Get the batch's review PDF approved by name, person by person. Put the 768 x 960 WebP masters in one folder. On the owner's PC they are in `D:\Documents\Republic\Trial1186\B0N\Masters`, named `<person><a-g>.webp`.
+1. Get the batch's review PDF approved by name, person by person. Put the 768 x 960 WebP masters in one folder. On the owner's PC they are in `D:\Documents\Federalis\Trial1186\B0N\Masters`, named `<person><a-g>.webp`.
 2. Compare every file with its page in the PDF. The letters are **not** in age order and differ per person: the PDF prints them, for example `22 c102_02d.webp`.
 3. Copy `art/new-portraits/batch-03.json` to `batch-NN.json`. For each person: `h` hair, skin and color, `g` glasses, `f` first age with facial hair (0 always, null none), `ages` the letters from 22 to 80. Read the labels from the pictures.
 4. `python3 tools/new-portraits/add.py art/new-portraits/batch-NN.json <folder>`
 5. `node --test tests/new-portraits.test.js`
-6. `node tools/new-portraits/build.js <new empty folder>/Republic-New-Portraits-Test`, zip that folder, then `node tools/qa/check-zip.js <zip>`.
+6. `node tools/new-portraits/build.js <new empty folder>/Federalis-New-Portraits-Test`, zip that folder, then `node tools/qa/check-zip.js <zip>`.
 7. Start the unpacked zip and look at the portrait wall, Politics, People, Executive and Courts.
 
 A corrected picture uses the same name and steps. After any edit under `desktop-preview`, run `node tools/qa/repin.js`, or the launcher refuses to start. More detail: `docs/research/new-portraits.md`.
 
 ## State of commit 3a4b7c4a (batch 03 plus the shared line at 004422436)
 - Checked: all 378 batch 03 files match the PDF; 152 tests in the portrait, casting, launcher and newly joined files pass; a zip was built, passes `check-zip.js`, and was played (setup by clicks, eight pages at two window sizes, two filters, a 72-quarter Georgia career) with no page errors or missing files.
-- That zip is `Republic-new-portraits-test-3a4b7c4a.zip`, SHA-256 2b38e4f0f2d3989d9edb9d2c93dc6f6bfeac94f24fac7cfd36266ca85d5029eb. It has **not** been sent to the owner.
+- That zip is `Federalis-new-portraits-test-3a4b7c4a.zip`, SHA-256 2b38e4f0f2d3989d9edb9d2c93dc6f6bfeac94f24fac7cfd36266ca85d5029eb. It has **not** been sent to the owner.
 
 ## Historical gaps at batch 03
 - When this was written, the online run for 3a4b7c4a had not ended and the independent review of its zip had not been given.

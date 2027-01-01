@@ -1,4 +1,4 @@
-name: Republic release asset clearance
+name: Federalis release asset clearance
 on:
   push:
     tags: ['v*', 'release-*']

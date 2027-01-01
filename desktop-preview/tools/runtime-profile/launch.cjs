@@ -22,7 +22,7 @@ function readSafe(root,relative){
  const rel=path.relative(root,fs.realpathSync(p));if(!rel||rel.startsWith(".."+path.sep)||path.isAbsolute(rel)||!fs.statSync(p).isFile())throw Error("Unsafe profile file: "+relative);
  return fs.readFileSync(p)
 }
-const INVENTORY_SHA="e87546e34b13d46c5d0cfd920228b30d9c3a9b129b899619c7e42533a654c9df";
+const INVENTORY_SHA="c25b00100f361d77f2e7785bed87c4c238c169929d901be5521eef484238edf7";
 // Included in the portable launcher at build time. All runtime bytes are
 // allowlisted at build time, then rechecked before binding the loopback port.
 function snapshot(root, profileDir) {
@@ -52,12 +52,12 @@ if(desktop)assert.equal(power,"off","Desktop uses original arithmetic");
  const server=http.createServer((req,res)=>{
   if(req.headers.host!==host||req.headers.origin&&req.headers.origin!==origin){res.writeHead(403,security);res.end();return}
   const route=req.url.split("?")[0];
-  if(route==="/__republic/status"&&req.headers["x-republic-page"]==="1"){seen=true;lastPage=Date.now()}
+  if(route==="/__federalis/status"&&req.headers["x-federalis-page"]==="1"){seen=true;lastPage=Date.now()}
   // Status lets a page or a second launcher tell which build is running. Stop is for a second launcher only: it needs a custom header and
   // accepts an Origin header only when it is this server's own page (the in-game Exit), so no other web page can switch the game off. It never touches saves (they live in the browser).
-  if(route==="/__republic/status"&&["GET","HEAD"].includes(req.method)){const body=JSON.stringify({app:"republic",build:INVENTORY_SHA.slice(0,8),files:snap.files.size,stop:true});res.writeHead(200,{...security,"Content-Type":types[".json"],"Content-Length":Buffer.byteLength(body)});res.end(req.method==="HEAD"?undefined:body);return}
-  if(route==="/__republic/stop"&&req.method==="POST"){
-   if(req.headers["x-republic-stop"]!=="1"||req.headers.origin&&req.headers.origin!==origin){res.writeHead(403,security);res.end();return}
+  if(route==="/__federalis/status"&&["GET","HEAD"].includes(req.method)){const body=JSON.stringify({app:"federalis",build:INVENTORY_SHA.slice(0,8),files:snap.files.size,stop:true});res.writeHead(200,{...security,"Content-Type":types[".json"],"Content-Length":Buffer.byteLength(body)});res.end(req.method==="HEAD"?undefined:body);return}
+  if(route==="/__federalis/stop"&&req.method==="POST"){
+   if(req.headers["x-federalis-stop"]!=="1"||req.headers.origin&&req.headers.origin!==origin){res.writeHead(403,security);res.end();return}
    trail("stop requested (Exit in the game, or --stop)");res.writeHead(200,security);res.end("stopping",()=>{server.close();if(server.closeAllConnections)server.closeAllConnections();if(desktop)setTimeout(()=>process.exit(0),200).unref()});return
   }
   if(!["GET","HEAD"].includes(req.method)){res.writeHead(405,{...security,Allow:"GET, HEAD"});res.end();return}

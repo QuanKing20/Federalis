@@ -1,5 +1,5 @@
 /* The shell is shared across all fifteen desks. Preserve alternative shell layouts. */
-@layer republicNavigation {
+@layer federalisNavigation {
   body:not([data-shell=b]) .shell .rail {
     background:linear-gradient(170deg,#162535 0%,#0c1622 46%,#0b121b 100%)!important;
     border-right:1px solid #354353!important
@@ -74,7 +74,7 @@ dialog#screen-finder{
 #screen-finder .finder-count{padding:12px 22px;margin:8px 0 0;border-top:1px solid #394959;color:#bbc9d9;font:13px/1.45 var(--sans)}
 
 /* Shared landmarks on long pages, within the existing screen layouts. */
-@layer republicNavigation {
+@layer federalisNavigation {
   body:not([data-shell=b]) .shell{--desk-accent:#efca7c;--desk-shade:#3d3323}
   body:not([data-shell=b]) .shell:has(>.rail:is([data-desk=Legislature],[data-desk=Draft],[data-desk=Laws])){--desk-accent:#8cd7b8;--desk-shade:#1d403c}
   body:not([data-shell=b]) .shell:has(>.rail:is([data-desk=Executive],[data-desk=Courts],[data-desk=Justice])){--desk-accent:#a5caff;--desk-shade:#203853}
@@ -103,7 +103,7 @@ dialog#screen-finder{
 
 /* Use the same active marker for report tabs, layout choices and chamber selection.
    Limit the treatment to navigation so vote, party and outcome colors keep their meaning. */
-@layer republicNavigation {
+@layer federalisNavigation {
   body:not([data-shell=b]) .shell main.view :is(.lgx-chambers,.subnav,.dk-switch,.rk-switch,.xg-switch,.press-tabs)>button:not(:disabled){
     border-radius:6px!important;background:#152333!important;color:#dfe8f1!important;
     border-color:#445568!important;box-shadow:none!important;text-shadow:none!important

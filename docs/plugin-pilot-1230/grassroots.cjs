@@ -2,7 +2,7 @@
 // Natural careers. One worker per career, using desktop-preview scripts and real player actions.
 const {Worker, isMainThread, workerData, parentPort}=require("node:worker_threads");
 const fs=require("node:fs"), path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
-const ROOT=path.resolve(__dirname,"../../desktop-preview"), OUT=process.env.GRASS_OUT?path.resolve(process.env.GRASS_OUT):path.resolve(__dirname,"../../../Republic-Gallery-QA/careers");
+const ROOT=path.resolve(__dirname,"../../desktop-preview"), OUT=process.env.GRASS_OUT?path.resolve(process.env.GRASS_OUT):path.resolve(__dirname,"../../../Federalis-Gallery-QA/careers");
 const states=fs.readFileSync(path.join(ROOT,"src/data.js"),"utf8").match(/const RAW="([^"]+)"/)[1].split(",").map(s=>s.split(":"));
 // Default reaches state Senate first. --house selects the U.S. House path for states
 // without a separate state senate or for a second, explicitly recorded attempt.

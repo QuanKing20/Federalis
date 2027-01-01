@@ -336,7 +336,7 @@ async function scenarioLegacyAndBackup() {
 
 (async () => {
   const server = await startDesktop(root);
-  const out = { schema: "republic.ch149.reliability/1", root, generatedAt: new Date().toISOString(), platform: process.platform, node: process.version, scenarios: {} };
+  const out = { schema: "federalis.ch149.reliability/1", root, generatedAt: new Date().toISOString(), platform: process.platform, node: process.version, scenarios: {} };
   try {
     for (const [name, fn] of [["deterministicAdaptive", scenarioDeterministicAndAdaptive], ["statusFailure", scenarioStatusAndFailureRecovery], ["workerFailure", scenarioWorkerFailureRetry], ["interruptedTabClose", scenarioInterruptedTabClose], ["crossTabBroadcast", scenarioCrossTabBroadcast], ["legacyBackup", scenarioLegacyAndBackup]]) {
       const t0 = Date.now();

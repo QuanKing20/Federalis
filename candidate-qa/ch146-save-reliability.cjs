@@ -239,7 +239,7 @@ async function scenarioStorageUnavailable(server) {
 
 (async () => {
   const server = await startDesktop(root);
-  const out = { schema: "republic.ch146.save-reliability/1", root, generatedAt: new Date().toISOString(), platform: process.platform, node: process.version, scenarios: {} };
+  const out = { schema: "federalis.ch146.save-reliability/1", root, generatedAt: new Date().toISOString(), platform: process.platform, node: process.version, scenarios: {} };
   try {
     for (const [name, fn] of [["deterministic", scenarioDeterministic], ["quotaAndAbort", scenarioQuotaAndAbort], ["corruptOlderLegacy", scenarioCorruptOlderAndLegacy], ["storageUnavailable", scenarioStorageUnavailable]]) {
       const t0 = Date.now();

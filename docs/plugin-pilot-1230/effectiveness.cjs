@@ -2,8 +2,8 @@
 // Fixed Senate nominees. --flows records simulated blocs instead of external transfers.
 const fs=require("fs"),path=require("path"),assert=require("node:assert/strict");
 const {Worker,isMainThread,workerData,parentPort}=require("worker_threads");
-const dir=path.resolve(process.argv[2]||"../Republic-Campaign-QA");
-process.env.REPUBLIC_ENGINE ||= path.join(dir,"desktop-preview");
+const dir=path.resolve(process.argv[2]||"../Federalis-Campaign-QA");
+process.env.FEDERALIS_ENGINE ||= path.join(dir,"desktop-preview");
 const {load,states,ROOT}=require("./senate.cjs");
 function experiment(cfg){
  startFresh();newGame(cfg);G.intro=0;G.mm=[];

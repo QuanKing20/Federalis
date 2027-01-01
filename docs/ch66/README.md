@@ -1,6 +1,6 @@
 # CH66 — Election lifecycle and campaign honesty corrections
 
-Branch: `freebuff/chamber-election-lifecycle-1218` · Base: `6ae48a93daba03af8f0d0cbf11e1a2269aa6c9fc` · Mission: Republic #65 comment `7850945087`.
+Branch: `freebuff/chamber-election-lifecycle-1218` · Base: `6ae48a93daba03af8f0d0cbf11e1a2269aa6c9fc` · Mission: Federalis #65 comment `7850945087`.
 No production merge. Scoped source corrections and an unpinned `hq.js` override keep the pinned CH61/CH19/CH56 comparison overlays untouched.
 
 ## Contents

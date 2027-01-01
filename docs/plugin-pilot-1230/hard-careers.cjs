@@ -4,7 +4,7 @@ const {Worker, isMainThread, workerData, parentPort}=require("node:worker_thread
 const fs=require("node:fs"), path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
 // --verify compares both parties in CT, NE, NV and TX against the linked candidate.
 const verify=process.argv.includes("--verify");
-const ROOT=path.resolve(__dirname,verify?"../../desktop-preview":"../../../Republic-Events-QA/unpacked/desktop-preview"), OUT=path.resolve(__dirname,"../../../Republic-Presidency-QA");
+const ROOT=path.resolve(__dirname,verify?"../../desktop-preview":"../../../Federalis-Events-QA/unpacked/desktop-preview"), OUT=path.resolve(__dirname,"../../../Federalis-Presidency-QA");
 const states=fs.readFileSync(path.join(ROOT,"src/data.js"),"utf8").match(/const RAW="([^"]+)"/)[1].split(",").map(s=>s.split(":"));
 // Run node docs/plugin-pilot-1230/hard-careers.cjs. The state lean is D minus R.
 const horizons=120;

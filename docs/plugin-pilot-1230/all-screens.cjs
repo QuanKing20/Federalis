@@ -4,7 +4,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const {chromium} = require("playwright");
 const root = path.resolve(process.argv[3] || path.join(__dirname,"../../desktop-preview"));
-const out = path.resolve(process.argv[2] || path.join(__dirname,"../../../Republic-Wide-QA"));
+const out = path.resolve(process.argv[2] || path.join(__dirname,"../../../Federalis-Wide-QA"));
 fs.mkdirSync(out,{recursive:true});
 const dir = fs.mkdtempSync(path.join(out,"screens-"));
 const views = [["Office","Office"],["Stories","Stories"],["People","People"],["Elections","Elections"],

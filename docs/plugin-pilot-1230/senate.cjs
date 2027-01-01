@@ -2,7 +2,7 @@
 // Natural careers. One worker per career, using desktop-preview scripts and real player actions.
 const {Worker, isMainThread, workerData, parentPort}=require("node:worker_threads");
 const fs=require("node:fs"), path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
-const OUT=path.resolve(process.argv[2]||"../Republic-Senate-QA"),ROOT=path.resolve(process.env.REPUBLIC_ENGINE||path.join(OUT,"desktop-preview"));
+const OUT=path.resolve(process.argv[2]||"../Federalis-Senate-QA"),ROOT=path.resolve(process.env.FEDERALIS_ENGINE||path.join(OUT,"desktop-preview"));
 const states=fs.readFileSync(path.join(ROOT,"src/data.js"),"utf8").match(/const RAW="([^"]+)"/)[1].split(",").map(s=>s.split(":"));
 // Run from repo root against a frozen desktop-preview under the output directory.
 const horizons=120;

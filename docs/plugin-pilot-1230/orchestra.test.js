@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"), assert=require("node:assert/strict"), path=require("node:path");
 const {chromium}=require("playwright");
-const root=process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview");
+const root=process.env.FEDERALIS_ENGINE||path.resolve(__dirname,"../../desktop-preview");
 test("only the latest visible phase starts after a slow decode, with synthesis on missing media", {timeout:90000}, async t=>{
   const browser=await chromium.launch();
   t.after(()=>browser.close());

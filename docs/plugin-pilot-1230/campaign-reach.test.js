@@ -1,7 +1,7 @@
 "use strict";
 // Controlled, same-race comparisons. Kept separate from the natural career matrix.
 const {test}=require("node:test"),assert=require("node:assert/strict");
-process.env.REPUBLIC_ENGINE ||= require("path").resolve("desktop-preview");
+process.env.FEDERALIS_ENGINE ||= require("path").resolve("desktop-preview");
 const game=require("./senate.cjs").load();
 function audit(){
  const rows=[];

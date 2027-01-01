@@ -1,9 +1,9 @@
 "use strict";
-// node docs/plugin-pilot-1230/balance.cjs ../Republic-Returns-QA
+// node docs/plugin-pilot-1230/balance.cjs ../Federalis-Returns-QA
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const {Worker,isMainThread,workerData,parentPort}=require("node:worker_threads");
-const out=path.resolve(process.argv[2]||"../Republic-Returns-QA");
-process.env.REPUBLIC_ENGINE ||= path.join(out,"desktop-preview");
+const out=path.resolve(process.argv[2]||"../Federalis-Returns-QA");
+process.env.FEDERALIS_ENGINE ||= path.join(out,"desktop-preview");
 const {play,states,ROOT}=require("./senate.cjs");
 const plans=["standard","house","governor","governorSenate","moderate","noCampaign"];
 function configs(){

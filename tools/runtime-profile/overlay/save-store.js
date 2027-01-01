@@ -1,7 +1,7 @@
 "use strict";
 // Experimental BL-040 storage adapter, selected only by ?storage=idb.
 // No deletion or migration of existing localStorage saves. Never silently load stale legacy data after an IDB error.
-const RepublicSaveStore=(()=>{
+const FederalisSaveStore=(()=>{
  const slots=new Set(["A","1","2","3"]);
  const validSlot=k=>{k=String(k);if(!slots.has(k))throw Error("Invalid save slot");return k};
  function create({idb=globalThis.indexedDB,legacy=globalThis.localStorage,name="republic-careers-v1",decodeLegacy=t=>t,requireObserved=false}={}){

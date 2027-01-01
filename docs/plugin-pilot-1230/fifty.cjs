@@ -5,8 +5,8 @@ const fs = require("node:fs"), path = require("node:path"), assert=require("node
 const {chromium} = require("playwright");
 const baseline=process.argv[2]==="--baseline";
 const replay=process.argv[2]==="--replay";
-const output=path.resolve(__dirname,"../../../Republic-Fifty-QA");
-const root=path.resolve(__dirname,baseline||replay?"../../../Republic-Deep-QA/unpacked/desktop-preview":"../../desktop-preview");
+const output=path.resolve(__dirname,"../../../Federalis-Fifty-QA");
+const root=path.resolve(__dirname,baseline||replay?"../../../Federalis-Deep-QA/unpacked/desktop-preview":"../../desktop-preview");
 const game=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{testPort:30693,desktop:true});
 // Each state gets one incumbent and one grassroots path. Alternate parties
 // across starts to avoid testing incumbency with just one party.

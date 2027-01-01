@@ -1,4 +1,4 @@
-# Republic · CHAMBER 29 — V8.1 PLAYABILITY INTEGRATION
+# Federalis · CHAMBER 29 — V8.1 PLAYABILITY INTEGRATION
 
 **Internal incremental review package. No production merge, owner acceptance, production security clearance, release approval or spending.** Branch `freebuff/chamber-v8-playability-1217` starts from exact V8 final checkpoint `156f6d1efd98c27453448afc173e7e9ff5dcf71f` (#314, package manifest `3de1d4840793c3c0375c2f729e833a5b6eb2f183`, ZIP SHA-256 `86523598d02513f4dd701e6314dbab1aff9b5dbe9f6778339faa5f54fad9e488`). It preserves the frozen V7 and V8 packages and tooling and adds one separate V8.1 internal package.
 
@@ -75,7 +75,7 @@ Six exact autosave snapshot checkpoints passed per build; no page errors. V8 p95
 
 ## Single-extraction V8.1 ZIP
 
-- **Windows path:** `D:\Documents\Republic\Republic-worktrees\chamber-v8-playability\dist\Republic-Chamber-V8.1-1217.zip`
+- **Windows path:** `D:\Documents\Federalis\Republic-worktrees\chamber-v8-playability\dist\Republic-Chamber-V8.1-1217.zip`
 - **Size:** 38,294,341 bytes
 - **SHA-256:** `8a6de568960a9e61e3089149a7765000876d2e3963144cc7885f796f289a48f1`
 - **Manifest revision:** `5cdabbf682794bb077e31c98f8c1d4a3f43baf57` (V8.1 code/evidence commit; later branch commits change docs/tooling only, not the payload)

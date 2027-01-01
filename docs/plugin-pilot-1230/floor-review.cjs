@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("node:fs"),assert=require("node:assert/strict"),path=require("node:path");
-const dir=path.resolve(process.argv[2]||"../Republic-Floor-QA"),file=n=>path.join(dir,n);
-const {pin,rows}=require(file("results.json")),old=require(path.resolve(process.argv[3]||"../Republic-Campaign-QA/candidate/results.json"));
+const dir=path.resolve(process.argv[2]||"../Federalis-Floor-QA"),file=n=>path.join(dir,n);
+const {pin,rows}=require(file("results.json")),old=require(path.resolve(process.argv[3]||"../Federalis-Campaign-QA/candidate/results.json"));
 const unique=k=>[...new Set(rows.map(r=>r[k]))];
 const mean=(r,fn)=>r.reduce((s,x)=>s+fn(x),0)/r.length;
 const wins=r=>r.filter(x=>x.win).length;
@@ -27,9 +27,9 @@ const summary={pin,baseline:old.pin,attacks:back(rows).length,negative:back(rows
 console.log(summary);
 fs.writeFileSync(file("summary.json"),JSON.stringify(summary,null,2));
 fs.writeFileSync(file("states.csv"),[Object.keys(table[0]),...table.map(Object.values)].join("\n")+"\n");
-fs.writeFileSync(file("Review.html"),`<!doctype html><html lang=en><meta charset=utf-8><title>Republic • Committee room</title><style>
+fs.writeFileSync(file("Review.html"),`<!doctype html><html lang=en><meta charset=utf-8><title>Federalis • Committee room</title><style>
 body{background:#0c1b27;color:#fff5df;font:16px/1.5 system-ui;max-width:1060px;margin:4vw auto;padding:0 16px}h1,h2{font:38px Georgia;color:#ffd393}h2{font-size:26px}table{border-collapse:collapse;width:100%;background:#182c3b}td,th{text-align:right;border-bottom:1px solid #365168;padding:10px}td:first-child,th:first-child{text-align:left}th,a{color:#efc888}select{font:inherit;padding:6px}img{max-width:100%}p{max-width:78ch}audio{width:100%}</style>
-<h1>Republic · Committee room</h1><p>31 December 2026 · <a href="Republic-Floor.zip">Play build</a> · <a href="Plugin-utilization.md">Plugin report</a> · <a href="states.csv">State totals</a> · <a href="races.csv">Race data</a></p>
+<h1>Federalis · Committee room</h1><p>31 December 2026 · <a href="Republic-Floor.zip">Play build</a> · <a href="Plugin-utilization.md">Plugin report</a> · <a href="states.csv">State totals</a> · <a href="races.csv">Race data</a></p>
 <h2>Which voters moved?</h2>
 <p>Five seeds for each party in every state. Each Senate nominee faces the same opponent under eight strategies. Loyalty measures own-party retention. Crossover measures support among the opposing party. Unaffiliated shows the share of unaligned voters won. These simulated groups describe two-party races.</p>
 <label>State <select id="state">${["All",...states].map(s=>"<option>"+s+"</option>").join("")}</select></label>

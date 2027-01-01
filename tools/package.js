@@ -1,12 +1,12 @@
 // Builds the playable distribution: only what a player needs (index.html + src + the readme), no tests, QA material or tools.
-// Usage: node tools/package.js   -> dist/Republic/ and dist/Republic.zip (Node 22+). Open dist/Republic/index.html.
+// Usage: node tools/package.js   -> dist/Federalis/ and dist/Federalis.zip (Node 22+). Open dist/Federalis/index.html.
 const fs = require("fs"), path = require("path"), zlib = require("node:zlib");
-const root = path.join(__dirname, ".."), out = path.join(root, "dist", "Republic");
+const root = path.join(__dirname, ".."), out = path.join(root, "dist", "Federalis");
 // Preserve unrelated distribution outputs. Removing the old ZIP also prevents stale entries on update.
 const dist = path.dirname(out);
 if (fs.existsSync(dist) && fs.lstatSync(dist).isSymbolicLink()) throw Error("Expected a local dist directory");
 fs.rmSync(out, { recursive: true, force: true });
-fs.rmSync(path.join(dist, "Republic.zip"), { force: true });
+fs.rmSync(path.join(dist, "Federalis.zip"), { force: true });
 fs.mkdirSync(out, { recursive: true });
 function runtimeFile(source) {
   const stat = fs.lstatSync(source);
@@ -28,7 +28,7 @@ if (fs.existsSync(assets)) {
     filter: source => source !== experimentalPortraits && runtimeFile(source),
   });
 }
-fs.writeFileSync(path.join(out, "HOW_TO_PLAY.txt"), "Republic: Political Sandbox\n\nDouble-click index.html to play. It works offline in any modern browser. Your career saves in the browser on this computer.\n");
+fs.writeFileSync(path.join(out, "HOW_TO_PLAY.txt"), "Federalis: Political Sandbox\n\nDouble-click index.html to play. It works offline in any modern browser. Your career saves in the browser on this computer.\n");
 const credits = path.join(root, "CREDITS.txt");
 if (fs.existsSync(credits) && fs.lstatSync(credits).isFile()) fs.copyFileSync(credits, path.join(out,"CREDITS.txt"));
 const html = fs.readFileSync(path.join(out, "index.html"), "utf8"), missing = [...html.matchAll(/(?:src|href)="((?:src|assets)\/[^"]+)"/g)].map(m => m[1]).filter(f => !fs.existsSync(path.join(out, f)));
@@ -55,7 +55,7 @@ for (const file of files) {
     if (!canonical.equals(data)) fs.writeFileSync(target, canonical);
     data = canonical;
   }
-  releaseFiles?.set(file.slice("Republic/".length),data);
+  releaseFiles?.set(file.slice("Federalis/".length),data);
   const compressed = zlib.deflateRawSync(data);
   const header = Buffer.alloc(30);
   header.writeUInt32LE(0x04034b50);
@@ -86,11 +86,11 @@ end.writeUInt16LE(files.length, 10);
 end.writeUInt32LE(directory.length, 12);
 end.writeUInt32LE(offset, 16);
 if (releaseFiles) require("./asset-clearance.cjs").enforce(releaseFiles,"game");
-const target = path.join(dist, "Republic.zip");
+const target = path.join(dist, "Federalis.zip");
 try {
   fs.writeFileSync(target, Buffer.concat([...local, directory, end]), { flag: "wx" });
 } catch (error) {
   if (error.code !== "EEXIST") fs.rmSync(target, { force: true });
   throw error;
 }
-console.log("dist/Republic.zip", files.length, "files");
+console.log("dist/Federalis.zip", files.length, "files");

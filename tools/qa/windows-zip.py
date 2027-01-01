@@ -37,7 +37,7 @@ def build(output):
                 add(archive, "desktop-preview/runtime/" + name,
                     (folder / "runtime" / name).read_bytes())
     with output.open("rb") as stream:
-        print("Republic ZIP SHA256", hashlib.file_digest(stream, "sha256").hexdigest())
+        print("Federalis ZIP SHA256", hashlib.file_digest(stream, "sha256").hexdigest())
 
 
 if __name__ == "__main__":

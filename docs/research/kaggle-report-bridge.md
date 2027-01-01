@@ -67,7 +67,7 @@ decision is available through the **Check whether a read-only Kaggle bridge
 refresh is needed** input on the diagnostics workflow, on `main` only.
 
 For a manual refresh, open the
-[Kaggle report bridge](https://github.com/QuanKing20/Republic/actions/workflows/kaggle-report-bridge.yml),
+[Kaggle report bridge](https://github.com/QuanKing20/Federalis/actions/workflows/kaggle-report-bridge.yml),
 choose **Run workflow** on `main`, leave the Office artwork pilot unchecked
 and the certificate blank, and select **Run workflow** once. Check for an
 active bridge first. Verify that sync and collector succeeded, the submission

@@ -80,7 +80,7 @@ async function reloadAndContinue(p) {
   const pkg = packageState(root);
   assert.equal(pkg.inventoryPinValid, true, "package inventory pin valid");
   assert.equal(pkg.staleInventoryEntries.length, 0, "no stale inventory entries: " + pkg.staleInventoryEntries.slice(0, 5).join(", "));
-  const out = { schema: "republic.ch148.two-tab-save-review/1", testedHead: opt("head") || null, root, package: pkg, generatedAt: new Date().toISOString(), platform: process.platform, node: process.version, results: {} };
+  const out = { schema: "federalis.ch148.two-tab-save-review/1", testedHead: opt("head") || null, root, package: pkg, generatedAt: new Date().toISOString(), platform: process.platform, node: process.version, results: {} };
   const server = await startDesktop(root);
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "ch148-twotab-"));
   let ctx = null;

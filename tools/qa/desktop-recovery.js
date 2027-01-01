@@ -9,7 +9,7 @@ async function verify(oldDir,newDir,channel){
   assert.ok(oldDir&&newDir&&["chromium","msedge"].includes(channel));
   const [oldURL,url]=[oldDir,newDir].map(d=>pathToFileURL(path.resolve(d,"index.html")).href);
   assert.notEqual(url,oldURL);
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"republic-transfer-"));
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"federalis-transfer-"));
   const profile=path.join(tmp,"profile"),errors=[],report={channel};
   let ctx,p;
   const open=async target=>{

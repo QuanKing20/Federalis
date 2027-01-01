@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path");
 const {chromium}=require("playwright");
-const desktop=process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview");
+const desktop=process.env.FEDERALIS_ENGINE||path.resolve(__dirname,"../../desktop-preview");
 test("the instrument bank serves all 15 screens, responds to an election and falls back if absent",{timeout:120000},async t=>{
   const b=await chromium.launch();t.after(()=>b.close());
   const p=await b.newPage(),errors=[];

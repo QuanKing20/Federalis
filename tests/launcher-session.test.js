@@ -18,21 +18,21 @@ const call=(port,route,{method="GET",headers={}}={})=>new Promise((res,rej)=>{co
 test("status names the build; stop refuses pages and plain requests, and obeys the second launcher",async()=>{
  const g=start(root,{desktop:true,testPort:30931});await g.listen();
  try{
-  const s=await call(30931,"/__republic/status",{headers:{host:"127.0.0.1:30931"}});assert.equal(s.status,200);assert.equal(JSON.parse(s.body).build,INVENTORY_SHA.slice(0,8));
-  assert.equal((await call(30931,"/__republic/stop",{method:"POST"})).status,403,"no header");
-  assert.equal((await call(30931,"/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1",origin:"http://evil.example"}})).status,403,"web pages are refused");
-  assert.equal((await call(30931,"/__republic/stop",{method:"GET",headers:{"x-republic-stop":"1"}})).status,404,"stop is POST only");
+  const s=await call(30931,"/__federalis/status",{headers:{host:"127.0.0.1:30931"}});assert.equal(s.status,200);assert.equal(JSON.parse(s.body).build,INVENTORY_SHA.slice(0,8));
+  assert.equal((await call(30931,"/__federalis/stop",{method:"POST"})).status,403,"no header");
+  assert.equal((await call(30931,"/__federalis/stop",{method:"POST",headers:{"x-federalis-stop":"1",origin:"http://evil.example"}})).status,403,"web pages are refused");
+  assert.equal((await call(30931,"/__federalis/stop",{method:"GET",headers:{"x-federalis-stop":"1"}})).status,404,"stop is POST only");
  }finally{g.server.close()}
 });
 test("a second start: same build is reused, an older one is switched only after a yes, and saves are never mentioned as moved",async()=>{
  const logs=[],log=s=>logs.push(s);
- const same=await D.handleBusy("abcd1234",{log,probeFn:async()=>({status:200,body:JSON.stringify({app:"republic",build:"abcd1234",stop:true})}),ask:async()=>assert.fail("must not ask"),stopOld:()=>assert.fail("must not stop")});
+ const same=await D.handleBusy("abcd1234",{log,probeFn:async()=>({status:200,body:JSON.stringify({app:"federalis",build:"abcd1234",stop:true})}),ask:async()=>assert.fail("must not ask"),stopOld:()=>assert.fail("must not stop")});
  assert.equal(same,"same");assert.match(logs.join("\n"),/already running/);
  logs.length=0;let up=true;const calls=[];
- const probeFn=async(route,o={})=>{calls.push((o.method||"GET")+" "+route);if(route.endsWith("/stop")){up=false;return{status:200,body:"stopping"}}return up?{status:200,body:JSON.stringify({app:"republic",build:"old00000",stop:true})}:null};
- // a running Republic is replaced without a question; the message says the saves are safe
- assert.equal(await D.handleBusy("abcd1234",{log,probeFn,ask:async()=>assert.fail("must not ask for a known Republic"),stopOld:()=>false,wait:async()=>{}}),"switched");
- assert.ok(calls.includes("POST /__republic/stop"));assert.match(logs.join("\n"),/already saved in your browser/);
+ const probeFn=async(route,o={})=>{calls.push((o.method||"GET")+" "+route);if(route.endsWith("/stop")){up=false;return{status:200,body:"stopping"}}return up?{status:200,body:JSON.stringify({app:"federalis",build:"old00000",stop:true})}:null};
+ // a running Federalis is replaced without a question; the message says the saves are safe
+ assert.equal(await D.handleBusy("abcd1234",{log,probeFn,ask:async()=>assert.fail("must not ask for a known Federalis"),stopOld:()=>false,wait:async()=>{}}),"switched");
+ assert.ok(calls.includes("POST /__federalis/stop"));assert.match(logs.join("\n"),/already saved in your browser/);
  // an unknown program on the port is only touched after a yes
  up=true;calls.length=0;const unknown=async(route)=>route.includes("status")?(up?{status:200,body:"<html>other</html>"}:null):{status:404,body:""};
  assert.equal(await D.handleBusy("abcd1234",{log,probeFn:unknown,ask:async()=>false,stopOld:()=>assert.fail("must not stop without a yes"),wait:async()=>{}}),"declined");
@@ -61,14 +61,14 @@ test("the page reports a closed launcher, a different running build, and a page 
   const p=await b.newPage();await p.goto("http://127.0.0.1:30932/");await p.waitForSelector("#rp-build",{state:"attached",timeout:8000});
   assert.match(await p.evaluate(()=>document.getElementById("rp-build").shadowRoot.textContent.replace(/^[^]*}/,"").trim()),/^Build [0-9a-f]{8}$/);
   g.server.close();g.server.closeAllConnections();
-  await p.waitForSelector("#rp-down",{state:"attached",timeout:15000});assert.match(await p.evaluate(()=>document.getElementById("rp-down").shadowRoot.querySelector(".n").textContent),/game window was closed.*PLAY-REPUBLIC\.cmd/s);
+  await p.waitForSelector("#rp-down",{state:"attached",timeout:15000});assert.match(await p.evaluate(()=>document.getElementById("rp-down").shadowRoot.querySelector(".n").textContent),/game window was closed.*PLAY-FEDERALIS\.cmd/s);
   const f=await b.newPage();await f.goto("file://"+path.join(root,"index.html"));await f.waitForSelector("#rp-build",{state:"attached",timeout:8000});
   assert.match(await f.evaluate(()=>document.getElementById("rp-build").shadowRoot.textContent),/Opened from a file/);assert.equal(await f.locator("#rp-file").count(),0,"a page opened from the folder is a normal way to play; no warning bar");
  }finally{await b.close();try{g.server.close()}catch(e){}}
 });
 test("the background game ends by itself when no tab ever uses it, and leaves a plain trail",async t=>{
  const cp=require("child_process"),os=require("os"),{probe}=D;
- if(await probe("/__republic/status"))return t.skip("a game is already running on the fixed port");
+ if(await probe("/__federalis/status"))return t.skip("a game is already running on the fixed port");
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"rp-trail-")),log=path.join(dir,"launcher-log.txt");
  // Copy only the launcher, with a one-file inventory, so the child starts fast and writes its trail into a scratch folder.
  const prof2=path.join(dir,"tools","runtime-profile");fs.mkdirSync(prof2,{recursive:true});
@@ -77,7 +77,7 @@ test("the background game ends by itself when no tab ever uses it, and leaves a 
  fs.writeFileSync(path.join(dir,"index.html"),"x");const crypto=require("crypto"),sha=b=>crypto.createHash("sha256").update(b).digest("hex");
  const inv=JSON.stringify({"index.html":sha("x")},null,2)+"\n";fs.writeFileSync(path.join(prof2,"inventory.json"),inv);
  let l=fs.readFileSync(path.join(prof2,"launch.cjs"),"utf8").replace(/const INVENTORY_SHA="[0-9a-f]{64}"/,'const INVENTORY_SHA="'+sha(inv)+'"');fs.writeFileSync(path.join(prof2,"launch.cjs"),l);
- const child=cp.spawn(process.execPath,[path.join(prof2,"desktop.cjs"),"--serve"],{env:{...process.env,REPUBLIC_IDLE_MS:"1200"},stdio:"ignore"});
+ const child=cp.spawn(process.execPath,[path.join(prof2,"desktop.cjs"),"--serve"],{env:{...process.env,FEDERALIS_IDLE_MS:"1200"},stdio:"ignore"});
  const exited=new Promise(r=>child.once("exit",r));
  const code=await Promise.race([exited,new Promise(r=>setTimeout(()=>r("timeout"),15000))]);if(code==="timeout")child.kill();
  assert.equal(code,0,"it must end by itself");
@@ -111,14 +111,14 @@ test("the app window opens in the Chrome or Edge profile that holds the saves, a
  const opened=[];D.openApp(url,{detect:()=>"FirefoxURL",platform:"win32",env,exists:()=>true,open:u=>opened.push(u),spawn:()=>assert.fail("must not spawn")});assert.deepEqual(opened,[url]);
 });
 test("on Windows the hidden game is created through WMI so a tool that ends its child processes cannot take it down",()=>{
- const c=D.wmiCommand("C:\\Program Files\\Republic\\runtime\\node.exe",["C:\\R x\\d.cjs","--serve"]);
+ const c=D.wmiCommand("C:\\Program Files\\Federalis\\runtime\\node.exe",["C:\\R x\\d.cjs","--serve"]);
  assert.equal(c.file,"powershell.exe");const cmd=c.args[c.args.length-1];
  assert.match(cmd,/Win32_Process/);assert.match(cmd,/Create/);assert.match(cmd,/--serve/);assert.match(cmd,/R x/);
 });
 test("launch starts the game and opens it once the right build answers (tab or app window)",async()=>{
  const opened=[],spawned=[],logs=[];let up=false;const build=INVENTORY_SHA.slice(0,8);
  const spawn=(f,a)=>{spawned.push(a);up=true;const {EventEmitter}=require("events"),c=new EventEmitter();c.unref=()=>{};return c};
- const probeFn=async()=>up?{status:200,body:JSON.stringify({app:"republic",build,stop:true})}:null;
+ const probeFn=async()=>up?{status:200,body:JSON.stringify({app:"federalis",build,stop:true})}:null;
  await D.launch(["--tab"],{spawn,probeFn,free:async()=>true,open:u=>opened.push(u),log:m=>logs.push(m),wait:async()=>{}});
  assert.deepEqual(opened,["http://127.0.0.1:47725/"]);assert.ok(spawned[0].includes("--serve"));
 });
@@ -131,8 +131,8 @@ test("a start that cannot work says why in plain words, never silently",async()=
  assert.equal(spawned.length,0,"nothing was started in either case");
  assert.match(fs.readFileSync(path.join(base.root,"launcher-log.txt"),"utf8"),/refused to start.*\n.*port 47725 is used by another program/s);
  // a game that starts but dies: the launcher's own reason is shown
- const root2=fs.mkdtempSync(require("os").tmpdir()+"/rp-why2-");fs.writeFileSync(path.join(root2,"launcher-log.txt"),"2026-12-28T00:00:00Z  could not start: Republic could not start: boom\n");
- await assert.rejects(D.launch(["--no-open"],{...base,root:root2,check:()=>{},free:async()=>true,tries:2}),/launcher-log\.txt.*could not start: Republic could not start: boom/s);
+ const root2=fs.mkdtempSync(require("os").tmpdir()+"/rp-why2-");fs.writeFileSync(path.join(root2,"launcher-log.txt"),"2026-12-28T00:00:00Z  could not start: Federalis could not start: boom\n");
+ await assert.rejects(D.launch(["--no-open"],{...base,root:root2,check:()=>{},free:async()=>true,tries:2}),/launcher-log\.txt.*could not start: Federalis could not start: boom/s);
  assert.match(D.friendlyStartError(Object.assign(Error("listen"),{code:"EADDRINUSE"})),/Another program/);
 });
 test("the supervisor does not loop on a game that can never start",async()=>{
@@ -148,7 +148,7 @@ test("a slow first launch gets a full minute without a second supervisor",async(
   check:()=>{},free:async()=>true,log:()=>{},open:()=>opens++,
   spawn:()=>{starts++;return {once(){},unref(){}}},
   wait:async ms=>{elapsed+=ms},
-  probeFn:async()=>elapsed<60000?null:{status:200,body:JSON.stringify({app:"republic",build})}
+  probeFn:async()=>elapsed<60000?null:{status:200,body:JSON.stringify({app:"federalis",build})}
  });
  assert.equal(starts,1);assert.equal(opens,1);
 });
@@ -157,16 +157,16 @@ test("a child that loses the startup race exits without opening another window",
  assert.equal(await D.run(["--serve-child"],{startRuntime:()=>game,busy:async()=>"same",open:()=>assert.fail("only the parent opens a window")}),null);
 });
 test("the checkout shortcut forwards options to the playable desktop launcher",{skip:process.platform!=="win32"},()=>{
- const cwd=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"Republic launch "));
+ const cwd=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"Federalis launch "));
  for(const prefix of ["","desktop-preview/"]){
-  for(const file of ["START-REPUBLIC.cmd","tools/runtime-profile/desktop.cjs","tools/runtime-profile/launch.cjs","src/play-settings.js"]){
+  for(const file of ["START-FEDERALIS.cmd","tools/runtime-profile/desktop.cjs","tools/runtime-profile/launch.cjs","src/play-settings.js"]){
    if(!prefix&&file==="src/play-settings.js")continue;
    const source=path.join(path.dirname(root),prefix,file),dest=path.join(cwd,prefix,file);
    fs.mkdirSync(path.dirname(dest),{recursive:true});
    fs.copyFileSync(source,dest);
   }
  }
- const launchHelp=()=>require("node:child_process").execFileSync("cmd.exe",["/d","/c","START-REPUBLIC.cmd","--help"],{cwd,encoding:"utf8",timeout:15000});
+ const launchHelp=()=>require("node:child_process").execFileSync("cmd.exe",["/d","/c","START-FEDERALIS.cmd","--help"],{cwd,encoding:"utf8",timeout:15000});
  const help=launchHelp();
  assert.match(help,/--foreground/);
  assert.match(help,/--stop/);
@@ -203,7 +203,7 @@ test("a clean exit during startup is respected, even on Windows",async()=>{
  });
  assert.equal(result,null);assert.equal(attempts,1);
 });
-test("a failed Windows fallback does not wait for a game that never started",{skip:process.platform!=="win32"||!!process.env.REPUBLIC_NO_WMI},async()=>{
+test("a failed Windows fallback does not wait for a game that never started",{skip:process.platform!=="win32"||!!process.env.FEDERALIS_NO_WMI},async()=>{
  for(const mode of ["error","exit","throw","success"]){
   let attempts=0,polls=0;
   const spawn=()=>{

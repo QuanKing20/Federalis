@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path");
 const {chromium}=require("playwright");
-const desktop=process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview");
+const desktop=process.env.FEDERALIS_ENGINE||path.resolve(__dirname,"../../desktop-preview");
 const {start}=require(path.join(desktop,"tools/runtime-profile/launch.cjs"));
 test("stalled audio resumes in place and a pending recovery cannot override mute", {timeout:120000},async t=>{
   const game=start(desktop,{testPort:31943,desktop:true});

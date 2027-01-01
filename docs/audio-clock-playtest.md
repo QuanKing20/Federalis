@@ -24,6 +24,6 @@ Run the analyzer with `--check-transport` after the evidence directory for this 
 
 31 December 2026 · 537f70d5
 
-- Live Jam search for Republic audio returned no matching reports.
+- Live Jam search for Federalis audio returned no matching reports.
 - Reused the existing Sound masters, Chamber ambience and VSCO instrument bank. No new generation. All 14 review entries match. Distribution remains on hold.
 - Local Git fetch confirmed portrait ancestry. Chromium, Playwright and FFmpeg provided the timing, listening and repetition evidence. All 18 tests passed, including forced recovery, visibility, mute, held election phases and ten scheduling cycles per desk. No independent physical-device playthrough or listener panel was conducted.

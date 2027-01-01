@@ -1,4 +1,4 @@
-# Republic · CHAMBER 07 — Consolidated V6 Integration
+# Federalis · CHAMBER 07 — Consolidated V6 Integration
 
 **Internal visual review package. No merge, owner acceptance, production security clearance, release approval or spending.** Branch `freebuff/chamber-v6-1216` starts from released V5 `db53b58f72a5ec0a0b09a1e314c99d9ba6044775`. It consolidates the released lanes that were still outside V5 — People and Courts (#288), Stories, Laws and Drafting (CHAMBER 05 `b488f1a9`), and the Legislature and Executive refinements (#291) — under one Designs preview, one canonical token set, preserved Opening C, Election Night, previous alternatives and preview-save compatibility.
 

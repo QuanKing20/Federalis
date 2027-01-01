@@ -16,11 +16,11 @@ if errorlevel 1 (
 )
 
 :open
-if not exist "dist\Republic\index.html" (
+if not exist "dist\Federalis\index.html" (
   echo.
   echo No packaged game was found. Install Node.js from https://nodejs.org, then run this file again.
   pause
   exit /b 1
 )
-start "" "%~dp0dist\Republic\index.html"
+start "" "%~dp0dist\Federalis\index.html"
 endlocal

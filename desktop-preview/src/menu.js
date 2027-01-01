@@ -1,4 +1,4 @@
-// Republic — Milestone 12: main menu, character creation, load screen, settings, keyboard shortcuts, scroll/focus-safe rendering.
+// Federalis — Milestone 12: main menu, character creation, load screen, settings, keyboard shortcuts, scroll/focus-safe rendering.
 // Classic script; shares the global scope. Everything here is offline and procedural.
 // ---- settings (kept in localStorage "rpsSet"; applied to <body> and CSS variables)
 const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,amb:0,streamMute:0,music:0,musicVolume:35,soundtrack:"auto",au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0,pst:"poster"};
@@ -77,7 +77,9 @@ function dwFocus(s){const d=document,dr=d.querySelector(MODAL);
 function restore(s){if(!s||!hasDom())return;const d=document,dc=!!d.querySelector(MODAL)!=s.dw,changed=s.prev!==s.tab;for(const k in s.sc){if(changed&&k=="main.view")continue;if(k=="main.view"&&s.tab!=tab)continue;if((k==".pane"||k=="#stp")&&s.mn!=(MN.on?MN.v+MN.step:""))continue;const e=d.querySelector(k);if(e)e.scrollTop=s.sc[k]}
  const am=appMain();
  if(s.win!=null&&!changed&&s.tab==tab&&s.mn==(MN.on?MN.v+MN.step:"")&&Math.abs((am?am.scrollTop:window.scrollY)-s.win)>1){if(am)am.scrollTop=s.win;else window.scrollTo(0,s.win)}
- if(s.k&&!dc){try{const e=s.k[0]=='@'?d.querySelectorAll(s.k.slice(1).split('#')[0])[+s.k.split('#')[1]]:d.querySelector(s.k);if(e&&e!==d.activeElement){e.focus({preventScroll:true});if(s.ss!=null&&e.setSelectionRange&&e.type!="range"&&e.type!="checkbox")try{e.setSelectionRange(s.ss,s.se)}catch(x){}if(s.val!=null&&e.tagName=="TEXTAREA"&&e.value!=s.val)e.value=s.val}}catch(x){}};dwFocus(s)}
+ if(s.k&&!dc){try{const e=s.k[0]=='@'?d.querySelectorAll(s.k.slice(1).split('#')[0])[+s.k.split('#')[1]]:d.querySelector(s.k);if(e&&e!==d.activeElement){e.focus({preventScroll:true});if(s.ss!=null&&e.setSelectionRange&&e.type!="range"&&e.type!="checkbox")try{e.setSelectionRange(s.ss,s.se)}catch(x){}if(s.val!=null&&e.tagName=="TEXTAREA"&&e.value!=s.val)e.value=s.val;
+  if(e.matches?.(".drawer .svc-b button"))e.scrollIntoView({block:"nearest",inline:"nearest"});
+ }}catch(x){}};dwFocus(s)}
 const wzKeep=fn=>{const s=snap();fn();restore(s)};
 function stpUp(){const e=$("stp");if(!e)return;wzKeep(()=>{e.innerHTML=stepH()});navUp()}
 function pvUp(){const e=$("pv");if(e)e.innerHTML=pvH()}
@@ -274,7 +276,7 @@ function impDo(){
  MN.txt=null;MN.ask=null;MN.fname=null;render();
  if(imported&&fresh)saveBrowserImportedCareer();
 }
-function wzH(){return`<div class="wz"><aside class="steps"><div class="brand" style="border:0">${sealSvg()}<div><h1>Republic</h1><small>New career</small></div></div>${(pfOn()?["Portrait","Identity","Beliefs","Background","Constituency","Summary"]:WST).map((t,i)=>`<button class="stp-i${i==MN.step?" on":""}${i<MN.step?" ok":""}" onclick="wzSet(${i})"><i>${i<MN.step?"✓":i+1}</i><span>${t}</span></button>`).join("")}</aside>
+function wzH(){return`<div class="wz"><aside class="steps"><div class="brand" style="border:0">${sealSvg()}<div><h1>Federalis</h1><small>New career</small></div></div>${(pfOn()?["Portrait","Identity","Beliefs","Background","Constituency","Summary"]:WST).map((t,i)=>`<button class="stp-i${i==MN.step?" on":""}${i<MN.step?" ok":""}" onclick="wzSet(${i})"><i>${i<MN.step?"✓":i+1}</i><span>${t}</span></button>`).join("")}</aside>
  <div class="main" id="stp">${stepH()}</div><aside class="pv" id="pv">${pvH()}</aside><div class="nav" id="wnav">${navH()}</div></div>`}
 // ---- main menu, load, settings
 function slotMeta(k){if(typeof SB!=="undefined"&&SB.enabled)return SB.metas[String(k)]||null;const raw=localStorage.getItem("rps"+k);if(raw==null)return null;let m=null;try{m=JSON.parse(localStorage.getItem("rpm"+k)||"null")}catch(e){}
@@ -302,8 +304,41 @@ function desktopSaveOrder(meta){
 function metaPort(m,sz){return portrait({id:0,P:1,app:m.app,agx:m.age||45,p:m.p,nm:m.nm},sz)}
 function slotC(k,btn){const m=slotMeta(k),lab=k=="A"?"Autosave":/^R\d$/.test(k)?"Kept automatically":"Slot "+k;if(!m)return`<div class="slotc empty"><div class="t"><b>${lab}</b><small class="m">${k=="A"&&G?"Empty until you advance a quarter":"Empty"}</small></div>${G?btn:""}</div>`;if(m.bad){const own=!(typeof SB!=="undefined"&&SB.enabled),u=!own&&typeof SBUnopened!=="undefined"?SBUnopened[k]:null;return`<div class="slotc"><div class="t"><b>${u&&u.nm?esc(u.nm):lab}</b><small class="m">${u&&u.nm?`${[u.off,u.when].filter(Boolean).map(esc).join(" · ")}<br>${lab} · This version of the game could not open this career. It is still stored; nothing was deleted.`:`This save could not be read.${own&&G?" Saving here replaces it.":""}`}</small></div>${own&&G?btn:""}</div>`}
  return`<div class="slotc">${metaPort(m,46)}<div class="t"><b>${esc(m.nm)}</b><small class="m">${esc(m.off||"")} · ${sn(m.home)} · ${esc(m.when||"")}${m.ap!=null&&/^(State Rep|State Sen|U\.S\.|Governor|President)/.test(m.off||"")?" · "+m.ap+"% approval":""}</small><small class="m" style="display:block">${lab}${m.ts?" · saved "+new Date(m.ts).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"}):""}</small></div>${btn}</div>`}
-const mnGo=v=>{MN.importError="";MN.on=1;MN.v=v;render();if(v==="load"&&!G&&typeof SB!=="undefined"&&SB.enabled)return saveBrowserRefreshArchive()};
-function mnClose(){MN.saveError="";if(G){MN.on=0}else MN.v="main";render()}
+// Remember a stable control across the full shell replacement on Escape.
+let menuReturn=null;
+function focusCareer(opener){
+ if(!hasDom()||!G||MN.on||document.querySelector('[role="dialog"]'))return;
+ const main=document.getElementById("main-content");
+ if(!main)return;
+ const visible=el=>el&&!el.disabled&&!el.closest("[hidden],[inert]")&&el.getClientRects().length&&getComputedStyle(el).visibility==="visible";
+ let target=opener?.node;
+ if(!visible(target))target=opener?.key&&document.querySelector(opener.key);
+ if(!visible(target))target=Array.from(main.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]"))
+  .find(el=>visible(el)&&el.textContent.trim())||main;
+ if(!target.matches("button,a[href],input,select,textarea,summary,[tabindex]"))target.tabIndex=-1;
+ target.classList.add("focus-landing");
+ target.focus();
+}
+function rememberMenuOpener(){
+ const node=document.activeElement;
+ if(!node||node===document.body)return null;
+ const label=node.getAttribute("aria-label");
+ const key=node.id?"#"+CSS.escape(node.id):node.dataset.key?'button[data-key="'+CSS.escape(node.dataset.key)+'"]':
+  label&&node.matches("button.nv")?'button.nv[aria-label="'+CSS.escape(label)+'"]':null;
+ return {node,key};
+}
+const mnGo=v=>{
+ const opening=hasDom()&&G&&!MN.on;
+ if(opening)menuReturn=rememberMenuOpener();
+ MN.importError="";MN.on=1;MN.v=v;render();
+ if(opening&&v==="main")document.querySelector('#app button[onclick="mnClose()"]')?.focus();
+ if(v==="load"&&!G&&typeof SB!=="undefined"&&SB.enabled)return saveBrowserRefreshArchive()};
+function mnClose(){
+ const returning=MN.on&&G;
+ MN.saveError="";if(G){MN.on=0}else MN.v="main";render();
+ if(returning)focusCareer(menuReturn);
+ menuReturn=null;
+}
 function mnLoad(k,ok){if(G&&ok!==1){MN.v="ask";MN.ask="load";MN.arg=k;render();return}if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserLoad(k);const raw=slotRaw(k);if(raw==null){msg="That slot is empty.";render();return}const t=unpackText(raw);if(t==null){msg="That save could not be read; your current game is untouched.";render();return}if(loadText(t)){try{careerAdopt(JSON.parse(localStorage.getItem("rpm"+k)||"null"))}catch(e){}MN.on=0;tab="Office";PRO=null;msg="Loaded "+(k=="A"?"autosave":"slot "+k)+"."}render()}
 function mnExit(){if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserExit();if(G){if(!sv("A",1)){msg="Save failed. Your career remains open.";render();return false}byeKeep();G=null}MN.on=1;MN.v="bye";render();return true}
 function bestSlot(){
@@ -319,8 +354,8 @@ function bestSlot(){
 }
 const mbtn=(ico,t,sub,on,cls)=>`<button class="${cls||"s"} menu-action" onclick="${on}"><span class="menu-action-icon">${ic(ico,22)}</span><span class="menu-action-copy">${t}${sub?`<small>${sub}</small>`:""}</span><span class="menu-chevron" aria-hidden="true">›</span></button>`;
 function mainH(){const b=bestSlot();
- return`<div class="mn mn-title" role="main">${scenePaintH("legislative-office","sky menu-paint")}<div class="title-frame" aria-hidden="true"></div><div class="box"><div class="title-identity"><div class="title-kicker">The American political experience</div><svg class="seal" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a24e" stroke-width="1.600"/><circle cx="20" cy="20" r="14" fill="#151d28" stroke="#c9a24e" stroke-width=".8"/><path d="M20 9l2.700 6.500 7 .6-5.300 4.600 1.600 6.900L20 24l-6 3.600 1.600-6.900-5.300-4.600 7-.6z" fill="#c9a24e"/></svg><h1>Republic</h1><div class="title-rule" aria-hidden="true"><i></i><span>✦</span><i></i></div><div class="tag-l">Power is earned. Every choice leaves a record.</div><p class="m title-description">Begin as a citizen, build a coalition, serve in the legislature and shape the nation. Your promises, alliances and decisions become part of its history.</p><div class="title-chapters" role="group" aria-label="Political career possibilities"><span>Citizen</span><i></i><span>Legislator</span><i></i><span>National leader</span></div></div>
- <div class="menu"><div class="menu-section-title"><small>Republic</small><h2>Your political career</h2></div>${G?mbtn("office","Resume career",esc(G.me.nm)+" · "+esc(OFF())+" · "+dt(),"mnClose()","")+mbtn("save","Save game","Slots A, 1, 2 and 3","mnGo('load')"):b?mbtn("office","Continue",esc(b[1].nm)+" · "+esc(b[1].off||"")+" · "+esc(b[1].when||""),(typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":"mnLoad('"+b[0]+"')"),""):""}
+ return`<div class="mn mn-title" role="main">${scenePaintH("legislative-office","sky menu-paint")}<div class="title-frame" aria-hidden="true"></div><div class="box"><div class="title-identity"><div class="title-kicker">The American political experience</div><h1 class="federalis-mark">Federalis</h1><div class="title-rule" aria-hidden="true"><i></i><span>✦</span><i></i></div><div class="tag-l">Power is earned. Every choice leaves a record.</div><p class="m title-description">Begin as a citizen, build a coalition, serve in the legislature and shape the nation. Your promises, alliances and decisions become part of its history.</p><div class="title-chapters" role="group" aria-label="Political career possibilities"><span>Citizen</span><i></i><span>Legislator</span><i></i><span>National leader</span></div></div>
+ <div class="menu"><div class="menu-section-title"><small>Federalis</small><h2>Your political career</h2></div>${G?mbtn("office","Resume career",esc(G.me.nm)+" · "+esc(OFF())+" · "+dt(),"mnClose()","")+mbtn("save","Save game","Slots A, 1, 2 and 3","mnGo('load')"):b?mbtn("office","Continue",esc(b[1].nm)+" · "+esc(b[1].off||"")+" · "+esc(b[1].when||""),(typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":"mnLoad('"+b[0]+"')"),""):""}
  ${(MN.wip?mbtn("quill","Resume character creation",esc(NG.nm||"Unnamed character")+" · step "+(MN.step+1)+" of 6","mnGo('new')","s"):"")+mbtn("flag","New career",(!G&&b?esc(keptHint()||"Your saved career is kept; you can load it later"):"Create a character and enter politics"),"mnNew()",G||b?"s":"")}${mbtn("laws","Load career","Slots, autosave and save files","mnGo('load')")}${mbtn("fire","Settings","Display, accessibility, notifications, shortcuts","mnGo('set')")}${G?mbtn("save","Save and quit","Saves your career and ends the session","mnExit()"):mbtn("clock","Exit","Saves your career and says goodbye","mnExit()")}</div></div><div class="ver">Political sandbox <span aria-hidden="true">·</span> Offline career simulation</div></div>`}
 // The last screen of a session: who you were, that it is kept, and what waits. Filled just before the career is put away (byeKeep), so nothing is read from a career that is no longer open.
 function byeKeep(){MN.byeC=null;if(!G||!G.me||!G.n)return;let face="",wait=0,nx=null;try{face=portrait(G.me,220,"priority")}catch(e){}try{wait=officeWork().total;nx=NEXTY()}catch(e){}
@@ -329,7 +364,7 @@ function byeH(){const c=MN.byeC;return`<div class="mn sb-wait bye">${typeof scen
 function keptDelH(k){const m=slotMeta(k)||{},nm=m.nm||"this career";return`<div class="slotc slot-ask" role="alertdialog" aria-label="Delete the kept career ${esc(nm)}"><div class="t"><b>Delete the kept career ${esc(nm)}?</b><small class="m">${esc([m.off,m.when].filter(Boolean).join(" · "))}. This removes it from this computer for good, and it cannot be brought back. To keep a copy, load it and export it to a file first.</small></div><span class="slot-del"><button class="s" onclick="MN.del='';render()">Keep it</button><button class="danger" onclick="saveBrowserDeleteKept('${k}')">Delete ${esc(nm)}</button></span></div>`}
 // What went wrong with a file, at the top where the player is looking, with the next step on it.
 function loadNoteH(){const t=MN.importError||msg;if(!t)return"";const bad=MN.bad&&MN.bad.for===MN.importError?MN.bad:null;
- return bad?`<div class="load-note bad" role="alert"><span class="load-note-i" aria-hidden="true">!</span><div><b>${bad.nm?`“${esc(bad.nm)}” could not be opened`:"That file could not be opened"}</b><p>${esc(t)} Choose a file that Republic exported; its name starts with “republic-” and ends in “.json”.</p></div><button onclick="$('imp').click()">Choose another file</button></div>`:`<div class="load-note" role="status"><p>${esc(t)}</p></div>`}
+ return bad?`<div class="load-note bad" role="alert"><span class="load-note-i" aria-hidden="true">!</span><div><b>${bad.nm?`“${esc(bad.nm)}” could not be opened`:"That file could not be opened"}</b><p>${esc(t)} Choose a file that Federalis exported; its name starts with “federalis-” and ends in “.json”.</p></div><button onclick="$('imp').click()">Choose another file</button></div>`:`<div class="load-note" role="status"><p>${esc(t)}</p></div>`}
 // Nothing stored and nothing open: say so, with the way to start, instead of a list of empty rows.
 const loadNone=()=>!G&&!["A","1","2","3"].some(k=>slotMeta(k))&&!(typeof SB_KEPT!=="undefined"&&SB_KEPT.some(k=>slotMeta(k)));
 function loadH(){return`<div class="mn" role="main"><button class="s back" onclick="mnGo('main')">← Back</button><div class="pane menu-pane"><div class="pane-eyebrow">Career archive</div><h2>Load career</h2><p class="m">Your careers are kept on this computer. ${G?"To keep a spare copy or move one to another computer, export it to a file.":"To export a backup, load a career first. Then open Save &amp; Load and choose Export."}</p>${loadNoteH()}

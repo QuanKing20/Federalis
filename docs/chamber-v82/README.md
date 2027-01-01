@@ -1,4 +1,4 @@
-# Republic · CHAMBER 37 — V8.2 COHERENCE INTEGRATION
+# Federalis · CHAMBER 37 — V8.2 COHERENCE INTEGRATION
 
 **Internal incremental review package. No production merge, owner acceptance, production security clearance, release approval or spending.** Branch `freebuff/chamber-v82-coherence-1217` starts from exact #318 head `3bdc07f2b96939666c4f3e64745ba74b1f03846b` (V8.1 package manifest `5cdabbf682794bb077e31c98f8c1d4a3f43baf57`, ZIP SHA-256 `8a6de568960a9e61e3089149a7765000876d2e3963144cc7885f796f289a48f1`). It preserves the frozen V7, V8 and V8.1 packages, tooling and ZIPs and adds one separate V8.2 comparison package.
 
@@ -80,7 +80,7 @@ V8.2 production source is unchanged from V8.1 (only the comparison overlay, docs
 
 ## Single-extraction V8.2 ZIP
 
-- **Windows path:** `D:\Documents\Republic\Republic-worktrees\chamber-v82-coherence\dist\Republic-Chamber-V8.2-1217.zip`
+- **Windows path:** `D:\Documents\Federalis\Republic-worktrees\chamber-v82-coherence\dist\Republic-Chamber-V8.2-1217.zip`
 - **Size:** 38,302,489 bytes
 - **SHA-256:** `01cca02b7d2d5168bbc35dd6f873497d7688bf37484b1c8c5dbdc1f37b34c385`
 - **Manifest revision:** `416f86039bf3705cf3de39832d55b943bdce55dc` (V8.2 code/evidence commit; the final branch commit changes docs only, not the payload)

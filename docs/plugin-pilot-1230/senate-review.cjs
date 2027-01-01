@@ -1,14 +1,14 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
 const {stats,races,report}=require("./senate-report.cjs");
-const dir=path.resolve(process.argv[2]||"../Republic-Senate-QA");
+const dir=path.resolve(process.argv[2]||"../Federalis-Senate-QA");
 const states=[...new Set(stats.map(r=>r.state))].sort();
 const clips=JSON.parse(fs.readFileSync(path.join(dir,"event-cues.json")));
 const widths=[960,1280,1440,1706];
 const scenes=["Petition","Senate","Governor","Primary","Staff","Record","General","Concession"].filter(s=>widths.every(w=>fs.existsSync(path.join(dir,s+w+".png"))));
 const data={stats,races,report,states,clips,scenes,widths};
 fs.writeFileSync(path.join(dir,"Review.html"),`<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Republic • Road to the Senate</title>
+<title>Federalis • Road to the Senate</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.5 system-ui;margin:0;background:#0b1621;color:#e5edf0}
 main{max-width:1060px;padding:4vw 3vw;margin:auto}
@@ -24,7 +24,7 @@ p{max-width:78ch;color:#c2d0d9}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 td,th{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #294055}
 a{color:#83d7da}img{max-width:100%;display:block;margin:12px 0}audio{width:100%;margin:8px 0}
-</style><main><header><small>Republic &nbsp; ✦ &nbsp; Campaign research &nbsp; / &nbsp; 30 Dec 2026</small>
+</style><main><header><small>Federalis &nbsp; ✦ &nbsp; Campaign research &nbsp; / &nbsp; 30 Dec 2026</small>
 <h1>Road to the Senate</h1><p>Three paired seeds per state. Each career starts as a citizen or organizer and lasts 30 years. Both parties seek an uphill district. The statewide lean determines which party is favored.</p>
 <a href="careers.csv">Career data</a> &nbsp; <a href="attempts.csv">Senate campaigns</a></header>
 <section><h2>Where campaigns stall</h2>

@@ -3,7 +3,7 @@
 // clock and omits audio rendering. Use portrait-music-session.cjs for sound.
 const test=require("node:test"),assert=require("node:assert/strict");
 const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
-const root=process.env.REPUBLIC_ENGINE||path.resolve(__dirname,"../../desktop-preview");
+const root=process.env.FEDERALIS_ENGINE||path.resolve(__dirname,"../../desktop-preview");
 const source=fs.readFileSync(path.join(root,"src/score.js"),"utf8");
 function transport(){
   const noop=()=>{};

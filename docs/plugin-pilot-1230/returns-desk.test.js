@@ -1,6 +1,6 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict"),{chromium}=require("playwright"),path=require("node:path");
-const root=path.resolve(process.env.REPUBLIC_ENGINE||process.env.RETURNS_ROOT||"desktop-preview");
+const root=path.resolve(process.env.FEDERALIS_ENGINE||process.env.RETURNS_ROOT||"desktop-preview");
 test("Federal directories, rehearsals, debate outcome and live election music",{timeout:480000},async t=>{
  const game=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31038});
  await game.listen();t.after(()=>game.server.close());t.diagnostic(JSON.stringify(game.receipt));

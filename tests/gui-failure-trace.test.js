@@ -19,7 +19,7 @@ test("default GUI tracing is disabled without touching browser or filesystem", a
   assert.deepEqual(calls, []);
 });
 test("opt-in success discards trace and finish is idempotent", async t => {
-  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"republic-trace-test-"));
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"federalis-trace-test-"));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
   const {context,calls}=mock();
   const trace=await startFailureTrace(context,{directory});
@@ -29,7 +29,7 @@ test("opt-in success discards trace and finish is idempotent", async t => {
   assert.deepEqual(fs.readdirSync(directory),[]);
 });
 test("high failure retains a unique trace outside the repository", async t => {
-  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"republic-trace-test-"));
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"federalis-trace-test-"));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
   const {context}=mock();
   const options={directory,width:1440,height:900,seed:42};
@@ -37,7 +37,7 @@ test("high failure retains a unique trace outside the repository", async t => {
   const second=await (await startFailureTrace(context,options)).finish(true);
   assert.notEqual(first,second);
   assert.equal(fs.readFileSync(first,"utf8"),"mock");
-  assert.ok(path.relative(directory,first).startsWith("republic-gui-1440-900-42-"));
+  assert.ok(path.relative(directory,first).startsWith("federalis-gui-1440-900-42-"));
 });
 test("relative paths and repository paths rejected without tracing", async () => {
   const {context,calls}=mock();const warnings=[];
@@ -49,7 +49,7 @@ test("relative paths and repository paths rejected without tracing", async () =>
   assert.equal(warnings.length,2);
 });
 test("trace start or stop failure is visible but does not affect gameplay verdict", async t => {
-  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"republic-trace-test-"));
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"federalis-trace-test-"));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
   const warnings=[];
   let trace=await startFailureTrace({tracing:{async start(){throw Error("start fail")}}},{directory,warn:m=>warnings.push(m)});

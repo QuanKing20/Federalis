@@ -21,7 +21,7 @@ test("audio requires its own composition, master and listening decisions",()=>{
   assert.ok(review(song,"cue.wav").length);
 });
 test("release mode refuses unregistered bytes before writing the ZIP",t=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"republic-rights-"));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"federalis-rights-"));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   for(const sub of ["src","tools","docs"])fs.mkdirSync(path.join(dir,sub));
   for(const f of ["package.js","asset-clearance.cjs"])fs.copyFileSync(path.resolve(__dirname,"../tools",f),path.join(dir,"tools",f));
@@ -29,5 +29,5 @@ test("release mode refuses unregistered bytes before writing the ZIP",t=>{
   fs.writeFileSync(path.join(dir,"docs/asset-clearance.json"),"{}");
   const result=cp.spawnSync(process.execPath,["tools/package.js","--release"],{cwd:dir,encoding:"utf8"});
   assert.match(result.stderr,/Release blocked/);
-  assert.ok(!fs.existsSync(path.join(dir,"dist/Republic.zip")));
+  assert.ok(!fs.existsSync(path.join(dir,"dist/Federalis.zip")));
 });

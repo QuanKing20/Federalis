@@ -1,10 +1,10 @@
-# Republic plugin pilot
+# Federalis plugin pilot
 
-This is a local desktop integration of [draft #1189](https://github.com/QuanKing20/Republic/pull/1189) at cb7c2ef5e onto [candidate #1059](https://github.com/QuanKing20/Republic/pull/1059) at 9ee91973f. Runtime commit 46969f48e59611ea91a46e8017bc231811a315d8 is isolated from the shared branches. Keep the production hold in place.
+This is a local desktop integration of [draft #1189](https://github.com/QuanKing20/Federalis/pull/1189) at cb7c2ef5e onto [candidate #1059](https://github.com/QuanKing20/Federalis/pull/1059) at 9ee91973f. Runtime commit 46969f48e59611ea91a46e8017bc231811a315d8 is isolated from the shared branches. Keep the production hold in place.
 
 ## Try it
 
-Use Node 22 or newer and desktop-preview/START-REPUBLIC.cmd. The normal launcher uses the same port and local browser storage as other Republic builds. Use a separate browser profile for testing and avoid running another Republic server at the same time. Automated checks use separate ports and temporary browser profiles.
+Use Node 22 or newer and desktop-preview/START-REPUBLIC.cmd. The normal launcher uses the same port and local browser storage as other Federalis builds. Use a separate browser profile for testing and avoid running another Federalis server at the same time. Automated checks use separate ports and temporary browser profiles.
 
 Open **Settings → Sound → Chamber ambience**, press Space or click the switch, then return to **Chamber**. The preference stays on this computer. Existing settings without the preference default to off. The player makes no audio request while disabled. Leaving Chamber, opening Settings or hiding the page pauses playback. The browser can deny playback without blocking play.
 
@@ -30,9 +30,9 @@ The GUI command exercises the root game. Set REPUBLIC_QA_TRACE_DIR to an absolut
 
 ## Remaining release checks
 
-Jam search returned zero Republic recordings. To validate Jam intake, use an authorized synthetic recording, match it to the commit, seed, screen, viewport and reproduction steps, deduplicate issues, and demonstrate a failing regression test before the fix and a passing test afterward. Keep private links and recordings private.
+Jam search returned zero Federalis recordings. To validate Jam intake, use an authorized synthetic recording, match it to the commit, seed, screen, viewport and reproduction steps, deduplicate issues, and demonstrate a failing regression test before the fix and a passing test afterward. Keep private links and recordings private.
 
-The pilot does not clear the shared hold. Owner handoff, independent design and gameplay review, full workflows, the consolidated career regression and the existing [quality rubric](https://github.com/QuanKing20/Republic/issues/311) still apply to the actual release commit. Regenerate the inventory after integrating other owners’ changes and verify the extracted package again. Preserve historical evidence pins.
+The pilot does not clear the shared hold. Owner handoff, independent design and gameplay review, full workflows, the consolidated career regression and the existing [quality rubric](https://github.com/QuanKing20/Federalis/issues/311) still apply to the actual release commit. Regenerate the inventory after integrating other owners’ changes and verify the extracted package again. Preserve historical evidence pins.
 
 ## Local verification record
 

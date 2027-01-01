@@ -4,7 +4,7 @@
 const path=require("node:path"),fs=require("node:fs"),assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 const root=path.resolve(process.argv[3]||path.join(__dirname,"../../desktop-preview"));
-const output=path.resolve(process.argv[2]||path.join(__dirname,"../../../Republic-Deep-QA"));
+const output=path.resolve(process.argv[2]||path.join(__dirname,"../../../Federalis-Deep-QA"));
 fs.mkdirSync(output,{recursive:true});
 const dir=fs.mkdtempSync(path.join(output,"actions-"));
 const report={root,seed:5,storySeed:9,state:"OH",party:"D",viewport:{width:1440,height:900},actions:[],errors:[],passed:false};

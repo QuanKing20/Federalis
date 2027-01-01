@@ -33,7 +33,7 @@ async function startFailureTrace(context, { directory, width, height, seed, warn
     try {
       if (!failed) { await context.tracing.stop(); return null; }
       const slug = [width, height, seed].map(v => Number.isSafeInteger(v) ? String(v) : "unknown").join("-");
-      session = fs.mkdtempSync(path.join(dest, "republic-gui-" + slug + "-"));
+      session = fs.mkdtempSync(path.join(dest, "federalis-gui-" + slug + "-"));
       const file = path.join(session, "trace.zip");
       await context.tracing.stop({ path: file });
       fs.chmodSync(file, 0o600);
