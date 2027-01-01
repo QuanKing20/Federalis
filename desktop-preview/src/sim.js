@@ -107,7 +107,11 @@ const saveText=()=>JSON.stringify(saveSnap());
 // A save file is data from outside the game. Beyond the right fields it must have the right SHAPE: every loop over the states, the quarter counter and the office are
 // read as trusted by the rest of the game, so a map with an extra key, a negative or fractional quarter or an array in place of the player is refused here, before it can replace a running career.
 const plainObj=o=>!!o&&typeof o=="object"&&!Array.isArray(o);
-function saveShape(g){if(!plainObj(g.S)||!plainObj(g.me)||!plainObj(g.n))return false;const ks=Object.keys(g.S);if(!ks.length||ks.length>50)return false;for(const k of ks)if(!/^[A-Z]{2}$/.test(k)||!plainObj(g.S[k]))return false;
+function saveShape(g){if(!plainObj(g.S)||!plainObj(g.me)||!plainObj(g.n))return false;
+ // Check the full map after migration. A missing non-home state can silently
+ // remove its presidential electors even when the home chamber still loads.
+ const ids=Object.keys(SIZES);
+ if(Object.keys(g.S).length!==ids.length||!ids.every(id=>Object.hasOwn(g.S,id)&&plainObj(g.S[id])&&g.S[id].id===id))return false;
  return Number.isInteger(g.n.q)&&g.n.q>=0&&g.n.q<=40000&&Number.isInteger(g.off)&&g.off>=-1&&g.off<=5&&g.cap>=0}
 function saveCore(g){return!!(g&&typeof g=="object"&&g.S&&g.home&&g.S[g.home]&&g.me&&typeof g.me=="object"&&g.n&&Number.isFinite(g.n.q)&&Array.isArray(g.leg)&&Number.isFinite(g.cap)&&saveShape(g))}
 // JSON.parse makes "__proto__" an ordinary own key, which every `for (id in map)` loop then treats as a person, a state or a bill. A game never writes one, so a file that has one is hostile or damaged: the key is dropped (values that merely contain the word are kept).

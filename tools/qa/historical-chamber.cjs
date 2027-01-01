@@ -16,7 +16,16 @@ function checkLive(){
   // package to certify a change to the root game or its comparison builders.
   git(live,"diff","--exit-code","--name-only",renamed,"--","src","index.html","assets",
     "tools/qa/comparison-*","tools/qa/ch[0-9]*","tools/package.js",
-    "docs/ch[0-9]*",".github/workflows/ch[0-9]*","tools/qa/source-integrity.*","tools/runtime-profile");
+    "docs/ch[0-9]*",".github/workflows/ch[0-9]*","tools/qa/source-integrity.*","tools/runtime-profile",
+    ":(exclude)tools/runtime-profile/accept.cjs");
+  // The renamed launcher serves the renamed overlay. Only that literal
+  // may differ in the live desktop receipt checker.
+  const checker="tools/runtime-profile/accept.cjs";
+  const expected=git(live,"show",renamed+":"+checker).replace(
+    "55b601210abe302ccbfa430efe1f4be12b1a2a046d32dd30dfd92fa69a86757c",
+    "aae7d85d5b9eb9f98d2307b5696edb051e430a3476f305f3a269b9e83fe42d9c");
+  if(fs.readFileSync(path.join(live,checker),"utf8").replace(/\r\n/g,"\n").trim()!==expected)
+    throw Error("Unexpected change to desktop receipt checker");
 }
 function historicalRoot(){
   if(!fs.existsSync(path.join(folder,".git"))||git(folder,"rev-parse","HEAD")!==archive)

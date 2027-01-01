@@ -1,5 +1,7 @@
 # Completion tracker
 
+- 2027-01-01 — #1201 state checks and Windows receipt repair verified locally. The January 1 election rules check used Mississippi runoff careers 126 and 21. Hosted verification is still required.
+
 - 2027-01-01 — #1201 remains on hold for hosted checks and review. The local package gate passed with rebuilt archives. Four shards cover 708 test files exactly once. No public build issued.
 
 Save continuity (2027-01-01, in progress) - damaged chamber roster rejection verified in the assembled desktop game. See DEVELOPMENT.md and tests/save-roster-continuity.test.js. Historical save coverage remains open.

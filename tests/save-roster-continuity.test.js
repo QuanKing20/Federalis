@@ -6,6 +6,7 @@ test("a damaged roster cannot replace the running career", () => {
   const {run} = newGame("OH", "D", 21);
   run("globalThis.originalRosterSave=saveText();globalThis.liveCareer=G");
   for (const edit of [
+    "delete g.S.CA", "g.S.XY=g.S.CA;delete g.S.CA", "g.S.CA=g.S.TX", "g.S.CA={}", "g.S.XY={id:'XY'}",
     "g.leg.shift()", "g.leg[0].id=888888", "g.leg[0].P=0", "g.leg[2].P=1",
     "g.leg[0].id=999999;g.leg[2].id=0", "g.me.id=12", "g.me.P=0",
     "g.USH.pop()", "g.USS.pop()", "g.sen.pop()", "g.leg.pop()",
