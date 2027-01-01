@@ -7,7 +7,7 @@ const Opening = (() => {
   const names = ["Civic", "Gazette", "Chamber"];
   const num = i => String(i).padStart(2,"0");
   const repeat = (n, fn) => Array.from({length:n}, (_,i) => fn(i)).join("");
-  const wings = '<svg viewBox="0 0 112 44" aria-hidden="true" class="op-wings"><path fill="currentColor" d="M56 3l5 14h15L64 26l5 15-13-9-13 9 5-15-12-9h15zM0 6h44l-3 7H8zm11 11h18l9 7H19zm11 11h19l-2 7h-9zM112 6H68l3 7h33zm-11 11H83l-9 7h19zM90 28H71l2 7h9z"/></svg>';
+  const wings = fedMark("op-wings");
   // Original two-ink illustration built from architectural bays, drum, ribs and lantern.
   function dome(){
     const bay = (x,y,n,w,h) => repeat(n,i=>`<g transform="translate(${x+i*w} ${y})">
@@ -44,7 +44,7 @@ const Opening = (() => {
     try{const u=new URL(location.href);u.searchParams.set("opening",k);history.replaceState(null,"",u)}catch{}
     render();
   }
-  const heading = () => `<header class="op-head"><div>${wings} Federalis</div>${switcher()}</header>`;
+  const heading = () => `<header class="op-head"><div class="fed-word">${wings} Federalis</div>${switcher()}</header>`;
   const staged=()=>mode==="C"&&pfOn(); // the default opening is drawn by prologue.js; A and B stay as preview designs
   const stage=()=>({wings,switcher:switcher(),labels,step,nav,profile});
   function title(){

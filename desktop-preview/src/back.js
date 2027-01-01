@@ -61,6 +61,17 @@ function bkJustice(m) {
   [...m.querySelectorAll(".cpj-hundred svg>path")].forEach((p, i) => { if (!/^M12 3a5/.test(p.getAttribute("d"))) return; const f = BK_FOLK[(i * 7 + (i / 20 | 0) * 2) % 3], s = p.cloneNode(); p.setAttribute("d", f[0]); s.setAttribute("d", f[1]); s.setAttribute("class", "bk-sh"); p.after(s); });
   const r = m.querySelector(".cpj-row"); if (r) r.classList.add("bk-file");
 }
+// The President's race: the country itself, each state in the color of whoever leads it, close ones outlined and numbered, and the count laid along the 270 line.
+function bkRace(m) {
+  const box = m.querySelector(".pc-ev"), d = typeof rkData === "function" && rkData(), g = d && d.gp;
+  bkPlace(m, "race", box, 220);
+  if (!g || !g.states || !box) return;
+  const near = new Set((g.close || []).map(x => x[0])), R = g.states, at = 975 * g.ev / g.total, goal = 975 * g.majority / g.total;
+  const one = id => { const r = R[id]; return r ? `<path d="${MAPD[id].d}" class="${r.win ? "bk-us" : "bk-them"}${near.has(id) ? " bk-near" : ""}"><title>${esc(sn(id))}: ${r.win ? "you lead" : "you trail"}, ${r.ev} electoral votes</title></path>` : ""; };
+  const ids = Object.keys(MAPD).sort((a, b) => near.has(a) - near.has(b));
+  const old = box.querySelector(".pc-arc>svg"); if (!old) return;
+  old.outerHTML = `<svg class="bk-us-map" viewBox="-4 -8 983 690" role="img" aria-label="Electoral map: you lead in states worth ${g.ev} of ${g.total} electoral votes; ${g.majority} win. Closest: ${[...near].map(i => esc(sn(i))).join(", ")}."><g transform="translate(7 11)" class="bk-drop">${ids.map(i => `<path d="${MAPD[i].d}"/>`).join("")}</g>${ids.map(one).join("")}${[...near].filter(i => MAPD[i]).map(i => `<text x="${MAPD[i].c[0]}" y="${MAPD[i].c[1] + 9}">${R[i] ? R[i].ev : ""}</text>`).join("")}<path class="bk-them" d="M0 640H975V668H0z"/><path class="bk-us" d="M0 640H${at.toFixed(1)}V668H0z"/><path class="bk-goal" d="M${goal.toFixed(1)} 624V678"/><text class="bk-270" x="${goal.toFixed(1)}" y="615">${g.majority}</text></svg>`;
+}
 // Press: the front page carries a picture of what its first story is about, printed in newspaper ink.
 function bkPress(m) {
   bkPlace(m, "press", m.querySelector("header.scene"), 92, 1);
@@ -70,7 +81,7 @@ function bkPress(m) {
 const bkRep = (k, pad) => m => bkPlace(m, k, m.querySelector(".economic-report .subnav"), pad);
 // Pages mount their parts after the first drawing, so the place is put in when they stand, and again when the open story changes. What it needs is there before the window is painted.
 const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkJustice], Economy: [".economic-report", bkRep("economy", 470)],
-  Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev", m => bkPlace(m, "race", m.querySelector(".pc-ev"), 220)],
+  Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev", bkRace],
   Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now", m => bkPlace(m, /address|speech/i.test((m.querySelector(".xg-t.on") || m.querySelector(".xg-now h2") || {}).textContent || "") ? "address" : "corridor", m.querySelector(".xg-tl") || m.querySelector(".xhero"), 380)],
   Draft: [".draft-workspace", m => bkPlace(m, "law", m.querySelector("header.scene"), 24, 1)], State: [".nation-map-caption", m => bkPlace(m, "atlas", m.querySelector("header.scene"), 24, 1)], News: [".mp-spread,.mp-A", bkPress] };
 let bkFor = null;

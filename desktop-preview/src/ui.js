@@ -227,7 +227,9 @@ function vN(){if(PWV)return pollWatchH();const o=OUT[NWS]?NWS:"led",O=OUT[o],pr=
 const TABS=[["Office","office","Office"],["Stories","book","Stories"],["People","people","People"],["Elections","ballot","Elections"],["Legislature","chamber","Chamber"],["Draft","draft","Drafting"],["Laws","laws","Laws"],["Executive","flag","Executive"],["Courts","gavel","Courts"],["Justice","shield","Justice"],["State","map","Nation"],["Economy","coin","Economy"],["Energy","bolt","Energy"],["News","news","Press"],["History","history","History"]],
  NAVG={Office:"Career",Legislature:"Legislature",Executive:"Government",State:"The Nation",News:"Information"};
 const openPro=id=>{PRO=id;HLP=0;MNU=0;render()},closeDw=()=>{PRO=null;HLP=0;MNU=0;render()};
-function sealSvg(){return`<svg class="seal" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a24e" stroke-width="1.600"/><circle cx="20" cy="20" r="14" fill="#151d28" stroke="#c9a24e" stroke-width=".8"/><path d="M20 9l2.700 6.500 7 .6-5.300 4.600 1.600 6.900L20 24l-6 3.600 1.600-6.900-5.300-4.600 7-.6z" fill="#c9a24e"/></svg>`}
+// The Federalis mark, a star between wings. Every place that shows the logo draws it with this one function (logo.css sets its gold and its lettering).
+function fedMark(cls){return`<svg class="fed-mark ${cls||""}" viewBox="0 0 112 44" aria-hidden="true"><path fill="currentColor" d="M56 3l5 14h15L64 26l5 15-13-9-13 9 5-15-12-9h15zM0 6h44l-3 7H8zm11 11h18l9 7H19zm11 11h19l-2 7h-9zM112 6H68l3 7h33zm-11 11H83l-9 7h19zM90 28H71l2 7h9z"/></svg>`}
+function sealSvg(){return fedMark("seal")}
 /* The dossier ribbon presents existing values; it never updates the simulation. */
 function ribbonMetric(key,label,value,detail,extra=""){
  return `<div class="chip dossier-metric dossier-${key}" tabindex="0" data-t="${esc(HELP[key]||"")}" data-metric="${key}"><small class="dossier-label">${esc(label)}</small><div class="dossier-value">${esc(String(value))}</div>${extra}<small class="dossier-detail">${esc(detail)}</small></div>`;
