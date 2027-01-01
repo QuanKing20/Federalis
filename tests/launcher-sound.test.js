@@ -75,3 +75,8 @@ test("pieces take turns, a meeting and an emergency have their own music, and a 
   await p.evaluate(() => { G.mm = []; MN.on = 1; MN.v = "set"; stSet("trk", "play-chamber2"); SND.set(); }); await playing(p, "play-chamber2");
   await p.evaluate(() => { stSet("trk", "auto"); MN.on = 0; tab = "Office"; render(); }); await playing(p, "play-office");
 }));
+test("recordings that cannot be loaded are not asked for without end, and the music returns when they can", { skip, timeout: 120000 }, async () => play(31875, async p => {
+  let asked = 0; await p.route("**/assets/audio/*.ogg", r => { asked++; return r.abort(); });
+  await p.mouse.click(900, 300); await sleep(9000); assert.ok(asked >= 2 && asked <= 5, asked + " requests in 9 seconds for two recordings");
+  await p.unroute("**/assets/audio/*.ogg"); await p.waitForFunction(() => SND._().out && SND.state().length > 0, null, { timeout: 30000 });
+}));

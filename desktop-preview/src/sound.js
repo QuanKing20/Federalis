@@ -28,9 +28,10 @@ function boot(){ // browsers allow sound only after the first click or key
   out=g();musBus=g();duckBus=g();fxBus=g();amBus=g();out.gain.value=0;duckBus.connect(musBus);for(const b of[musBus,fxBus,amBus])b.connect(out);out.connect(lim);lim.connect(ac.destination);levels(1);
   load("effects").then(b=>{fxBuf=b})}
  if(ac.state==="suspended"&&on()&&!document.hidden)ac.resume().catch(()=>{});step();if(!timer)timer=setInterval(step,500)}
-function load(n){if(buf.has(n)){const p=buf.get(n);buf.delete(n);buf.set(n,p);return p} // keep the last six recordings ready and let older ones go
- loads++;const p=fetch(DIR+n+".ogg").then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).catch(()=>{buf.delete(n);return null});
- buf.set(n,p);for(const k of buf.keys()){if(buf.size<=7)break;if(k!=="effects")buf.delete(k)}return p}
+const miss={}; // a recording that could not be loaded is asked for again after 5 seconds, then 10, and so on up to a minute
+function load(n){if(miss[n]&&Date.now()<miss[n].t)return Promise.resolve(null);if(buf.has(n)){const p=buf.get(n);buf.delete(n);buf.set(n,p);return p} // keep the last four recordings ready and let older ones go
+ loads++;const p=fetch(DIR+n+".ogg").then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{delete miss[n];return b}).catch(()=>{buf.delete(n);const k=miss[n]?miss[n].k+1:0;miss[n]={k,t:Date.now()+Math.min(60,5*2**k)*1000};return null});
+ buf.set(n,p);for(const k of buf.keys()){if(buf.size<=5)break;if(k!=="effects")buf.delete(k)}return p}
 function levels(now){if(!ac)return;if(ac.direct){if(cur&&cur.el)cur.el.volume=on()?Math.min(1,vol("musv")*cur.g):0;if(!on()&&cur&&cur.el)cur.el.pause();return}
  const s=now?0.01:.15;ramp(out.gain,on()?1:0,s);ramp(musBus.gain,vol("musv"),s);ramp(fxBus.gain,1.7*vol("fxv"),s);ramp(amBus.gain,1.5*vol("amv"),s)}
 // ---- what should be playing now
@@ -85,7 +86,7 @@ function fx(n,late=0,soft=0){if(!ac||!on()||!FX[n]||!vol("fxv")||typeof document
  if(t-(lastFx[n]||0)<(NEWS[n]?900:70))return false;
  if(NEWS[n]){if(t-busy.t<1100&&NEWS[busy.n]>=NEWS[n])return false;busy={n,t}}lastFx[n]=t;
  const[a,d]=FX[n];if(ac.direct){const e=new Audio(DIR+"effects.ogg");e.volume=Math.min(1,vol("fxv"));e.currentTime=a;e.play().catch(()=>{});setTimeout(()=>e.pause(),d*1000);return true}
- if(!fxBuf)return false;const at=ac.currentTime+late,s=ac.createBufferSource();s.buffer=fxBuf;s.connect(fxBus);s.start(at,a,d);SND.log.push(n);if(SND.log.length>50)SND.log.shift();
+ if(!fxBuf){load("effects").then(b=>{fxBuf=b||fxBuf});return false}const at=ac.currentTime+late,s=ac.createBufferSource();s.buffer=fxBuf;s.connect(fxBus);s.start(at,a,d);SND.log.push(n);if(SND.log.length>50)SND.log.shift();
  if(NEWS[n]&&!soft){const g=duckBus.gain;g.cancelScheduledValues(at);const tune=NEWS[n]===10||n==="honor";g.setTargetAtTime(tune?.04:.5,at,tune?.25:.06);g.setTargetAtTime(1,at+(tune?d-2.5:Math.min(d,2.2)),tune?1.2:.5)/* a tune needs the floor to itself */}return true}
 // ---- notice what changed in the game since the last time the page was drawn
 function look(){const g=G,me=g.me||{},x=me.xr||[],mine={};for(const b of g.bills||[])if(b.sp&&b.sp.id===0)mine[b.id]=b.st+"/"+b.ch;
@@ -120,4 +121,4 @@ const settings=()=>`<h3 class="settings-group">Sound</h3>${setRow("Sound","Music
 if(has&&document.addEventListener){const first=()=>boot();for(const e of["pointerdown","keydown"])document.addEventListener(e,first,true);document.addEventListener("click",click,true);
  document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="s"||e.key==="S")&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(range|checkbox|radio|button)$/.test(t.type))))toggle()});
  document.addEventListener("visibilitychange",()=>{if(!ac)return;if(ac.direct){if(cur&&cur.el)document.hidden?cur.el.pause():on()&&cur.el.play().catch(()=>{});return}if(document.hidden)ac.suspend().catch(()=>{});else if(on())ac.resume().then(step).catch(()=>{})})}
-return{sync,fx,set,toggle,settings,railH,boot,FX,PAGE,PIECES,ROOMS,TURNS,MOMENT,tension,log:[],state:()=>({ac:ac&&(ac.state||"direct"),cur:cur&&cur.n,set:cur&&cur.set,scene:scene(),room:rm?rm.n:"",loads,tension:cur&&cur.tg?cur.tg.gain.value:0}),_:()=>({ac,out,duckBus})}})();
+return{sync,fx,set,toggle,settings,railH,boot,FX,PAGE,PIECES,ROOMS,TURNS,MOMENT,tension,log:[],state:()=>({ac:ac&&(ac.state||"direct"),cur:cur&&cur.n,set:cur&&cur.set,scene:scene(),room:rm?rm.n:"",length:cur&&cur.dur||0,loads,tension:cur&&cur.tg?cur.tg.gain.value:0}),_:()=>({ac,out,duckBus})}})();
