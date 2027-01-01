@@ -2,8 +2,42 @@
 // ---- districts (M11): every seat belongs to a place with its own character; state lean is only the average of them
 const dkw=u=>[.30*u,.32*u,.38*u,.32*(1-u),.48*(1-u),.20*(1-u)];
 const ideoFor=(p,dl)=>cl((p=="D"?-1:1)*(.22+.5*Math.min(1,Math.abs(dl)/45))+gs()*.2,-1,1);
+// Fictional constituency profiles, not precinct returns. Use the existing name
+// draw to choose a place, leaving partisan lean and the RNG stream untouched.
+const MI_SEATS={
+ core:[["Detroit riverfront",3,"inf","Freight traffic cuts through residential streets."],
+       ["Grand Rapids center",6,"hou","Hospital staff are looking for homes near their shifts."]],
+ inner:[["Dearborn area",1,"inf","Shift workers want buses that run past midnight."],
+        ["Oakland County suburbs",5,"edu","Families want more places in technical programs."]],
+ outer:[["Macomb County suburbs",1,"inf","Plant traffic backs up at rail crossings."],
+        ["Kent County outskirts",2,"hou","New subdivisions are pricing out first-time buyers."]],
+ town:[["Flint area",1,"inf","Residents want a timetable for replacing aging water mains."],
+       ["East Lansing area",6,"hou","Students and long-term residents compete for rentals."],
+       ["Marquette area",6,"hlt","Patients travel long distances for specialist visits."]],
+ farm:[["Michigan Thumb",0,"inf","Farmers need bridges that can carry loaded trucks."],
+       ["Upper Peninsula interior",0,"hlt","Small towns are sharing an ambulance crew."]],
+ resort:[["Grand Traverse shore",7,"hou","Seasonal staff struggle to find year-round rentals."],
+         ["Straits of Mackinac",7,"inf","Ferry connections shape the summer workday."]]
+};
+function districtProfile(d){
+ const base=DK.find(x=>x.k===d?.ar)||DK[1];
+ if(!d||d.sw||d.miSite!==d.nm)return base;
+ const site=MI_SEATS[base.k].find(x=>x[0]===d.miSite);
+ if(!site)return base;
+ const first=site[2];
+ return {...base,local:site[3],pri:[first,...base.pri.filter(x=>x!==first)].slice(0,3)}
+}
+function campaignProfile(C){
+ const d=G.me.dst;
+ return C?.miSite&&C.miSite===d?.miSite?districtProfile(d):DK.find(x=>x.k===d?.ar)||DK[1]
+}
 function distBuild(lean,n,id){const u=(URB[id]||70)/100,w=dkw(u),T=w.reduce((a,b)=>a+b,0),mu=DK.reduce((a,k,i)=>a+w[i]*k.off,0)/T,sd=Math.sqrt(DK.reduce((a,k,i)=>a+w[i]*(k.off-mu)*(k.off-mu),0)/T+100),out=[];
- for(let i=0;i<n;i++){let r=rnd()*T,ai=0;for(let k=0;k<6;k++){r-=w[k];if(r<=0){ai=k;break}}const raw=DK[ai].off+gs()*10;out.push({ar:DK[ai].k,dl:cl(lean+(raw-mu)/sd*DSIG,-85,85),inc:+(DK[ai].inc*(.93+rnd()*.14)).toFixed(2),ind:pick(DK[ai].ind),nm:pick(DK[ai].nm)})}return out}
+ for(let i=0;i<n;i++){let r=rnd()*T,ai=0;for(let k=0;k<6;k++){r-=w[k];if(r<=0){ai=k;break}}const raw=DK[ai].off+gs()*10;out.push({ar:DK[ai].k,dl:cl(lean+(raw-mu)/sd*DSIG,-85,85),inc:+(DK[ai].inc*(.93+rnd()*.14)).toFixed(2),ind:pick(DK[ai].ind),nm:pick(DK[ai].nm)});
+  if(id==="MI"){
+   const d=out[i],sites=MI_SEATS[d.ar],site=sites[DK[ai].nm.indexOf(d.nm)%sites.length];
+   d.miSite=d.nm=site[0];d.ind=site[1]
+  }
+ }return out}
 const partyOf=dl=>(dl+gs()*3)>0?"D":"R";
 // A chamber starts with its real party split (LEGSPLIT in data.js, docs/research/state-chamber-splits.md) while its districts stay fictional. legShift moves the lean of every
 // district by one common amount until exactly the real number of them lean Democratic (nothing random). legParties then gives the seats their party by lean, highest first; a seat that

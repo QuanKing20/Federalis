@@ -563,7 +563,7 @@ function localPress(){const C=inC();if(!C)return;const s=cs(C,G.me);if(s.lp===G.
  msg=`Local press: name recognition +${f1(s.nid-n0)} (now ${f1(s.nid)}%), favorability +${f1(s.fav-f0)}.${rec?` Your record of ${rec} law${rec>1?"s":""} gave reporters something to print.`:" With little record to show, the stories stay short."}`;render()}
 // a town hall takes up one concern of the district; how it goes depends on what you actually did about it
 // Read-only: what the next town hall will be about and what you can say there. outreach() and the Elections card read the same plan.
-function townPlan(C){const me=G.me,dk=DK.find(x=>x.k==(me.dst&&me.dst.ar))||DK[1],k=dk.pri[(C.th||0)%dk.pri.length],
+function townPlan(C){const me=G.me,dk=campaignProfile(C),k=dk.pri[(C.th||0)%dk.pri.length],
   laws=(me.acc||[]).filter(a=>a.iss.includes(k)).length,filed=[...G.bills,...G.done].some(b=>b.sp.id==0&&!b.req&&bx(b).iss.has(k)),pledged=(G.plat||[]).includes(k);
  return{k,laws,filed,pledged,f:laws?4.5:filed?2.5:pledged?-2:1}}
 function outreach(){const C=inC();if(!C||!campSlot(C))return;const me=G.me,s=cs(C,me),n0=C.th||0,{k,laws,filed,pledged}=townPlan(C),nm=CATS[k],opp=mainOpp(C);let t,f;

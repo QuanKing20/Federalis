@@ -280,7 +280,7 @@ function formerH(){const ex=[G.gov,G.prs].filter(x=>x&&!x.P),C=G.camp,cands=form
 
 // CH66: src/career.js and src/office.js are pinned to commit 267 by the offline comparison build.
 // Keep them untouched and add the pure town-hall preview and next-cycle calendar replacements here.
-function outreachNext(C){if(!C)return null;const me=G.me,dk=DK.find(x=>x.k==(me.dst&&me.dst.ar))||DK[1],n0=C.th||0,k=dk.pri[n0%dk.pri.length],nm=CATS[k],
+function outreachNext(C){if(!C)return null;const me=G.me,dk=campaignProfile(C),n0=C.th||0,k=dk.pri[n0%dk.pri.length],nm=CATS[k],
   laws=(me.acc||[]).filter(a=>a.iss.includes(k)).length,filed=[...G.bills,...G.done].some(b=>b.sp.id==0&&!b.req&&bx(b).iss.has(k)),pledged=(G.plat||[]).includes(k);
  return{k,nm,laws,filed,pledged,f:laws?4.5:filed?2.5:pledged?-2:1}}
 function outreachDesc(C,short){const o=outreachNext(C);if(!o)return"";const n=o.nm;
