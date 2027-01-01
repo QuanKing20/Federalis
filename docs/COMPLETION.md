@@ -1,6 +1,7 @@
 # Completion tracker
 
 Save continuity (2027-01-01, in progress) - damaged chamber roster rejection verified in the assembled desktop game. See DEVELOPMENT.md and tests/save-roster-continuity.test.js. Historical save coverage remains open.
+- 2027-01-01 — On f117c5cc1 with the revised #1201 guard, reject negative and unsafe IDs and overfilled rosters. Keep the prior two-seat allowance for older saves, including the Wyoming Senate before fbc6565e8. The 30-seat case is synthetic. Seven focused tests passed, including 11 invalid Ohio imports and one invalid Nebraska import. The parallel save suite passed 41 and skipped 17. Inventory 437ec1d2543b51f2ce076794d161a65362da141bddf3be645815ecd89fcdf444. In-memory upgrade checks passed. Awaiting full CI and independent review.
 - 2027-01-01 — Rechecked #1201 on f117c5cc1. The pre-casting Ohio Q40 and Texas Q80 fixtures preserve all four chamber ID lists and replay two quarters identically after packed reopen. Eight rejected imports leave the next quarter identical to a clean control. Chromium 161 passed baseline manual slot, Continue, autosave recovery and file import on assembly 7531fb11. Older fixtures were exercised in the Node harness only. Full integration remains on hold.
 
 A system is **Complete** only when every criterion in the Definition of Completion is met and the evidence is recorded here. Otherwise it is **In progress** or **Not started**; never mark it complete to look finished.

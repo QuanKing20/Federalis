@@ -138,9 +138,9 @@ function validSeatRosters(g){
  const sizes=SIZES[g.home],seen=new Set();
  if(!sizes)return false;
  function valid(members,size){
-  if(!Array.isArray(members)||members.length<size-2)return false;
+  if(!Array.isArray(members)||members.length<size-2||members.length>size)return false;
   for(const m of members){
-   if(!plainObj(m)||!Number.isSafeInteger(m.id)||seen.has(m.id))return false;
+   if(!plainObj(m)||!Number.isSafeInteger(m.id)||m.id<0||seen.has(m.id))return false;
    seen.add(m.id);
   }
   return true;

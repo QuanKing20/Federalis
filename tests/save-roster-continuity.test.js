@@ -7,7 +7,8 @@ test("a damaged roster cannot replace the running career", () => {
   run("globalThis.originalRosterSave=saveText();globalThis.liveCareer=G");
   for (const edit of [
     "g.leg[2].id=g.leg[1].id", "g.USS[3].id=g.USH[0].id",
-    "delete g.sen[1].id", "g.leg[2].id=1.5", "g.USS.length=12",
+    "delete g.sen[1].id", "g.leg[2].id=1.5", "g.leg[2].id=-1", "g.leg[2].id=Number.MAX_SAFE_INTEGER+1",
+    "g.USH.push({...g.USH[2],id:999999})", "g.USS.length=12",
     "g.USH.splice(0,100)", "g.leg.length=1", "g.sen.length=1"
   ]) {
     assert.equal(run(`(()=>{const x=JSON.parse(originalRosterSave),g=x.G;${edit};return loadText(JSON.stringify(x))})()`),false,edit);
@@ -54,3 +55,17 @@ for (const [state, quarter] of [["OH", 40], ["TX", 80]]) {
     assert.ok(advance() === expected, "replaying two quarters after reopen must produce the same save");
   });
 }
+
+test("Nebraska cannot acquire a second chamber from a damaged save", () => {
+  const {run} = newGame("NE", "R", 42);
+  const before = run("saveText()");
+  assert.equal(run("(()=>{const x=JSON.parse(saveText());x.G.sen.push({...x.G.leg[3],id:999999});return loadText(JSON.stringify(x))})()"), false);
+  assert.ok(run("saveText()") === before);
+});
+
+test("Wyoming's former 30-seat Senate still loads", () => {
+  const {run} = newGame("WY", "D", 42);
+  assert.equal(run("G.sen.length"), 31);
+  assert.equal(run("(()=>{const x=JSON.parse(saveText());x.G.sen.pop();return loadText(JSON.stringify(x))})()"), true);
+  assert.equal(run("G.sen.length"), 30);
+});
