@@ -61,7 +61,7 @@ test("older careers open with everybody's own face, drawn anew, retired people i
     run("render=()=>{}"); assert.equal(run("!!loadText(__qaData)", zlib.gunzipSync(fs.readFileSync(path.join(fx, n + ".save.gz"))).toString()), true);
     const got = JSON.parse(run("JSON.stringify(Object.fromEntries(__qaData.map(i=>[i,(pfPick(who(+i))||{}).i])))", Object.keys(want))); assert.deepEqual(got, want);
     const src = JSON.parse(run("JSON.stringify(__qaData.map(i=>pfImg(who(+i),60,'')))", Object.keys(want))); assert.ok(src.filter(Boolean).length > 40 && src.every(h => !h || h.includes("assets/portraits-new/")), n);
-    const id = Object.keys(want)[0]; run(`G.cast.f[${id}]='studio0015'`); assert.match(run(`pfImg(who(${id}),60,'')`), /portraits-new\/studio0015/);
+    const id = Object.keys(want)[0]; run(`G.pf={...G.pf,[${id}]:'studio0015'}`); assert.match(run(`pfImg(who(${id}),60,'')`), /portraits-new\/studio0015/);
   }
 });
 
@@ -91,4 +91,10 @@ test("a zip that cannot start on a PC without Node is refused", () => {
   const { missingRuntime } = require("../tools/qa/check-zip.js"), out = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "zip-"));
   assert.equal(missingRuntime(out).length, 1); fs.mkdirSync(path.join(out, "runtime")); fs.writeFileSync(path.join(out, "runtime/node.exe"), Buffer.alloc(2e6)); assert.deepEqual(missingRuntime(out), []);
   fs.rmSync(out, { recursive: true });
+});
+
+test("on election night both nominees for President have a portrait, also for a player who is not in politics yet", () => {
+  const run = runtime(ROOT, flags); run('render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:21,start:"citizen",age:44,se:"comp",nm:"Marcus Reyes"});MN.on=0');
+  for (let i = 0; i < 12 && !run("!!G.en&&G.en.k==='pres'"); i++) { run("if(G.en){enSkip();enClose()}nq(1);if(ADV)advGo()"); }
+  assert.equal(run("G.en.k"), "pres"); assert.equal(run("[G.en.D,G.en.R].every(n=>pfImg(cpNamed(n),72,'')?.includes('portraits-new/'))"), true);
 });
