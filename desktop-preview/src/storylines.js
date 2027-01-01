@@ -286,7 +286,7 @@ STY.sec={gap:99,title:s=>`${sn(s.sc)}’s ${INDS[s.d.k].n} under strain`,scan:()
    {id:"tax",l:`Offer tax relief to ${I.tag} (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"train",l:`Fund retraining (${sxM(Math.round(M*.6))})`,lock:sxLock(sxRes(s.sc)>=Math.round(M*.6),"reserves are too thin")},
    ...(share?[{id:"recruitShare",l:"Recruit employers for Work Share (1 slot)"},{id:"share",l:`Supplement Work Share for one year (${sxM(share.cost)})`,lock:sxLock(sxRes(s.sc)>=share.cost,"reserves are too thin")}]:[]),
    {id:"none",l:"Let it run its course"}]};
-  if(s.stg===1)return{t:`${I.n}: extend your help?`,body:`${d.aid===1?"The tax relief is about to end.":"The retraining program has placed some workers."} Employers and unions want it renewed.`,why:"Extending costs the same again. Ending it on schedule keeps your word.",opts:[{id:"ext",l:`Extend it (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"end",l:"End it on schedule"}]};
+  if(s.stg===1)return{t:`${I.n}: extend your help?`,body:`${d.aid===1?"The tax relief is about to end.":"The retraining program has placed some workers."} Employers and unions want it renewed.`,why:`Extending the program costs ${sxM(M)} at current rates. Ending it on schedule keeps your word.`,opts:[{id:"ext",l:`Extend it (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"end",l:"End it on schedule"}]};
   return null},
  act(s,oid){const d=s.d,I=INDS[d.k],M=secM(d);
   if(oid==="share"||oid==="recruitShare"){
