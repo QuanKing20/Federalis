@@ -13,7 +13,7 @@ const sha = (file) =>
   crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 assert.match(revision, /^[a-f0-9]{40}$/);
 assert.equal(m.revision, revision);
-assert.equal(m.archive, "Republic.zip");
+assert.equal(m.archive, "Federalis.zip");
 assert.equal(sha(path.join(folder, m.archive)), m.sha256);
 const pin = "tools/runtime-profile/";
 const src = "desktop-preview";
@@ -22,7 +22,7 @@ const catalog = JSON.parse(
 );
 const expected = [
   ...Object.keys(catalog),
-  "START-REPUBLIC.cmd",
+  "START-FEDERALIS.cmd",
   pin + "inventory.json",
   pin + "desktop.cjs",
   pin + "launch.cjs",
@@ -32,7 +32,7 @@ assert.equal(
   new Set(expected.map((f) => f.toLowerCase())).size,
   expected.length,
 );
-for (const root of [path.join(folder, "Republic QA – Québec"), second]) {
+for (const root of [path.join(folder, "Federalis QA – Québec"), second]) {
   const files = [];
   for (const d of fs.readdirSync(root, {
     withFileTypes: true,

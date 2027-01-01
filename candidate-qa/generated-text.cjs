@@ -45,7 +45,7 @@ async function play(b, st, pt, seed) {
   return out;
 }
 test("generated news, inbox and history text has no common grammar errors", { timeout: 600000 }, async () => {
-  const b = await pw.chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined}), seen = new Set();
+  const b = await pw.chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined}), seen = new Set();
   try {
     let seed = 100;
     for (const [st, pt] of [["OH", "D"], ["TX", "R"], ["CA", "D"], ["WY", "R"]]) (await play(b, st, pt, ++seed)).forEach(s => typeof s == "string" && seen.add(s));

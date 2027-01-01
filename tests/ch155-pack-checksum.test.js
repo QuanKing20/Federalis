@@ -11,7 +11,7 @@ test("FNV-1a matches the unsigned legacy checksum for boundary sizes and high bi
   c.bytes=Uint8Array.from(Buffer.from("hello"));assert.equal(vm.runInContext("pkSum(bytes)",c),0x4f9f2cab);
 });
 test("packed payload checksum stays compatible and corruption is rejected",()=>{
-  for(const txt of ["Republic 🎉 judicial simulation ".repeat(500),JSON.stringify({arr:Array.from({length:5000},(_,i)=>({id:i,p:i%2?"D":"R",name:"Member "+i}))})]){
+  for(const txt of ["Federalis 🎉 judicial simulation ".repeat(500),JSON.stringify({arr:Array.from({length:5000},(_,i)=>({id:i,p:i%2?"D":"R",name:"Member "+i}))})]){
     c.txt=txt;const p=vm.runInContext("packText(txt)",c);assert.ok(p.startsWith("RPP1:"));c.p=p;
     assert.equal(vm.runInContext("unpackText(p)",c),txt);
     const raw=Uint8Array.from(vm.runInContext("pkUtf8(txt)",c));const bytes=Uint8Array.from(vm.runInContext("pkUn15(p.slice(5))",c));

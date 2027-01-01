@@ -22,7 +22,7 @@ const advance = async p => { await p.getByRole("button", { name: /Advance a quar
 const names = p => p.evaluate(async () => { await saveBrowserRefreshArchive(false); return Object.fromEntries(Object.entries(SB.metas).map(([k, m]) => [k, m && m.nm])); });
 test("a different career's first autosave never replaces the only copy of an earlier career", { timeout: 180000 }, async t => {
   const { start } = require(path.join(root, "tools", "runtime-profile", "launch.cjs")), game = start(root, { desktop: true, testPort: 47951 });
-  await game.listen(); const browser = await pw.chromium.launch({executablePath: process.env.REPUBLIC_BROWSER || undefined}); const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await game.listen(); const browser = await pw.chromium.launch({executablePath: process.env.FEDERALIS_BROWSER || undefined}); const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
     let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47951/"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera"), "first career begins"); await advance(p);
@@ -45,7 +45,7 @@ async function twoCareers(ctx, port) {
 }
 async function withGame(port, fn) {
   const { start } = require(path.join(root, "tools", "runtime-profile", "launch.cjs")), game = start(root, { desktop: true, testPort: port });
-  await game.listen(); const browser = await pw.chromium.launch({executablePath: process.env.REPUBLIC_BROWSER || undefined}); const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await game.listen(); const browser = await pw.chromium.launch({executablePath: process.env.FEDERALIS_BROWSER || undefined}); const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try { await fn(ctx) } finally { await browser.close(); game.server.close(); }
 }
 test("the earlier career is listed under Load career as kept automatically, and loads", { timeout: 180000 }, async t => {
@@ -103,7 +103,7 @@ test("loading or importing a different career while the autosave holds another k
 });
 
 test("file storage (no IndexedDB) keeps the earlier career too, or leaves the autosave alone when it cannot", { timeout: 120000 }, async t => {
-  const b = await pw.chromium.launch({executablePath: process.env.REPUBLIC_BROWSER || undefined}), p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const b = await pw.chromium.launch({executablePath: process.env.FEDERALIS_BROWSER || undefined}), p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   try {
     await p.goto(require("node:url").pathToFileURL(path.join(root,"index.html")).href); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera"));
@@ -292,7 +292,7 @@ test("one quarter gap: loading an older manual save of the same career says so a
 
 
 test("file storage preserves the original bytes when replaying the most recent quarter", {timeout:90000}, async () => {
-  const browser=await pw.chromium.launch({executablePath:process.env.REPUBLIC_BROWSER || undefined});
+  const browser=await pw.chromium.launch({executablePath:process.env.FEDERALIS_BROWSER || undefined});
   try {
     const p=await browser.newPage({viewport:{width:1440,height:900}});
     await p.goto(require("node:url").pathToFileURL(path.join(root,"index.html")).href);

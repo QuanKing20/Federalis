@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, "../desktop-preview");
   });
   await app.listen();
   const b = await chromium.launch({
-    executablePath: process.env.REPUBLIC_BROWSER || undefined,
+    executablePath: process.env.FEDERALIS_BROWSER || undefined,
   });
   try {
     for (const [width, height, ts] of [

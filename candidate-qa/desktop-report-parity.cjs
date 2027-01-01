@@ -9,7 +9,7 @@ const assert = require("node:assert/strict"),
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const receiptPath = path.resolve(process.argv[3] || "graphics-review.json");
 const shotsPath = path.resolve(
-  process.env.REPUBLIC_SHOTS ||
+  process.env.FEDERALIS_SHOTS ||
     path.join(path.dirname(receiptPath), "graphics-frames"),
 );
 const tabs = [
@@ -288,7 +288,7 @@ function differentKeys(a, b) {
             };
           });
       const fontFaces = [...document.fonts]
-        .filter((f) => /Republic/.test(f.family))
+        .filter((f) => /Federalis/.test(f.family))
         .map((f) => ({ family: f.family, weight: f.weight, status: f.status }));
       const h = v.querySelector("h2");
       const typography = (selector) => {
@@ -352,8 +352,8 @@ function differentKeys(a, b) {
             }
           : null,
         fontsReady: document.fonts.status === "loaded",
-        sansReady: document.fonts.check('400 14px "Republic Sans"'),
-        serifReady: document.fonts.check('400 20px "Republic Serif"'),
+        sansReady: document.fonts.check('400 14px "Federalis Sans"'),
+        serifReady: document.fonts.check('400 20px "Federalis Serif"'),
         fontFaces,
         graphics,
       };
@@ -379,7 +379,7 @@ function differentKeys(a, b) {
     };
     (extra ? report.extraFrames : report.frames).push(row);
     console.log("FRAME_METRICS " + JSON.stringify(row));
-    if (process.env.REPUBLIC_FRAME_LOG === "1") {
+    if (process.env.FEDERALIS_FRAME_LOG === "1") {
       const chunks = bytes.toString("base64").match(/.{1,4500}/g);
       for (let n = 0; n < chunks.length; n++)
         console.log(
@@ -748,8 +748,8 @@ function differentKeys(a, b) {
     assert.ok(
       h &&
         n &&
-        h.font.includes("Republic Serif") &&
-        n.font.includes("Republic Serif") &&
+        h.font.includes("Federalis Serif") &&
+        n.font.includes("Federalis Serif") &&
         h.weight === "400" &&
         n.weight === "400" &&
         h.transform === "none" &&

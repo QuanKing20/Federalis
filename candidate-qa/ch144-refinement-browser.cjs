@@ -1,7 +1,7 @@
 "use strict";
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47993});
-(async()=>{await server.listen();const b=await chromium.launch({headless:true,executablePath:process.env.REPUBLIC_BROWSER||process.env.CHROMIUM_EXECUTABLE||undefined});const rows=[];
+(async()=>{await server.listen();const b=await chromium.launch({headless:true,executablePath:process.env.FEDERALIS_BROWSER||process.env.CHROMIUM_EXECUTABLE||undefined});const rows=[];
 try{for(const [width,height,scale,ts] of [[1280,800,100,100],[1440,900,125,120],[1600,1000,100,100],[1920,1080,125,120]]){
  const p=await b.newPage({viewport:{width,height}});const errors=[];p.on("pageerror",e=>errors.push(String(e)));p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url())});
  try{await p.goto(server.url);await p.waitForFunction(()=>typeof newGame==="function"&&(typeof SB==="undefined"||!SB.enabled||(SB.ready&&!SB.pending&&!SB.busy)));

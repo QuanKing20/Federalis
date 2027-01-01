@@ -255,7 +255,7 @@ async function zeroRngBackupImport(){
 }
 
 H.runSuite({
- schema:"republic.ch151.backup-transfer/1",
+ schema:"federalis.ch151.backup-transfer/1",
  scenarios:{
   exportFreshImportAndReload,
   activeCareerImportFlows,

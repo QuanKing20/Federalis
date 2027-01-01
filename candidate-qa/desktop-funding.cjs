@@ -9,7 +9,7 @@ const app = require(root + "/tools/runtime-profile/launch.cjs").start(root, {
 });
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.REPUBLIC_BROWSER || undefined,
+    executablePath: process.env.FEDERALIS_BROWSER || undefined,
   });
   try {
     await app.listen();

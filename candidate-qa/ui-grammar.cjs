@@ -63,7 +63,7 @@ async function collectPage(p, out) {
   }
 }
 test("rendered UI, labels, tooltips, guide and encyclopedia copy have no common grammar errors", { timeout: 600000 }, async () => {
-  const b = await pw.chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined}), seen = new Set(), errs = [];
+  const b = await pw.chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined}), seen = new Set(), errs = [];
   try {
     // guide and encyclopedia static text
     const gp = await b.newPage();

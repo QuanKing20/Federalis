@@ -80,7 +80,7 @@ async function profile(browser, vp) {
 }
 (async () => {
   await server.listen();
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
   try {
     if (mode === "capture") {
       const out = await parity(browser);

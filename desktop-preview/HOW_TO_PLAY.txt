@@ -1,6 +1,6 @@
-Republic: Political Sandbox
+Federalis: Political Sandbox
 
-Extract the entire ZIP. On Windows, install Node.js 22 or newer and double-click START-REPUBLIC.cmd.
+Extract the entire ZIP. On Windows, install Node.js 22 or newer and double-click START-FEDERALIS.cmd.
 Keep the launcher open while playing. The game runs offline at http://127.0.0.1:47725/.
 Use the same browser profile each time. Back up careers with Save & Load > Export file.
 For a career on port 47724, export it from the old build, import it here and save to an empty slot.

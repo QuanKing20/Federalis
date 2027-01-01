@@ -66,7 +66,7 @@ async function senateRecord(browser){
  await app.listen();
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined});
+  browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined});
   await economyRecord(browser);
   console.log("PASS economy record at two sizes");
   await senateRecord(browser);

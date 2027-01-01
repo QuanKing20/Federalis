@@ -3,11 +3,11 @@
 // Local-only, durable continuation receipts. Never switches branches, pushes, resets, or launches an agent.
 const fs=require('node:fs'), path=require('node:path'), os=require('node:os'), crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
-const ORIGIN=/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)QuanKing20\/Republic(?:\.git)?\/?$/i;
+const ORIGIN=/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)QuanKing20\/Federalis(?:\.git)?\/?$/i;
 const SHA=/^[0-9a-f]{40}$/;
 const KEY=/^[A-Za-z0-9][A-Za-z0-9-]{2,63}$/;
-const SCHEMA='republic.agent-continuity/1';
-const store=()=>path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),'.local','share'),'Republic','freebuff-improvement','continuity');
+const SCHEMA='federalis.agent-continuity/1';
+const store=()=>path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),'.local','share'),'Federalis','freebuff-improvement','continuity');
 function fail(message){throw new Error(message);}
 function git(root,...args){try{return execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:8*1024*1024});}catch(e){fail('Git '+args[0]+' failed; preserve local files and inspect the worktree. '+String(e.stderr||e.message).trim().slice(0,500));}}
 const trim=s=>s.trim();
@@ -86,7 +86,7 @@ function resume(a,base=store()){
 }
 function brief(r){
   return [
-    'Resume Republic assignment '+r.assignment+' (lane '+r.lane+').',
+    'Resume Federalis assignment '+r.assignment+' (lane '+r.lane+').',
     'Verified local worktree: '+JSON.stringify(r.root)+'. Branch: '+JSON.stringify(r.branch)+'.',
     'Checkpoint: '+r.checkpointHead+'. Current local HEAD: '+r.currentHead+'.',
     'Dirty at checkpoint: '+r.dirtyAtCheckpoint+'. Dirty now: '+r.dirtyNow+'.',

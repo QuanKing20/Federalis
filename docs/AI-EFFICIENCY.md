@@ -1,6 +1,6 @@
 # AI efficiency and continuity
 
-Purpose: keep Republic moving at professional quality without requiring more paid Claude credits. This is an operating method, not a claim of unlimited free model inference.
+Purpose: keep Federalis moving at professional quality without requiring more paid Claude credits. This is an operating method, not a claim of unlimited free model inference.
 
 ## Identify the actual limit first
 
@@ -9,8 +9,8 @@ In Claude Code run `/usage` (account allowance), `/context` (conversation contex
 On Windows the read-only commands below show local drive space, repository object storage, and local model inventory:
 ```powershell
 Get-PSDrive -PSProvider FileSystem | Select-Object Name,@{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}},@{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
-git -C "$HOME\Projects\Republic" count-objects -vH
-git -C "$HOME\Projects\Republic" worktree list
+git -C "$HOME\Projects\Federalis" count-objects -vH
+git -C "$HOME\Projects\Federalis" worktree list
 if (Get-Command ollama -ErrorAction SilentlyContinue) { ollama list; ollama ps }
 ```
 Preserve source, approved art, saved games, existing Python environments and resumable render caches. Measure folder sizes before any cleanup; do not run git clean -xfd, remove .git, or prune model caches indiscriminately.

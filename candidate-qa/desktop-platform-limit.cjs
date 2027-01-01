@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 const root=path.resolve(__dirname,'../desktop-preview');
 const app=require(root+'/tools/runtime-profile/launch.cjs').start(root,{desktop:true});
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined});
+ const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined});
  try{
   await app.listen();
   for(const [width,height] of [[1280,720],[1440,900],[1920,1080]]){

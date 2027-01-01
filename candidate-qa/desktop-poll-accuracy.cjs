@@ -7,7 +7,7 @@ const before=process.argv.includes("--baseline");
 const out=process.env.POLL_SHOTS;
 (async()=>{
  const app=start(root,{desktop:true,testPort:49359});await app.listen();
- const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"]});
+ const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"]});
  try {
   for(const viewport of [{width:1440,height:900},{width:1024,height:576}]){
    const p=await browser.newPage({viewport}),errors=[];

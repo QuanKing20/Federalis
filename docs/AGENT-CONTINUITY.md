@@ -1,10 +1,10 @@
-# Republic agent continuity
+# Federalis agent continuity
 
 Context compaction is not durable memory. A stopped client is not a completed assignment. Freebuff's documented interactive clients can compact history but do not guarantee every detail survives; the CLI is not a headless prompt API. This tool does not start a client, read chat logs, install packages, circumvent allowances, upload local data, or change a Git worktree.
 
 ## Durable continuation
 
-Use `tools/qa/agent-continuity.cjs` (Node standard library and Git only) as a companion to the existing locally installed improvement toolkit. It can be copied to the toolkit's existing local directory after independent approval, without replacing tool.cjs. Each checkpoint has its own immutable file under LOCALAPPDATA/Republic/freebuff-improvement/continuity (or the user's local share directory on other systems).
+Use `tools/qa/agent-continuity.cjs` (Node standard library and Git only) as a companion to the existing locally installed improvement toolkit. It can be copied to the toolkit's existing local directory after independent approval, without replacing tool.cjs. Each checkpoint has its own immutable file under LOCALAPPDATA/Federalis/freebuff-improvement/continuity (or the user's local share directory on other systems).
 
 At the first safe checkpoint, use an explicit, verified exact root and branch:
 

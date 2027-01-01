@@ -36,7 +36,7 @@ async function clickSub(p, label) {
 }
 (async () => {
   await server.listen();
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
   try {
     for (const vp of [{ width: 1440, height: 900 }, { width: 1024, height: 576 }]) {
       const ctx = await browser.newContext({ viewport: vp });

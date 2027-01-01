@@ -44,4 +44,4 @@ async function run(browser,rollback){
   console.log(rollback?"rollback":"worker","stale A Q1 -> confirmed slot 1 Q2; both exact saves preserved");
  }finally{await ctx.close();await new Promise(r=>game.server.close(r))}
 }
-(async()=>{const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE});let fail=0;try{for(const mode of [false,true])try{await run(browser,mode)}catch(e){fail++;console.error(mode?"rollback":"worker",e)}}finally{await browser.close()}if(fail)process.exitCode=1})()
+(async()=>{const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE});let fail=0;try{for(const mode of [false,true])try{await run(browser,mode)}catch(e){fail++;console.error(mode?"rollback":"worker",e)}}finally{await browser.close()}if(fail)process.exitCode=1})()

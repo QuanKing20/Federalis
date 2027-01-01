@@ -57,7 +57,7 @@ async function saveBrowserInit(){
  if(SB.busy!=="Reading saved careers"){SB.busy="Reading saved careers";render();}
  try{
   let legacy=null;try{legacy=globalThis.localStorage}catch(e){}
-  SB.store=RepublicSaveStore.create({idb:globalThis.indexedDB,legacy,decodeLegacy:unpackText,requireObserved:true});
+  SB.store=FederalisSaveStore.create({idb:globalThis.indexedDB,legacy,decodeLegacy:unpackText,requireObserved:true});
   const slots=SB_ALL;
   if(typeof SB.store.readBatch==="function"){
    try{
@@ -179,7 +179,7 @@ function saveWorkerSnapshot(){
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>saveWorkerUnavailable(w,"Snapshot worker timed out"),30000);
   SBWorkerPending.set(id,{worker:w,resolve,reject,timer});
-  try{w.postMessage({id,snapshot:{app:"republic",v:SAVE_VER,G,R}})}
+  try{w.postMessage({id,snapshot:{app:"federalis",v:SAVE_VER,G,R}})}
   catch(e){clearTimeout(timer);SBWorkerPending.delete(id);try{resolve(saveBrowserDirectText())}catch(err){reject(err)}}
  });
 }

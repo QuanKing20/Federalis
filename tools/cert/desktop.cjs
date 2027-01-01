@@ -63,7 +63,7 @@ async function main() {
       ? path.join(process.env.SystemRoot, "System32", "cmd.exe")
       : process.execPath,
     win
-      ? ["/d", "/c", "START-REPUBLIC.cmd", "--no-open"]
+      ? ["/d", "/c", "START-FEDERALIS.cmd", "--no-open"]
       : ["tools/runtime-profile/desktop.cjs", "--no-open"],
     { cwd: root, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] },
   );
@@ -452,8 +452,8 @@ async function main() {
     // A discarded non-authorizing read must not retain four large career
     // records in the adapter's queue or pending identity bookkeeping.
     await p.evaluate(async () => {
-      const store = (window.__certMemoryStore = RepublicSaveStore.create({
-        name: "republic-cert-memory",
+      const store = (window.__certMemoryStore = FederalisSaveStore.create({
+        name: "federalis-cert-memory",
         requireObserved: true,
       }));
       for (const k of ["A", "1", "2", "3"]) {

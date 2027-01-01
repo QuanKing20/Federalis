@@ -13,7 +13,7 @@ const root = fs.realpathSync(
   });
   await app.listen();
   const b = await chromium.launch({
-    executablePath: process.env.REPUBLIC_BROWSER || undefined,
+    executablePath: process.env.FEDERALIS_BROWSER || undefined,
   });
   try {
     for (const viewport of [

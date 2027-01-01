@@ -3,7 +3,7 @@ const {chromium}=require('playwright'), fs=require('fs'), path=require('path'), 
 const [entry,out,mode='safe']=process.argv.slice(2); fs.mkdirSync(out,{recursive:true});
 const hash=v=>v==null?null:crypto.createHash('sha256').update(v).digest('hex');
 const base='', keys=['republic.compare12.rpsA','republic.compare12.rpmA','republic.compare11.rpsA','republic.compare11.rpmA',...['A','1','2','3'].flatMap(k=>[base+'rps'+k,base+'rpm'+k])];
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true});const c=await b.newContext({viewport:{width:1440,height:900}});const a=await c.newPage(),other=await c.newPage(); const url=pathToFileURL(path.resolve(entry)).href+(process.env.REPUBLIC_QUERY||''); const errors=[];for(const p of [a,other]){p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(String(e)));}
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true});const c=await b.newContext({viewport:{width:1440,height:900}});const a=await c.newPage(),other=await c.newPage(); const url=pathToFileURL(path.resolve(entry)).href+(process.env.FEDERALIS_QUERY||''); const errors=[];for(const p of [a,other]){p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(String(e)));}
 const dump=async p=>Object.fromEntries(Object.entries(await p.evaluate(ks=>Object.fromEntries(ks.map(k=>[k,localStorage.getItem(k)])),keys)).map(([k,v])=>[k,hash(v)]));
 const state=()=>a.evaluate(()=>JSON.stringify([G,R])).then(hash);
 const live=()=>a.evaluate(()=>G?.me?.nm);
@@ -50,5 +50,5 @@ for(const kind of ['stale','full','target','orphan','empty']){
  }
  rows.push({kind,label:label[0]||null,clicked,changes,prompt,name,stateUnchanged:before===next,pass,recovery,notice:notice.slice(0,600),fullText:fullText.slice(0,600)});
 }
-const receipt={mode,query:process.env.REPUBLIC_QUERY||'',browser:b.version(),fixture:'seeded disposable careers; actual archive, load confirmation and second-tab Save here controls; no real owner data',rows,errors,pass:rows.every(r=>r.pass)&&!errors.length};fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt,null,2));await b.close();if(mode==='safe'&&!receipt.pass)process.exitCode=1;
+const receipt={mode,query:process.env.FEDERALIS_QUERY||'',browser:b.version(),fixture:'seeded disposable careers; actual archive, load confirmation and second-tab Save here controls; no real owner data',rows,errors,pass:rows.every(r=>r.pass)&&!errors.length};fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt,null,2));await b.close();if(mode==='safe'&&!receipt.pass)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exit(1)});

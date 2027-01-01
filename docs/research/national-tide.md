@@ -1,6 +1,6 @@
 # Desktop election environment
 
-The revised presidential-year baseline applies to new careers. Saved careers without `tideVersion` retain their previous baseline of 1.2 in a presidential year and 3.0 in a midterm. The following research notes and historical measurements came from [#1009](https://github.com/QuanKing20/Republic/pull/1009).
+The revised presidential-year baseline applies to new careers. Saved careers without `tideVersion` retain their previous baseline of 1.2 in a presidential year and 3.0 in a midterm. The following research notes and historical measurements came from [#1009](https://github.com/QuanKing20/Federalis/pull/1009).
 
 ## National tide: how the president's party fares in state legislative elections
 

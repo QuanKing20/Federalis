@@ -175,7 +175,7 @@ async function identicalLookingSlotOrderingTie(){
 }
 
 H.runSuite({
- schema:"republic.ch151.two-tab-slots/1",
+ schema:"federalis.ch151.two-tab-slots/1",
  scenarios:{
   sameLookingConcurrentWriteConflict,
   twoTabsImportSameBackup,

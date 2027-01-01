@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Republic: Political Sandbox</title>
+<title>Federalis: Political Sandbox</title>
 <style>
 :root{--bg:#e9eef0;--cd:#fff;--ink:#12212b;--mut:#5a6b75;--ln:#cdd8dc;--ac:#1f6b57;--br:#8a6d1f;--D:#2b5fc4;--R:#c23b35;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101c20;--cd:#17262d;--ink:#e6edf0;--mut:#92a5ae;--ln:#2a3d46;--ac:#6fc3a0;--br:#d3b35c;--D:#6b97ff;--R:#ff726b}}
@@ -203,13 +203,13 @@ function vE(){const yr=2027+Math.floor(G.n.q/4),nx=yr%2==0?(G.n.q%4<3?yr:yr+2):y
 ${(G.E||[]).map(e=>`<div class="c"><b>${e[0]}</b><p class="m">${e[1]}</p></div>`).join("")}
 ${G.P?`<div class="c"><b>${G.P.yr} Electoral College: Democrats ${G.P.eD}, Republicans ${G.P.eR}</b><div class="map" style="margin-top:8px">${GRID.flat().map(id=>id=="."?"<i></i>":`<button class="tl" style="background:${col((G.P.res[id]-50)*2,"lean")}" title="${id}: Democratic ${f1(G.P.res[id])}%">${id}</button>`).join("")}</div></div>`:""}`}
 const vN=()=>G.news.map(x=>`<div class="n"><b>${x.h}</b> <small>${x.q}</small><p class="m">${x.b}</p></div>`).join("");
-const setup=()=>`<main><div class="c"><h1>Republic: Political Sandbox</h1><p class="m">A seeded, offline political simulation. Pick a state, a party and an ideology. Every bill you write is parsed into real tax, wage, spending and regulation changes that flow through a 50-state economy.</p>
+const setup=()=>`<main><div class="c"><h1>Federalis: Political Sandbox</h1><p class="m">A seeded, offline political simulation. Pick a state, a party and an ideology. Every bill you write is parsed into real tax, wage, spending and regulation changes that flow through a 50-state economy.</p>
 <p><input id="nm" placeholder="Your name" value="Alex Rivera"> <select id="st">${RAW.split(",").map(a=>`<option>${a.split(":")[0]}</option>`).join("")}</select> <select id="pt" onchange="$('ix').value=this.value=='D'?-45:45"><option value="D">Democrat</option><option value="R">Republican</option></select></p>
 <p class="m">Ideology (left to right) <input id="ix" type="range" min="-100" max="100" value="-45"> <input id="sd" placeholder="Seed (optional)" size="14"></p><button onclick="newGame()">Begin career</button> <button class="s" onclick="ld('A')">Load autosave</button> <small>${msg}</small></div></main>`;
 function render(){const a=$("app"),b=$("bar");
  if(!G){a.innerHTML=setup();b.style.display="none";msg="";return}
  b.style.display="flex";const T=["Overview","Legislature","Draft","Elections","News"];
- a.innerHTML=`<header><h1>Republic</h1><small>${OFF()} of ${G.home}. Political capital ${G.cap} of 6, campaign funds $${Math.round(G.cash)}k.</small></header><nav>${T.map(t=>`<button class="${t==tab?"":"s"}" onclick="tab='${t}';render()">${t}</button>`).join("")}</nav><main>${msg?`<div class="c">${msg}</div>`:""}${({Overview:vO,Legislature:vL,Draft:vD,Elections:vE,News:vN})[tab]()}</main>`;msg="";
+ a.innerHTML=`<header><h1>Federalis</h1><small>${OFF()} of ${G.home}. Political capital ${G.cap} of 6, campaign funds $${Math.round(G.cash)}k.</small></header><nav>${T.map(t=>`<button class="${t==tab?"":"s"}" onclick="tab='${t}';render()">${t}</button>`).join("")}</nav><main>${msg?`<div class="c">${msg}</div>`:""}${({Overview:vO,Legislature:vL,Draft:vD,Elections:vE,News:vN})[tab]()}</main>`;msg="";
  b.innerHTML=`<b>${dt()}</b><span><select id="sl"><option>A</option><option>1</option><option>2</option><option>3</option></select> <button class="s" onclick="sv($('sl').value)">Save</button> <button class="s" onclick="ld($('sl').value)">Load</button></span><span><button onclick="nq(1)">Next quarter</button> <button onclick="nq(4)">Next year</button></span>`}
 render();
 </script></body></html>

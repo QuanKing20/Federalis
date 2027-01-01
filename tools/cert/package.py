@@ -21,7 +21,7 @@ def sources():
         check(len(dict(pairs)) == len(pairs), "duplicate inventory path")
         return dict(pairs)
     expected = json.loads(raw, object_pairs_hook=unique)
-    for name in ['START-REPUBLIC.cmd', INVENTORY, PROFILE+'launch.cjs', PROFILE+'desktop.cjs']:
+    for name in ['START-FEDERALIS.cmd', INVENTORY, PROFILE+'launch.cjs', PROFILE+'desktop.cjs']:
         check(name not in expected, "reserved entry " + name)
         expected[name] = digest((ROOT / name).read_bytes())
     for name, sha in expected.items():
@@ -58,7 +58,7 @@ def verify(archive, expected, dest=None):
             check(actual == expected, 'extraction mismatch')
 
 def controls(tmp, expected):
-    name = 'START-REPUBLIC.cmd'
+    name = 'START-FEDERALIS.cmd'
     target = tmp / 'invalid.zip'
     original = (ROOT / name).read_bytes()
     for files in [[], [('../escape', original)], [(name, b'X'+original[1:])],
@@ -80,7 +80,7 @@ if __name__ == '__main__':
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
     manifest = sources()
-    archive = out / 'Republic.zip'
+    archive = out / 'Federalis.zip'
     build(archive, manifest)
     sha = digest(archive.read_bytes())
     with tempfile.TemporaryDirectory() as t:
@@ -88,7 +88,7 @@ if __name__ == '__main__':
         controls(tmp, manifest)
         build(tmp / 'again.zip', manifest)
         check(digest((tmp / 'again.zip').read_bytes()) == sha, 'non-reproducible')
-    verify(archive, manifest, out / 'Republic QA – Québec')
+    verify(archive, manifest, out / 'Federalis QA – Québec')
     print(revision, archive, sha, len(manifest))
     (out / 'manifest.json').write_text(json.dumps(dict(revision=revision, archive=archive.name,
         sha256=sha, files=manifest, negativeControls=5), sort_keys=True, indent=2), encoding='utf8')

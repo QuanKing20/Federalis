@@ -5,13 +5,13 @@ const {execFileSync}=require('node:child_process');
 const C=require('../tools/qa/agent-continuity.cjs');
 const branch='freebuff/art-critic-pilot', assignment='ART-CRITIC-DEC9';
 function fixture(t){
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'republic-continuity-'));
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'federalis-continuity-'));
   t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
   const root=path.join(tmp,'worktree with spaces'), store=path.join(tmp,'outside');
   fs.mkdirSync(root);
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','pipe']}).trim();
   git('init','-b',branch);git('config','user.name','Continuity test');git('config','user.email','test@example.invalid');
-  git('remote','add','origin','https://github.com/QuanKing20/Republic.git');
+  git('remote','add','origin','https://github.com/QuanKing20/Federalis.git');
   fs.writeFileSync(path.join(root,'tracked.txt'),'base\n');git('add','tracked.txt');git('commit','-m','base');
   const args={lane:'2',assignment,root,branch,done:'Measured actual captures',next:'Review hierarchy and preserve all choices',tests:'9 tests passed; reported only'};
   return {root,store,git,args};

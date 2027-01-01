@@ -26,7 +26,7 @@ async function listen() {
 const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.floor(s.length / 2)].toFixed(2); };
 (async () => {
   const server = await listen();
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(), errors = [];
   // Playwright's waitForFunction evaluates a string under the page's CSP.
@@ -333,7 +333,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.flo
     const endState = await p.evaluate(() => ({ q: G.n.q, r: R, save: saveText() }));
     assert.deepEqual(endState, startState, "People search, filter and sort do not change save or RNG");
     assert.deepEqual(errors, [], "no page errors");
-    const receipt = { schema: "republic.ch153.people-search-performance/1", root, viewport: "1440x900", typing, medianKeyPaintMs: median(typing.keyTimes), clearPaintedMs: tClear, sortClick: sort2, partyD: partyD2, partyAll: partyAll2, endFocus, filtered, clearEmpty, clearBar, dossier, keepOpen, chamber, saveRngParity: true, errors };
+    const receipt = { schema: "federalis.ch153.people-search-performance/1", root, viewport: "1440x900", typing, medianKeyPaintMs: median(typing.keyTimes), clearPaintedMs: tClear, sortClick: sort2, partyD: partyD2, partyAll: partyAll2, endFocus, filtered, clearEmpty, clearBar, dossier, keepOpen, chamber, saveRngParity: true, errors };
     if (out) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n"); }
     // Collect the entire interaction trace even when an early frame misses its budget.
     assert.ok(median(typing.keyTimes) < 70, `median per-key paint ${median(typing.keyTimes)} ms must be under 70 ms`);

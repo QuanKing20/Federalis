@@ -8,7 +8,7 @@ const path = require("node:path"),
   os = require("node:os");
 const [previous, candidate, receipt] = process.argv.slice(2);
 async function main() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "Republic recovery – "));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "Federalis recovery – "));
   const file = path.join(tmp, "résumé.json"),
     passes = [],
     errors = [];

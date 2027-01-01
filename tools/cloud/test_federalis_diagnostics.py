@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-import republic_diagnostics as diagnostics
+import federalis_diagnostics as diagnostics
 
 
 class DiagnosticsTests(unittest.TestCase):

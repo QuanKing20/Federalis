@@ -63,7 +63,7 @@ const server = require(
           ...cfg,
           ix: -40,
           se: "comp",
-          nm: "Republic browser QA",
+          nm: "Federalis browser QA",
           start: "office",
           pri: ["edu", "hlt"],
         });
@@ -304,11 +304,11 @@ const server = require(
             await p.locator(".r80-doss .drawer .x").click();
           }
 
-          if (process.env.REPUBLIC_SHOTS) {
-            fs.mkdirSync(process.env.REPUBLIC_SHOTS, { recursive: true });
+          if (process.env.FEDERALIS_SHOTS) {
+            fs.mkdirSync(process.env.FEDERALIS_SHOTS, { recursive: true });
             await p.screenshot({
               path: path.join(
-                process.env.REPUBLIC_SHOTS,
+                process.env.FEDERALIS_SHOTS,
                 t + "-" + width + ".png",
               ),
             });

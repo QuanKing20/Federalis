@@ -281,7 +281,7 @@ test("the chamber check respects a unicameral legislature at every starting role
     assert.ok(g.run("loadText(saved)&&saveText()===saved"),start);
   }
   const h=career();
-  assert.equal(h.run("loadText(JSON.stringify({app:'republic',v:SAVE_VER,G:{...G,sen:[]},R}))"),false);
+  assert.equal(h.run("loadText(JSON.stringify({app:'federalis',v:SAVE_VER,G:{...G,sen:[]},R}))"),false);
 });
 
 test("current saves cannot recreate missing institutions over an existing career",()=>{

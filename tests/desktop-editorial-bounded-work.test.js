@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
-const source=fs.readFileSync(process.env.REPUBLIC_EDITORIAL_SOURCE||path.join(__dirname,"../desktop-preview/src/ch79-editorial.js"),"utf8");
+const source=fs.readFileSync(process.env.FEDERALIS_EDITORIAL_SOURCE||path.join(__dirname,"../desktop-preview/src/ch79-editorial.js"),"utf8");
 // A small deterministic DOM harness checks node visits, style reads and deferred queues.
 // Actual browser typography/visibility/save parity remains covered by desktop-roster.
 function fixture(initialWide=true){

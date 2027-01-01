@@ -5,8 +5,8 @@
 const {spawnSync} = require("node:child_process");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
-const browser = process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE;
-const env = browser ? {...process.env, REPUBLIC_BROWSER:browser, CHROMIUM_EXECUTABLE:browser} : process.env;
+const browser = process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE;
+const env = browser ? {...process.env, FEDERALIS_BROWSER:browser, CHROMIUM_EXECUTABLE:browser} : process.env;
 const checks = [
   ["ch156-runtime-http"],
   ["ch154a-packaged-graphics", "--no-shots"],

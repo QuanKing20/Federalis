@@ -1,6 +1,6 @@
 # Desktop first-bill timing
 
-The original playthrough measurements describe [#966](https://github.com/QuanKing20/Republic/pull/966). The consent route measurements describe [#1009](https://github.com/QuanKing20/Republic/pull/1009). Current regression coverage is in `tests/first-bill-pace.test.js`.
+The original playthrough measurements describe [#966](https://github.com/QuanKing20/Federalis/pull/966). The consent route measurements describe [#1009](https://github.com/QuanKing20/Federalis/pull/1009). Current regression coverage is in `tests/first-bill-pace.test.js`.
 
 Two shortcuts, applied only to a player's first bill, only when it is small (two provisions or fewer), when the sponsor's party holds both chambers or the bill qualifies for the consent route, and only when the sponsor has pressed it within the last two quarters (`pressOK`):
 1. `easyMark` (congress.js): after the hearing, the committee marks the bill up the same quarter when at least 60% of its members already lean Yea.

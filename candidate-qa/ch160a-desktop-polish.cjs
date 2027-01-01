@@ -30,7 +30,7 @@
 // Usage:
 //   node candidate-qa/ch160a-desktop-polish.cjs [--out DIR] [--root DIR] [--no-shots] [--port PORT]
 //   Provide playwright-core via NODE_PATH, a local install, or "playwright".
-//   Set REPUBLIC_BROWSER / CHROMIUM_EXECUTABLE to choose Chrome/Chromium.
+//   Set FEDERALIS_BROWSER / CHROMIUM_EXECUTABLE to choose Chrome/Chromium.
 
 const fs = require("node:fs");
 const os = require("node:os");
@@ -126,7 +126,7 @@ function loadPlaywright() {
   throw new Error("playwright-core or playwright is required. Add it to NODE_PATH or install it locally.");
 }
 function browserPath() {
-  const choices = [process.env.REPUBLIC_BROWSER, process.env.CHROMIUM_EXECUTABLE, process.env.CHROME_PATH,
+  const choices = [process.env.FEDERALIS_BROWSER, process.env.CHROMIUM_EXECUTABLE, process.env.CHROME_PATH,
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
     "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",

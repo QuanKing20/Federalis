@@ -1,6 +1,6 @@
 # Shared development coordination
 
-Republic is built by several contributors who never share a conversation: the owner (who has no programming background and decides what the game should be),
+Federalis is built by several contributors who never share a conversation: the owner (who has no programming background and decides what the game should be),
 Claude Code sessions, and ChatGPT. This file is how they avoid duplicating or undoing each other's work. Read it at the start of every session and update
 it at the end.
 

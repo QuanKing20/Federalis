@@ -6,7 +6,7 @@ const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).star
 const CFG = { st: "OH", pt: "D", sd: 45123, ix: -40, se: "comp", nm: "Energy QA", start: "office", pri: ["edu", "hlt"], age: 35 };
 (async () => {
   await server.listen();
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
   try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage(), errors = [];
     p.on("pageerror", e => errors.push("pageerror: " + e.message));

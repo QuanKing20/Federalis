@@ -86,7 +86,7 @@ async function chairMeeting() {
 }
 
 H.runSuite({
-  schema: "republic.chair-meeting/1",
+  schema: "federalis.chair-meeting/1",
   scenarios: { chairMeeting },
 }).catch((error) => {
   console.error(error);

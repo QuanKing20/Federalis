@@ -6,7 +6,7 @@ const app=require(root+"/tools/runtime-profile/launch.cjs").start(root,{desktop:
  await app.listen();
  let b;
  try{
-  b=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined});
+  b=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined});
   for(const width of [1280,1024,1440,1920,1120]){
    const p=await b.newPage({viewport:{width,height:Math.round(width*9/16)}});
    const errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(12000);

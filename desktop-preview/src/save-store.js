@@ -1,7 +1,7 @@
 "use strict";
 // Experimental BL-040 storage adapter, selected only by ?storage=idb.
 // No deletion or migration of existing localStorage saves. Never silently load stale legacy data after an IDB error.
-const RepublicSaveStore=(()=>{
+const FederalisSaveStore=(()=>{
  // R1-R8 hold careers kept automatically when another career is about to take over the autosave; the game never writes them except through keep().
  const slots=new Set(["A","1","2","3","R1","R2","R3","R4","R5","R6","R7","R8"]);
  const validSlot=k=>{k=String(k);if(!slots.has(k))throw Error("Invalid save slot");return k};

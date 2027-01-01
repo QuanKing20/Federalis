@@ -4,7 +4,7 @@ const assert=require("node:assert/strict"),path=require("node:path");
 const root=path.resolve(__dirname,"../desktop-preview");
 const app=require(root+"/tools/runtime-profile/launch.cjs").start(root,{desktop:true,testPort:49360});
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined});
+ const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined});
  try{
   await app.listen();
   for(const [width,height] of [[1440,900],[1024,576]]){

@@ -3,7 +3,7 @@ const test=require("node:test"), assert=require("node:assert/strict"), fs=requir
 const {inspect,assertClean,repin}=require("../tools/cert/repin.cjs");
 const sha=b=>crypto.createHash("sha256").update(b).digest("hex"),bytes=o=>Buffer.from(JSON.stringify(o,null,2)+"\n");
 function fixture(t){
- const root=fs.mkdtempSync(path.join(os.tmpdir(),"republic-repin-")),profile=path.join(root,"tools/runtime-profile");
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"federalis-repin-")),profile=path.join(root,"tools/runtime-profile");
  fs.mkdirSync(path.join(root,"src"),{recursive:true});fs.mkdirSync(profile,{recursive:true});
  const a=path.join(root,"src/career.js"),b=path.join(root,"src/courts.js"),inv=path.join(profile,"inventory.json"),launch=path.join(profile,"launch.cjs");
  fs.writeFileSync(a,"alpha\n");fs.writeFileSync(b,"beta\n");

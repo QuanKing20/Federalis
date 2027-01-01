@@ -7,7 +7,7 @@ const server = require(path.join(root,"tools/runtime-profile/launch.cjs")).start
 await server.listen();
 let b;
 try {
-b=await chromium.launch({headless:true,executablePath:process.env.REPUBLIC_BROWSER||process.env.CHROMIUM_EXECUTABLE||undefined});
+b=await chromium.launch({headless:true,executablePath:process.env.FEDERALIS_BROWSER||process.env.CHROMIUM_EXECUTABLE||undefined});
 const p=await b.newPage({viewport:{width:1440,height:900}});const errors=[];p.on("pageerror",e=>errors.push(String(e)));
 await p.goto(server.url);await p.waitForFunction(()=>typeof newGame==="function");
 const rows=await p.evaluate(()=>{newGame({st:"OH",pt:"D",sd:45123,nm:"QA",start:"office",age:35});G.intro=0;MN.on=0;const s=G.S[G.home];if(!s.en)enInit(s);const E=s.en, row=[0,12,0,5,0,3,12,20,4,8,0,0,0,0,0,0,0];

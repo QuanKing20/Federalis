@@ -234,7 +234,7 @@ async function interruptedImportAutosave(){
 }
 
 H.runSuite({
- schema:"republic.ch151.interrupted-saves/1",
+ schema:"federalis.ch151.interrupted-saves/1",
  scenarios:{
   pendingManualSaveGuardsUnload,
   pendingManualSaveCloseKeepsPrevious,

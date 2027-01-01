@@ -36,7 +36,7 @@ async function check() {
     if (process.argv.includes("--browser")) {
       const fs = require("node:fs");
       const {chromium} = require("playwright-core");
-      const executablePath = process.env.REPUBLIC_BROWSER || [
+      const executablePath = process.env.FEDERALIS_BROWSER || [
         chromium.executablePath(), "/usr/bin/google-chrome", "/usr/lib/chromium/chromium",
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
         ...[process.env.PROGRAMFILES, process.env["PROGRAMFILES(X86)"], process.env.LOCALAPPDATA]

@@ -6,7 +6,7 @@ const app=require(root+"/tools/runtime-profile/launch.cjs").start(root,{desktop:
  let browser;
  try{
   await app.listen();
-  browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined});
+  browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined});
   const p=await browser.newPage();
   const failures=[];
   p.on("pageerror",err=>failures.push(err.message));

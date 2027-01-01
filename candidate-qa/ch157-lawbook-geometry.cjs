@@ -23,7 +23,7 @@ async function capture(root,tag,browser,port){
  }finally{app.server.close();app.server.closeAllConnections()}
  return rows;
 }
-(async()=>{const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined,headless:true,args:["--no-sandbox","--disable-gpu","--disable-dev-shm-usage"]});try{
+(async()=>{const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined,headless:true,args:["--no-sandbox","--disable-gpu","--disable-dev-shm-usage"]});try{
  const before=await capture(base,"before",browser,49355),after=await capture(candidate,"after",browser,49356);
  for(const r of after){assert.deepEqual(r.errors,[]);assert.ok(r.searchVisible);assert.ok(r.overflow<=1);const mx=Math.max(...r.bars.map(x=>x.n));const tallest=r.bars.find(x=>x.n===mx);assert.ok(r.bars.length>=2);for(const b of r.bars){const expected=tallest.height*b.n/mx;assert.ok(Math.abs(b.height-expected)<=1.5,"bar ratio "+JSON.stringify({b,expected}));}}
  assert.ok(before.some(r=>{const m=Math.max(...r.bars.map(x=>x.n)),t=r.bars.find(x=>x.n===m);return r.bars.some(b=>Math.abs(b.height-t.height*b.n/m)>1.5)}),"base must reproduce inaccurate geometry");

@@ -1,4 +1,4 @@
-"""Verify the seven Republic reports and the already-published Office pilot previews."""
+"""Verify the seven Federalis reports and the already-published Office pilot previews."""
 import argparse
 import base64
 import concurrent.futures
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image
 
-REPO = "QuanKing20/Republic"
+REPO = "QuanKing20/Federalis"
 API = f"https://api.github.com/repos/{REPO}"
 SOURCES = {
     "gameplay": ("qa-local-reports", "latest.json", 1, "updatedAt", 24),
@@ -27,8 +27,8 @@ SOURCES = {
     "kaggle-hosted": ("qa-cloud-reports", "kaggle/hosted.json", 2, "observedAt", 2),
 }
 SOURCE_KINDS = {"agent": "monitor", "kaggle-monitor": "kaggle-monitor",
-                "kaggle-local": "republic-kaggle-collector",
-                "kaggle-hosted": "republic-kaggle-collector"}
+                "kaggle-local": "federalis-kaggle-collector",
+                "kaggle-hosted": "federalis-kaggle-collector"}
 PILOT_NAMES = {f"{scene}-{index}.webp" for scene in ("citizen-office", "campaign-hq") for index in (1, 2)}
 SHA256 = re.compile(r"[a-f0-9]{64}")
 PREVIEW_PATH = re.compile(r"kaggle/previews/([a-f0-9]{64})\.json")
@@ -40,7 +40,7 @@ def digest(data):
 
 def read_api(route, *, raw=False, limit=1_000_000):
     headers = {"Accept": "application/vnd.github.raw+json" if raw else "application/vnd.github+json",
-               "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "republic-diagnostics"}
+               "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "federalis-diagnostics"}
     if token := os.environ.get("GH_TOKEN"):
         headers["Authorization"] = f"Bearer {token}"
     for attempt in range(3):
@@ -292,7 +292,7 @@ def main():
     stale = [name for name, row in evidence["sources"].items() if row.get("freshness") == "stale"]
     pilot = evidence["officePilot"]["state"]
     schedule = evidence["scheduledBridge"]["state"]
-    lines = ["## Republic diagnostics", "", f"- Reports retrieved and verified: {verified}/{len(SOURCES)}",
+    lines = ["## Federalis diagnostics", "", f"- Reports retrieved and verified: {verified}/{len(SOURCES)}",
              f"- Stale reports: {', '.join(stale) or 'none'}", f"- Office pilot pixels: {pilot}",
              f"- Latest scheduled Kaggle bridge: {schedule}"]
     if run_id := evidence["scheduledBridge"].get("runId"):

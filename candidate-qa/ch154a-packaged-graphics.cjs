@@ -25,7 +25,7 @@
 // Usage:
 //   node candidate-qa/ch154a-packaged-graphics.cjs [--out DIR] [--no-shots] [--port PORT]
 
-//   Set REPUBLIC_BROWSER / CHROMIUM_EXECUTABLE to use a chosen browser.
+//   Set FEDERALIS_BROWSER / CHROMIUM_EXECUTABLE to use a chosen browser.
 //   Provide playwright via NODE_PATH, a local install, or "playwright".
 
 const fs = require("node:fs");
@@ -103,7 +103,7 @@ const pageHelpers = () => {
   const launcher=require(path.join(ROOT, "tools/runtime-profile/launch.cjs"));
   const app = launcher.start(ROOT, { desktop: true, testPort: Number(argValue("--port") || 49340) });
 
-  const exec = process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE;
+  const exec = process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE;
   let browser;
   fs.mkdirSync(outDir, { recursive: true });
   const failures = [];

@@ -1,4 +1,4 @@
-# Republic development roadmap — 2026-12-05
+# Federalis development roadmap — 2026-12-05
 
 **Planning baseline, not a promised release date.** Owner approval remains required for all merges and release decisions. Dates assume continued developer availability, existing free/paid-included tools and independent verification. Do not claim readiness from test counts alone. Update this file after each milestone acceptance or material schedule change.
 
@@ -6,7 +6,7 @@
 
 Advanced playable alpha. Main has an extensive simulation; six PRs open at the snapshot. Latest career-hub stack #57 (5bcfea6) reports 765 passing tests; hosted regression, quick QA, portrait preview and Windows compatibility succeeded. It is draft, not merged. #51 (6a0f04b) reports 204 Chromium quarters, IndexedDB saves and 200-quarter reload equivalence. #50 includes 100 provisional identities / 500 images from 300 generated identities / 1,500 images; 200 identities held for curation. Historical longest CI shard 1,020s to 113s (docs/QA-LAB.md); not game engine speed.
 
-**Release blocker:** full QA on #52 d87e6b3 [run 47496686155](https://github.com/QuanKing20/Republic/actions/runs/47496686155) failed: 105 findings, 87 new, 18 known, 79 high/18 medium/8 low. These are flags, not 105 proven distinct bugs. Newer #54 addresses detector issues; must reproduce on combined code. Relationship strategy exception "i is not defined", image failures and modal coverage flags require targeted triage.
+**Release blocker:** full QA on #52 d87e6b3 [run 47496686155](https://github.com/QuanKing20/Federalis/actions/runs/47496686155) failed: 105 findings, 87 new, 18 known, 79 high/18 medium/8 low. These are flags, not 105 proven distinct bugs. Newer #54 addresses detector issues; must reproduce on combined code. Relationship strategy exception "i is not defined", image failures and modal coverage flags require targeted triage.
 
 ## Milestones
 
@@ -41,4 +41,4 @@ Merge order is an integration decision, not blindly merging every PR: #57 contai
 
 After significant builds: record exact revision, verified results, screenshot/trace links, coverage gaps, release blockers, next implementation commands and owner action. Weekly: update milestone dates/acceptance, risks and system maturity. Before accepting a milestone: independent natural playthroughs, separately labeled controlled scenarios, full graphical review and no unresolved release blockers. No extra paid services or automatic merges.
 
-Sources: [completion tracker](https://github.com/QuanKing20/Republic/blob/main/docs/COMPLETION.md), [QA lab](https://github.com/QuanKing20/Republic/blob/main/docs/QA-LAB.md), [#50](https://github.com/QuanKing20/Republic/pull/50), [#51](https://github.com/QuanKing20/Republic/pull/51), [#52](https://github.com/QuanKing20/Republic/pull/52), [#54](https://github.com/QuanKing20/Republic/pull/54), [#57](https://github.com/QuanKing20/Republic/pull/57), [local report](https://github.com/QuanKing20/Republic/blob/qa-local-reports/latest.json).
+Sources: [completion tracker](https://github.com/QuanKing20/Federalis/blob/main/docs/COMPLETION.md), [QA lab](https://github.com/QuanKing20/Federalis/blob/main/docs/QA-LAB.md), [#50](https://github.com/QuanKing20/Federalis/pull/50), [#51](https://github.com/QuanKing20/Federalis/pull/51), [#52](https://github.com/QuanKing20/Federalis/pull/52), [#54](https://github.com/QuanKing20/Federalis/pull/54), [#57](https://github.com/QuanKing20/Federalis/pull/57), [local report](https://github.com/QuanKing20/Federalis/blob/qa-local-reports/latest.json).

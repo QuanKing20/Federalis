@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),{chromium}=require("playwright");
 const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47970});
 const rows=[],errors=[];
-(async()=>{await server.listen();const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||process.env.CHROMIUM_EXECUTABLE,headless:true});
+(async()=>{await server.listen();const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||process.env.CHROMIUM_EXECUTABLE,headless:true});
 try{
  for(const [width,height] of [[1280,720],[1440,900]]){
   const p=await browser.newPage({viewport:{width,height}});p.on("pageerror",e=>errors.push(String(e)));

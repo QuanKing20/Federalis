@@ -7,7 +7,7 @@ const root=require("path").resolve(process.argv[2]||"desktop-preview"),app=requi
  await app.listen();
  let b;
  try{
- b=await require("playwright").chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||undefined});
+ b=await require("playwright").chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||undefined});
  const p=await b.newPage({viewport:{width:1440,height:900}});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.goto(app.url);await p.waitForFunction(()=>typeof newGame==='function'&&SB.ready);

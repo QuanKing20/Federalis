@@ -11,7 +11,7 @@ const CFG = { st: "OH", pt: "D", sd: 42, nm: "852 Audit", ix: -40, start: "offic
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const app = launch.start(root, { desktop: true, testPort: 48068 }); await app.listen();
-  const receipt = { schema: "republic.ch154b.audit-852/1", root, testedAt: new Date().toISOString(), receipt: app.receipt, resources: {}, screens: {}, shots: [], console: [], pageErrors: [], failedResponses: [], checks: [] };
+  const receipt = { schema: "federalis.ch154b.audit-852/1", root, testedAt: new Date().toISOString(), receipt: app.receipt, resources: {}, screens: {}, shots: [], console: [], pageErrors: [], failedResponses: [], checks: [] };
   const check = (name, cond, detail) => { receipt.checks.push({ name, ok: !!cond, detail }); if (!cond) throw Error("FAIL " + name + (detail ? ": " + JSON.stringify(detail).slice(0, 400) : "")); };
   let browser = null;
   try {

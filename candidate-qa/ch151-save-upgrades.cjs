@@ -206,7 +206,7 @@ async function zeroRngLegacySlotUpgrade(){
 }
 
 H.runSuite({
- schema:"republic.ch151.save-upgrades/1",
+ schema:"federalis.ch151.save-upgrades/1",
  scenarios:{
   legacyVersionedSlotsUpgrade,
   legacyPackedAutosaveUpgrade,

@@ -84,12 +84,12 @@ async function reloadAndContinue(p) {
   const pkg = packageState(root);
   assert.equal(pkg.inventoryPinValid, true, "package inventory pin valid");
   assert.equal(pkg.staleInventoryEntries.length, 0, "no stale inventory entries: " + pkg.staleInventoryEntries.slice(0, 5).join(", "));
-  const out = { schema: "republic.ch148.two-tab-save-review/1", testedInventory: pkg.inventoryPin, root, package: pkg, generatedAt: new Date().toISOString(), platform: process.platform, node: process.version, results: {} };
+  const out = { schema: "federalis.ch148.two-tab-save-review/1", testedInventory: pkg.inventoryPin, root, package: pkg, generatedAt: new Date().toISOString(), platform: process.platform, node: process.version, results: {} };
   const server = await startDesktop(root);
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "ch148-twotab-"));
   let ctx = null;
   try {
-    ctx = await chromium.launchPersistentContext(profileDir, { executablePath: process.env.REPUBLIC_BROWSER || undefined, viewport: { width: 1440, height: 900 } });
+    ctx = await chromium.launchPersistentContext(profileDir, { executablePath: process.env.FEDERALIS_BROWSER || undefined, viewport: { width: 1440, height: 900 } });
     const p1 = ctx.pages()[0] || await ctx.newPage(), p2 = await ctx.newPage();
     const errors = [];
     for (const [name, p] of [["tab1", p1], ["tab2", p2]]) {

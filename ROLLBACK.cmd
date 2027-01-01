@@ -1,2 +1,2 @@
 @echo off
-"%~dp0desktop-preview\START-REPUBLIC.cmd" --rollback %*
+"%~dp0desktop-preview\START-FEDERALIS.cmd" --rollback %*

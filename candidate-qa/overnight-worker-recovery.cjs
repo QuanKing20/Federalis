@@ -16,7 +16,7 @@ async function resume(p,game){
  await idle(p);
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||process.env.CHROMIUM_EXECUTABLE});
+ const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||process.env.CHROMIUM_EXECUTABLE});
  const rollback=start(root,{desktop:true,testPort,ui:false,worker:false}),desktop=start(root,{desktop:true,testPort});
  try{
   const p=await browser.newPage({viewport:{width:1440,height:900}});

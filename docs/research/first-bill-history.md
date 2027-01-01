@@ -1,6 +1,6 @@
 # First-bill design history
 
-These notes preserve the experiments in [PR #1009](https://github.com/QuanKing20/Republic/pull/1009) in chronological order. The consent route below updates the earlier shortcut. See [first-bill pace](first-bill-pace.md) and [national tide](national-tide.md) for the design that shipped in [PR #1071](https://github.com/QuanKing20/Republic/pull/1071). Earlier saves retain their original tide behavior.
+These notes preserve the experiments in [PR #1009](https://github.com/QuanKing20/Federalis/pull/1009) in chronological order. The consent route below updates the earlier shortcut. See [first-bill pace](first-bill-pace.md) and [national tide](national-tide.md) for the design that shipped in [PR #1071](https://github.com/QuanKing20/Federalis/pull/1071). Earlier saves retain their original tide behavior.
 
 
 ## First-bill coach (first-hour pass, 2026-12-27)

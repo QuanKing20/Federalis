@@ -44,7 +44,7 @@ async function inspect(p, width) {
   assert.equal(await p.evaluate(()=>saveText()),before);
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE});
+  const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE});
   try {
     for(const rollback of [false,true]){
       const game=start(root,{desktop:true,testPort:49398,ui:!rollback,worker:!rollback});

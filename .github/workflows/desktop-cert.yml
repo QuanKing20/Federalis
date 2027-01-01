@@ -62,12 +62,12 @@ jobs:
           $actualBase | Set-Content receipts/baseline.txt
       - name: Extract independently and check both trees against checkout
         run: |
-          Expand-Archive -LiteralPath receipts/Republic.zip -DestinationPath WindowsExtract -ErrorAction Stop
+          Expand-Archive -LiteralPath receipts/Federalis.zip -DestinationPath WindowsExtract -ErrorAction Stop
           node tools/cert/verify.cjs receipts $env:REV WindowsExtract
       - name: Verify every HTTP resource and script policy
-        run: node candidate-qa/ch156-runtime-http.cjs "receipts/Republic QA – Québec"
+        run: node candidate-qa/ch156-runtime-http.cjs "receipts/Federalis QA – Québec"
       - name: Trusted pointer navigation with browser event timing
-        run: node tools/cert/interaction.cjs "receipts/Republic QA – Québec" receipts/interaction.json
+        run: node tools/cert/interaction.cjs "receipts/Federalis QA – Québec" receipts/interaction.json
       - name: Verify launcher cleanup and occupied origin handling
         run: node --test tests/desktop-launcher-tree.test.js
       - name: Run the installed command and test navigation and recovery
@@ -78,7 +78,7 @@ jobs:
         run: |
           $failed = 0
           foreach ($suite in 'backup-transfer','interrupted-saves','save-upgrades','two-tab-slots') {
-            node "candidate-qa/ch151-$suite.cjs" "receipts/Republic QA – Québec" "--out=receipts/$suite.json" > $null
+            node "candidate-qa/ch151-$suite.cjs" "receipts/Federalis QA – Québec" "--out=receipts/$suite.json" > $null
             if ($LASTEXITCODE) { $failed++ }
           }
           if ($failed) { throw "$failed recovery suites failed" }

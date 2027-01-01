@@ -26,7 +26,7 @@ const measure = v => {
   return { ay: ay && Math.round(ay), seen, over, facts, expected: [String(NEXTY()), Math.round(pwNid()) + "%"], minPx: px.length ? Math.min(...px) : null, maps: v.querySelectorAll("svg.usmap").length, rk: v.querySelector(".rkv")?.className || null };
 };
 (async () => {
-  const game = start(root, { desktop: true, testPort: Number(process.env.SHELL_TEST_PORT || 47993) }), browser = await chromium.launch({ executablePath: process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE }), rows = []; let failures = 0;
+  const game = start(root, { desktop: true, testPort: Number(process.env.SHELL_TEST_PORT || 47993) }), browser = await chromium.launch({ executablePath: process.env.FEDERALIS_BROWSER || process.env.CHROMIUM_EXECUTABLE }), rows = []; let failures = 0;
   try {
     await game.listen();
     for (const state of ["OH", "CA"]) for (const width of WIDTHS) {

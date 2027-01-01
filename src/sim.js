@@ -43,7 +43,7 @@ function newGame(c){sgNewCareer();c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c
  initInst();initOffice();campInit();exInit();ctInit();const bg=BGS.find(b=>b.id==c.bg);if(c.app){G.me.app=c.app;G.me.age0=c.age||40}if(c.pos&&c.pos.length==POLN){G.me.pos=c.pos.slice();G.me.idn=c.idn}if(c.aff=="I"){G.me.aff="I";G.me.ind=1;G.me.pl="Independent";G.me.cau=pt}if(bg){G.me.bg=bg.id;G.me.exp=bg.x;G.me.cat=bg.x;G.me.job=bg.job;for(const k in bg.g)G.grp[k].rel=bg.g[k]}MN.on=0;DR=null;DRC=0;DFID=0;TTL="";TTLX=0;G.intro=1;if(c.start=="citizen"||c.start=="organizer")citizenStart(c.start);G.plat=(c.pri||[]).filter(k=>CATS[k]).slice(0,3);if(c.grp)for(const k in c.grp)if(G.grp[k])G.grp[k].rel=cl(G.grp[k].rel+c.grp[k],-100,100);tab="Office";PRO=null;for(const id in G.S)econBase(G.S[id]);natInit(G.n);fedInit();natAgg();agg();sxInit();lbills();if(G.me.cit){const t0=STY.out.mk();if(t0)sxAsk(t0,0);grStart()}refreshDist();try{pwRecord()}catch(e){}news("Welcome to "+(STN[st]||st),G.me.cit?`You are a private citizen of the district the ${N}-member ${st=="NE"?"unicameral Legislature":"State House"} counts as its own, and the seat belongs to ${G.leg[0].nm} (${G.leg[0].p}). Nobody has heard of you yet. Build a base, win allies, and run when the filing window opens.`:`You hold a seat in the ${N}-member ${st=="NE"?"unicameral Legislature":"State House"} (a ${st=="NE"?"":SIZES[st][1]+"-member State Senate and "}full Congress also sit). Governor ${G.gov.nm} (${gp}) can veto. Draft a bill, build trust, then advance time.`);render()}
 const SAVE_VER=11,MIGR={10:g=>{g.cau=g.cau||[]},9:g=>{const G0=G;G=g;g.cmo=g.cmo||{};try{sxInit()}finally{G=G0}},8:g=>{for(const id in g.S)if(!g.S[id].ec)ecInit(g.S[id]);const G0=G;G=g;natInit(g.n);fedInit();G=G0},7:g=>{g.ex=null;g.ct=null},6:g=>{g.pool={};g.hq={mgr:0,pol:0,fld:0,com:0};g.cid=0;g.camp=null;const me=g.me||g.leg.find(m=>m.P);if(me)me.acc=(g.done||[]).concat(g.arch||[]).filter(b=>b.sp&&b.sp.id==0&&b.st=="law").map(b=>({q:b.qn||0,t:b.t,iss:[],ch:b.ch}))},5:g=>{g.stf=0;g.fl=0;g.met={};g.bud=OFFB[g.off]||0;g.cap=Math.min(g.cap||4,4)},4:g=>{},3:g=>{g.floor=[]},2:g=>{g.lid=g.lid||1;for(const id in g.S){const s=g.S[id];s.laws=s.laws||[];if(s.pend&&s.pend.length){s.laws.push({id:g.lid++,title:"Earlier scheduled provisions",q:g.n.q,st:"active",items:s.pend.map(x=>({p:x.p,st:"pending",start:x.due,end:null,rt:{qa:0},out:{}}))});s.pend=[]}}},1:g=>{g.laws=g.laws||[];g.news=g.news||[];g.floor=g.floor||[];for(const id in g.S){const s=g.S[id];s.pend=s.pend||[];s.hist=s.hist||[];s.why=s.why||{};s.mn=s.mn||{}}}};
 function migrate(x){
- if(!x||typeof x!=="object"||(x.app!=null&&x.app!=="republic")||!x.G||!x.G.S||!x.G.leg||!x.G.n||!Object.hasOwn(x.G.S,x.G.home))return{err:"That save is damaged."};
+ if(!x||typeof x!=="object"||(x.app!=null&&x.app!=="federalis"&&x.app!=="republic")||!x.G||!x.G.S||!x.G.leg||!x.G.n||!Object.hasOwn(x.G.S,x.G.home))return{err:"That save is damaged."};
  // Do not run the oldest migrations on modern careers with a lost version.
  const legacy=!Object.hasOwn(x,"v")&&!["pool","hq","stf","ex","ct","sx","cau","cmo","floor"].some(k=>Object.hasOwn(x.G,k));
  // The original {G,R} format has no app marker. An unwrapped current
@@ -57,7 +57,7 @@ function migrate(x){
  return{G:x.G,R:x.R==null?1:+x.R}
 }
 
-const saveText=()=>JSON.stringify({app:"republic",v:SAVE_VER,G,R});
+const saveText=()=>JSON.stringify({app:"federalis",v:SAVE_VER,G,R});
 // loading is transactional: the new game is built and smoke-tested on the side, and the current career is only replaced when everything works
 // A current save already has these records. Rebuilding them would erase
 // bills, replace retired people or generate a new executive and court.
@@ -146,7 +146,7 @@ function exportText(text,name){
  try{
   const a=document.createElement("a");
   url=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.href=url;
-  a.download="republic-"+name+".json";a.click();
+  a.download="federalis-"+name+".json";a.click();
   SG.exportError="";return true
  }catch(e){SG.exportError="Export failed. Keep this page open and try downloading again.";return false}
  finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),1e3)}

@@ -1,4 +1,4 @@
-# Republic style guide
+# Federalis style guide
 
 All player-facing text follows this guide. American English throughout (color, labor, defense, program, judgment); write "health care" as two words.
 

@@ -79,7 +79,7 @@ async function exercise(browser,game,rollback){
  }finally{await ctx.close()}
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.REPUBLIC_BROWSER||process.env.CHROMIUM_EXECUTABLE});
+ const browser=await chromium.launch({executablePath:process.env.FEDERALIS_BROWSER||process.env.CHROMIUM_EXECUTABLE});
  try{
   for(const rollback of [false,true]){
    const game=start(path.resolve(__dirname,"../desktop-preview"),{desktop:true,testPort:47859,ui:!rollback,worker:!rollback});
