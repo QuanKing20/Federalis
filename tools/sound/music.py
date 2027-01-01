@@ -84,7 +84,7 @@ def title():
     for bar in (7, 11): s.line("ClarinetSus", [[(3.0 if bar == 7 else 2, .5, 69), (3.5 if bar == 7 else 2.5, .5, 71 if bar == 11 else 73)]], bar, .42, pan=.2, depth=.45)
     # 12 to 19: violins take the second theme. Cellos answer underneath, and the harp keeps it moving.
     s.line("ViolinEnsSusVib", B, 12, .58, pan=-.4, depth=.42, rel=.3, lead=.07, arch=.1)
-    s.line("FluteSusVib", B[4:], 16, .42, tr=12, pan=.05, depth=.5, rel=.25, lead=.04)
+    s.line("ClarinetSus", B[4:], 16, .38, pan=.1, depth=.5, rel=.25, lead=.04)
     s.pad(BC, 12, .46, parts=("a", "c", "b"), swell=.1)
     s.harp(BC, 12, .48)
     for i, n in enumerate([[(2, 1, 50), (3, 1, 54)], [(2, 2, 52)], [(2, 1, 49), (3, 1, 52)], [(1, 1, 54), (2, 2, 50)], [(2, 1, 52), (3, 1, 55)], [(2, 2, 57)], [(1, 1, 55), (2, 2, 59)], [(0, 4, 57)]]):
@@ -135,17 +135,24 @@ def election():
         if b % 2 == 0: s.timp(b, 0, {38: 38, 34: 46, 41: 41, 36: 36, 43: 43, 40: 40, 45: 45}[bass], .5)
         for j in range(8): s.note("Marimba", (z, y, z, x)[j % 4] + 12, s.at(b, j / 2 + .0), .4, .34 + (.05 if j % 4 == 0 else 0), pan=-.35, depth=.35, rel=.3, gain=.7)
     motif = [[(0, 1, 57), (1, 1, 62), (2, 1, 64), (3, 1, 65)], [(0, 3.5, 69)], [(0, 1.5, 70), (1.5, .5, 69), (2, 2, 65)], [(0, 3.5, 62)], [(0, 1, 60), (1, 1, 65), (2, 1, 67), (3, 1, 69)], [(0, 3.5, 72)], [(0, 1.5, 72), (1.5, .5, 71), (2, 2, 67)], [(0, 3.5, 64)]]
-    s.line("FHornSus", motif, 4, .5, pan=-.25, depth=.55, rel=.3, lead=.05)
+    s.line("FHornSus", motif, 0, .5, pan=-.25, depth=.55, rel=.3, lead=.05)
     out.append(s.render(loop=True))
     t = Score(104, bars, seed=271)
     for b, (bass, x, y, z) in enumerate(ch):
-        for j in range(16):
-            if j % 16 != 15: t.note("ViolinEnsSpic", (z, z, y, z)[j % 4] + (12 if z < 64 else 0), t.at(b, j / 4), .2, .4 + (.12 if j % 4 == 0 else 0), pan=-.45, depth=.32, rel=.12, human=.005)
-        t.pad([[(0, 4, bass, (x, y, z))]], b, .42, parts=("a", "c"), trem=True)
-        t.timp(b, 0, 38 if bass in (38, 34, 43) else 45, .55); t.timp(b, 2.5, 45, .46); t.timp(b, 3.5, 45, .42)
-        for j in (0, .75, 1.5, 2, 2.75, 3, 3.25, 3.5, 3.75): t.perc("snare2-hitsn", b, j, .32 + (.08 if j in (0, 1.5, 3) else 0), .4, 0, .5, gain=.4)
-        if b % 4 == 3: t.perc("suscymb1-cresc-short", b, 1.2, .5, 4, .3, gain=.5)
-    t.line("TrumpetSusVib", motif, 8, .46, pan=.15, depth=.55, rel=.2, lead=.03, gain=.5)
+        # Violins rock through the chord in threes and twos. The rests keep it nervous without turning into a machine.
+        for j, k in ((0, 2), (1, 1), (2, 0), (3, 2), (4, 1), (6, 2), (7, 1), (8, 0), (10, 2), (11, 1), (12, 2), (14, 1)):
+            t.note("ViolinEnsSpic", (x, y, z)[k] + 12, t.at(b, j / 4), .22, .4 + (.11 if j in (0, 3, 6, 10, 12) else 0) + .015 * (b % 4), pan=-.45, depth=.36, rel=.14)
+        t.pad([[(0, 4, bass, (x, y, z))]], b, .4 + .03 * (b % 4), parts=("a", "c"))
+        t.timp(b, 0, 38 if bass in (38, 34, 43) else 45, .5); t.timp(b, 2.5, 45, .4)
+        if b % 2: t.timp(b, 3.5, 45, .36)
+        for j in (1, 2.75, 3): t.perc("snare2-hitsn", b, j, .3, .4, 0, .55, gain=.26)
+        if b % 4 == 3:
+            for j in (3.25, 3.5, 3.75): t.perc("snare2-hitsn", b, j, .32, .4, 0, .55, gain=.3)
+            t.perc("suscymb1-cresc-short", b, 1.2, .45, 4, .3, gain=.3)
+    # A long line climbs above it, one note for every two bars, pulling against the chord before it gives way.
+    t.line("ViolinEnsSusVib", [[(0, 4, p)] if i % 2 == 0 else [(0, 2, p), (2, 2, q)] for i, (p, q) in enumerate(zip((74, 74, 77, 77, 77, 77, 79, 79, 79, 79, 82, 82, 79, 81, 81, 81), (0, 76, 0, 74, 0, 76, 0, 76, 0, 81, 0, 79, 0, 76, 0, 73)))], 0, .46, pan=-.4, depth=.45, rel=.35, lead=.07)
+    reply = tune("D4 G4 A4 Bb4 | D5:3.5 | D5:1.5 C5:.5 Bb4:2 | F4:3.5 | E4 G4 Bb4:2 | A4:3.5 | A4:2 D5:2 | C#5:3.5")
+    t.line("TrumpetSusVib", reply, 8, .46, pan=.15, depth=.55, rel=.2, lead=.03, gain=.5)
     out.append(t.render(loop=True))
     return s, out, -21, 0
 

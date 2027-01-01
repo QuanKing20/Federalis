@@ -4165,8 +4165,8 @@
   "src/sound.css": "7feca5a6780d259dac75c20a4294bbbad877929ff0b4b1b24d5c9ce70dc13785",
   "src/sound.js": "689f0959076a109198d383289db759856c0fa7b7fb478d4c06923b11b1965c9c",
   "assets/audio/effects.ogg": "2410aee33b507792f7151252922ac0bc682bd8ffb932f88d02289e3aa2b53319",
-  "assets/audio/election-count.ogg": "905799e71c4c4e72414e082feff3c97f8fb279d54da518466568b850841bddcb",
-  "assets/audio/election-tension.ogg": "c4a61e6df7587a3aeda21a823d79865f1acae18c598ae446dbf35ed3f9399860",
+  "assets/audio/election-count.ogg": "9a7998558b174574e355390ea3a8d0b5f7bf87a347561c5a6c664a907296f980",
+  "assets/audio/election-tension.ogg": "cfb6fb95a6f2bc74b8fae9096614eca63a4a22b44958d6644624eb6bd68c6199",
   "assets/audio/night-loss.ogg": "6da723aec354a19de11ad8ccbab150b91e9877a783f229b4f85e129b026aec88",
   "assets/audio/night-result.ogg": "069fc83476cacc971a62f4cc2662811822906c0d2e8cda0456d90db3ca0d0f42",
   "assets/audio/night-win.ogg": "7cca9d403bd8b1c26e5ba8ae685934ec9bd835908183ea5a9d27e0ceebc7aaac",
@@ -4177,5 +4177,5 @@
   "assets/audio/play-state.ogg": "33dc8ed6099cac0689a6c546268e7ce934c04cbe10eee185e951fb72141c57c8",
   "assets/audio/play-trail.ogg": "2aabff566252aaa6abec971dd682fd7d9d7abdfbe0a65f922a09ab54affbd12b",
   "assets/audio/room-chamber.ogg": "423b14f2111b826a55973242069575d04db15183debc5e60c574fa0c546b3a45",
-  "assets/audio/title.ogg": "d1b8a112270d07e77a3c370378c0e79465db1ca11c776f7b115a17651ab39059"
+  "assets/audio/title.ogg": "302c78ead866f7b2a43f8edcc07d6f4e4f70c77f3239bef2578b4d4a6b4e2660"
 }

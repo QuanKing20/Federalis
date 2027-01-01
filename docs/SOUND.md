@@ -34,6 +34,10 @@ The earlier recordings from the other sound branch are not used. Its notes call 
 
 Recordings: title -20, election -21, win -18, loss -20, neutral -19.5, screen pieces -22, chamber -26. Single-player console games aim for about -24. The default volumes (80, 85 and 60) leave room to turn it up or down.
 
+## Rated in numbers
+
+`tools/sound/rate.py` scores the music with programs trained on people's ratings. Scores, accuracy and limits: [music-ratings.md](research/music-ratings.md). Re-score after changing a piece, and keep a change only if it is also musically sound.
+
 ## Simplifications
 
 - A real chamber has one presiding officer's gavel. Ours also sounds when one of the player's bills moves on, as a signal.
