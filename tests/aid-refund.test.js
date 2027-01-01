@@ -131,3 +131,15 @@ test("unchanged non-Michigan industry risk still requires the statewide threshol
   assert.equal(run("supplier()"),undefined);
   assert.ok(run('z.m=3; let t=supplier().go(); !t.d.contractGap && !t.why.includes("missed order")'));
 });
+
+test("a missed order uses the supplier payroll without inflating employment or weakening the reserve rule",()=>{
+  const {run}=newGame("MI","D",721);
+  run('G.off=1; let z=G.S.MI.ec.ind[1]; z.m=IND[1][4]; z.d=.95; let firm=sxNewBiz("MI",1); G.sx.biz.filter(b=>b.st==="MI"&&b.ind===1).forEach(b=>b.emp=b===firm?2400:1800)');
+  run('let t=STY.clo.scan().find(x=>x.key==="cloMI1").go()');
+  assert.equal(run("t.d.jobs"),2400);
+  assert.equal(run("firm.emp"),2400);
+  assert.equal(run("t.d.need"),45);
+  assert.ok(run('G.S.MI.res=134/G.S.MI.pop; sxAskOf(t).opts.find(o=>o.id==="retain").lock'));
+  assert.ok(run('G.S.MI.res=136/G.S.MI.pop; sxAsk(t,0); sxDo(t.id,"retain")'));
+  assert.ok(run('Math.abs(sxRes("MI")-91)<1e-6'));
+});

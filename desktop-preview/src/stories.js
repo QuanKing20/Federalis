@@ -58,7 +58,11 @@ STY.clo={title:s=>`${sxWho(s,"b").nm} weighs closing its ${sn(s.sc)} operations`
   }
   return o
  },
- mk(st,i,gap=0){const s=G.S[st],z=s.ec.ind[i],dv=sxDrv(st,i);let b=G.sx.biz.filter(x=>x.st==st&&x.ind==i).sort((a,c)=>c.emp-a.emp)[0]||sxNewBiz(st,i);const emp=s.pop*1e6*s.ls*(1-s.u/100)*z.sh,jobs=Math.max(150,Math.round(Math.min(Math.max(b.emp,emp*.05),emp*.14)/10)*10);b.emp=Math.max(b.emp,jobs);const g=sxGov(st);
+ mk(st,i,gap=0){const s=G.S[st],z=s.ec.ind[i],dv=sxDrv(st,i);let b=G.sx.biz.filter(x=>x.st==st&&x.ind==i).sort((a,c)=>c.emp-a.emp)[0]||sxNewBiz(st,i);const emp=s.pop*1e6*s.ls*(1-s.u/100)*z.sh;
+  // A missed contract affects this supplier, not the statewide minimum for a major closure.
+  const jobs=gap?b.emp:Math.max(150,Math.round(Math.min(Math.max(b.emp,emp*.05),emp*.14)/10)*10);
+  if(!gap)b.emp=Math.max(b.emp,jobs);
+  const g=sxGov(st);
   const t=sxMake("clo",st,{b:{k:"b",id:b.id},g:{k:"p",id:g.id},u:{k:"g",id:IGRP[IND[i][0]]=="lab"?"lab":"lab"}},{i,jobs,...(gap?{contractGap:gap}:{}),drv:gap?"demand":dv[0],inc:0,meet:0,pr:0,need:Math.round(jobs*(18+14*(1-z.d))/1000)},`${sxAutoBrief(st,i,b)}${gap?`A missed order puts about ${Math.round(gap*100)}% of the plant’s normal profit at risk. `:""}${IND[i][1]} margins in ${sn(st)} are ${f1(z.m)}% against a normal ${IND[i][4]}%: ${dv[2]}.`,{her:"Workers say they were the last to find out.",dis:"Business owners say the state’s costs left the company little choice."});
   sxLog(t,`${b.nm} tells ${sn(st)} officials it is reviewing its operations there (${jobs.toLocaleString()} jobs).`);b.log.push({q:G.n.q,t:`Put its ${sn(st)} operations under review (${t.why})`});
   sxCover(t,`${b.nm} weighs closing ${sn(st)} operations`,`${b.ceo}, chief executive, calls the ${IND[i][1].toLowerCase()} operation employing ${jobs.toLocaleString()} people “under review.” ${t.why}`,`${jobs.toLocaleString()} jobs at risk at ${b.nm}`,`${b.nm} warns that costs in ${sn(st)} are unsustainable`);return t},
