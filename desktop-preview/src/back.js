@@ -66,7 +66,7 @@ function bkJustice(m) {
   const told = (m.querySelector(".cpj-hundred p b") || {}).textContent; for (const c of r.querySelectorAll(".cpj-s")) if (told && parseInt(c.querySelector("b").textContent, 10) === +told && /bad|warn/.test(c.className)) c.classList.add("bk-told");
   // the folder, and in it the sheet of ordinary figures with the sheet of trouble clipped over it: each sheet takes the columns of the figures it holds
   const sheet = (c, d) => { const e = document.createElement("li"); e.className = "bk-folder " + c; e.setAttribute("aria-hidden", "true"); e.innerHTML = d; r.append(e); }, svg = d => `<svg viewBox="0 0 1000 200" preserveAspectRatio="none">${d}</svg>`;
-  sheet("bk-back", svg('<path fill="#9a743a" d="M1 3L998 0l2 196L3 200z"/><path fill="#c69f5d" d="M0 6L996 2l3 192L2 197z"/><path fill="#d8b87c" d="M0 6L996 2v2L0 8.500z"/><path fill="#b48c4a" d="M0 6L9 6 7 60 10 120 6 197 2 197zM700 190l260 0 20-8 19-2v14L2 197v-6l300 2z" opacity=".7"/><path fill="#e0c48c" d="M930 2.300l66-.3 1 40-8-16-20-9-24-6z"/><path fill="none" stroke="#8d6d38" stroke-width="1" d="M968 3l29 30M640 197l9-9 30-3"/>'));
+  sheet("bk-back", svg('<path fill="#9a743a" d="M1 3L998 0l2 196L3 200z"/><path fill="#c69f5d" d="M0 6L996 2l3 192L2 197z"/><path fill="#d8b87c" d="M0 6L996 2v2L0 8.500z"/><path fill="#b48c4a" d="M0 6L9 6 7 60 10 120 6 197 2 197zM700 190l260 0 20-8 19-2v14L2 197v-6l300 2z" opacity=".7"/><path fill="#d9ba80" d="M966 2.500l30-.5 2 36z"/><path fill="#ad8646" d="M958 2.500l8 0 32 36v9z" opacity=".55"/>'));
   sheet("bk-under", svg('<path fill="#00000030" d="M6 14L1000 4v188L4 198z"/><path fill="#ece0c5" d="M2 8L1000 0v186L0 192z"/>'));
   sheet("bk-over", svg('<path fill="#00000030" d="M8 16L996 20l-4 178L0 200z"/><path fill="#dfd0ae" d="M10 6L992 14l-5 180L4 188z"/><path fill="#00000038" d="M4 14L1000 6v184L8 200z"/><path fill="#fbf4e2" d="M0 6L996 0l4 186L4 194z"/><path fill="#e8dabb" d="M940 189L1000 186l-1-26z"/>') + '<svg class="bk-clip" viewBox="0 0 30 74"><path d="M9 20v36a6 6 0 0 0 12 0V14a8.500 8.500 0 0 0-17 0v44" fill="none" stroke="#0003" stroke-width="3" transform="translate(2 2)"/><path d="M9 20v36a6 6 0 0 0 12 0V14a8.500 8.500 0 0 0-17 0v44" fill="none" stroke="#6f7f88" stroke-width="2.600"/><path d="M4.500 13a8.300 8.300 0 0 1 8-7.500" fill="none" stroke="#dfe7ea" stroke-width="1.200"/></svg>');
 }
@@ -75,6 +75,7 @@ function bkRace(m) {
   const box = m.querySelector(".pc-ev"), d = typeof rkData === "function" && rkData(), g = d && d.gp;
   bkPlace(m, "race", box, 14);
   for (const v of m.querySelectorAll(".camp-plan .cp-art svg")) v.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  for (const c of m.querySelectorAll(".camp-plan")) if (/Raise money/.test(c.textContent)) { const v = c.querySelector(".cp-art svg"); if (v) v.setAttribute("viewBox", "112 0 110 150"); }
   if (!g || !g.states || !box) return;
   const near = new Set((g.close || []).map(x => x[0])), R = g.states, at = 975 * g.ev / g.total, goal = 975 * g.majority / g.total;
   const one = id => { const r = R[id]; return r ? `<path d="${MAPD[id].d}" class="${r.win ? "bk-us" : "bk-them"}${near.has(id) ? " bk-near" : Math.abs(r.mg) < 12 ? "" : " bk-safe"}"><title>${esc(sn(id))}: ${r.win ? "you lead" : "you trail"}, ${r.ev} electoral votes</title></path>` : ""; };
@@ -90,16 +91,30 @@ function bkNation(m) {
   const all = Object.keys(MAPD).map(i => `<path d="${MAPD[i].d}"/>`).join("");
   const sea = ns(`<defs><g id="bkCoast">${all}</g></defs>${[[34, "#b4cabf"], [27, "#c9d8cb"], [20, "#a9c2b8"], [13, "#c9d8cb"], [7, "#93b0a8"]].map(([w, c]) => `<use href="#bkCoast" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`).join("")}<g transform="translate(905 520)" class="bk-rose"><circle r="44" fill="none" stroke="#6d6242" stroke-width="1.500"/><circle r="38" fill="none" stroke="#6d6242" stroke-width=".8"/><path fill="#6d6242" d="M0-56L9-9 0 0zM0 56L-9 9 0 0zM56 0L9 9 0 0zM-56 0L-9-9 0 0z"/><path fill="#efe3c8" stroke="#6d6242" stroke-width=".8" d="M0-56L-9-9 0 0zM0 56L9 9 0 0zM56 0L9-9 0 0zM-56 0L-9 9 0 0z"/><text y="-62" text-anchor="middle">N</text></g>`);
   sea.setAttribute("class", "bk-sea"); land.before(sea);
+  // the lie of the land under the colors (atlasrelief.js: real rivers, lakes and ranges)
+  const relief = ns(`<defs><clipPath id="bkClip">${all}</clipPath></defs><g clip-path="url(#bkClip)"><path d="${ATLAS_RELIEF.m}" class="bk-mt"/><path d="${ATLAS_RELIEF.r}" class="bk-rv"/><path d="${ATLAS_RELIEF.l}" class="bk-lk"/></g>`), names = map.querySelector(".atlas-states text"); if (names && names.parentNode === land) land.insertBefore(relief, names); else land.after(relief);
   const fold = ns(`<rect x="323" width="30" height="610" fill="url(#bkFold)"/><rect x="633" width="30" height="610" fill="url(#bkFold)"/><defs><linearGradient id="bkFold"><stop offset="0" stop-color="#3b2c12" stop-opacity="0"/><stop offset=".47" stop-color="#3b2c12" stop-opacity=".15"/><stop offset=".53" stop-color="#fffdf2" stop-opacity=".2"/><stop offset="1" stop-color="#fffdf2" stop-opacity="0"/></linearGradient></defs>`);
   map.append(fold);
   const rep = m.querySelector(".cp-nation"), pick = m.querySelector("#c103-state"), st = MAPD[pick && pick.value] ? pick.value : G.home; if (!rep || !MAPD[st]) return;
   const e = document.createElement("i"); e.className = "bk-state"; e.setAttribute("aria-hidden", "true"); e.innerHTML = `<svg><path d="${MAPD[st].d}"/></svg>`; rep.prepend(e); rep.classList.add("bk-report");
+  const clip = document.createElement("i"); clip.className = "bk-clamp"; clip.setAttribute("aria-hidden", "true"); clip.innerHTML = `<svg viewBox="0 0 170 62"><path fill="#4b575c" d="M12 30h146q8 0 8 8v14q0 8-8 8H12q-8 0-8-8V38q0-8 8-8z"/><path fill="#c9d0d0" d="M12 28h146q8 0 8 8v12q0 8-8 8H12q-8 0-8-8V36q0-8 8-8z"/><path fill="#eef1ef" d="M12 28h146q8 0 8 8H4q0-8 8-8z"/><path fill="#8d999c" d="M52 30q4-26 33-26t33 26z"/><path fill="#b4bfc0" d="M60 30q3-20 25-20t25 20z"/><path fill="#5d6a6f" d="M74 20a11 9 0 0 1 22 0z"/><circle cx="26" cy="42" r="4.500" fill="#7b878b"/><circle cx="144" cy="42" r="4.500" fill="#7b878b"/><path stroke="#7b878b" stroke-width="2" d="M44 42h82"/></svg>`; rep.append(clip);
   const b = e.querySelector("path").getBBox(); e.firstChild.setAttribute("viewBox", `${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}`);
 }
 // Drafting: with nothing analyzed yet, the help lies on the desk as a slip, a legal pad and a route slip.
 function bkDraft(m) {
   bkPlace(m, "draft", m.querySelector("header.scene"), 24, 1);
   const a = m.querySelector(".draft-analysis"); if (a && a.children.length === 3 && a.querySelectorAll(".step").length === 4) a.classList.add("bk-desk-help");
+}
+// Executive: a speech names one cause, so each answer is a page of the speech with the cause in one large word and its own drawing.
+const BK_TALK = { education: "teacher", healthcare: "nurse", health: "nurse", welfare: "porch", taxes: "cpa", housing: "advocate", jobs: "factory", crime: "night", "public safety": "night", infrastructure: "bridge", energy: "levee", environment: "levee" };
+function bkExec(m) {
+  const talk = /address|speech/i.test((m.querySelector(".xg-t.on") || m.querySelector(".xg-now h2") || {}).textContent || "");
+  bkPlace(m, talk ? "address" : "corridor", m.querySelector(".xg-tl") || m.querySelector(".xhero"), talk ? 150 : 380);
+  const g = talk && m.querySelector(".xg-now .chx-g"); if (!g) return;
+  const cards = [...g.querySelectorAll(":scope>.chx")], said = cards.map(c => /^Make (.+?) the priority/.exec((c.querySelector("button") || {}).textContent || "")); if (!said.some(Boolean)) return;
+  g.classList.add("bk-talk"); m.querySelector(".xg-now").classList.add("bk-speech");
+  cards.forEach((c, i) => { const w = said[i] ? said[i][1] : "No promise", h = document.createElement("i"), k = BK_TALK[w.toLowerCase()] || (said[i] ? (BK_CAUSE.find(x => x[0].test(w)) || [0, "podium"])[1] : "road");
+    h.className = "bk-word"; h.setAttribute("aria-hidden", "true"); h.style.cssText = paVars(G.me && G.me.p); h.innerHTML = `${paArt(k)}<b>${esc(w[0].toUpperCase() + w.slice(1))}</b>`; const v = h.querySelector("svg"); if (v) v.setAttribute("preserveAspectRatio", "xMidYMin slice"); c.prepend(h); });
 }
 // Press: the front page carries a picture of what its first story is about, printed in newspaper ink.
 function bkPress(m) {
@@ -111,7 +126,7 @@ const bkRep = (k, pad) => m => bkPlace(m, k, m.querySelector(".economic-report .
 // Pages mount their parts after the first drawing, so the place is put in when they stand, and again when the open story changes. What it needs is there before the window is painted.
 const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkJustice], Economy: [".economic-report", bkRep("economy", 470)],
   Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev", bkRace],
-  Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now", m => bkPlace(m, /address|speech/i.test((m.querySelector(".xg-t.on") || m.querySelector(".xg-now h2") || {}).textContent || "") ? "address" : "corridor", m.querySelector(".xg-tl") || m.querySelector(".xhero"), 380)],
+  Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now", bkExec],
   Draft: [".draft-workspace", bkDraft], State: [".nation-map-caption", bkNation], News: [".mp-spread,.mp-A", bkPress] };
 let bkFor = null;
 function bkGo() {
