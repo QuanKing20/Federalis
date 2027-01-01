@@ -18,7 +18,9 @@ The ancestry check should exit zero. The verification command compares the unmod
 
 Use a full checkout and Node.js 22 or newer. Run npm run dev or the repository root START-REPUBLIC.cmd. Close any other Republic edition first because they share save storage. The generated .republic-dev folder is disposable build output. Make changes in desktop-preview and art/new-portraits. The raw source tree omits the assembled portrait bundle. For Windows packaging use python tools/new-portraits/windows-zip.py with a fresh ZIP path.
 
-The current runtime includes the owner-approved committee chair correction from commit 958f648db. A candidate standing alone cannot back an absent rival. Its inventory is 9ab0654015591115281684ae3120352296e664c7bc8d8d7ac760b07655e2ab06. The five chair regression tests are in tests/chair-race-1231.test.js.
+The 1 January 2027 development baseline includes campaign contact, Senate crossover, the orchestral score and the corrected campaign tester at c859d5e7f. Its 6,056-file inventory is 3312731742e4540e40528c48e3bcf35bb90692a96974d497bf1b8f12a953fd41 with 1,852 new portraits. All 3,000 seeded careers completed on this build. Public release remains subject to the asset policy.
+
+The prior runtime includes the owner-approved committee chair correction from commit 958f648db. A candidate standing alone cannot back an absent rival. Its inventory is 9ab0654015591115281684ae3120352296e664c7bc8d8d7ac760b07655e2ab06. The five chair regression tests are in tests/chair-race-1231.test.js.
 
 The original approved runtime comes from fbf2133ae2be4cda1f6bb8c40ac9aec2a993b322. Its original desktop inventory is 714e8c625687181e6b134519ec6339f344e2fd9c27164ee8d66ff2f61e865d27 with 6,054 files and 1,852 new portrait images. It includes 256 current people at seven ages each and 15 judges at four ages each. Retired identities can keep older paintings in existing saves.
 

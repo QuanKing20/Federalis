@@ -3,7 +3,7 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const {build, ROOT} = require("../new-portraits/build.js");
 const source = path.join(ROOT,"desktop-preview");
-const baseline = "9ab0654015591115281684ae3120352296e664c7bc8d8d7ac760b07655e2ab06";
+const baseline = "3312731742e4540e40528c48e3bcf35bb90692a96974d497bf1b8f12a953fd41";
 const digest = crypto.createHash("sha256");
 function add(file) {
   digest.update(path.relative(ROOT,file).split(path.sep).join("/")+"\0");
