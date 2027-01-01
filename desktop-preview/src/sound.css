@@ -1,0 +1,10 @@
+/* The speaker button on the main menu. Everywhere else it sits in the page list. */
+#snd-b{position:fixed;right:calc(20px*var(--z,1));bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border:1px solid rgba(233,226,208,.28);border-radius:6px;background:rgba(10,15,24,.72);color:#efe6d2;font:600 14px/1 Inter,system-ui,sans-serif;box-shadow:none;cursor:pointer}
+#snd-b[hidden]{display:none}
+#snd-b:hover{border-color:#f3cd82;color:#f3cd82;background:rgba(10,15,24,.9)}
+#snd-b:focus-visible{outline:2px solid #f3cd82;outline-offset:2px}
+@media(max-width:900px){#snd-b span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:900px){#snd-b{top:calc(64px*var(--z,1));bottom:auto}}
+/* The folded-menu layout has room for six small buttons when folded, and seven narrower ones when open. Folded, use the S key or Settings. */
+html body[data-shell="b"][data-rail="open"] .shell .rail .foot .nv:is(.nv,#_#_#_#_){flex:1 1 0;width:auto!important}
+html body[data-shell="b"][data-rail="shut"] .shell .rail .foot .nv[data-snd]:is(.nv,#_#_#_#_){display:none!important}
