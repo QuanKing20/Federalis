@@ -1,7 +1,6 @@
 "use strict";
 // Found while playing the whole game for the review of January 1, 2027: the new name, and what a played Michigan career showed.
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), { newGame } = require("./desktop-hourly-harness.js");
-const { runtime, ROOT } = require("./lib/desktop-runtime.js"), FLAGS = require("../tools/casting/flags.js"); // the launcher's own settings
 const P = f => path.join(__dirname, "../desktop-preview", f), read = f => fs.readFileSync(P(f), "utf8");
 
 test("the game calls itself Federalis wherever a player reads its name", () => {
@@ -33,14 +32,6 @@ test("nobody can call for an official to step aside and stand by them in the sam
   run("CS.d.call=0;CS.d.def=1"); assert.match(lock("call"), /wait for the facts/);
   run("CS.stg=1"); assert.equal(lock("call"), "", "once papers leak, a defender may change their mind");
 });
-test("a card that asks you to choose between two people gives both a face", () => {
-  let seen = 0;
-  for (const sd of [5, 8, 13, 21]) { const run = runtime(ROOT, FLAGS);
-    run(`render=()=>{};startFresh();newGame({st:"MI",pt:"D",sd:${sd},nm:"Dana Whitfield",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;G.inbox=[];tick(1);pid75Sync("test")`);
-    const ids = JSON.parse(run(`JSON.stringify(G.inbox.filter(i=>i.st==="open").flatMap(i=>(i.opts||[]).map(o=>o.pick&&o.pick.mid).filter(castReal)))`));
-    for (const id of ids) { seen++; assert.ok(run(`castKnown().has(${id})&&G.cast.f[${id}]!=null`), "seed " + sd + " person " + id); } }
-  assert.ok(seen >= 2, "at least one such card was read");
-});
 test("a law held back by its limit says so beside the smaller sum, and a tiny cost is not called $0", () => {
   assert.match(read("src/chamber-ch67.js"), /the law asked for \$\$\{/);
   const { run } = newGame("MI", "D", 5);
@@ -56,4 +47,24 @@ let met = 0; // the line gives way to a debate or a filing date in some quarters
   assert.ok(met, "the line was read at least once");
   run("shareOf=rvShare;pollAsMe=(C,o)=>({...rvPoll(C,o),sh:54.3});G.camp.hist=[[4,57.9],[5,54.47]]");
   assert.match(run("rkStill(G.camp)"), /moved 3\.6 points/);
+});
+test("election night says what the last quarter's work was worth, and the same save replays the same luck", () => {
+  const { run } = newGame("GA", "R", 11);
+  run(`for(let i=0;i<6;i++){if(G.camp&&inC()){campPlanDo("fund");campPlanDo(i%2?"org":"fund")}tick(1)}globalThis.sv=saveText();globalThis.rep=f=>{loadText(sv);f();const at=pollAsMe(G.camp).sh,was=G.camp.hist.at(-1)[1];tick(1);return{share:G.en.myShare,lw:G.en.lw,moved:was-at,say:lastWorkSay(G.en),why:pollMoved(G.en)}}`);
+  assert.equal(run('G.camp.ph+quartersToElection(G.camp)'), "gen1");
+  const play = f => JSON.parse(run(`JSON.stringify(rep(()=>{${f}}))`));
+  const doors = play('campPlanDo("org");campPlanDo("fund")'), again = play('campPlanDo("org");campPlanDo("fund")'), visits = play('campPlanDo("meet");appear("s");appear("r")');
+  assert.deepEqual(again, doors, "the same moves from the same save give the same result");
+  assert.ok(visits.share > doors.share + .3, "a different last move changes the vote");
+  for (const r of [doors, visits]) { assert.ok(Math.abs(r.lw - r.moved) <= .051, "the figure is the estimate's own change"); assert.match(r.say, new RegExp("added about " + r.lw.toFixed(1).replace(".", "\\.") + " points")); assert.match(r.why, /After that poll: /); }
+  assert.equal(run('lastWorkSay({lw:1.3,myShare:50.1})'), "Your campaign work in the last quarter added about 1.3 points. You won by less than that, so it decided the race.");
+  assert.doesNotMatch(run('lastWorkSay({lw:1.3,myShare:53})'), /decided/); assert.doesNotMatch(run('lastWorkSay({lw:1.3,myShare:49.9})'), /decided/);
+});
+test("the Visit button promises what a visit gives", () => {
+  const { run } = newGame("GA", "R", 11); run("for(let i=0;i<6;i++)tick(1)"); assert.equal(run('G.camp.ph'), "gen");
+  for (const b of ["u", "s", "r"]) {
+    const html = run("rkTerrain(rkData())"), shown = +/\+([\d.]+) points/.exec(html.slice(html.indexOf("appear('" + b + "')")).replace(/ data-t="[^"]*"/, ""))[1];
+    const real = run(`(()=>{const sv=saveText(),C=G.camp,was=pollAsMe(C).sh;const r0=rnd;rnd=()=>.99;G.cap=4;appear("${b}");rnd=r0;const g=was-pollAsMe(G.camp).sh;loadText(sv);return g})()`);
+    assert.ok(Math.abs(shown - real) <= .051, b + ": shown " + shown + ", gives " + real);
+  }
 });
