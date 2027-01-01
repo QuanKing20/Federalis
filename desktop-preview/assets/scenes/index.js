@@ -235,29 +235,29 @@ const SCENE_PAINT = {
     "file": "wide-justice.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 190842,
-    "sha256": "124a248659fabe56de61b97461ebb270cf1dedcb1664dd02ba9a9ab46bb73092"
+    "bytes": 198008,
+    "sha256": "11089d935fe547d311bd4d8558ccb31c6cde10016025285697483823be6fd11b"
   },
   "wide-address": {
     "file": "wide-address.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 255624,
-    "sha256": "bb1d80f51def1750ddf923158dfc6a4faad8235fcbb18739641b09890ee5898e"
+    "bytes": 255822,
+    "sha256": "092ebb16d666606499dfac0782038593e0cfe0b6a50bf9d50a2e758144bb5399"
   },
   "wide-economy": {
     "file": "wide-economy.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 112890,
-    "sha256": "bf158ae318ae38f9d7074ad320dc1250f638d378abd89cdeeae2a3ce2f5cc47f"
+    "bytes": 117322,
+    "sha256": "fd508341d5304df0406f46785cc67aa3274d0c1adc50459b4b54a381f8651c6f"
   },
   "wide-race": {
     "file": "wide-race.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 337246,
-    "sha256": "1f3c032de8cdf3f9012fff5fc30951ed2953db9a1430691ad7ca07a8783d2ff8"
+    "bytes": 333828,
+    "sha256": "2f7a3f852c3933bacf297093aeaad4e67704259733425ad6fce38cb5c00de281"
   },
   "wide-law": {
     "file": "wide-law.webp",
@@ -277,8 +277,8 @@ const SCENE_PAINT = {
     "file": "wide-atlas.webp",
     "width": 2400,
     "height": 300,
-    "bytes": 51910,
-    "sha256": "425591752c1d15d03c623afdb0bc90e33300ba692918d8cb36c7761f440ad847"
+    "bytes": 54122,
+    "sha256": "25209f8d837e1c2d9d2bc338a873de8506888e9aa07f9524efa376b1b56936c9"
   },
   "wide-draft": {
     "file": "wide-draft.webp",
