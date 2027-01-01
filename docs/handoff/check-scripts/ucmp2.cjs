@@ -1,0 +1,3 @@
+const H=require(process.argv[2]+'/tests/desktop-hourly-harness');
+for(const [st,pt,sd] of JSON.parse(process.argv[4])){const g=H.newGame(st,pt,sd);g.run("render=function(){}");
+console.log(process.argv[3],st,sd,g.run("(()=>{const av=k=>{const n=Object.values(G.S);return n.reduce((a,z)=>a+z[k],0)/n.length};let U=[],P=[],sd=0,ap=[];for(let i=0;i<64;i++){tick(1);if(G.en)G.en.seen=1;G.mm=[];U.push(av('u'));P.push(av('pov'));if(G.ex.sd&&G.ex.sd.q===G.n.q)sd++;}const m=a=>+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2);return JSON.stringify({u:m(U),umax:+Math.max(...U).toFixed(2),uend:+U[63].toFixed(2),pov:m(P),debtGDP:+(G.F.debt/G.n.gdp).toFixed(2),shut:sd,perf:m(G.ex.ag.F.map(a=>a.perf))})})()"))}
