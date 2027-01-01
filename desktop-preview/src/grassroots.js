@@ -14,7 +14,7 @@ const GRK=["edu","hlt","hou","inf","wel"];
 const grS=()=>{const me=G.me;return me.gr||(me.gr={sig:0,acc:[],ev:{}})};
 const grCit=()=>G.me&&G.me.cit&&!G.me.held&&G.off<0;
 const grSigNeed=()=>balOf(G.home,balKey("seat")).sig;
-function grIssue(){const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1],pl=(G.plat||[]).find(k=>GRK.includes(k));return pl||GRK.find(k=>dk.pri.includes(k))||"edu"}
+function grIssue(){const dk=districtProfile(G.me.dst),pl=(G.plat||[]).find(k=>GRK.includes(k));return pl||(dk.local&&dk.pri[0])||GRK.find(k=>dk.pri.includes(k))||"edu"}
 function grStart(){const g=grS();if(g.ev.gra)return null;const t=STY.gra.mk();if(t){g.ev.gra=1;sxAsk(t,0)}return t}
 const grInc=()=>{try{return incOf("seat",NEXTY())}catch(e){return null}};
 const grDone=k=>!!grS().ev[k];
@@ -141,7 +141,7 @@ function grOpenDrive(){tab="Elections";SXV=null;render();if(typeof setTimeout===
 // Each speech for the same cause, and each cause, gets its own answer from the room.
 const graSaid=(d,L)=>{d.spk=(d.spk||0)+1;const n=(G.me.gr&&(G.me.gr.spk=(G.me.gr.spk||0)+1))||d.spk,nm=L?L.nm:"the organizer",T=[`People who had never heard your name asked how to help${L?`, and ${nm} introduced you around`:""}.`,`The room was half full, and it listened. Two people signed up for ${nm}’s list on the way out.`,`Someone at the back argued with you, and others argued back on your side. More of them know your name now.`,`You kept it to three minutes. ${capFirst(nm)} says those were the three minutes people quoted afterward.`,`An official in the front row took notes. The neighbors noticed that too.`];return T[(n-1)%T.length]};
 STY.gra={gap:0,once:0,title:s=>"A fight at "+(GRI[s.d.pk]?GRI[s.d.pk][s.d.i][0]:"home"),scan:()=>[],
- mk(){const me=G.me,g0=grS(),used=g0.used||(g0.used=[]),dk0=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1],ks=[grIssue()].concat(dk0.pri.filter(k=>GRK.includes(k)),GRK).filter((k,x,a)=>a.indexOf(k)==x),cands=ks.flatMap(k=>GRI[k].map((p,x)=>[k,x])).filter(c=>!used.includes(c[0]+c[1])),pc=cands[0]||[ks[0],0],pk=pc[0],i=pc[1],pl=GRI[pk][i],dl=me.dst&&me.dst.dl||0,L=Object.assign(sxPerson(dl,me.p),{job:pick(["retired teacher","pastor","small-business owner","nurse","union steward","tenant association president"]),now:"neighborhood leader",cn:1});lifeRest(L);pool()[L.id]=L;
+ mk(){const me=G.me,g0=grS(),used=g0.used||(g0.used=[]),dk0=districtProfile(me.dst),ks=[grIssue()].concat(dk0.pri.filter(k=>GRK.includes(k)),GRK).filter((k,x,a)=>a.indexOf(k)==x),cands=ks.flatMap(k=>GRI[k].map((p,x)=>[k,x])).filter(c=>!used.includes(c[0]+c[1])),pc=cands[0]||[ks[0],0],pk=pc[0],i=pc[1],pl=GRI[pk][i],dl=me.dst&&me.dst.dl||0,L=Object.assign(sxPerson(dl,me.p),{job:pick(["retired teacher","pastor","small-business owner","nurse","union steward","tenant association president"]),now:"neighborhood leader",cn:1});lifeRest(L);pool()[L.id]=L;
   const inc=grInc(),j=G.sx.jr.find(x=>x.beat=="government")||G.sx.jr[0],cast={l:{k:"p",id:L.id}};if(inc)cast.i={k:"p",id:inc.id};if(j)cast.j={k:"j",id:j.id};
   const t=sxMake("gra",G.home,cast,{pk,i,sup:0,opp:4.2+rnd()*2.6,lid:L.id,iid:inc?inc.id:null,jid:j?j.id:null},`${pl[0][0].toUpperCase()+pl[0].slice(1)} ${pl[1]}. ${L.nm}, ${aAn(L.job)} ${L.job}, has been calling neighbors. Nobody in office has taken it up, and ${L.nm} is looking for someone who will stand up at the next public meeting.`);
   used.push(pk+i);t.t=STY.gra.title(t);sxLog(t,`${L.nm} asks neighbors to come to the next meeting about ${pl[0]}`);return t},
