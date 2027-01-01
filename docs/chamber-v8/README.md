@@ -7,7 +7,7 @@
 - **CH22 (PR #309 draft, no release marker).** Transferred only the scoped files: `src/natview.js`, `src/natview.css`, `tests/natview-hardening.test.js`, `tools/qa/chamber-16/a11y.cjs`, `tools/qa/chamber-19/interact.cjs` and `qa/chamber-22/`. Changes: Economy wide layout and bar value labels with headroom; Justice "Of every 100 offenses" attrition table; History roving tabindex, arrow/Home/End/Enter navigation and Earlier/Later buttons; Nation tile-map cap, shorter ranked strip and narrower lists.
 - **V8 fixes preserved over CH22.** The two V8 accessibility label fixes in `src/natview.js` (metric rows and B tile map, WCAG 2.5.3) and the `.nv-b` scope fix in `src/natview.css` remain applied. The CH22 QA tools were adapted to the V8 accessible tile names (`aria-label*="Texas"` / `"Iowa"`); no assertion was weakened.
 - **Source integrity.** `tools/qa/source-integrity.json` records current LF SHA-256, Git blob and CRLF hashes, the exact CH22 base hashes, and the preserved CH19 hashes. `tests/chamber-v8.test.js` and `tools/qa/comparison-v8/build.py` verify that reversing the V8 fixes yields the exact CH22 blobs. The nine pinned files keep `-text` attributes; LF and complete CRLF checkouts are accepted, while mixed endings, lone CR, invalid UTF-8, changed content and wrong blob pins are rejected.
-- **Preserved.** Opening C lock, all V7/V6/V5 designs, previous preview namespaces (`compare11` through `compare05`), `republic.compare12` isolation, saves (`SAVE_VER` 11), portraits, gameplay and the V7/V6/V5 ZIPs. #295/#299 experimental rulesets remain excluded.
+- **Preserved.** Opening C lock, all V7/V6/V5 designs, previous preview namespaces (`compare11` through `compare05`), `federalis.compare12` isolation, saves (`SAVE_VER` 11), portraits, gameplay and the V7/V6/V5 ZIPs. #295/#299 experimental rulesets remain excluded.
 
 ## Verification (local Windows, Node v26.14.0, Chromium via Playwright)
 
@@ -33,7 +33,7 @@
 
 ## Single-extraction ZIP
 
-- **Windows path:** `D:\Documents\Federalis\Republic-worktrees\chamber-v8-final\dist\Republic-Chamber-V8-Final-1217.zip`
+- **Windows path:** `D:\Documents\Federalis\Federalis-worktrees\chamber-v8-final\dist\Federalis-Chamber-V8-Final-1217.zip`
 - **Size:** 38,243,420 bytes
 - **SHA-256:** `86523598d02513f4dd701e6314dbab1aff9b5dbe9f6778339faa5f54fad9e488`
 - **Manifest revision:** `3de1d4840793c3c0375c2f729e833a5b6eb2f183`
@@ -45,10 +45,10 @@
 
 ```
 rm -rf dist/ChamberV8 && python tools/qa/comparison-v8/build.py
-NODE_PATH=/d/Documents/Republic/Graphics-QA-Dependencies/node_modules LEGACY=D:/Documents/Republic/Republic-worktrees/chamber-integration-foundation/qa-report/legacy-264.json LOG=docs/chamber-v8/browser.json node tools/qa/comparison-v8/check.cjs
+NODE_PATH=/d/Documents/Federalis/Graphics-QA-Dependencies/node_modules LEGACY=D:/Documents/Federalis/Federalis-worktrees/chamber-integration-foundation/qa-report/legacy-264.json LOG=docs/chamber-v8/browser.json node tools/qa/comparison-v8/check.cjs
 LOG=docs/chamber-v8/contrast.json node tools/qa/comparison-v8/contrast.cjs
 LOG=docs/chamber-v8/zoom.json node tools/qa/comparison-v8/zoom.cjs
 node tools/qa/comparison-v8/review.cjs
-python tools/qa/comparison-v8/bundle.py dist/Republic-Chamber-V8-Final-1217.zip
+python tools/qa/comparison-v8/bundle.py dist/Federalis-Chamber-V8-Final-1217.zip
 node tools/qa/comparison-v8/verify.cjs <extracted-folder>
 ```

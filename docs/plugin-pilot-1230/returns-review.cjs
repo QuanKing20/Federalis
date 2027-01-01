@@ -25,7 +25,7 @@ td:last-child{min-width:98px}i{height:6px;display:block;margin-top:4px;backgroun
 <section><div id=tabs></div><label>Window <select id=width><option>960</option><option selected>1280</option><option>1440</option><option>1706</option></select></label>
 <img id=screen alt="Campaign screen from the game"><p>Keyboard and mouse checks used staged campaigns. The game shows only the reports already released.</p></section>
 <section><h2>Music from the count</h2><p>The first six clips follow the count. Four more cover debate rehearsal and results. In the game, turn on music and select Automatic.</p>
-<div id=cues></div><audio src="Republic-Election-Night.wav" controls></audio></section>
+<div id=cues></div><audio src="Federalis-Election-Night.wav" controls></audio></section>
 <section><h2>Forty years in politics</h2>
 <p>${summary.partial?"Interim snapshot. Incomplete sets are omitted.":"3,000 careers · 50 states · 10 seeds per state · 6 strategies per seed. Each row counts careers, once per milestone."}</p>
 <label>State <select id=state><option value="">All states</option></select></label>

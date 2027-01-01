@@ -76,7 +76,7 @@ test("CH71 pin preflight is fail-closed, bounded, hash-checks pinned blobs, and 
   assert.match(w, /GIT_NO_LAZY_FETCH: "1"/);
   const pre = w.indexOf("Pin preflight"); const build = w.indexOf("Build CH65 layer"); const pack = w.indexOf("upload-artifact"); const tests = w.indexOf("Focused CH71");
   assert.ok(pre > 0 && pre < build && build < pack && pack < tests, "workflow step order");
-  assert.match(w, /dist\/Republic-CH71-Combined-CH70-1218\.zip/);
+  assert.match(w, /dist\/Federalis-CH71-Combined-CH70-1218\.zip/);
 });
 
 test("save-integrity evidence is genuine, names the changed sim.js blob, and the run can reject failures", () => {
@@ -96,7 +96,7 @@ test("save-integrity evidence is genuine, names the changed sim.js blob, and the
 
 test("CH71 manifest and package receipts agree with the tree when present", { skip: !fs.existsSync(path.join(ROOT, "docs/ch71/manifest.json")) }, () => {
   const m = JSON.parse(read("docs/ch71/manifest.json"));
-  assert.equal(m.schema, "republic-ch71-combined-ch70/1");
+  assert.equal(m.schema, "federalis-ch71-combined-ch70/1");
   assert.equal(m.label, "INTERNAL COMPARISON — NOT AN APPROVED RELEASE");
   assert.equal(m.branch, "freebuff/ch71-combined-ch70-1218");
   assert.equal(m.base.commit, "37e070bf14bc53ca61661eef3a16fde43b0700d5");

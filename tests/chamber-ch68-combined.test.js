@@ -72,7 +72,7 @@ test("CH68 production delta vs CH61/CH65 base is limited to the recorded CH66 me
 
 test("CH68 manifest and package receipts agree with the tree when present", { skip: !fs.existsSync(path.join(ROOT, "docs/ch68/manifest.json")) }, () => {
   const m = JSON.parse(read("docs/ch68/manifest.json"));
-  assert.equal(m.schema, "republic-ch68-combined-successor/1");
+  assert.equal(m.schema, "federalis-ch68-combined-successor/1");
   assert.equal(m.label, "INTERNAL COMPARISON — NOT AN APPROVED RELEASE");
   assert.equal(m.branch, "freebuff/ch68-combined-successor-1218");
   assert.equal(m.base.commit, "45343068927caf75cd3f88b5952b7fbe9fad7aa0");
@@ -85,7 +85,7 @@ test("CH68 manifest and package receipts agree with the tree when present", { sk
   assert.equal(m.ch67Layer.inherited.provisionalPreference.includes("Laws A / Stories B"), true);
   if (fs.existsSync(path.join(ROOT, "docs/ch68/package.json"))) {
     const p = JSON.parse(read("docs/ch68/package.json"));
-    assert.equal(p.schema, "republic-ch68-package/1");
+    assert.equal(p.schema, "federalis-ch68-package/1");
     assert.equal(p.label, "INTERNAL COMPARISON — NOT AN APPROVED RELEASE");
     assert.equal(p.pinnedCh67, "54a32f6c80e8f57573a4ba5810e571878ca22ff5");
     assert.equal(p.pinnedCh66, "a0131f98988112475cf1d1e230192e51ea3d0f32");

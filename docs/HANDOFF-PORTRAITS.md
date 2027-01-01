@@ -20,7 +20,7 @@ Batch plans 05, 06 and 07 mark 59, 41 and 40 people finished in the preceding ba
 
 ## Batch 08, December 31, 2026
 
-All 179 pairs matched Republic-Style-Batch-08.pdf (SHA256 4f4d49fded5acc455616d3be72caa57636d2a1c5a436a9df4804d346a3978e2e). The 17 cast members have seven ages each. Judges have four, starting at 50.
+All 179 pairs matched Style-Batch-08.pdf (SHA256 4f4d49fded5acc455616d3be72caa57636d2a1c5a436a9df4804d346a3978e2e). The 17 cast members have seven ages each. Judges have four, starting at 50.
 
 - Accepted studio0002. At 50 the mustache now stays brown before going gray at 60. It remains fuller than the painting at 30 and 40.
 - Accepted studio2031, studio2035, studio2036, studio2037, studio2040, studio2041, studio2043, studio2062, studio2063, studio2064 and unique05.
@@ -29,7 +29,7 @@ All 179 pairs matched Republic-Style-Batch-08.pdf (SHA256 4f4d49fded5acc455616d3
 
 ## Batch 09 corrections to batch 08, December 31, 2026
 
-Republic-Style-Batch-09.pdf (SHA256 08e2b14cafed80e81dcfb01c48c00a7658b048b9ad4f116194c5b687ca96815c) revised 32 pictures. All 56 original and redraw pairs matched. All 14 held judges listed above passed after review at 50, 60, 70 and 80. Their faces now age along with the change in hair color. All 15 active judges are in the portrait test only.
+Style-Batch-09.pdf (SHA256 08e2b14cafed80e81dcfb01c48c00a7658b048b9ad4f116194c5b687ca96815c) revised 32 pictures. All 56 original and redraw pairs matched. All 14 held judges listed above passed after review at 50, 60, 70 and 80. Their faces now age along with the change in hair color. All 15 active judges are in the portrait test only.
 
 ## Add a batch
 1. Get the batch's review PDF approved by name, person by person. Put the 768 x 960 WebP masters in one folder. On the owner's PC they are in `D:\Documents\Federalis\Trial1186\B0N\Masters`, named `<person><a-g>.webp`.

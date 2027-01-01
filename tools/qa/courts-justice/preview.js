@@ -9,11 +9,11 @@
 //   * the output directory is immutable: an existing version is refused rather than overwritten.
 //
 // Run: node tools/qa/courts-justice/preview.js            (writes qa-report/courts-justice/v1)
-//      REPUBLIC_CJ_VER=v2 node tools/qa/courts-justice/preview.js
+//      FEDERALIS_CJ_VER=v2 node tools/qa/courts-justice/preview.js
 const { chromium } = require("playwright"), fs = require("node:fs"), path = require("node:path"), { pathToFileURL } = require("node:url");
 const { a11y } = require("../art-director/probe.js");
 const root = path.resolve(__dirname, "../../..");
-const VER = process.env.REPUBLIC_CJ_VER || "v1";
+const VER = process.env.FEDERALIS_CJ_VER || "v1";
 const OUT = path.join(root, "qa-report", "courts-justice", VER);
 const URL = pathToFileURL(path.join(root, "index.html")).href;
 const WIDTHS = [[1440, 900], [1920, 1080]];
@@ -133,7 +133,7 @@ async function interact(browser, width, height) {
   return { width, steps: out, pageErrors: errors };
 }
 (async () => {
-  if (fs.existsSync(OUT)) throw Error("refusing to overwrite " + path.relative(root, OUT) + "; set REPUBLIC_CJ_VER to a new version");
+  if (fs.existsSync(OUT)) throw Error("refusing to overwrite " + path.relative(root, OUT) + "; set FEDERALIS_CJ_VER to a new version");
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const shots = [], interactions = [], problems = [];

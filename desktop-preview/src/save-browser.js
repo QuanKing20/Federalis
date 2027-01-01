@@ -102,7 +102,7 @@ let SBChannel=null,SBArchiveSyncing=false,SBLastSnapshotChars=0;
 function saveBrowserSetupSync(){
  try{
   if(!SBChannel&&typeof BroadcastChannel==="function"){
-   SBChannel=new BroadcastChannel("republic-save-v1");
+   SBChannel=new BroadcastChannel("federalis-save-v1");
    SBChannel.onmessage=e=>{const d=e&&e.data;if(!d||d.type!=="committed"||d.from===SBTabId)return;saveBrowserSyncArchive()};
   }
  }catch(e){SBChannel=null}

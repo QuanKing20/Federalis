@@ -1,8 +1,8 @@
 "use strict";
 // Local-only development profile. Historical root source/evidence remains untouched.
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto"),http=require("node:http"),cp=require("node:child_process"),assert=require("node:assert/strict");
-const MANIFEST_PIN="f5892a8598f91bfc946492b11d32041c01684f8d3e3074005ded9ba7d9604724";
-const IMPORT_PIN="b04ee1375cc6bd2ed7ad83a55da82032af6b3aa11b825999de0e37fa2a4d9275";
+const MANIFEST_PIN="9262f42952ca570e1b538f56c89605a68f8c3ce56584c78ba5f5479ce5dcb792";
+const IMPORT_PIN="18581799369d961a7298368df31f049307aede52f51fc4a1d1335d3723012d8d";
 const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
 const gitBlob=b=>crypto.createHash("sha1").update(Buffer.from("blob "+b.length+"\0")).update(b).digest("hex");
 function lf(b){
@@ -23,17 +23,17 @@ function readSafe(root,relative){
 }
 function manifest(profileDir){
  const raw=lf(readSafe(fs.realpathSync(profileDir),"manifest.json"));assert.equal(sha(raw),MANIFEST_PIN,"Runtime profile manifest pin mismatch");
- const m=JSON.parse(raw);assert.equal(m.schema,"republic.runtime-profile/1");
+ const m=JSON.parse(raw);assert.equal(m.schema,"federalis.runtime-profile/1");
  // The original manifest still authenticates all historical base files.
  // Verify the import profile before applying the successor overlays.
  const next=lf(readSafe(fs.realpathSync(profileDir),"manifest-import.json"));
  assert.equal(sha(next),IMPORT_PIN,"Import profile manifest pin mismatch");
  const imports=JSON.parse(next);
- assert.equal(imports.schema,"republic.import-profile/1");
+ assert.equal(imports.schema,"federalis.import-profile/1");
  assert.equal(imports.parentSha256,MANIFEST_PIN);
  m.files["src/save-store.js"]={
-  baseSha256:"85e2369697b8f4d257618c4fffda146419263785a2eeeb88b7b7275d2a91efbe",
-  overlaySha256:"37d69a451f1b23d4fc7478a7de6e3fdae5c494ea44ee8ed5829f31126f78790b"
+  baseSha256:"8a60efa1e8d19e8cc43722865ea6c6b5780afbd653844815437329549ad12f81",
+  overlaySha256:"aae7d85d5b9eb9f98d2307b5696edb051e430a3476f305f3a269b9e83fe42d9c"
  };
  return m
 }

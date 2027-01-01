@@ -18,9 +18,11 @@ The ancestry check should exit zero. The verification command compares the unmod
 
 Use a full checkout and Node.js 22 or newer. Run npm run dev or the repository root START-FEDERALIS.cmd. Close any other Federalis edition first because they share save storage. The generated .federalis-dev folder is disposable build output. Make changes in desktop-preview and art/new-portraits. The raw source tree omits the assembled portrait bundle. For Windows packaging use python tools/new-portraits/windows-zip.py with a fresh ZIP path.
 
-The Federalis build at 683f821f606a9fe75fefb481fe56e9ed63279bbf has 6,056 files, including 1,852 new portraits. Its inventory is 00f79b71a67fff451227ea7b4ee4ddfc3c8e9f59ba95b6511b79d11005948307.
+The Federalis storage update has 6,056 files, including 1,852 new portraits. Its inventory is 5063f999b447590f834cdb903d0f4a81d5b53c8fc85d062313b0a68375cf1e9e.
 
 ## Comparison builds
+
+The Federalis build at 683f821f606a9fe75fefb481fe56e9ed63279bbf has 6,056 files, including 1,852 new portraits. Its inventory is 00f79b71a67fff451227ea7b4ee4ddfc3c8e9f59ba95b6511b79d11005948307.
 
 Keep development/portrait-baseline at 79fe1d33796527e8e0b9d60a8392ae7647b5de13 for comparison. This earlier build includes campaign contact, Senate crossover, the orchestral score and the corrected campaign tester at c859d5e7f. Its 6,056-file inventory is 3312731742e4540e40528c48e3bcf35bb90692a96974d497bf1b8f12a953fd41 with 1,852 new portraits. All 3,000 seeded careers completed on this build. Public release remains subject to the asset policy.
 

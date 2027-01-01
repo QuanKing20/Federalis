@@ -14,9 +14,11 @@ test("Federalis branding covers both games and all desktop launchers", () => {
     assert.match(fs.readFileSync(path.join(dir,"index.html"),"utf8"), /<title>Federalis/);
     assert.ok(files.includes("START-FEDERALIS.cmd"));
     for (const f of files) {
-      // Retain identifiers used to find previous careers and synchronize open tabs.
+      // Allow only the legacy database, preview prefix and import checks.
       const text = fs.readFileSync(path.join(dir,f),"utf8")
-        .replace(/republic(?:-careers-v1|-save-v1|-techruntime-ch106-v1|\.techruntime\.ch106\.|\.compare\d\d\b)/g,"")
+        .replace('"federalis-careers-v1":"republic-careers-v1"', "")
+        .replace('"federalis-techruntime-ch106-v1":"republic-techruntime-ch106-v1"', "")
+        .replace('current.replace(/^federalis\\./,"republic.")', "")
         .replace('x.app!=="republic"', "");
       assert.equal(/republic(?!an)/i.test(f+" "+text),false,"Old brand in "+f);
     }

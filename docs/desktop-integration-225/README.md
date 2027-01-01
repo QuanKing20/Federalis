@@ -75,8 +75,8 @@ system's own tool and byte comparison; Edge and Chromium open the extracted `fil
 console or request errors and no broken images; each browser starts a career, plays eight quarters, saves, closes,
 reopens the same profile, loads, and reports quarter 8 with **1,449,937 saved characters identical**.
 
-The archive contains only `Republic/index.html`, `Republic/HOW_TO_PLAY.txt`, `Republic/src/` (63 JS, 8 CSS, 1 JSON)
-and `Republic/assets/` (517 files, 514 WebP). It contains no tests, QA material, screenshots, research, development
+The archive contains only `Federalis/index.html`, `Federalis/HOW_TO_PLAY.txt`, `Federalis/src/` (63 JS, 8 CSS, 1 JSON)
+and `Federalis/assets/` (517 files, 514 WebP). It contains no tests, QA material, screenshots, research, development
 notes or embedded saves, so it is spoiler-free. Build output: `dist/Federalis.zip`; checksum: `Federalis.zip.sha256` in
 this folder (also copied beside the archive).
 

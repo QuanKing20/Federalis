@@ -12,5 +12,4 @@ __pycache__/
 desktop-preview/launcher-log.txt
 
 /.federalis-dev/
-
-/.republic-dev/
+__pycache__/

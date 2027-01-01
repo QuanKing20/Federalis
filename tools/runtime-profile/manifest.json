@@ -1,5 +1,5 @@
 {
-  "schema": "republic.runtime-profile/1",
+  "schema": "federalis.runtime-profile/1",
   "sourceBase": "0681cdfdc72d4f2acd4375cc8bf0eb7cad0adde1",
   "overlayProvenance": "daa4bcb7b93affac420232c5171cd850128482c2",
   "indexSha256": "d73769616db8a679fd62089323be14a3ed231ef4cbdf5d4f624173ffb160b7ca",

@@ -112,7 +112,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           KAGGLE_CONFIG_DIR: ${{ runner.temp }}/kaggle-config
           FEDERALIS_HOME: ${{ runner.temp }}/federalis-collector
-          PUBLISH_GENERATED_PREVIEWS: ${{ vars.REPUBLIC_PUBLISH_GENERATED_PREVIEWS }}
+          PUBLISH_GENERATED_PREVIEWS: ${{ vars.FEDERALIS_PUBLISH_GENERATED_PREVIEWS }}
         run: |
           if [ -z "$KAGGLE_API_TOKEN" ]; then
             echo "::error::Kaggle collector environment token is missing; configure the existing kaggle-monitor environment."

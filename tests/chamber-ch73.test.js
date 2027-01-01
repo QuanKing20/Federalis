@@ -114,15 +114,15 @@ test("CH71 regression pins explicitly fetch missing exact pins fail-closed and p
 test("CH73 manifest and package receipts agree with the tree and ZIP", () => {
   const m = JSON.parse(read("docs/ch73/manifest.json")), p = JSON.parse(read("docs/ch73/package.json"));
   const dm = JSON.parse(read("dist/ChamberV849/CH73-MANIFEST.json"));
-  assert.equal(m.schema, "republic-ch73-package-gate-keyboard/1");
-  assert.equal(dm.schema, "republic-ch73-package-gate-keyboard/1");
+  assert.equal(m.schema, "federalis-ch73-package-gate-keyboard/1");
+  assert.equal(dm.schema, "federalis-ch73-package-gate-keyboard/1");
   assert.equal(m.label, "INTERNAL COMPARISON — NOT AN APPROVED RELEASE");
   assert.equal(m.branch, "freebuff/ch73-package-gate-keyboard-1219");
   assert.equal(m.base.commit, BASE);
   assert.equal(m.modes.length, 26); assert.equal(m.launcher.modes, 26);
   assert.equal(m.files["LAUNCH.html"], sha(Buffer.from(read("tools/qa/ch73/LAUNCH.html"), "utf8")));
   assert.ok(m.compatibility.every(c => c.result === "compatible"), "compatibility failed");
-  assert.equal(p.schema, "republic-ch73-package/1"); assert.equal(p.base, BASE); assert.equal(p.modes, 26);
+  assert.equal(p.schema, "federalis-ch73-package/1"); assert.equal(p.base, BASE); assert.equal(p.modes, 26);
   assert.equal(p.files, 730); assert.equal(p.verifiedExtractionFiles, 730); assert.equal(p.badFiles, 0); assert.equal(p.nestedZips, 0);
   const z = path.join(ROOT, p.zip);
   assert.ok(fs.existsSync(z), "CH73 package ZIP missing: " + p.zip + " (run node tools/qa/ch73/ci-package-gate.js --prepare)");
@@ -132,7 +132,7 @@ test("CH73 manifest and package receipts agree with the tree and ZIP", () => {
 
 test("CH73 browser receipt: real Tab/arrow/Enter/Space/click evidence, 6/6 live action parity, full seating and 4 sizes", () => {
   const v = JSON.parse(read("docs/ch73/verify.json"));
-  assert.equal(v.schema, "republic-ch73-verify/1");
+  assert.equal(v.schema, "federalis-ch73-verify/1");
   assert.equal(v.oldFinderTabPresses, 135);
   assert.deepEqual(v.failures, []);
   assert.equal(v.rows.length, 12); assert.equal(v.keyboard.length, 6); assert.equal(v.parity.length, 12);

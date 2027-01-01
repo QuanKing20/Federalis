@@ -12,7 +12,7 @@ const A11Y_SHA = "1a812ad8296d6735b54c7e446087942b200f824d2559a242d52543bb34caff
 
 test("CH51 V8.4.1 is a separate package that preserves V8.4 tooling and pins", () => {
   assert.match(build841, /root = Path\('dist\/ChamberV841'\)/);
-  assert.match(build841, /'schema': 'republic-graphics-comparison-v8_4_1'/);
+  assert.match(build841, /'schema': 'federalis-graphics-comparison-v8_4_1'/);
   assert.match(build841, /'name': 'Chamber Consolidated V8\.4\.1'/);
   assert.match(build841, /'ch51base': '08f66e3f02497f8b4f6b5b552387d9db3cb3c309'/);
   assert.match(build841, /'ch47base': 'a123fd90a5824280687cce33259e7b43e8d21651'/);
@@ -22,9 +22,9 @@ test("CH51 V8.4.1 is a separate package that preserves V8.4 tooling and pins", (
   assert.match(build841, /'chamber-ch40', 'chamber-ch42', 'chamber-v84-a11y'\]\) \+ '<script src="src\/main\.js">'/);
   assert.match(build841, /a0987ff3ff2db9a29798400811234a64c56b982548232fe5d76f4e3b0bfe6be2/);
   // V8.4 package files stay unchanged
-  assert.match(build84, /'schema': 'republic-graphics-comparison-v8_4'/);
+  assert.match(build84, /'schema': 'federalis-graphics-comparison-v8_4'/);
   assert.match(build84, /'name': 'Chamber Consolidated V8\.4'/);
-  assert.equal(sha(path.join(dir84, "build.py")), "140928959b302a0861bf83ec5894bf8cef6536b9de5c1a3f5bc748205f54facc");
+  assert.equal(sha(path.join(dir84, "build.py")), "a27d97b28b25e3b6aa5cf183feac4b0a40b7d5899921ef4414aa9f4d32fa188b");
   assert.equal(sha(path.join(dir84, "chamber-ch42.js")), "b4fb447156d798fd2a912dea9ff6df32faf38ec3afc0a61bdb000dd7f8733b39");
   assert.ok(!fs.existsSync(path.join(dir84, "chamber-v84-a11y.js")), "V8.4 has no a11y overlay");
 });
@@ -54,12 +54,12 @@ test("CH51 overlay is default-off, scoped, read-only, and adds tabindex only whi
 
 test("CH51 package metadata, README and START HERE describe V8.4.1 and preserve V8.4", () => {
   assert.match(bundle841, /dist\/ChamberV841/);
-  assert.match(bundle841, /republic-graphics-comparison-v8_4_1/);
+  assert.match(bundle841, /federalis-graphics-comparison-v8_4_1/);
   assert.match(bundle841, /Chamber consolidated V8\.4\.1/);
   assert.match(bundle841, /CH51 accessibility closure/);
   assert.match(bundle841, /chamber-v84-a11y\.js/);
   assert.match(bundle841, /v84-accessibility-closure/);
-  assert.match(verify841, /republic-graphics-comparison-v8_4_1/);
+  assert.match(verify841, /federalis-graphics-comparison-v8_4_1/);
   assert.match(verify841, /CH51 preview marked as keyboard-scrollable/);
   assert.match(verify841, /CH51 tab stop removed when preview no longer scrolls/);
   assert.match(start841, /Chamber consolidated V8\.4\.1/);

@@ -35,7 +35,7 @@ a{color:#83d7da}img{max-width:100%;display:block;margin:12px 0}audio{width:100%;
 <div style="overflow:auto"><table><thead><tr><th>Seed</th><th>Party</th><th>Senate bids</th><th>First margin</th><th>Senate outcome</th><th>President</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p id="attempt"></p>
 <p>Margins compare the player's vote with the strongest opposing candidate in a Senate general election. Campaigns after first taking office in the Senate are excluded. Pending means the run ended before the election. These samples describe one strategy, not odds of winning.</p></section>
-<section><h2>Campaign score</h2><div id="clips"></div><audio controls src="Republic-Campaign-Score.wav"></audio><p>Seven six-second excerpts from Automatic music. The game continues each response over the underlying theme.</p></section>
+<section><h2>Campaign score</h2><div id="clips"></div><audio controls src="Federalis-Campaign-Score.wav"></audio><p>Seven six-second excerpts from Automatic music. The game continues each response over the underlying theme.</p></section>
 <section id="art"><h2>Campaign desks</h2><select id="scenes" aria-label="View"></select><select id="widths" aria-label="Viewport"></select><img id="picture" alt="Selected game panel"><p>Captured from in-game panels using staged career conditions. Width refers to the full game window.</p></section>
 </main><script>
 const data=${JSON.stringify(data)},get=id=>document.getElementById(id);

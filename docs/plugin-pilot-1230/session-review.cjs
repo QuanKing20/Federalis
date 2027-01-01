@@ -42,7 +42,7 @@ if(!preview){
 }
 save("Review.html",`<!doctype html><html lang=en><meta charset=utf-8><title>Federalis · Legislative session</title><style>
 body{background:#112533;color:#fff4d9;font:16px/1.55 system-ui;margin:3em auto;max-width:1080px;padding:0 18px}h1,h2{font:36px Georgia;color:#f3cf88}h2{font-size:27px}a{color:#efce8e}img,audio,meter{width:100%}select{font:inherit;padding:6px}p{max-width:82ch}button{background:#f1cb84;border:none;padding:10px;margin:0 5px 8px 0;border-radius:5px;cursor:pointer}</style>
-<h1>Federalis · Legislative session</h1><a href="Republic-Session.zip">Play build</a> · <a href="Plugin-utilization.md">Plugin report</a>
+<h1>Federalis · Legislative session</h1><a href="Federalis-Session.zip">Play build</a> · <a href="Plugin-utilization.md">Plugin report</a>
 <h2>Music by activity</h2><p>Eight seconds per excerpt. Select a cue to hear it with the accompanying arrangement.</p>
 ${["Writing","Analysis","Floor","Lobbying","Voting"].map((x,i)=>'<button onclick="const a=document.querySelector(\'audio\');a.currentTime='+i*8+';a.play()">'+x+'</button>').join("")}
 <audio controls src="Session.wav"></audio>
