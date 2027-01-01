@@ -33,6 +33,8 @@ Careers begun before (`G.fnm` 1 or absent) keep the old lists, and loading renam
 
 Five new careers (Ohio, California, Georgia, Texas, New York): members sharing a surname were 4% to 12% in state houses, 0% to 6% in state senates, 13% to 24% in the U.S. House and 2% to 6% in the U.S. Senate. The U.S. House is somewhat above the real 13%. `tests/real-names.test.js` fails if a chamber goes back to too many.
 
+**What else moves.** Leaders and committee chairs may not share a surname with each other or with the governor or President. With 70 surnames that rule often passed over the next person in line; now it rarely does. So a new career starts with the same people and faces, but some chairs differ, and the story drifts apart from the old build's after about two years. In 24 long careers, 7 ran out of portraits for a leader or chair (9 before).
+
 ## Deliberate simplifications
 
 - **Skin tone to group is our own rule** (`NMMIX`). No source links a painted skin tone to a name. Real people of every look carry every name; the table only makes the common case common.
