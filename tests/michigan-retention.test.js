@@ -132,3 +132,28 @@ test("Work Share appears in the case and inbox and settles once across a change 
   assert.ok(run('t.open&&!STY.sec.ask(t)'));
   assert.ok(run('G.n.q+=3;let z=G.S.MI.ec.ind[1];z.d=.8;STY.sec.step(t);let f=z.f;STY.sec.step(t);!t.open&&f===z.f'));
 });
+test("local project, doorstep priority and first community issue match in all 13 settings",()=>{
+  const run=game();
+  run('G.off=0;citizenStart("citizen");G.plat=[];let out=STY.out.mk(),places=new Map(distBuild(0,500,"MI").map(d=>[d.nm,d]))');
+  assert.equal(run('places.size'),13);
+  assert.ok(run(`[...places.values()].every(d=>{
+    G.me.dst=d;
+    const key=districtProfile(d).pri[0],title=MI_PROJECTS[d.nm][0];
+    return grIssue()===key&&ooMeetPri(1)===key&&prjChoices()[0]===key&&
+      sxAskOf(out).opts.some(o=>o.id==="proj"&&o.l.includes(title))&&projectNames(key)[0]===title
+  })`));
+  assert.equal(run('G.plat=["wel"];grIssue()'),"wel");
+  assert.ok(run('G.home="OH";projectNames("inf")===PJN.inf'));
+});
+test("a Flint project keeps its name and issue through a save and four decisions",()=>{
+  const run=game();
+  run('G.off=0;citizenStart("organizer");G.me.dst=distBuild(0,500,"MI").find(d=>d.nm==="Flint area");let t=STY.out.mk();sxAsk(t,0)');
+  assert.match(run('sxDo(t.id,"proj")'),/water testing center/);
+  assert.ok(run('loadText(JSON.stringify({G,R,v:SAVE_VER}))'));
+  assert.ok(run('let p=sxOpen().find(s=>s.k==="prj");p.d.pk==="inf"&&p.t.includes("Flint area")'));
+  for(const action of ["hear","cut","kit","own"]){
+    assert.ok(run('G.cap=3;sxAsk(p,0);sxDo(p.id,"'+action+'")'));
+    run('G.n.q++;STY.prj.step(p)');
+  }
+  assert.ok(run('!p.open&&G.sx.hist.some(h=>h.id===p.id&&h.t.includes("water testing center"))'));
+});
