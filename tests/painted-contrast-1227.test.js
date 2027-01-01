@@ -16,6 +16,8 @@ async function go(tab){const browser=await chromium.launch({args:["--allow-file-
 const WCAG = `
 const R=(a,b)=>a>b?(a+.05)/(b+.05):(b+.05)/(a+.05);`;
 async function contrastFails(browser, p, tab) {
+  // Record text geometry only after fonts and pending layout have settled.
+  await p.evaluate(async () => { await document.fonts.ready; await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))); });
   const items = await p.evaluate(screen => {
     const v = document.querySelector("main.view"), out = [], vh = window.innerHeight - 70, w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {

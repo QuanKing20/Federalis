@@ -1209,18 +1209,22 @@ body:has(.drawer .svp) main.view,body:has(.gdw) .shell .rail {filter:brightness(
     #main-content .dk-read.dk-staged .chx-ns {font-size:15px!important; line-height:1.25!important; margin-block:4px!important}
     #main-content .dk-read.dk-staged .it>p {margin-block:5px!important;line-height:1.28!important}
     #main-content .graphics-cabinet .xm-card[data-ag] {padding-block:6px!important}
-    #main-content .cp-nation .nation-trend {margin-top:-3px!important}
+    #main-content .cp-nation ul {row-gap:4px!important}
+    #main-content .cp-nation .cpn-g {padding-block:4px!important}
   }
   @media (max-height: 650px) {
     #main-content .mt2 .meeting-transcript {line-height:1.2!important; padding-block:3px!important}
     #main-content .mt2 .meeting-transcript p {margin-block:3px!important; line-height:1.23!important}
   }
   #main-content .judicial-bench .jus .pf :is(img,.pt) {max-width: min(100%, 158px)!important; min-width:0!important; transform:none!important; margin-inline:auto!important}
-  #main-content .cpr-plot .cpr-g {z-index:2!important;pointer-events:none}
-  #main-content .cpr-plot .cpr-g b {z-index:3!important;left:-42px!important}
+  #main-content .cpr-plot .cpr-g {z-index:4!important;pointer-events:none}
+  #main-content .cpr-plot .cpr-g b {left:auto!important; right:5px!important; width:max-content!important; white-space:nowrap!important; box-shadow:0 0 0 2px #101a27!important}
   #main-content .cpr-plot .cpr-g b,
   #main-content .bst-people .bst-barl i {color:#fff3d5!important; background:#101a27!important; padding:2px!important; line-height:1.3!important}
-  #main-content .camp-plan>div small {display:block!important; background:#fffaf0!important; color:#30291c!important; padding:3px!important; line-height:1.35!important}
+  #main-content .camp-plan>div small {display:block!important; background:#fffaf0!important; color:#30291c!important; padding:1px 2px!important; line-height:1.16!important; box-shadow:0 0 0 1px #fffaf0!important}
+  #main-content .rk-plans .career-tasks>.camp-plan {padding-block:3px!important}
+  #main-content .rk-plans .career-tasks>.camp-plan .cp-art {top:3px!important}
+  #main-content .rk-plans .career-tasks>.camp-plan .cp-fig {margin-block:0!important}
   #main-content .draft-workspace .dfs-top .dfs-chip.dfs-no {color:#421408!important; border-color:#e3ac93!important; line-height:1.3!important}
   @media (min-width:1400px) {
     #main-content .draft-workspace .dfstart-card .dfs-chair {font-size:14px!important;line-height:1.14!important}
