@@ -2,6 +2,7 @@
 - All 256 cast members and 15 judges show their new drawings; 15 retired people in older careers have a flat version of their own painting. Rules, tools and open points: docs/research/new-portraits.md. Campaign posters moved out of the game to `art/posters`.
 - Settings switches to the original paintings. Both nominees for President have a portrait on election night.
 - `tests/casting-careers.test.js` has no exception left. Open: late in some 25-year careers a leader can still show an initials card.
+- Courts shows every judge's whole head, and the Chief Justice label sits under the chin (tests/launcher-judges-whole-heads-0101.test.js).
 
 ## The Federalis review (2027-01-01)
 - The game is called Federalis wherever a player reads it. Kept on the old name so saves and shortcuts work: the save mark, the browser store, `/__republic/`, START- and STOP-REPUBLIC.cmd. The top-level `index.html` and `src/` are frozen by the comparison gates and keep it too.
