@@ -396,6 +396,7 @@
    "gaps": [
     "Seen from the front toward the doors, with members at their desks; the windows are arched and the carpet is plain red",
     "Every desk seats one member",
+    "The chamber's leader of this career sits at the nearest desk as a portrait (src/startart.js); in a real chamber the presiding officer stands at the front",
     "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/start-places.js); it stands for a kind of place and is never captioned as the player's own"
    ],
    "status": "simplified",

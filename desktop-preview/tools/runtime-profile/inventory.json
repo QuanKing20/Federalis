@@ -1969,7 +1969,7 @@
   "assets/scenes/economic-office.webp": "7d7e7a734f08c459b17248fdc0872908adb540d1261a36764dc22f8fb038f29b",
   "assets/scenes/governor-office.webp": "b13c966ca6072f9c27c81e7a3da97ad4e8ab5f4ce7770b9c6c4ebfee4d99670e",
   "assets/scenes/house-office.webp": "fcb4af79945825f9cdcb3e7440b16ff317bae46ec6fe8e6aaf4e13dd9a17d612",
-  "assets/scenes/index.js": "404c957e19a15ffc0728591dfc2fef0299a727f8769ed308af5cbd4e7c732646",
+  "assets/scenes/index.js": "dc5dfdf3be23e3352150e7cb69413235377685e905ff6956577ab9f80912f66a",
   "assets/scenes/judicial-chamber.webp": "9c064224cc037d0ed983fd94a4d281135b97c0b74e7b64400c87bed6475bc449",
   "assets/scenes/justice-institution.webp": "19b06505517786a5d1cad6037ecd8eec54202575381bd6aacdfbb4e932ff8ea8",
   "assets/scenes/law-library.webp": "17687a7941c2a8b0b83c879e2765647cd49fed8263686a7c33da7396cc6ff6d7",
@@ -4187,9 +4187,9 @@
   "src/logo.css": "68fc76cbd54bd4cb3b5d074e41f6c325e59917c4702c9d20eae0a9b529a3b1a2",
   "assets/scenes/wide-draft.webp": "167fa92e3fade3ecd06f75d02b299c898bff17a7d0601c4cf2279d946be4ebd3",
   "src/atlasrelief.js": "06a10db8d273616911faabc83cde9b0775a1a4c0f877d884c48115bdda2e28a7",
-  "src/start.css": "276b03dbacc25c045ea9422752e565c7a1dba77d434aa0c00af4880341cc9096",
-  "src/startart.js": "5a02f03010f54d32232e7ffab406dd2a92b29978ada94554dd601d0189054b8a",
-  "assets/scenes/start-chamber.webp": "bed3c7c7a35eb2d6a12e6807cd2ba64cf818c50304494a5c10f330dda93ccfdf",
+  "src/start.css": "8e248c488be6c00afb0a16aef46d21af4544ef0cc7ac35c795b30ecf0f691f5b",
+  "src/startart.js": "813a8390b4557666220426e6462e143f1440e52da5ad43a08e1a7fe3cf036c6c",
+  "assets/scenes/start-chamber.webp": "de61df65b7841963a47469c7de4bb679dc7d6b3fc1035b2d97805d66dce21fb7",
   "assets/scenes/start-dawn.webp": "0f4f8c018bbabef6aef8635d9f17fcb020ba16863b3d8687b2d022a13b14a32a",
-  "assets/scenes/start-hall.webp": "843b76fe74c545f49cd6b32d2433e5c2829f7fff8a58cf5ce452c3cd4bbe44fb"
+  "assets/scenes/start-hall.webp": "9ae8ebf8e51087044c7b38ee1ba25b543ca40c953c90748fa19dba308cea4f18"
 }

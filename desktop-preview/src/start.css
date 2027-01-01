@@ -421,9 +421,9 @@ html body .op .pr-choice.st .st-hang .pr-ppt em{font-size:.92rem;line-height:1.3
 /* the arrival: what stands between you and them */
 #st-arr .st-place img{filter:brightness(.82) saturate(.92)}
 #st-arr .st-place:after{background:linear-gradient(90deg,#0a1222f2 6%,#0a1222cc 28%,#0a122226 56%,transparent)}
-#st-arr .st-fore{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(120px,20.5vh,210px);display:block;filter:drop-shadow(0 -10px 18px #0008)}
+#st-arr .st-fore{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(120px,20.5vh,210px);display:block;filter:brightness(.86) saturate(.94) drop-shadow(0 -10px 18px #0008)}
 #st-arr .st-fig{bottom:-3vh;height:min(97vh,74vw)}
-#st-arr .st-fig.cut{filter:drop-shadow(-16px 10px 18px #07101f99)}
+#st-arr .st-fig.cut{filter:drop-shadow(-22px 14px 44px #07101f55)}
 #st-arr .st-words{top:calc(50% - 9vh)}
 /* Load career: the newest file lies open, the others beside it */
 html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-auto-flow:row;gap:clamp(44px,6.4vh,62px) clamp(26px,3.4vw,64px)}
@@ -513,7 +513,8 @@ html body .op .pr-new.st .st-cast .pr-ppt small{white-space:nowrap}
  html body .op .pr #stp .pz-life h3{margin-bottom:6px}
 }
 @media(max-width:1000px){html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>.slotc.lead{order:-1}html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>:is(h2,h2+p.m){order:-2}}
-#st-arr .st-place img{filter:blur(.7px) brightness(.72) saturate(.88)}
+#st-arr .st-place img{filter:blur(1.7px) brightness(.84) saturate(.86)}
+@media(min-width:900px){#st-arr .st-place:after{background:linear-gradient(90deg,#0a1222de 4%,#0a1222dc 32%,#0a122255 50%,transparent 66%)}}
 html body .op-load:has(.pr-room) .slotc:before{width:max-content;min-width:min(54%,200px);padding-right:26px}
 @media(min-width:1500px){html body .op .pr #stp .pz .pz-idn .pz-c[data-v="custom"]{margin-left:10px}}
 /* Small windows: the four people stand below the buttons, and no line of a name leaves the window. */
@@ -568,3 +569,19 @@ html body .op-load:has(.pr-room) .slotc .nb-off{display:block!important}html bod
 /* the sign stands in its place where there is room, and alone where there is not */
 .pz-far{display:none!important}@media(min-width:1500px) and (min-height:801px){.pz-far{display:block!important}.pz-near{display:none!important}}
 @media(max-height:700px) and (min-width:1001px){html body .op .pr.op-step-5 #stp .pz .pz-cols .pz-s>.pa{display:none!important}}
+/* the chamber's leader at the nearest desk: between the far rows and you */
+#st-arr .st-crew{position:absolute;inset:0;pointer-events:none;filter:brightness(.8) saturate(.88) blur(.5px)}
+#st-arr .st-mate{position:absolute;bottom:13vh;left:min(44.5vw,calc(100vw - 92vh));height:52vh;aspect-ratio:4/5;opacity:0;transition:opacity .4s}
+#st-arr .st-mate.cut{opacity:1}
+#st-arr .st-mate :is(img,canvas){display:block;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none}
+#st-arr .st-mate.cut img{display:none!important}
+#st-arr .st-mate canvas{-webkit-mask:linear-gradient(#000 82%,transparent 84%);mask:linear-gradient(#000 82%,transparent 84%)}
+#st-arr .st-mate span{position:absolute;left:-6%;right:-6%;top:78%;height:40%;background:linear-gradient(#e0a466 0 3px,#b9783f 3px 9%,#3d2011 9% 13%,#6a3b22 13%);box-shadow:0 16px 26px #0007}
+#st-arr .st-mate span i{position:absolute;inset:22% 5% 0;background:#7a4729;border-top:3px solid #9a5d36}
+#st-arr .st-mate b{position:absolute;left:50%;top:0;translate:-50% -62%;padding:.3em 1em .25em;background:linear-gradient(#f0cd84,#c8964a);border-bottom:4px solid #7d5620;color:#2a1a0c;font:400 clamp(.86rem,1vw,1.1rem)/1.15 var(--serif);white-space:nowrap}
+@media(max-width:1099px),(max-height:560px){#st-arr .st-crew{display:none}}
+#st-arr:has([data-scene="start-hall"]) .st-fore{filter:brightness(.72) saturate(.9) drop-shadow(0 -10px 18px #0008)}
+/* review of 2027-01-01: a page that takes the keyboard after a step shows no frame of its own; the age labels stay readable; "Load career" has its own plate where the dome stands behind it */
+html body .op #stp:is(:focus,:focus-visible),html body #stp:is(:focus,:focus-visible){outline:0!important;box-shadow:none!important}
+@media(max-width:1000px){html body :is(#pv,#_#_#_#_) button small{font-size:11px;letter-spacing:-.04em;font-weight:500}}
+@media(max-width:1000px){html body .op .st .op-play .op-act:not(:first-child),html body .op-play .op-act:not(:first-child){background:#0d1a30e8;border-radius:4px;border-bottom-color:transparent;text-shadow:none;padding-left:18px;padding-right:14px}}

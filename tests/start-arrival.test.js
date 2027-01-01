@@ -29,9 +29,29 @@ nodeTest("launcher: the arrival closes by button, click, Enter, Space and Escape
     assert.deepEqual(errs, []);
   } finally { await b.close(); await g.close(); }
 });
+nodeTest("the person at the nearest desk is the real leader of the chamber, and looking changes nothing", () => {
+  const run = runtime(ROOT, "?pid75=1&ch102=1&ch57cat=1"); run("render=()=>{}");
+  for (const st of ["OH", "NE", "VA"]) {
+    run(`G=null;startFresh();MN.on=1;ngPid('pilot3009');NG.nm='Dana Reyes';NG.age=40;ngParty('D');NG.st='${st}';NG.start='office';wzBegin()`);
+    const was = run("JSON.stringify(G)"), h = run("stMates('start-chamber')"), L = J(run, `(l=>[l.lead,l.min].map(i=>esc(who(i).nm)))(G.ld.SH)`);
+    assert.equal((h.match(/class="st-mate"/g) || []).length, 1, st + " has one"); assert.ok(L.includes(h.match(/<b>([^<]+)<\/b>/)[1]), st + ": " + h); assert.equal(run("JSON.stringify(G)"), was);
+  }
+  assert.equal(run("stMates('start-hall')"), ""); run("G=null"); assert.equal(run("stMates('start-chamber')"), "");
+});
 nodeTest("the newest save stands first on the load page, and a first visit shows three open slots", () => {
   const run = runtime(ROOT, "?pid75=1&ch102=1&ch57cat=1"); run("render=()=>{}");
   assert.match(run("loadH()"), /No saved careers yet[^]*Slot 1<\/i>Empty[^]*Slot 3<\/i>Empty/);
   run("var M={1:{nm:'Old One',ts:1000,off:'Delegate',home:'VA',when:'Q1 2027'},2:{nm:'New One',ts:9000,off:'Delegate',home:'VA',when:'Q2 2027'}};slotMeta=k=>M[k]||null;bestSlot=()=>['2',M[2]]");
   const h = run("loadH()"); assert.equal((h.match(/class="slotc lead"/g) || []).length, 1); assert.match(h, /class="slotc lead" data-lab="Slot 2 · newest">(?:(?!class="slotc)[^])*New One/);
+});
+nodeTest("launcher: age labels can be read in a small window, and a step that takes the keyboard draws no frame across the page", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
+  const { openLauncher } = require("./helpers/launcher"), g = await openLauncher(), b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await b.newPage({ viewport: { width: 778, height: 745 } }); await p.goto(g.url); await p.waitForSelector(".pr-pp");
+    await p.evaluate(() => { startFresh(); ngPid("pilot3009"); NG.nm = "Dana Reyes"; ngParty("D"); render(); });
+    const L = await p.evaluate(() => [...document.querySelectorAll("#pv button small")].map(e => { const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return [parseFloat(getComputedStyle(e).fontSize), q.left, q.right]; }));
+    assert.equal(L.length, 7); L.forEach((x, i) => { assert.ok(x[0] >= 11, "at least 11 px"); if (i) assert.ok(x[1] >= L[i - 1][2], "labels do not touch"); });
+    await p.evaluate(() => { wzSet(3); render(); [...document.querySelectorAll("button")].find(e => /^Home state →$/.test(e.textContent.trim())).focus(); }); await p.keyboard.press("Enter"); await p.waitForFunction(() => document.activeElement.id === "stp");
+    assert.deepEqual(await p.evaluate(() => { const c = getComputedStyle(document.activeElement); return [c.outlineStyle, c.boxShadow]; }), ["none", "none"]);
+  } finally { await b.close(); await g.close(); }
 });
