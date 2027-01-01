@@ -1,7 +1,8 @@
 {
  "_meta": {
   "measured": "2026-12-07",
-  "how": "ingest of GitHub Actions shard logs (hosted runner, summed per-test durations)"
+  "how": "ingest of GitHub Actions shard logs (hosted runner, summed per-test durations)",
+  "lawReview": "2027-01-01 hosted job 164757435909, summed TX and FL scenario durations before expanding TX. Lower bound."
  },
  "files": {
   "ally.test.js": 0.8,
@@ -147,6 +148,7 @@
   "reconciliation-vehicle.test.js": 0.3,
   "resignation-budget.test.js": 0.2,
   "seat-integrity.test.js": 35.3,
-  "workspace-identity.test.js": 0.2
+  "workspace-identity.test.js": 0.2,
+  "law-review-accuracy.test.js": 532.1
  }
 }
