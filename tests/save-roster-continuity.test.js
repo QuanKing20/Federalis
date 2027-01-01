@@ -15,6 +15,9 @@ test("a damaged roster cannot replace the running career", () => {
   }
   run("tick(1)");
   assert.equal(run("G.n.q"),1);
+  const control = newGame("OH", "D", 21);
+  control.run("tick(1)");
+  assert.ok(run("saveText()") === control.run("saveText()"), "refused imports must preserve seeded continuation");
 });
 for (const st of ["NE","OH"]) test(st+" keeps chamber identities through a packed round trip",()=>{
   const {run}=newGame(st,"R",42);
@@ -22,3 +25,32 @@ for (const st of ["NE","OH"]) test(st+" keeps chamber identities through a packe
   assert.equal(run("loadText(unpackText(packText(saveText())))"),true);
   assert.equal(run("rosterIds()===beforeSeats"),true);
 });
+const fs = require("node:fs");
+const path = require("node:path");
+const { gunzipSync } = require("node:zlib");
+
+for (const [state, quarter] of [["OH", 40], ["TX", 80]]) {
+  test(`legacy ${state} career at quarter ${quarter} survives import, packed reopen and replay`, () => {
+    const file = path.join(__dirname, "fixtures", "casting", state.toLowerCase() + "-" + quarter + "q.save.gz");
+    const text = gunzipSync(fs.readFileSync(file)).toString("utf8");
+    const legacy = JSON.parse(text);
+    assert.equal(legacy.app, "republic");
+    const { run } = newGame("NE", "R", 42);
+    assert.equal(run(`loadText(${JSON.stringify(text)})`), true);
+    assert.equal(run("G.home"), state);
+    assert.equal(run("G.n.q"), quarter);
+    for (const key of ["leg", "sen", "USH", "USS"]) {
+      assert.deepEqual(JSON.parse(run(`JSON.stringify(G.${key}.map(m=>m.id))`)), legacy.G[key].map(m=>m.id));
+    }
+    run("globalThis.packedCareer=packText(saveText())");
+    const advance = () => {
+      run("tick(1);tick(1)");
+      assert.equal(run("G.n.q"), quarter + 2);
+      return run("saveText()");
+    };
+    const expected = advance();
+    assert.equal(run("loadText(unpackText(packedCareer))"), true);
+    assert.equal(run("G.n.q"), quarter);
+    assert.ok(advance() === expected, "replaying two quarters after reopen must produce the same save");
+  });
+}
