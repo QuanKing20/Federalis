@@ -1,7 +1,7 @@
-Republic: Political Sandbox
+Federalis: Political Sandbox
 
 1. Extract the whole ZIP.
-2. Double-click PLAY-REPUBLIC.cmd. The game opens in its own window (or in your browser). Nothing needs to be installed.
+2. Double-click PLAY-FEDERALIS.cmd. The game opens in its own window (or in your browser). Nothing needs to be installed.
 
 Your careers are saved in your browser on this computer; use the same browser each time.
 Back up careers with Save & Load > Export file. Press H during a career to open the handbook.

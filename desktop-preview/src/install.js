@@ -35,7 +35,7 @@
 <header><h2 id="designTitle">Page designs</h2><p>Your choices last until you close the game. They never change your career.</p>
 <div class="choices" role="group" aria-label="Quick choices"><button type="button" value="dusk">The usual look</button><button type="button" value="original">Original layouts everywhere</button></div></header>
 <div class="designs-body">${GROUPS.map(([title, list]) => `<fieldset><legend>${title}</legend>${list.map(f => `<div class="ds-row"><label for="ds-${f}">${CHOICES[f][0]}</label><p id="ds-${f}-note"></p><select id="ds-${f}" name="${f}" aria-describedby="ds-${f}-note">${CHOICES[f][1].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>`).join("")}</fieldset>`).join("")}
-<fieldset class="prev-import"><legend>Careers from an older copy</legend><p>If you played an older copy of Republic in this browser, you can copy a career from it. Nothing you have now is replaced.</p><button type="button" id="prev-import-btn">Look for older careers</button><div id="prev-import-list" hidden></div></fieldset></div>
+<fieldset class="prev-import"><legend>Careers from an older copy</legend><p>If you played an older copy of Federalis in this browser, you can copy a career from it. Nothing you have now is replaced.</p><button type="button" id="prev-import-btn">Look for older careers</button><div id="prev-import-list" hidden></div></fieldset></div>
 <footer><button type="button" class="ds-more" hidden>More choices below ↓</button><button value="cancel" type="button">Cancel</button><button value="apply">Use these designs</button></footer></form>`;
   document.body.append(dialog);
   const form = dialog.querySelector("form");

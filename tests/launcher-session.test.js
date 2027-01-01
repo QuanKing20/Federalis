@@ -61,7 +61,7 @@ test("the page reports a closed launcher, a different running build, and a page 
   const p=await b.newPage();await p.goto("http://127.0.0.1:30932/");await p.waitForSelector("#rp-build",{state:"attached",timeout:8000});
   assert.match(await p.evaluate(()=>document.getElementById("rp-build").shadowRoot.textContent.replace(/^[^]*}/,"").trim()),/^Build [0-9a-f]{8}$/);
   g.server.close();g.server.closeAllConnections();
-  await p.waitForSelector("#rp-down",{state:"attached",timeout:15000});assert.match(await p.evaluate(()=>document.getElementById("rp-down").shadowRoot.querySelector(".n").textContent),/game window was closed.*PLAY-REPUBLIC\.cmd/s);
+  await p.waitForSelector("#rp-down",{state:"attached",timeout:15000});assert.match(await p.evaluate(()=>document.getElementById("rp-down").shadowRoot.querySelector(".n").textContent),/game window was closed.*PLAY-FEDERALIS\.cmd/s);
   const f=await b.newPage();await f.goto("file://"+path.join(root,"index.html"));await f.waitForSelector("#rp-build",{state:"attached",timeout:8000});
   assert.match(await f.evaluate(()=>document.getElementById("rp-build").shadowRoot.textContent),/Opened from a file/);assert.equal(await f.locator("#rp-file").count(),0,"a page opened from the folder is a normal way to play; no warning bar");
  }finally{await b.close();try{g.server.close()}catch(e){}}
@@ -131,8 +131,8 @@ test("a start that cannot work says why in plain words, never silently",async()=
  assert.equal(spawned.length,0,"nothing was started in either case");
  assert.match(fs.readFileSync(path.join(base.root,"launcher-log.txt"),"utf8"),/refused to start.*\n.*port 47725 is used by another program/s);
  // a game that starts but dies: the launcher's own reason is shown
- const root2=fs.mkdtempSync(require("os").tmpdir()+"/rp-why2-");fs.writeFileSync(path.join(root2,"launcher-log.txt"),"2026-12-28T00:00:00Z  could not start: Republic could not start: boom\n");
- await assert.rejects(D.launch(["--no-open"],{...base,root:root2,check:()=>{},free:async()=>true,tries:2}),/launcher-log\.txt.*could not start: Republic could not start: boom/s);
+ const root2=fs.mkdtempSync(require("os").tmpdir()+"/rp-why2-");fs.writeFileSync(path.join(root2,"launcher-log.txt"),"2026-12-28T00:00:00Z  could not start: Federalis could not start: boom\n");
+ await assert.rejects(D.launch(["--no-open"],{...base,root:root2,check:()=>{},free:async()=>true,tries:2}),/launcher-log\.txt.*could not start: Federalis could not start: boom/s);
  assert.match(D.friendlyStartError(Object.assign(Error("listen"),{code:"EADDRINUSE"})),/Another program/);
 });
 test("the supervisor does not loop on a game that can never start",async()=>{

@@ -1,4 +1,4 @@
-// index.html opened by double-click is the same game as PLAY-REPUBLIC: one list of settings, the same 15 pages, and careers begun there
+// index.html opened by double-click is the same game as PLAY-FEDERALIS: one list of settings, the same 15 pages, and careers begun there
 // before the settings existed keep their faces. "?plain=1" is that older page.
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("node:path"), fs = require("node:fs"), os = require("node:os");
 const { pathToFileURL } = require("node:url");
@@ -17,7 +17,7 @@ const faces = p => p.evaluate(() => {
   return o;
 });
 
-test("PLAY-REPUBLIC and index.html read the same list of settings, and the list is loaded before every other script", () => {
+test("PLAY-FEDERALIS and index.html read the same list of settings, and the list is loaded before every other script", () => {
   const url = new URL(start(root, { desktop: true, testPort: 28161 }).url);
   assert.equal(url.search, "?" + PLAY_SETTINGS);
   assert.ok(new URLSearchParams(PLAY_SETTINGS).size > 30);
@@ -26,7 +26,7 @@ test("PLAY-REPUBLIC and index.html read the same list of settings, and the list 
   assert.ok(!/storage=idb&/.test(fs.readFileSync(path.join(root, "tools/runtime-profile/launch.cjs"), "utf8")), "the launcher holds a second copy of the list");
 });
 
-test("a career moved from PLAY-REPUBLIC by Export and Import shows the same 15 pages in index.html", { skip: !chromium }, async () => {
+test("a career moved from PLAY-FEDERALIS by Export and Import shows the same 15 pages in index.html", { skip: !chromium }, async () => {
   const g = start(root, { desktop: true, testPort: 28162 }); await g.listen(); const b = await chromium.launch(), errs = [];
   try {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), L = await open(c, g.url, errs), F = await open(c, FILE, errs);
@@ -57,7 +57,7 @@ test("a career moved from PLAY-REPUBLIC by Export and Import shows the same 15 p
       });
     };
     const tabs = await L.evaluate(() => TABS.map(t => t[0])); assert.equal(tabs.length, 15);
-    for (const t of tabs) { const [x, y] = [await page(L, t), await page(F, t)]; assert.ok(x.html.length > 500, t + " is empty"); for (const k of ["html", "data", "boxes"]) assert.ok(x[k] === y[k], `${t}: ${k} differs between PLAY-REPUBLIC and index.html`); }
+    for (const t of tabs) { const [x, y] = [await page(L, t), await page(F, t)]; assert.ok(x.html.length > 500, t + " is empty"); for (const k of ["html", "data", "boxes"]) assert.ok(x[k] === y[k], `${t}: ${k} differs between PLAY-FEDERALIS and index.html`); }
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); g.server.closeAllConnections(); }
 });

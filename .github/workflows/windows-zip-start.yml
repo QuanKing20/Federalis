@@ -61,7 +61,7 @@ jobs:
           # stop with the file a player double-clicks, still with no Node on the PATH
           $said = cmd /c "`"$d\STOP-REPUBLIC.cmd`" < nul 2>&1" | Out-String
           "STOP-REPUBLIC.cmd said: $said"
-          if ($LASTEXITCODE -ne 0 -or $said -notmatch 'Republic was stopped') { throw "STOP-REPUBLIC.cmd did not stop the game" }
+          if ($LASTEXITCODE -ne 0 -or $said -notmatch 'Federalis was stopped') { throw "STOP-REPUBLIC.cmd did not stop the game" }
           Start-Sleep 3
           $r3 = Get-Page "http://127.0.0.1:47725/index.html"; if ($r3) { throw "the game still answers after stop" }
           # ROLLBACK.cmd must find the bundled Node too, and stop again

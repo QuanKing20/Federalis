@@ -201,10 +201,10 @@ function saveBrowserSameCareer(stored,career){
  if(stored.careerId)return stored.careerId===careerIdOf(career);
  return SBLoadedFrom.get(career)==="A"; // an older autosave without an id: the same career only if this one was loaded from it
 }
-// The browser keeps careers saved by a double-clicked index.html apart from careers saved by PLAY-REPUBLIC. With nothing saved here, the title screen says so.
+// The browser keeps careers saved by a double-clicked index.html apart from careers saved by PLAY-FEDERALIS. With nothing saved here, the title screen says so.
 function saveBrowserElsewhereH(){
  if(typeof location==="undefined"||location.protocol!=="file:"||!SB.enabled||!SB.ready||SB.busy||Object.values(SB.metas).some(Boolean))return"";
- return`<p class="op-unopened" role="note">No career is saved here yet. If you have been playing with <b>PLAY-REPUBLIC</b>, your careers are safe there; this page keeps its own. To bring one here, open it with PLAY-REPUBLIC, go to the main menu, then <b>Save &amp; load</b>, and choose <b>Export career to file</b>. Then come back to this page and choose <b>Load career</b> and <b>Import save file</b>.</p>`;
+ return`<p class="op-unopened" role="note">No career is saved here yet. If you have been playing with <b>PLAY-FEDERALIS</b>, your careers are safe there; this page keeps its own. To bring one here, open it with PLAY-FEDERALIS, go to the main menu, then <b>Save &amp; load</b>, and choose <b>Export career to file</b>. Then come back to this page and choose <b>Load career</b> and <b>Import save file</b>.</p>`;
 }
 async function saveBrowserKeepEarlier(meta){
  const career=G;if(!career||!SB.store||typeof SB.store.keep!=="function")return null;

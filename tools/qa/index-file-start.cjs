@@ -25,7 +25,7 @@ async function run(name) {
   };
   let { context, page } = await open();
   assert.equal(await page.evaluate(() => location.search), "?" + PLAY_SETTINGS, "the shared settings are not on");
-  assert.match(await page.locator(".op-unopened").innerText(), /No career is saved here yet.*PLAY-REPUBLIC/s);
+  assert.match(await page.locator(".op-unopened").innerText(), /No career is saved here yet.*PLAY-FEDERALIS/s);
   await page.evaluate(() => {
     MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, nm: "File Career", age: 40, bg: "teacher", pri: ["edu"], start: "office" });
     G.intro = 0; render();
