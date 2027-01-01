@@ -7,6 +7,8 @@ function bkOffice(m) {
   const b = document.createElement("div"); b.className = "bk bk-desk"; b.setAttribute("aria-hidden", "true"); b.dataset.room = bkRoom();
   b.innerHTML = `<i class="bk-wall" style='background-image:${BK_WIDE(bkRoom())}'></i><i class="bk-top" style='background-image:${BK_WIDE("desk")}'></i>`;
   m.prepend(b); m.classList.add("bk-on");
+  // a vote or a signature is the act on this desk: green for yes, oxblood for no, as on the count above it
+  for (const x of m.querySelectorAll(".dk-read .chx>button")) { const t = x.textContent.trim(); if (/^(Vote Yea|Sign\b)/.test(t)) x.parentElement.classList.add("bk-yes"); else if (/^(Vote Nay|Veto\b)/.test(t)) x.parentElement.classList.add("bk-no"); }
   const put = () => { if (b.isConnected) b.style.setProperty("--edge", Math.round(body.getBoundingClientRect().top - m.getBoundingClientRect().top + 6) + "px"); };
   put(); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(head);
 }

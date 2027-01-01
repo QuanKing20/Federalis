@@ -92,6 +92,7 @@ S["wide-hall"] = { w: 1800, h: 760, d: () => grad("w", ["#1b3350"], ["#122238"])
     + EL(1300, 452, 150, 14, "#f3cf86") + G(1300, 452, 1.5, P("M-44-112h88l8-16H-52z", "#d99a5b") + P("M-40-112h80l-8 112h-64z", "#a0673d") + P("M6-112h34l-8 112H6z", "#74472a") + R(-46, -6, 92, 8, "#d99a5b") + P("M0-88l7 15 17 2-12 11 3 17-15-8-15 8 3-17-12-11 17-2z", "#f3cf86") + L("M-12-128q-4-30 6-44M12-128q4-28-4-40", "#20242b", 3.4) + EL(-5, -176, 6, 10, "#20242b") + EL(7, -172, 6, 10, "#20242b"))
     + R(0, 504, 826, 256, U("fl")) + R(826, 524, 974, 236, U("fl")) + op(.35, P("M1170 524h260l150 236H1020z", "#8a5a38"))
     + crowd([[520, .62, 86, "#1a2436", "#c98f54"], [590, .84, 118, "#121a29", "#a56f40"], [680, 1.12, 156, "#0b111c", "#6e4a30"]], 1300, 41) };
+require("./wide-places.js")({ S, op, grad, glow, U, rn, head, crowd, books, shelf, flag, spot, buntings, frame, lampG });
 module.exports = { S };
 if (require.main === module) (async () => {
   const dst = path.join(__dirname, "..", "..", "desktop-preview", "assets", "scenes"), out = process.env.OUT || dst, keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(S);
