@@ -44,7 +44,7 @@ const Opening = (() => {
     try{const u=new URL(location.href);u.searchParams.set("opening",k);history.replaceState(null,"",u)}catch{}
     render();
   }
-  const heading = () => `<header class="op-head"><div class="fed-word">${wings} Federalis</div>${switcher()}</header>`;
+  const heading = () => `<header class="op-head"><div class="fed-word">${fedWord()}</div>${switcher()}</header>`;
   const staged=()=>mode==="C"&&pfOn(); // the default opening is drawn by prologue.js; A and B stay as preview designs
   const stage=()=>({wings,switcher:switcher(),labels,step,nav,profile});
   function title(){
@@ -59,11 +59,11 @@ const Opening = (() => {
       ${action("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${action(G?"Save & load":"Load career","mnGo('load')")}
       </div>`;
     const foot=`<footer class="op-foot"><span>Political sandbox</span><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button><span class="op-made-up">The people in this game are made up. Any likeness to a real person is a coincidence.</span></footer>`;
-    const content=mode==="A"?`<div class="op-civic"><div>${wings}<h1>Federalis</h1><p>From your first vote to the highest office.</p></div>${play}</div>`:
+    const content=mode==="A"?`<div class="op-civic"><div><h1>${fedWord()}</h1><p>From your first vote to the highest office.</p></div>${play}</div>`:
       mode==="B"?`<div class="op-paper"><div class="op-date"><span>American politics</span>✦<span>Career edition</span></div><h1>Federalis</h1>
         <div class="op-columns"><div>${dome()}<div class="op-caption">The United States Capitol &nbsp; / &nbsp; Washington, D.C.</div></div>
         <div><h2>Who will you represent?</h2><p>Start in your community or take a seat in the legislature. Every promise goes on the record.</p>${play}</div></div></div>`:
-      `<div class="op-film">${wings}<h1>Federalis</h1><p>The chamber is waiting.</p>${play}</div>`;
+      `<div class="op-film"><h1>${fedWord()}</h1><p>The chamber is waiting.</p>${play}</div>`;
     return `<main class="op-home"><div class="op-top"><span>United States &nbsp; / &nbsp; Political simulation</span>${switcher()}</div>${content}${foot}</main>`;
   }
   const labels=()=>[...(pfOn()?["Portrait","Identity"]:["Identity","Appearance"]),"Politics","Background","Home state","Review"];

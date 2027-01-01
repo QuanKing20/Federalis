@@ -26,7 +26,7 @@ const prAct=(label,fn,sub,cls)=>`<button type="button" class="op-act${cls?" "+cl
 function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&typeof saveBrowserUnopenedH==="function"?saveBrowserUnopenedH():"")+(!G&&typeof saveBrowserElsewhereH==="function"?saveBrowserElsewhereH():"");
  const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')",G||m?"":typeof loadNone==="function"&&!loadNone()?"":"No saves yet. Open one from a file.");
  const foot=`<footer class="op-foot"><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button><span class="op-made-up">The people in this game are made up. Any likeness to a real person is a coincidence.</span></footer>`;
- const brand=`<header class="pr-brand">${o.wings}<h1>Federalis</h1>${o.switcher}</header>`;
+ const brand=`<header class="pr-brand"><h1>${fedWord()}</h1>${o.switcher}</header>`;
  if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null?m.ap+"% approval":""].filter(Boolean).join(" · ");
   return `<main class="pr-title pr-has st">${prRoomH(/^President/.test(m.off||"")?"president-office":"start-dawn")}${brand}
   <section class="pr-hero" aria-label="Your career"><div class="pr-heroface st-fig">${metaPort(m,640).replace("<img ","<img data-cut ")}</div>
@@ -38,11 +38,12 @@ function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&t
   <div class="op-play">${prAct("New career","mnNew()","Create your own politician")}${wip}${load}</div>${notes}</section>
   ${people?`<section class="pr-ready"><h2>Or step straight into a life</h2>${people}</section>`:""}${foot}</main>`}
 // ---- New career, when there is a previous character to go back to
-const ST_BLANK=`<svg class="st-blank" viewBox="0 0 240 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="240" height="300" fill="#4f7396"/><path d="M0 0h150L0 190z" fill="#5d83a6"/><path d="M240 60v240H70z" fill="#45688a"/><path d="M120 62c34 0 48 24 48 58 0 20-6 38-16 50v24l58 22c20 8 30 26 30 52v32H0v-32c0-26 10-44 30-52l58-22v-24c-10-12-16-30-16-50 0-34 14-58 48-58z" fill="#14233f"/><path d="M120 62c34 0 48 24 48 58 0 20-6 38-16 50v24l58 22c20 8 30 26 30 52v32H150l-20-96 14-34z" fill="#1f3557"/></svg>`;
+// Who you could be: six of the faces from the first page, so the empty sheet shows what waits there. The same six every time.
+const stMany=()=>`<span class="st-many" aria-hidden="true">${["pilot3007","pilot3014","cast171","cast184","studio2009","pilot3003"].map(i=>pfIdx().get(i)).filter(Boolean).map((e,i)=>pfThumb(e,[41,52,36,29,47,63][i],200).replace('loading="lazy"','loading="eager"').replace(/alt="[^"]*"/,'alt=""')).join("")}</span>`;
 function prChoiceH(o){const c=lastCfg(),hint=typeof keptHint==="function"?keptHint():"",people=prPeopleH();
  const post=(fn,cls,pic,t,d)=>`<button type="button" class="op-act st-post ${cls}" onclick="${fn}"><span class="st-pic">${pic}</span><span class="st-cap"><b>${t}</b><small>${d}</small></span></button>`;
  return `<main class="pr-title pr-choice st"><div class="pr-room st-wall" aria-hidden="true"></div><header class="pr-brand"><button type="button" class="pr-back" onclick="mnGo('main')">← Menu</button>${hint?`<p class="pr-what">${esc(hint)}</p>`:""}${o.switcher}</header>
-  <section class="pr-pitch"><h2>Who will you be?</h2><div class="op-play">${post("startFresh()","st-new",ST_BLANK,"Create a new character","A new face, a blank name and your own beliefs")}${c?post("startReuse()","pr-reuse",metaPort({app:c.app,age:c.age,nm:c.nm,p:c.cp||c.pa},420),`Play ${esc(c.nm||"your last character")} again`,"Your last setup, ready to change"):""}</div></section>
+  <section class="pr-pitch"><h2>Who will you be?</h2><div class="op-play">${post("startFresh()","st-new",stMany(),"Create a new character","A new face, a blank name and your own beliefs")}${c?post("startReuse()","pr-reuse",metaPort({app:c.app,age:c.age,nm:c.nm,p:c.cp||c.pa},420),`Play ${esc(c.nm||"your last character")} again`,"Your last setup, ready to change"):""}</div></section>
   ${people?`<section class="pr-ready"><h2>Or step straight into a life</h2>${people.replace("st-cast","st-hang").replaceAll(" data-cut","")}</section>`:""}</main>`}
 // ---- what a choice changes (the bar above the buttons). Goodwill is exactly what newGame() gives: the profession's ties plus the ties that follow from beliefs.
 function prGoodwill(){const g=grpOf(NG.pos),b=(BGS.find(x=>x.id===NG.bg)||BGS[0]).g,cl=x=>Math.max(-100,Math.min(100,x)),o={};for(const [k] of GROUPS)o[k]=cl((b[k]||0)+(g[k]||0));
