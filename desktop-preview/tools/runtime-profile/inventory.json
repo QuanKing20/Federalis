@@ -2189,7 +2189,7 @@
   "src/sim.js": "b4cdf8c8349d4b08de78a4c7be1bb80d2573fc5a85bf5e86bea71f8fb8b7497f",
   "src/window-fit.css": "5d61182053cd7bcaff74add5a4178143eb76e704233b009980e118fccf10a4a3",
   "src/steps.css": "ddb46257d990718464f48f52f929f8a6a10b0b4c940209d9c4c759267fe8bc99",
-  "src/steps.js": "ce11b5812c782595c25ac2fb03cc4703b148f293878a920d0a8b97834075a9e8",
+  "src/steps.js": "f663fe009af7e855363adfd3a49cf821423ed80b67600eab48e593b0cbc3fffe",
   "src/stories-desk.css": "991b0f258d75a79133ff9febaa2fbce6526ae33035ae0782a243a70c267850d5",
   "src/stories-laws.css": "54147d72ecb36767c9f24cbf04decab027bcba98e4ecd27c46920d891ebcbc9b",
   "src/stories.js": "07282598c245ff22a39ead31d2033247adc8046ae4e164f983007d9f5871b3df",
@@ -4185,7 +4185,7 @@
   "assets/scenes/wide-sea.webp": "314beb4f5a596fb8b2ad66163e19effb5f183f43cf0d3677a9424bc892dd2441",
   "assets/scenes/wide-street.webp": "bcbe226b2db7971c1b7c8e0161702b4df7e662201139f72c8a42dad621602945",
   "src/logo.css": "521cccedac2fac96001abeacc75a18fd377a1ecf6e7baf61f09268064a7805b3",
-  "src/start.css": "6a7572472fee44fb65116dc3e9b17922e7cdf87aa0eedbf107464a671afcde43",
+  "src/start.css": "82325cfd6b0c668ed8d65cb638b3befa79d24a8a78b2ca5e06e2c2405453e1bc",
   "src/startart.js": "fed205cdc7150ff470a1cd58657841f56126916328b67120e57206a38910a398",
   "assets/scenes/start-dawn.webp": "029fb454764848eca8bf1a75fd8830b7ebe3c278f78e9722f33008f9343a4815"
 }
