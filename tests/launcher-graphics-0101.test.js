@@ -4,7 +4,7 @@ const { test } = require("node:test"), assert = require("node:assert/strict"), p
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs"), skip = chromium ? false : "playwright is not installed";
 test("redrawn pages fit their window, and nothing that can be pressed is hidden", { skip, timeout: 300000 }, async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30893, desktop: true }); await game.listen();
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30847, desktop: true }); await game.listen();
   const B = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await B.newContext({ viewport: { width: 778, height: 745 } })).newPage(), faults = []; p.on("pageerror", e => faults.push(e.message));
@@ -19,6 +19,8 @@ test("redrawn pages fit their window, and nothing that can be pressed is hidden"
     const faint = await p.evaluate(() => { const lum = c => { const v = c.map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, rgb = s => s.match(/[\d.]+/g).slice(0, 4).map(Number), out = []; let n = 0;
       for (const e of document.querySelectorAll(".dk-read.dk-clear *")) { if (![...e.childNodes].some(t => t.nodeType === 3 && t.data.trim()) || !e.getClientRects().length) continue; let b = e, c; while (b && ((c = rgb(getComputedStyle(b).backgroundColor)).length > 3 && c[3] < .9)) b = b.parentElement; const x = lum(rgb(getComputedStyle(e).color)), y = lum(c), r = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); n++; if (r < 4.5) out.push(r.toFixed(2) + " " + e.textContent.slice(0, 30)); } return { n, out }; });
     assert.ok(faint.n >= 5, "there is a sheet to read"); assert.deepEqual(faint.out, []); await p.evaluate(() => { G.off = window.OLD; });
+    // a page is drawn in its final colors: no button may fade over from the colors of the older design (seen on every click, 2027-01-01)
+    for (const t of ["Draft", "Office", "Justice"]) { const f = await p.evaluate(async t => { G.mm = []; tab = t; render(); await Promise.resolve(); const m = document.querySelector("#main-content"), on = m.classList.contains("bk-on"); void m.offsetHeight; return { on, n: document.getAnimations().filter(a => a.transitionProperty && m.contains(a.effect.target)).map(a => a.effect.target.textContent.trim().slice(0, 24) + " " + a.transitionProperty) }; }, t); assert.deepEqual(f, { on: true, n: [] }, t + " fades from its old colors"); }
     await go("Draft", 1706, 919);
     const d = await p.evaluate(() => { const e = document.querySelector("section.dfstart"), b = [...e.querySelectorAll("button")].map(x => x.getBoundingClientRect()), c = e.getBoundingClientRect(), t = document.querySelector("#tx").getBoundingClientRect(); return { wide: c.width > 1100, in: b.length >= 3 && b.every(x => x.width > 60 && x.left >= c.left && x.right <= c.right && x.bottom <= c.bottom), below: t.top >= c.bottom }; });
     assert.deepEqual(d, { wide: true, in: true, below: true }, "on the first day the three starter bills lie whole above the blank bill");
