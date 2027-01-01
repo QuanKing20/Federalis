@@ -204,8 +204,11 @@ const GVNL=new Set(["CT","ID","IL","IA","MA","MN","NH","NY","TX","UT","VT","WA",
  // Indiana and Oregon constitutions: no more than eight years in any twelve (two terms, then one term out); Montana (constitution, CI-64) and Wyoming (statute): eight in sixteen (two terms, then two out); Kentucky: out for the next term. GVGAP = years out after a second consecutive term.
  GVGAP={IN:4,OR:4,KY:4,TN:4,NE:4,MT:8,WY:8},
  govCap=st=>GVNL.has(st)?99:st=="VA"?1:2,govLife=st=>GVLIFE.has(st),
- // an ex-governor who left office after a second consecutive term must sit out the gap before running again (m.gz is set whenever a governor leaves office)
- govGapLeft=(m,st)=>{const g=GVGAP[st];if(!g||!m||!m.gz||(m.gz.tm||1)<govCap(st)||m.gz.st!=st)return 0;return Math.max(0,g-Math.floor((G.n.q-m.gz.q)/4))},
+ // An ex-governor who left after a second consecutive term waits out the gap (m.gz is set whenever a governor leaves office). The states count from the end of the old term to the start of the new one,
+ // January to January, so the wait is measured to the next race for governor, never to the day of filing: counted in quarters it read "one more year" through the whole filing season of the very race
+ // the law opens again (docs/research/candidacy.md). govGapYr = the first race open to that person, 0 when the next one already is.
+ govGapYr=(m,st)=>{const g=GVGAP[st];if(!g||!m||!m.gz||(m.gz.tm||1)<govCap(st)||m.gz.st!=st)return 0;const left=2027+Math.floor(m.gz.q/4);let y=Y0();while(!govUpC(st,y))y++;if(y-left>=g)return 0;while(y-left<g||!govUpC(st,y))y++;return y},
+ govGapLeft=(m,st)=>{const y=govGapYr(m,st);return y?y-Y0():0},
  gzMark=m=>{if(m)m.gz={q:G.n.q,tm:m.tm||1,st:G.home}},
  // has this person already used up the governorship in this state? A sitting governor is barred at the consecutive cap; in a lifetime-limit state anyone who has won twice is barred for good.
  govBar=(m,st)=>{const n=govCap(st);if(n>=99)return false;if(m.now=="Governor"&&(m.tm||1)>=n)return true;if(govLife(st)&&(m.gn||0)>=2)return true;return false};
@@ -262,7 +265,7 @@ function eligP(k){const me=G.me;if(tooYoung(k))return agIn(k)?`you must be ${plM
  if(k=="pres"&&G.off==2&&(me.tm||1)>=2)return"you have served two terms as President";
  if(k=="gov"&&G.off==1&&(me.tm||1)>=govCap(G.home))return govCap(G.home)==1?"Virginia does not let a governor succeed themself":`your state limits governors to ${govLife(G.home)?"two terms":"two consecutive terms"}`;
  if(k=="gov"&&govLife(G.home)&&(me.gn||0)>=2)return"your state limits governors to two terms in a lifetime";
- if(k=="gov"&&G.off!=1&&govGapLeft(me,G.home)){const g=govGapLeft(me,G.home);return`after two consecutive terms ${kn(k)} must sit out ${g} more year${g==1?"":"s"} in ${sn(G.home)}`}
+ if(k=="gov"&&G.off!=1&&govGapLeft(me,G.home))return`${sn(G.home)} makes a governor wait after two terms in a row. You may run for governor again in ${govGapYr(me,G.home)}`
  if(k=="gov"&&G.off==2)return"a sitting President cannot also be governor";return""}
 function hopeScore(m){return m.amb*(1+m.yrs/10)+(m.hi||0)*.4+(m.cash||30)/120-(m.sc?.6:0)}
 function hopefuls(k,p,n,generate=true){const out=[],add=x=>{if(x&&!x.P&&x.p==p&&x.aff!='I'&&!out.includes(x)&&!(k=="gov"&&(x.hi||0)>=3)/* no former President has ever become a governor (docs/research/npc-character.md) */&&eligible(x,k))out.push(x)};
