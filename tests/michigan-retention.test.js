@@ -76,3 +76,36 @@ test("pre-tuning aid retains original value and new terms apply only to new offe
   assert.equal(run('t.d.res.k'),"down");
   assert.equal(run('sxAidWeight({inc:18,jobs:1000})'),.4*.9);
 });
+function slump(){
+  const run=game();
+  run('G.n.q=15;indTick();let t=G.sx.st.find(s=>s.k==="sec");G.S.MI.res=2000;sxAsk(t,0)');
+  return run;
+}
+for(const demand of [.8,1.05]){
+  test("Work Share survives reload and reviews actual demand "+demand,()=>{
+    const run=slump();
+    assert.ok(run('let before=sxRes("MI");sxDo(t.id,"share")'));
+    assert.ok(run('Math.abs(before-sxRes("MI")-t.d.share.cost)<1e-7'));
+    assert.equal(run('sxDo(t.id,"share")'),"");
+    assert.ok(run('loadText(JSON.stringify({G,R,v:SAVE_VER}))'));
+    assert.ok(run('t=G.sx.st.find(x=>x.id===t.id);G.n.q+=3;STY.sec.step(t);t.open&&!STY.sec.ask(t)'));
+    run('let z=G.S.MI.ec.ind[t.d.i],prior=z.f;z.d='+demand+';G.n.q++;STY.sec.step(t)');
+    assert.ok(run('!t.open'));
+    assert.equal(run('z.f<prior'),demand<1);
+    assert.match(run('G.sx.hist[0].out'),demand<1?/Employers cut/:/restored full shifts/);
+  });
+}
+test("declining aid and expired decisions cannot produce fictitious renewal offers",()=>{
+  for(const action of ['none','expire']){
+    const run=slump();
+    run(action==='none'?'sxDo(t.id,"none")':'sxExpire(G.inbox.find(x=>x.sid===t.id))');
+    assert.equal(run('t.d.aid'),-1);
+    assert.ok(run('G.n.q+=4;STY.sec.step(t);!t.open&&!STY.sec.ask(t)'));
+  }
+});
+test("Work Share respects state, office and funding limits",()=>{
+  const run=slump();
+  assert.ok(run('miShare({...t,sc:"OH"})===null'));
+  assert.ok(run('G.off=0;!STY.sec.ask(t)'));
+  assert.ok(run('G.off=1;G.S.MI.res=0;!sxDo(t.id,"share")&&!t.d.aid'));
+});

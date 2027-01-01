@@ -254,15 +254,43 @@ function indTick(){if(G.off!==1||G.n.q<6||sxOpen().some(s=>s.k==="sec")||G.n.q-(
  sxJobs(G.home,b.i,-jobs);sxLog(s,`About ${jobs.toLocaleString()} jobs are at risk in ${I.n}.`)}
 // What the aid costs follows the state's size: about $10,000 for each job at risk, and never more than 2% of a year's revenue, so Wyoming is not priced like Texas.
 function secM(d){const z=G.S[G.home];return Math.max(5,Math.min(Math.round(d.jobs*.01),Math.round(rev(z)*z.pop*.02)))}
+// Fictional state supplement to employer Work Share plans. The duration,
+// reserve cost and job effects are simulation parameters, not benefit rules.
+function miShare(s){
+ if(s.sc!=="MI"||s.d.k!=="mfg")return null;
+ return {cost:Math.round(secM(s.d)*.4),jobs:Math.round(s.d.jobs*.35)}
+}
 STY.sec={gap:99,title:s=>`${sn(s.sc)}’s ${INDS[s.d.k].n} under strain`,scan:()=>[],urgent:()=>false,
  step(s){const d=s.d,age=G.n.q-s.t0;if(G.off!==1||s.sc!==G.home){sxEnd(s,"You left the governor’s office; the problem passed to your successor.");return}
+  if(d.aid===-1){
+   if(s.stg===1||age>=4)sxEnd(s,"No state aid was issued. Employers and workers faced the slump on their own.");
+   return
+  }
+  if(d.aid===3){
+   if(G.n.q-d.share.q<4)return;
+   const z=G.S[s.sc].ec.ind[d.i],lost=z.d<1?Math.round(d.share.jobs*.5):0;
+   if(lost)sxJobs(s.sc,d.i,-lost);
+   const result=lost?"Orders stayed weak. Employers cut "+lost.toLocaleString()+" jobs as support expired.":"Orders recovered. Participating plants restored full shifts.";
+   sxCover(s,"Michigan’s Work Share supplement ends",result,"A year of shorter shifts ends","Michigan closes its temporary factory program");
+   sxEnd(s,result);return
+  }
   if(s.stg===0&&d.aid&&age>=4){sxStage(s,1)}else if(s.stg===1&&age>=6)sxEnd(s,`The industry has found its footing. ${d.aid===2?"Retrained workers filled new jobs, but the relief you wrote ran out.":d.aid===1?"The tax relief stopped as promised.":"It recovered on its own."}`);else if(s.stg===0&&age>=7)sxEnd(s,"The slump ran its course without a decision from you.")},
  ask(s){const d=s.d,I=INDS[d.k],M=secM(d);if(s.sc!==G.home||G.off!==1)return null;
-  if(s.stg===0&&!d.aid)return{t:`${sn(s.sc)}’s ${I.n} under strain`,body:s.why,why:`Tax relief is quick and benefits employers whether or not they keep staff. Retraining is slower and reaches workers directly. Doing nothing saves money and leaves a slump to run.${sxRes(s.sc)<M*.6?` The state’s reserves are ${sxM(Math.max(0,sxRes(s.sc)))}, which cannot pay for either program; only a rebuilt reserve would let you help.`:""}`,opts:[
-   {id:"tax",l:`Offer tax relief to ${I.tag} (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"train",l:`Fund retraining (${sxM(Math.round(M*.6))})`,lock:sxLock(sxRes(s.sc)>=M*.6,"reserves are too thin")},{id:"none",l:"Let it run its course"}]};
+  if(d.aid===-1||d.aid===3)return null;
+  const share=miShare(s);
+  if(s.stg===0&&!d.aid)return{t:`${sn(s.sc)}’s ${I.n} under strain`,body:s.why+(share?` Under a proposed Work Share supplement, plants would cut hours by 20% and keep about ${share.jobs.toLocaleString()} workers on payroll for a year. If orders are still weak then, half those jobs could go.`:""),why:`Tax relief is quick and benefits employers whether or not they keep staff. Retraining is slower and reaches workers directly. Doing nothing saves money and leaves a slump to run.${sxRes(s.sc)<(share?share.cost:Math.round(M*.6))?` The state’s reserves are ${sxM(Math.max(0,sxRes(s.sc)))}, which cannot cover any program; only a rebuilt reserve would let you help.`:""}`,opts:[
+   {id:"tax",l:`Offer tax relief to ${I.tag} (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"train",l:`Fund retraining (${sxM(Math.round(M*.6))})`,lock:sxLock(sxRes(s.sc)>=Math.round(M*.6),"reserves are too thin")},
+   ...(share?[{id:"share",l:`Supplement Work Share for one year (${sxM(share.cost)})`,lock:sxLock(sxRes(s.sc)>=share.cost,"reserves are too thin")}]:[]),
+   {id:"none",l:"Let it run its course"}]};
   if(s.stg===1)return{t:`${I.n}: extend your help?`,body:`${d.aid===1?"The tax relief is about to end.":"The retraining program has placed some workers."} Employers and unions want it renewed.`,why:"Extending costs the same again. Ending it on schedule keeps your word.",opts:[{id:"ext",l:`Extend it (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"end",l:"End it on schedule"}]};
   return null},
  act(s,oid){const d=s.d,I=INDS[d.k],M=secM(d);
+  if(oid==="share"){
+   const offer=miShare(s);
+   if(!offer||s.stg!==0||d.aid||G.off!==1||s.sc!==G.home||sxRes(s.sc)<offer.cost)return false;
+   d.aid=3;d.share={...offer,q:G.n.q};sxPay(s.sc,offer.cost);sxJobs(s.sc,d.i,offer.jobs);
+   return `Michigan committed ${sxM(offer.cost)}. About ${offer.jobs.toLocaleString()} workers stay on shorter shifts. Employers will review orders in four quarters.`
+  }
   if(s.stg===0){if(oid==="tax"){d.aid=1;sxPay(s.sc,M);sxJobs(s.sc,d.i,Math.round(d.jobs*.5));G.grp.cha.rel=cl(G.grp.cha.rel+3,-100,100);pub("service",.5,`You gave tax relief to ${I.tag}`);return`Relief of ${sxM(M)} keeps about half the jobs at risk.`}
    if(oid==="train"){d.aid=2;sxPay(s.sc,Math.round(M*.6));sxJobs(s.sc,d.i,Math.round(d.jobs*.2));pub("service",.6,"You funded retraining for laid-off workers");return"Retraining begins. It will take a few quarters to show."}
    d.aid=-1;pub("service",-.5,`You left ${I.n} to the market`);return"No help is coming from the state."}
