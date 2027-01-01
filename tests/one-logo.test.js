@@ -7,10 +7,15 @@ test("the mark is drawn in one place, and the old star in a circle is gone",()=>
  assert.deepEqual(js.filter(f=>rd("src/"+f).includes(STAR)),[],"the winged star is too close to registered marks");
  assert.deepEqual(js.filter(f=>/M20 9l2\.7/.test(rd("src/"+f))),[]);
 });
-test("start screen, side menu, old title, election night and the broadcast page all use it",()=>{
- const ui=rd("src/ui.js");assert.match(ui,/function sealSvg\(\)\{return fedMark\("seal"\)\}/);assert.match(ui,/class="brand">\$\{sealSvg\(\)\}/);
- assert.match(rd("src/opening.js"),/const wings = fedMark\("op-wings"\)/);assert.match(rd("src/menu.js"),/title-kicker[^`]*\$\{sealSvg\(\)\}<h1>Federalis/);
- assert.equal(rd("src/nightview.js").split('fedMark("nva-mark")').length-1,2);assert.match(rd("src/media.js"),/fedMark\("mp-mark"\)/);
+test("the column is the F of the name on the start screen, side menu, old title, election night and the broadcast page",()=>{
+ const ui=rd("src/ui.js");assert.match(ui,/class="brand"><h1>\$\{fedWord\(\)\}<\/h1>/);
+ for(const [f,n] of [["opening.js",3],["prologue.js",1],["menu.js",1],["nightview.js",2],["media.js",1]])assert.equal(rd("src/"+f).split("fedWord()").length-1,n,f);
+ // no mark stands beside a second F
+ for(const f of js)assert.doesNotMatch(rd("src/"+f),/(sealSvg\(\)\}|wings\}|fedMark\("[a-z-]+"\)\}?)\s*(<(h1|b|strong)[^>]*>)?\s*(Federalis|\$\{fedWord)/,f);
+});
+test("read aloud or copied, the logo is still the whole name",()=>{
+ const fn=new Function(rd("src/ui.js").match(/function fedMark[^\n]*\n/)[0]+rd("src/ui.js").match(/function fedWord[^\n]*\n/)[0]+"return fedWord()")();
+ assert.equal(fn.replace(/<[^>]+>/g,""),"Federalis");assert.match(fn,/<svg[^>]*aria-hidden="true"/);
 });
 test("the browser tab shows the same mark in the same gold",()=>{
  const icon=(rd("index.html").match(/<link rel="icon" href="([^"]+)"/)||[])[1]||"";
