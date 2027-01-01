@@ -1,157 +1,26 @@
 {
   "schema": 2,
-  "kind": "republic-kaggle-collector",
-  "observedAt": "2027-01-01T09:47:28.752130+00:00",
+  "kind": "federalis-kaggle-collector",
+  "observedAt": "2027-01-01T17:47:15.425610+00:00",
   "source": "hosted",
   "jobs": {
     "office-art-v1": {
       "version": 1,
-      "status": "error",
-      "errorClass": "python-runtime",
-      "logState": "available",
-      "exceptionType": "TypeError",
-      "tracebackLine": 96,
-      "logSource": "kernels-worker-output",
-      "recovery": {
-        "integrity": "no-images"
-      }
+      "status": "unavailable",
+      "retrievalError": "access-denied"
     },
     "office-art-pilot": {
       "version": 1,
-      "status": "complete",
-      "artifact": {
-        "candidates": 4,
-        "uniqueHashes": 4,
-        "gpuCount": 2,
-        "wallSeconds": 149.173,
-        "medianSeconds": 17.869,
-        "width": 1152,
-        "height": 640,
-        "archiveSha256": "fd4cf89d43746d560f90c35c6b319871e2d9e7cfd6eb1d39aee386478eb2532c",
-        "integrity": "verified",
-        "visualReview": "pending"
-      },
-      "previewState": "available",
-      "previewPaths": [
-        "kaggle/previews/5cdcc7e88646651ab331b4f8ef005017823a3e53801fa0ff76d6dc3b7c123584.json",
-        "kaggle/previews/1416b26e6da641e06062501f0134b485bb4388d528139502958f522417d76efd.json",
-        "kaggle/previews/ac25e13d52551e4a30dfc3179918a5a8f02500f3f30454a989438e029e27de0d.json",
-        "kaggle/previews/cbd36252d9f24e5602eadefc94a8beb6b56c49ddf210c59f2c06bf3263c889c5.json"
-      ]
+      "status": "unavailable",
+      "retrievalError": "access-denied"
     }
   },
   "benchmarks": {
-    "republic-office-reasoning-v1": {
-      "version": 2,
-      "models": {
-        "gemini-3.8-flash": {
-          "status": "completed",
-          "score": {
-            "correct": 12,
-            "total": 12,
-            "cases": {
-              "01": true,
-              "02": true,
-              "03": true,
-              "04": true,
-              "05": true,
-              "06": true,
-              "07": true,
-              "08": true,
-              "09": true,
-              "10": true,
-              "11": true,
-              "12": true
-            },
-            "formatValid": true,
-            "runId": 9005477
-          },
-          "scoreSource": {
-            "type": "archived",
-            "commit": "3b3a92d6d82049b375af21ef1b63b162777c5ff5"
-          }
-        }
-      }
+    "federalis-office-reasoning-v1": {
+      "status": "unavailable"
     },
-    "republic-office-source-trace-v2": {
-      "version": 1,
-      "models": {
-        "gemini-3.8-flash": {
-          "status": "completed",
-          "score": {
-            "correct": 0,
-            "total": 16,
-            "formatValid": false,
-            "runId": 9005498
-          },
-          "scoreSource": {
-            "type": "archived",
-            "commit": "3b3a92d6d82049b375af21ef1b63b162777c5ff5"
-          }
-        },
-        "gpt-6.2-astra": {
-          "status": "completed",
-          "score": {
-            "correct": 16,
-            "total": 16,
-            "cases": {
-              "01": true,
-              "02": true,
-              "03": true,
-              "04": true,
-              "05": true,
-              "06": true,
-              "07": true,
-              "08": true,
-              "09": true,
-              "10": true,
-              "11": true,
-              "12": true,
-              "13": true,
-              "14": true,
-              "15": true,
-              "16": true
-            },
-            "formatValid": true,
-            "runId": 9005499
-          },
-          "scoreSource": {
-            "type": "archived",
-            "commit": "3b3a92d6d82049b375af21ef1b63b162777c5ff5"
-          }
-        },
-        "claude-opus-5-5-default": {
-          "status": "completed",
-          "score": {
-            "correct": 16,
-            "total": 16,
-            "cases": {
-              "01": true,
-              "02": true,
-              "03": true,
-              "04": true,
-              "05": true,
-              "06": true,
-              "07": true,
-              "08": true,
-              "09": true,
-              "10": true,
-              "11": true,
-              "12": true,
-              "13": true,
-              "14": true,
-              "15": true,
-              "16": true
-            },
-            "formatValid": true,
-            "runId": 9005500
-          },
-          "scoreSource": {
-            "type": "archived",
-            "commit": "3b3a92d6d82049b375af21ef1b63b162777c5ff5"
-          }
-        }
-      }
+    "federalis-office-source-trace-v2": {
+      "status": "unavailable"
     }
   },
   "quota": {
@@ -187,26 +56,34 @@
   "discoveredKernels": {},
   "discoveredTasks": {},
   "health": {
-    "status": "verified",
+    "status": "incomplete",
     "checks": {
       "discovery-kernels": true,
       "discovery-tasks": true,
-      "job-office-art-v1": true,
-      "job-office-art-pilot": true,
-      "task-republic-office-reasoning-v1": true,
-      "model-republic-office-reasoning-v1-gemini-3.8-flash": true,
-      "task-republic-office-source-trace-v2": true,
-      "model-republic-office-source-trace-v2-gemini-3.8-flash": true,
-      "model-republic-office-source-trace-v2-gpt-6.2-astra": true,
-      "model-republic-office-source-trace-v2-claude-opus-5-5-default": true,
-      "office-pilot-previews": true
+      "job-office-art-v1": false,
+      "job-office-art-pilot": false,
+      "task-federalis-office-reasoning-v1": false,
+      "model-federalis-office-reasoning-v1-gemini-3.8-flash": false,
+      "task-federalis-office-source-trace-v2": false,
+      "model-federalis-office-source-trace-v2-gemini-3.8-flash": false,
+      "model-federalis-office-source-trace-v2-gpt-6.2-astra": false,
+      "model-federalis-office-source-trace-v2-claude-opus-5-5-default": false
     },
-    "missing": []
+    "missing": [
+      "job-office-art-pilot",
+      "job-office-art-v1",
+      "model-federalis-office-reasoning-v1-gemini-3.8-flash",
+      "model-federalis-office-source-trace-v2-claude-opus-5-5-default",
+      "model-federalis-office-source-trace-v2-gemini-3.8-flash",
+      "model-federalis-office-source-trace-v2-gpt-6.2-astra",
+      "task-federalis-office-reasoning-v1",
+      "task-federalis-office-source-trace-v2"
+    ]
   },
   "provenance": {
-    "runId": 53121249894,
+    "runId": 53175467414,
     "runAttempt": 1,
-    "commitSha": "82dfe8b6b2c724bbd3b21a0840fddcef9a928dea",
+    "commitSha": "8e9b5fc2d4cbda6f55f5c22173d94c6f18b1db9f",
     "event": "schedule"
   }
 }
