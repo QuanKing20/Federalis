@@ -216,6 +216,20 @@ pdRule("year", "h", /^(\d+) in review: (?!the nation$)(.+)$/, 5.5, [3.4, 2, 2], 
   (m, x) => { const b = x.b.match(/^Unemployment ([\d.]+)% to ([\d.]+)%, pay (\$[\d.]+k) to (\$[\d.]+k) \(inflation (-?[\d.]+|−[\d.]+)%\), poverty ([\d.]+)% to ([\d.]+)%, a home costs ([\d.]+) to ([\d.]+) years of income\. ?(.*)$/); return b ? { y: m[1], P: m[2], u0: b[1], u1: b[2], w0: b[3], w1: b[4], inf: b[5], p0: b[6], p1: b[7], h0: b[8], h1: b[9], why: b[10], a: b[1], b: b[2] } : null; });
 
 // -- companies
+pdRule("miShifts", "h", /^Michigan plants review Work Share shifts$/, 4.6, [1.8, 3, 2.4], { ic: "trend", sc: "economic-office" }, (e, x) => {
+ const cut = /Employers cut ([\d,]+) jobs/.exec(x.b);
+ if (cut) return {
+  led: [`Michigan plants cut ${cut[1]} jobs as Work Share ends`, "Factory orders remained weak at the end of a year of shorter shifts."],
+  her: [`${cut[1]} workers lose jobs after a year on shorter shifts`, "Michigan workers shared the available hours for a year. Weak orders still led to layoffs when support expired."],
+  dis: ["Michigan factories trim payrolls as orders lag", `Employers cut ${cut[1]} positions at the end of the Work Share period.`]
+ };
+ if (/restored full shifts/.test(x.b)) return {
+  led: ["Full shifts return at Michigan plants", "Orders picked up as the year of shorter shifts ended."],
+  her: ["Michigan workers get their hours back", "Employees at participating plants are back on full shifts after a year of reduced hours."],
+  dis: ["Rebound in orders puts Michigan plants back on full shifts", "Stronger demand allowed employers to restore hours when the Work Share period ended."]
+ };
+ return { led: [x.h], her: ["Michigan workers await shift decisions"], dis: ["Michigan factories review staffing"] };
+});
 pdRule("weigh", "h", /^(.+) weighs closing (.+) operations$/, 4.2, [1.6, 3, 2.2], { ic: "trend", map: 1 }, (e, x) => { const n = (x.b.match(/employing ([\d,]+) people/) || [])[1]; return { led: [`${e.c} reviews its ${e.P} operation`], her: [n ? `${n} jobs at risk at ${e.c}` : `Jobs at risk at ${e.c}`], dis: [`${e.c} warns it may give up on ${e.P}`] }; }, m => ({ c: m[1], P: m[2] }));
 pdRule("close", "h", /^(.+) (?:closes its (.+) operations|leaves (.+) for (.+))$/, 5.5, [1.8, 3.4, 2.4], { ic: "trend", map: 1 }, (e, x) => { const n = (x.b.match(/([\d,]+) (?:workers|jobs)/) || [])[1]; return { led: [x.h], her: [n ? `${n} workers pay the price at ${e.c}` : `Workers pay the price at ${e.c}`], dis: [e.to ? `${e.c} finds a better deal in ${e.to}` : `${e.P} loses ${e.c}`] }; }, m => m[2] || pdStates()[m[3]] && pdStates()[m[4]] ? { c: m[1], P: m[2] || m[3], to: m[4] } : null);
 pdRule("pickst", "b", /welcomes ([\d,]+) jobs moving from (.+?)\. “/, 4, [1.4, 2, 3], { ic: "map", map: 1 }, (e, x) => ({ led: [x.h], her: [`${e.P} gains ${e.n} jobs that ${e.from} lost`], dis: [`${e.n} jobs head for ${e.P}`] }), (m, x) => ({ n: m[1], from: m[2], P: (x.h.match(/ picks (.+)$/) || [])[1] || "a new state" }));

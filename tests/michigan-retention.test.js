@@ -93,6 +93,13 @@ for(const demand of [.8,1.05]){
     assert.ok(run('!t.open'));
     assert.equal(run('z.f<prior'),demand<1);
     assert.match(run('G.sx.hist[0].out'),demand<1?/Employers cut/:/restored full shifts/);
+    const papers=run('let x=G.news.find(x=>x.h==="Michigan plants review Work Share shifts");PDO.map(o=>pdWrite(x,o))');
+    assert.equal(new Set(papers.map(p=>p.h)).size,3);
+    assert.equal(new Set(papers.map(p=>p.b)).size,3);
+    for(const p of papers){
+      if(demand<1) assert.ok((p.h+p.b).includes(run('Math.round(t.d.share.jobs*.5).toLocaleString()')));
+      else assert.doesNotMatch(p.h+p.b,/layoffs|jobs lost|cut [0-9]/i);
+    }
   });
 }
 test("declining aid and expired decisions cannot produce fictitious renewal offers",()=>{
