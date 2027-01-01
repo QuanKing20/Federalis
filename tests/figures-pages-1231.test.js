@@ -25,3 +25,27 @@ test("figure pages: actions in reach, readable text, honest chart scales", { ski
     assert.deepEqual(s.errs, []);
   } finally { await s.close(); }
 });
+test("found by playing a career, 2027-01-01: a filed bill is not offered again, a bill opens in the chamber it is in, buttons do not look dead", { skip: !pw }, async () => {
+  const L = require("../tools/qa/screens/lib"), s = await L.boot(1280, 720), p = s.p;
+  try {
+    await L.career(p, "legislator"); await L.adv(p, 2);
+    const go = (t, js) => p.evaluate(async ([t, js]) => { QREP = null; PRO = null; G.mm = []; tab = t; if (js) (0, eval)(js); render(); await new Promise(r => setTimeout(r, 300)); }, [t, js]);
+    // The map and its caption follow the chosen figure; the next step leads to the drafting desk.
+    await go("Economy", "ESUB='st'"); await p.locator(".cp-tile", { hasText: "Poverty" }).click(); await p.waitForTimeout(200);
+    assert.match(await p.locator(".cp-econ .cp-valmap figcaption").innerText(), /poverty/i);
+    await p.locator(".cp-econ-go").click(); assert.equal(await p.evaluate(() => tab), "Draft");
+    // A ready-made bill that is already before the legislature is opened, not offered a second time.
+    const at = await p.evaluate(() => { const T = jTpl(G.S[G.home]), i = T.findIndex(t => t[1] === "Second Chances Act"), b = mkB(T[i][1], parse(T[i][2], G.S[G.home], false).P, { id: 0, p: G.me.p }, h0(), G.bid++); fileBill(b, "SH", false); b.ch = "SS"; return [b.id, G.bills.includes(b)]; });
+    assert.equal(at[1], true); await go("Justice", "JSUB='st'");
+    const row = p.locator(".jbill", { hasText: /^Rehabilitation/ }); assert.equal(await row.locator("button").innerText(), "Open your bill");
+    assert.equal(await p.evaluate(() => tplDone("Second Chances Act").run.id), at[0]);
+    await p.evaluate(() => { const t = saveText(); loadText(t); tab = "Justice"; render(); }); // the first visit after a load used to open the player's own chamber instead
+    await p.locator(".jbill", { hasText: /^Rehabilitation/ }).locator("button").click(); await p.waitForTimeout(300);
+    assert.deepEqual(await p.evaluate(() => [tab, CHV, G.foc]), ["Legislature", "SS", at[0]]);
+    await p.evaluate(() => { const b = G.bills.find(b => b.t === "Second Chances Act"); b.st = "dead"; }); assert.equal(await p.evaluate(() => tplDone("Second Chances Act")), null, "a dead bill can be taken up again");
+    // "Look at another office" sits low on the page: its list must come into view.
+    await go("Elections"); const b = p.locator("button", { hasText: "Look at another office" }).first(); if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); } else await p.evaluate(() => { appMain().scrollTop = 900; cdOpen(); });
+    await p.waitForTimeout(200); assert.equal(await p.evaluate(() => appMain().scrollTop), 0);
+    assert.deepEqual(s.errs, []);
+  } finally { await s.close(); }
+});

@@ -42,3 +42,23 @@ DQuann asked for more examples to judge by. Styles: `desktop-preview/src/figures
 - `tests/figures-pages-1231.test.js` checks the two buttons with a real mouse at 1138x613, text contrast, and chart scale. `tests/nation-courts-1227.test.js` asked for two columns of cream cards; it now asks for one list.
 
 Not checked: no fresh reviewer has scored these pages, and no full career was played on them. The Energy pages "The nation" and "Energy bills", and Justice "Compare states", were not redesigned. The power mix still appears twice on Energy, as output and as capacity.
+
+## Third pass, 1 January 2027: fresh score, a played career, fixes
+
+DQuann saw the four pages and wrote "Def look good ngl": the look stays.
+
+A fresh reviewer who saw only pictures (commit 2bed357f) scored Economy 3, Energy 3, Justice 3, Nation 2.5. Fixed after that: sentences that disagreed with the figures beside them (savings, reserve, best and worst measure, first-day history), the Economy map now follows the chosen figure, Economy has a next step ("Write a bill"), repeated sentences cut, one chart style with values on the lines.
+
+Then one career was played in the real launcher at 1280x720: Tessa Monroe, Michigan. She won the State House seat again in 2028 (54.6%), lost a State Senate race in 2030, and was followed for three quarters out of office. Two laws were started from the Justice and Energy pages and passed. Most office letters were answered by a script that took the first sensible answer; page visits, bills, campaign choices and election nights were read from pictures. Found and fixed:
+
+1. Justice and Energy offered a bill again while the player's own copy was before the legislature. The button now opens that bill; a bill already in force says so.
+2. Energy bills were eight tall cards with their buttons below the window. They are one list now.
+3. On the first day the same sentence about the inherited grid stood on all three Energy tabs and pushed the tabs down.
+4. After loading a save, the first "Open" on a bill in the other chamber opened the player's own chamber.
+5. "Look at another office" on Elections changed the top of the page while the player was far below, so it looked dead.
+6. Justice never said what a passed law had changed. It now says "Down from 62% when this game began".
+7. The Nation trend chart had no unit, and its color key broke away from its words.
+
+Seen and left alone, because they are rules and not these pages: a $31 million rehabilitation law cut repeat arrests from 61% to 52% in one quarter, though the figure covers three years; Office can hold two letters that both say the governor is likely to veto the same bill; a caseworker can share a surname with the person whose case it is.
+
+Not checked: a real Windows PC, a career as governor or President played by hand on these pages (only pictures), and saves from older versions beyond the existing tests.

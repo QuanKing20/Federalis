@@ -342,7 +342,7 @@ function filedH(nx){const C=G.camp,k=C?contestOffice(C):G.run&&OFC[G.run]?G.run:
  <p class="m" style="margin:0"><button class="s" onclick="cdOpen()">Look at another office</button> ${C&&!C.dead?`<button class="s" onclick="cdAsk('none')">Withdraw from the race</button>`:""}</p>${C&&!C.dead?`<p class="m" style="margin:6px 0 0">${esc(setAsideTxt(k))}</p>`:""}</div>`}
 // A presidential candidate gathers no signatures and pays no fee here (balRoute), so nothing of that kind is lost by leaving.
 const setAsideTxt=k=>k==="pres"?"Leaving the race for President ends your campaign.":`Setting aside your filed campaign for the ${kn(k)} ends this race; petition signatures and any filing fee are not returned.`;
-function cdOpen(){CD.open=!CD.open;if(CD.open)CD.sel=null;render();if(typeof document!=="undefined"&&document.querySelector){const v=document.querySelector("main.view");if(v)v.scrollTop=0}}
+function cdOpen(){CD.open=!CD.open;if(CD.open)CD.sel=null;render();if(typeof document!=="undefined"&&document.querySelector){const v=appMain();if(v)v.scrollTop=0}}
 // The question itself, in place of the page's header while it is open: leaving a race or entering one is the only thing on the first view. The words come from consequences().
 function cdStepH(){const k=CD.ask;if(!k||k!=="none"&&!OFC[k])return"";const C=G.camp&&!G.camp.dead&&inRace(G.camp)?G.camp:null,no=k==="none",o=no?null:officeFor(k),yr=no&&G.off>=0?seatYr():NEXTY(),L=consequences(k);
  if(no&&C&&G.off>=0)L.unshift(`Your campaign in the ${kr(contestOffice(C))} race ends now.${contestOffice(C)==="pres"?"":" Petition signatures and any filing fee are not returned."}`);
