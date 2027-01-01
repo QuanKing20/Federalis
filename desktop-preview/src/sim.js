@@ -132,7 +132,22 @@ function validObligations(g){
 // News, laws, conversations and the rest of the office desk have been in every save since the office arrived (version 5), and migration or initOffice adds them to older ones,
 // so a save without them here is damaged. It used to load, replace the career in progress and stop with an error on the next quarter.
 const saveDesk=g=>["news","laws","sto","arch","ms","con"].every(k=>Array.isArray(g[k]))&&plainObj(g.sal);
-function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&saveDesk(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
+// Older careers may have slightly smaller chambers (see PR #1200).
+// A live member ID identifies one person across all four rosters, including the player.
+function validSeatRosters(g){
+ const sizes=SIZES[g.home],seen=new Set();
+ if(!sizes)return false;
+ function valid(members,size){
+  if(!Array.isArray(members)||members.length<size-2)return false;
+  for(const m of members){
+   if(!plainObj(m)||!Number.isSafeInteger(m.id)||seen.has(m.id))return false;
+   seen.add(m.id);
+  }
+  return true;
+ }
+ return valid(g.leg,sizes[0])&&valid(g.sen,sizes[1])&&valid(g.USH,435)&&valid(g.USS,100);
+}
+function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&saveDesk(g)&&validSeatRosters(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
 // JSON writes the player once per place they appear (chamber seat, candidate list, executive office...). After loading, every copy must be the one live object again,
 // otherwise votes, campaigns and the chamber read a stale player that no longer changes (this was the source of saved games drifting from the same game played straight through).
 function relinkMe(){const me=G.me,seen=new Set(),walk=o=>{if(!o||typeof o!="object"||seen.has(o))return;seen.add(o);for(const k in o){const v=o[k];if(v&&typeof v=="object"){if(v!==me&&v.P&&v.id===0&&v.nm===me.nm&&v.st==null&&v.cls==null&&v.dist==null)o[k]=me;else walk(v)/* a federal or state-senate seat is its own record (it carries st, dist and cls: a state senator has no st but has cls and dist); only plain duplicates of the player are re-linked */}}};walk(G)}

@@ -1,5 +1,7 @@
 # Completion tracker
 
+Save continuity (2027-01-01, in progress) - damaged chamber roster rejection verified in the assembled desktop game. See DEVELOPMENT.md and tests/save-roster-continuity.test.js. Historical save coverage remains open.
+
 A system is **Complete** only when every criterion in the Definition of Completion is met and the evidence is recorded here. Otherwise it is **In progress** or **Not started**; never mark it complete to look finished.
 
 ## Definition of completion

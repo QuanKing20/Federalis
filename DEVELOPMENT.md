@@ -1,3 +1,8 @@
+## Protect chamber identities on import (2027-01-01)
+- On development/federalis ff2ae5264, loading an Ohio save with two members sharing an ID succeeded. The loader now rejects repeated IDs within and across rosters, missing or non-integer IDs, and severely truncated chambers. Keeps the two-seat compatibility allowance from #1200 (e81a94fc). No save schema or artwork changes. Reconcile with that draft before carrying its sim.js changes forward.
+- Assembled inventory 7531fb11df6bc589554bf37b8488a7226331a874e22b1701d9204eab7bacf513. Tested synthetic baseline Ohio D office 42, Nebraska R citizen 77 and Texas D organizer 33 through plain and packed import, reopen and two quarters of replay. Chromium 159 restored the manual slot, advanced, reopened the autosave and imported JSON. In the Load screen, Ohio D office seed 21 with a duplicate ID showed the refusal and preserved the active save byte for byte.
+- Run node --test tests/save-roster-continuity.test.js. Older real-world saves and full integration remain unverified.
+
 ## Portrait development baseline (2026-12-31)
 - [Start here](docs/DEVELOPMENT-BASELINE.md). All 256 cast members and 15 judges are complete. Use the assembled portrait build for development and QA.
 - With paintings or new drawings the portrait has no party color, so Politics shows a yard sign in each party's colors (`pzSign`, steps.js), and the name plate always takes the party color (`ppPlate`, posters.js). Both also fix the "Paintings" setting of the regular game.
