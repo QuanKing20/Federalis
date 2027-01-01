@@ -220,7 +220,7 @@ html body .op .pr #stp .pz .pz-more{border:0!important}
 }
 html body .op .pr #stp .pz .pz-s header button,html body .op .pr #stp .pz .pz-tc{opacity:.72;font-weight:500}
 html body .op .pr #stp .pz .pz-s header button:hover,html body .op .pr #stp .pz .pz-tc:hover{opacity:1}
-html body .op .pr #stp .pz .pz-top strong i{font-style:italic;color:var(--t3)}
+html body .op .pr #stp .pz .pz-top strong i{font-style:normal;color:inherit}
 #st-arr .st-place:after{background:linear-gradient(90deg,#0a1222 8%,#0a1222e6 30%,#0a122226 58%,transparent),linear-gradient(0deg,#0a1222d9,transparent 34%)}
 
 /* each of the four: figure behind the band, name on it. Both are placed from the row itself so the band can lie between them */
