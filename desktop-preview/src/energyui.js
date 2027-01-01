@@ -77,11 +77,11 @@ function enWorstSay(E,pop){const U=enUsual(),n=esc(sn(G.home)),c=enPct(E.g||{},[
  const g=L.map(([v,me,bad,t])=>[(me-v.reduce((a,b)=>a+b,0)/v.length)*bad/(Math.max(...v)-Math.min(...v)||1),t]).sort((a,b)=>b[0]-a[0])[0];return g[0]>=.06?g[1]:""}
 const enTone=(v,me,good)=>{const a=v.reduce((x,y)=>x+y,0)/v.length,sp=Math.max(...v)-Math.min(...v);return Math.abs(me-a)<sp*.06?"":(me-a)*good>0?"kg":"kb"};
 function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab(G.n.q-H.length+1+i)),cap=ENS.map(k=>[k,E.c[k]]).filter(x=>x[1]>.005),pj=E.pj.filter(j=>j.st!="dead");
- const U=enUsual(),kp=[kpi("Electricity price",f1(E.p)+"¢","per kWh; the average state pays "+f1(U.p)+"¢. Bill: $"+Math.round(E.bill).toLocaleString("en-US")+" a year",E.p>E.p0*1.12?"bad":enTone(U.L.p,E.p,-1)),
+ const U=enUsual(),kp=[kpi("Electricity price",f1(E.p)+"¢","A kilowatt-hour; the average state pays "+f1(U.p)+"¢. Bill: $"+Math.round(E.bill).toLocaleString("en-US")+" a year",E.p>E.p0*1.12?"bad":enTone(U.L.p,E.p,-1)),
  
   kpi("Clean power",enPct(g,["win","sol","hyd","nuc"])+"%","of generation; the average state has "+Math.round(U.cl)+"%",enTone(U.L.cl,enPct(g,["win","sol","hyd","nuc"]),1)),
   kpi("Emissions",f1(E.co2/s.pop)+" t","of CO₂ per resident a year; the average state "+f1(U.co2)+" t",E.co2>(E.co20||0)*1.1?"bad":enTone(U.L.co2,E.co2/s.pop,-1)),
-  Number.isFinite(E.rm)?kpi("Spare capacity",Math.round(E.rm*100)+"%",E.rm<.08?"dangerously thin":E.rm<.15?"thin; planners want 15 to 20%":"planners want 15 to 20%",E.rm<.08?"bad":E.rm>=.15?"kg":"kb"):"",
+  Number.isFinite(E.rm)?kpi("Spare capacity",Math.round(E.rm*100)+"%",E.rm<.08?"Dangerously thin":E.rm<.15?"Thin; planners want 15 to 20%":"Planners want 15 to 20%",E.rm<.08?"bad":E.rm>=.15?"kg":"kb"):"",
   kpi("Outages",Math.round(E.H)+" min","per customer a year"+(E.H>E.H0*1.8?"; "+Math.round(E.H0)+" is usual here":""),E.H>E.H0*1.8?"bad":""),
   kpi("Air quality",Math.round(enAir(E)),"lower is cleaner; the average state has "+Math.round(U.aq)+". Costs about "+Math.round(E.deaths||0)+" lives a year",enAir(E)>(E.aq0||70)*1.1?"bad":enTone(U.L.aq,enAir(E),-1))].join("");
  const acts=(s.laws||[]).filter(L=>L.st!="repealed").flatMap(L=>L.items.filter(it=>["ecredit","ctax","erps","estd","epermit","egrid","eeff","eenv","erate","eplant"].includes(it.p.t)&&it.st!="ended"&&it.st!="void").map(it=>[L.title,it])),

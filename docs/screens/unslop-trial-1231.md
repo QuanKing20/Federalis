@@ -66,3 +66,26 @@ Not checked: a real Windows PC, a career as governor or President played by hand
 A second fresh reviewer (pictures only, commit 08854a3a): Economy 3, Energy 3, Justice 3, Nation 2. Fixed after that score: the Nation headline now counts the colored dots below it, so it cannot disagree with them, and the page has a next step; the builders line no longer argues with the jobs table; the dates under the Energy charts stand under their points; the spare capacity range shows tenths; Hydro is in the first-day legend; Justice says what its offense count includes; a change says "From the last quarter"; the housing chart names its unit. Left: a President opens on the home state; the national recession is not in the state headline; some columns end early.
 
 A third fresh reviewer (pictures only, commit 4013023f): Economy 3, Energy 3, Justice 3, Nation 2. Fixed after that score, not scored again: the parts of the Nation budget did not add up to the total beside them (now tested); air quality could worsen while early deaths fell, because the page showed a slow average next to a current count; household income now says it is before tax and for each person; the age bars run to 100%; Hydro keeps a sliver in the bar; a President's Economy tab names the state; an empty Attorney General post says so. Left from it: voter mood uses the same word for very different ranks, the same four figures stand in two places on Nation, and a President lands on the home state.
+
+## Fourth round, 2027-01-01: every page to 3 or more
+
+Fresh reviewers, pictures only, each on the version of that moment. Every named error was fixed before the next one looked.
+
+| Review | Economy | Energy | Nation | Justice |
+| --- | --- | --- | --- | --- |
+| 1 | 3 | 2.5 | 2.5 | 3 |
+| 2 | 2.5 | 3 | 2.5 | 3 |
+| 3 | 2.5 | 2.5 | 3 | 3 |
+| 4 | 3 | 3 | 2.5 | 3.5 |
+| 5 | 3 | 3 | 2.5 | 3 |
+| 6 | 3 | 2.5 | 3 | 3.5 |
+
+The score of the last version stands in the pull request. Reviewers differ by half a point on the same page.
+
+What changed:
+- Economy: the headline, chart, map and bill button speak about one measure, and the page opens on what the state is worst at, or on unemployment when it has climbed 0.4 points within a year. The button never offers a minimum wage bill where the page says the minimum wage is already high for local pay.
+- Energy: the headline says what the state is worst at beside the average state. In a quarter of extreme weather it says why the power cuts are longer. The source shares are printed once.
+- Nation: one subject ("Ohio among the fifty states"), the bill button beside the line that names the weak spots, the state's line against the average state's, who governs the state instead of text copied from Economy. A President gets a headline about the country.
+- Justice: "Arrested again" everywhere, plain English in the notes.
+
+Left: lower halves are plainer than the first views; the country's unemployment (weighted by people) and the average state's (each state counts once) are both shown and labeled, which reviewers find easy to confuse; on the first day all industries show the same hiring figures.
