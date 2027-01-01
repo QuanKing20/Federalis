@@ -99,6 +99,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & :is(.ch59-etop,.cols) .c>h3 svg{display:none!important}
  & .tb thead th{font:400 13px/18px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;background:none!important;color:var(--on2)!important} & .tb td{font-family:var(--sans)!important;font-size:15px!important}
  & :is(.ch59-etop,.cols) p{font-size:15px!important;line-height:22px!important} & .cols .n{border-left:0!important;padding-left:0!important} & .cols .n b{font-weight:500!important}
+ & .ch76-axis{margin-right:20%!important}
  & .energy-policy-desk{border:0!important;padding:8px 0 0!important}
  & .energy-policy-grid{display:block!important;border-top:1px solid #f3ead633}
  & .energy-policy-card{display:grid!important;grid-template-columns:minmax(0,230px) minmax(0,1fr) auto;gap:4px 24px!important;align-items:center;margin:0!important;padding:14px 0!important;background:none!important;border:0!important;border-bottom:1px solid #f3ead633!important;border-radius:0!important;box-shadow:none!important}
@@ -121,6 +122,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  & .cp-nation .cpn-track{grid-area:1/2/2/3!important;margin:0!important;height:2px!important;width:auto!important;background:#f3ead640!important;align-self:start!important;margin-top:7px!important;justify-self:stretch!important}
  & .cp-nation li small{grid-area:2/2/3/3!important;margin:0!important;font:400 13px/18px var(--sans)!important;color:var(--on2)!important;align-self:start}
  & .cp-nation .cpn-track>i{top:1px!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important}
+ & .nation-atlas{position:relative} & .nation-atlas:has(.cpn-go) .nation-map-caption{padding-right:160px!important;min-height:44px} & .cpn-go{position:absolute;right:18px;bottom:16px;margin:0!important;min-height:44px;padding:8px 24px!important;background:#efcf8a!important;border:0!important;border-radius:8px!important;color:#1c1508!important;font:500 16px/24px var(--sans)!important;box-shadow:none!important} & .cpn-go:hover{background:#f6dda3!important}
  & .cp-nation .cpn-avg{background:var(--on)!important} & .cp-nation .cpn-key span{white-space:nowrap;margin-right:8px} & .cp-nation .cpn-key span i{margin-right:6px!important} & .cp-nation .cpn-key{font-size:13px!important;line-height:18px!important;color:var(--on2)!important;margin:12px 0 0!important}
  & :is(.nation-trend,.nation-metric-panel,.nation-state-record,.nation-budget,.nation-conditions){margin:0!important;padding:20px!important;background:#0e1720!important;border:1px solid var(--rule)!important;border-radius:12px!important;box-shadow:none!important}
  & :is(.nation-trend,.nation-metric-panel,.nation-state-record,.nation-budget,.nation-conditions)>h3{font:500 20px/28px var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--on)!important;border:0!important;padding:0!important;margin:0 0 12px!important}
@@ -152,3 +154,5 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="State"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){ & .cp-nation{padding-left:0!important} & .nation-atlas{grid-row:2!important;align-self:stretch!important} & .nation-trend{grid-row:3!important;align-self:start!important} }}
 
 @media(max-width:899px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){ & .energy-policy-card{grid-template-columns:minmax(0,1fr) auto} & .energy-policy-card-head{grid-row:1} & .energy-policy-card>p{grid-column:1/-1} & .energy-policy-card>button{grid-column:2;grid-row:1}}}
+
+@media(max-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){ & .ch76-act{padding-top:12px!important}}}

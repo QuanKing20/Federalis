@@ -345,13 +345,14 @@ test("one fact once: a campaign warning gives figures and no false deadline, an 
   } finally { await b.close(); game.server.close(); }
 });
 
-test("Nation names the best and worst of every measure it shows, and the Chamber fits a page at 200% zoom", async () => {
+test("The Nation headline counts the colored dots below it, and the Chamber fits a page at 200% zoom", async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30979, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await open(b, game, "office", 4, 640, 360);
-    const bad = await p.evaluate(() => { const K = [["unemployment", "u", -1], ["average pay", "w", 1], ["poverty", "pov", -1], ["home price", "h", -1], ["voter mood", "mood", 1], ["net migration", "mig", 1]], out = []; let late = 0; tab = "Nation";
-      for (const id of Object.keys(G.S)) { SSEL = id; const d = document.createElement("div"); d.innerHTML = cpNationH(); const h = d.querySelector("h3").textContent, m = / does best on (.+) and worst on (.+)$/.exec(h); if (!m) continue; const R = Object.fromEntries(K.map(([l, k, g]) => [l, (() => { const x = Object.values(G.S).map(s => s[k]), hi = Math.max(...x), lo = Math.min(...x); return hi - lo < 1e-9 ? null : (G.S[id][k] - x.reduce((a, b) => a + b, 0) / x.length) * g / (hi - lo); })()]).filter(e => e[1] !== null)), v = Object.values(R); if (Math.abs(R[m[1]] - Math.max(...v)) > 1e-9 || Math.abs(R[m[2]] - Math.min(...v)) > 1e-9) out.push([h, R]); if (/voter mood|net migration/.test(h)) late++; } return { out, late }; });
-    assert.deepEqual(bad.out, []); assert.ok(bad.late > 0, "mood and migration can win too");
+    const bad = await p.evaluate(() => { const W = ["none", "one", "two", "three", "four", "five", "six"], out = []; let said = 0; tab = "Nation";
+      for (const id of Object.keys(G.S)) { SSEL = id; const d = document.createElement("div"); d.innerHTML = cpNationH(); const h = d.querySelector("h3").textContent, n = c => d.querySelectorAll(".cpn-track .cpn-me." + c).length, all = d.querySelectorAll(".cpn-track").length, m = / does (better|worse) than the average state on (?:(\w+) of (\w+) measures|(every) measure)$/.exec(h);
+        if (!m) { if (n("g") || n("b")) out.push(h); continue; } said++; const c = m[1] === "better" ? n("g") : n("b"), o = m[1] === "better" ? n("b") : n("g"); if (c < o || (m[4] ? c !== all : W[c] !== m[2] || W[all] !== m[3])) out.push([h, n("g"), n("n"), n("b")]); } return { out, said }; });
+    assert.deepEqual(bad.out, []); assert.ok(bad.said > 40, "the headline says something in nearly every state");
     await go(p, "Legislature"); const wide = await p.evaluate(() => [...document.querySelectorAll("main.view .cir-mast *, main.view .lgx-swing, main.view .lgx-biz-row, main.view .lgx-biz-acts, main.view .lgx-biz-list")].filter(e => e.offsetWidth && getComputedStyle(e).display !== "inline" && !["SELECT", "BUTTON"].includes(e.tagName) && getComputedStyle(e).position !== "absolute" && (e.scrollWidth > e.clientWidth + 2 || e.getBoundingClientRect().right > innerWidth + 1)).map(e => e.className + " " + e.clientWidth + " " + e.scrollWidth));
     assert.deepEqual(wide, []); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }

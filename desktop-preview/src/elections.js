@@ -934,11 +934,15 @@ function cpJustDoH(weak) {
   if (!ids.length) return `<div class="cpj-do" role="group" aria-label="Your bills on this"><small>${run.length > 1 ? "Your bills on this are" : "Your bill on this is"} before the legislature</small>${mine}</div>`;
   return `<div class="cpj-do" role="group" aria-label="Bills that would help"><small>${ids.length > 1 ? "Two ready-made bills" : "A ready-made bill"} that would help${jCanFile() ? "" : ". You can read " + (ids.length > 1 ? "them" : "it") + ", not file " + (ids.length > 1 ? "them" : "it")}</small>${ids.map(i => `<button type="button" onclick="jDraft(${i})">${esc(T[i][0])}</button>`).join("")}${mine}</div>`;
 }
-// The sentence above the tiles: the measure where the state stands best among the fifty, and the one where it stands worst.
+// The sentence above the tiles counts the colored dots below it (better than average or not, with the same margin for "about average"), so it can never disagree with them.
 function cpNationSay(sid, M) {
-  const L = M.map(([l, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), me = G.S[sid][k]; return Math.max(...v) - Math.min(...v) < 1e-9 ? null /* no tile is shown for a measure on which all states are equal */ : [l, (v.reduce((a, b) => a + b, 0) / v.length - me) * good / (Math.max(...v) - Math.min(...v))]; /* the same distance from the average that colors the dots */ }).filter(Boolean).sort((a, b) => a[1] - b[1]), a = L[0], z = L[L.length - 1], w = x => x[0].toLowerCase();
-  if (!a || Math.abs(a[1] - z[1]) < 1e-9) return esc(sn(sid)) + " against the other states";
-  return `${esc(sn(sid))} does best on ${w(a)} and worst on ${w(z)}`;
+  const T = M.map(([, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), hi = Math.max(...v), lo = Math.min(...v), me = G.S[sid][k]; if (hi - lo < 1e-9) return null; /* no tile is shown for a measure on which all states are equal */
+    const d = (me - v.reduce((a, b) => a + b, 0) / v.length) * good / (hi - lo); return Math.abs(d) < .06 ? 0 : d > 0 ? 1 : -1; }).filter(x => x !== null), up = T.filter(x => x > 0).length, dn = T.filter(x => x < 0).length, W = ["none", "one", "two", "three", "four", "five", "six"], n = T.length, name = esc(sn(sid));
+  if (!n) return name + " against the other states";
+  if (up === n) return `${name} does better than the average state on every measure`;
+  if (dn === n) return `${name} does worse than the average state on every measure`;
+  if (!up && !dn) return `${name} is close to the average state on every measure`;
+  return up >= dn ? `${name} does better than the average state on ${W[up]} of ${W[n]} measures` : `${name} does worse than the average state on ${W[dn]} of ${W[n]} measures`;
 }
 // ---- Nation: the home state against the other forty-nine on six measures (rank and spread), pure reading of G.S.
 function cpNationH() {
