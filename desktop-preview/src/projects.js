@@ -13,6 +13,14 @@ const prjG=s=>OOG[s.d.pk],prjUp=t=>t[0].toUpperCase()+t.slice(1);
 // The same project name follows the player from the offer to opening day.
 // The issue key stays compatible with existing groups and saved projects.
 const MI_PROJECTS={
+ "Saginaw area":["a neighborhood health center", "the health center"],
+ "Kalamazoo area":["a community science lab", "the lab"],
+ "Washtenaw County outskirts":["a park-and-ride lot", "the lot"],
+ "Ottawa County outskirts":["a rehabilitation clinic near the industrial park", "the clinic"],
+ "Livingston County suburbs":["an after-school learning center", "the learning center"],
+ "Wyoming near Grand Rapids":["a school crossing with a raised median", "the crossing"],
+ "Southfield area":["an evening clinic", "the clinic"],
+ "Warren area":["an apprenticeship workshop", "the workshop"],
  "Detroit riverfront":["a truck-route safety center","the safety center"],
  "Grand Rapids center":["a housing desk for hospital workers","the housing desk"],
  "Dearborn area":["a night-shift shuttle stop","the shuttle stop"],

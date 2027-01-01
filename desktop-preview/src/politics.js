@@ -8,12 +8,20 @@ const MI_SEATS={
  core:[["Detroit riverfront",3,"inf","Freight traffic cuts through residential streets."],
        ["Grand Rapids center",6,"hou","Hospital staff are looking for homes near their shifts."]],
  inner:[["Dearborn area",1,"inf","Shift workers want buses that run past midnight."],
-        ["Oakland County suburbs",5,"edu","Families want more places in technical programs."]],
+        ["Oakland County suburbs",5,"edu","Families want more places in technical programs."],
+       ["Warren area",1,"edu","Tool shops need apprentices who can read machining plans."],
+       ["Southfield area",6,"hlt","Evening clinic appointments fill up weeks in advance."],
+       ["Wyoming near Grand Rapids",3,"inf","Delivery routes cross the paths children take to school."]],
  outer:[["Macomb County suburbs",1,"inf","Plant traffic backs up at rail crossings."],
-        ["Kent County outskirts",2,"hou","New subdivisions are pricing out first-time buyers."]],
+        ["Kent County outskirts",2,"hou","New subdivisions are pricing out first-time buyers."],
+       ["Livingston County suburbs",2,"edu","New neighborhoods are filling elementary classrooms."],
+       ["Ottawa County outskirts",1,"hlt","Shift workers have trouble getting physical therapy appointments."],
+       ["Washtenaw County outskirts",5,"inf","Commuters need a connection to express buses."]],
  town:[["Flint area",1,"inf","Residents want a timetable for replacing aging water mains."],
        ["East Lansing area",6,"hou","Students and long-term residents compete for rentals."],
-       ["Marquette area",6,"hlt","Patients travel long distances for specialist visits."]],
+       ["Marquette area",6,"hlt","Patients travel long distances for specialist visits."],
+       ["Kalamazoo area",6,"edu","Students need lab space for science classes."],
+       ["Saginaw area",1,"hlt","Residents want preventive care closer to home."]],
  farm:[["Michigan Thumb",0,"inf","Farmers need bridges that can carry loaded trucks."],
        ["Upper Peninsula interior",0,"hlt","Small towns are sharing an ambulance crew."]],
  resort:[["Grand Traverse shore",7,"hou","Seasonal staff struggle to find year-round rentals."],
@@ -32,9 +40,9 @@ function campaignProfile(C){
  return C?.miSite&&C.miSite===d?.miSite?districtProfile(d):DK.find(x=>x.k===d?.ar)||DK[1]
 }
 function distBuild(lean,n,id){const u=(URB[id]||70)/100,w=dkw(u),T=w.reduce((a,b)=>a+b,0),mu=DK.reduce((a,k,i)=>a+w[i]*k.off,0)/T,sd=Math.sqrt(DK.reduce((a,k,i)=>a+w[i]*(k.off-mu)*(k.off-mu),0)/T+100),out=[];
- for(let i=0;i<n;i++){let r=rnd()*T,ai=0;for(let k=0;k<6;k++){r-=w[k];if(r<=0){ai=k;break}}const raw=DK[ai].off+gs()*10;out.push({ar:DK[ai].k,dl:cl(lean+(raw-mu)/sd*DSIG,-85,85),inc:+(DK[ai].inc*(.93+rnd()*.14)).toFixed(2),ind:pick(DK[ai].ind),nm:pick(DK[ai].nm)});
+ for(let i=0;i<n;i++){let r=rnd()*T,ai=0;for(let k=0;k<6;k++){r-=w[k];if(r<=0){ai=k;break}}const raw=DK[ai].off+gs()*10;out.push({ar:DK[ai].k,dl:cl(lean+(raw-mu)/sd*DSIG,-85,85),inc:+(DK[ai].inc*(.93+rnd()*.14)).toFixed(2),ind:pick(DK[ai].ind),nm:id==="MI"?pick(MI_SEATS[DK[ai].k]):pick(DK[ai].nm)});
   if(id==="MI"){
-   const d=out[i],sites=MI_SEATS[d.ar],site=sites[DK[ai].nm.indexOf(d.nm)%sites.length];
+   const d=out[i],site=d.nm;
    d.miSite=d.nm=site[0];d.ind=site[1]
   }
  }return out}

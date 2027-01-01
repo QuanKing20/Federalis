@@ -61,7 +61,7 @@ test("regional selection consumes no extra draws and keeps generic districts int
   const run=game();
   run('R=902;let mi=distBuild(0,500,"MI"),end=R;R=902;let other=distBuild(0,500,"OH")');
   assert.ok(run('end===R && other.every(d=>!d.miSite)'));
-  assert.equal(run('new Set(mi.map(d=>d.nm)).size'),13);
+  assert.equal(run('new Set(mi.map(d=>d.nm)).size'),21);
   assert.ok(run('mi.every(d=>{const p=districtProfile(d);return p.local && new Set(p.pri).size===3 && p.pri.every(k=>CATS[k]) && IND[d.ind]})'));
   assert.ok(run('G.off=0;delete G.me.dst.miSite;let old=buildContest("seat",2028);!old.miSite && JSON.stringify(old.iss)===JSON.stringify(issuesOf("MI"))'));
   assert.ok(run('!buildContest("gov",2028).miSite'));
@@ -132,10 +132,10 @@ test("Work Share appears in the case and inbox and settles once across a change 
   assert.ok(run('t.open&&!STY.sec.ask(t)'));
   assert.ok(run('G.n.q+=3;let z=G.S.MI.ec.ind[1];z.d=.8;STY.sec.step(t);let f=z.f;STY.sec.step(t);!t.open&&f===z.f'));
 });
-test("local project, doorstep priority and first community issue match in all 13 settings",()=>{
+test("local project, doorstep priority and first community issue match in all 21 settings",()=>{
   const run=game();
   run('G.off=0;citizenStart("citizen");G.plat=[];let out=STY.out.mk(),places=new Map(distBuild(0,500,"MI").map(d=>[d.nm,d]))');
-  assert.equal(run('places.size'),13);
+  assert.equal(run('places.size'),21);
   assert.ok(run(`[...places.values()].every(d=>{
     G.me.dst=d;
     const key=districtProfile(d).pri[0],title=MI_PROJECTS[d.nm][0];
