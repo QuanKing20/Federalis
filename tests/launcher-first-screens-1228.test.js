@@ -93,11 +93,12 @@ for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat
     assert.ok(r.n >= 1, "request paper present for " + "a " + JSON.stringify(r)); assert.deepEqual(r.bad, [], "low-contrast text on the paper"); if (label === "president") assert.ok(r.badges >= 1, "the president's paper shows party badges, so they are covered by this check");
   });
 });
-test("launcher Justice: five stage tiles side by side and wide enough, masthead shows the title", async () => {
+test("launcher Justice: all five figures of the case file show whole, and none lies over another", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(800);
-    const r = await p.evaluate(() => { const t = [...document.querySelectorAll(".cpj-s")].map(l => { const b = l.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.top), Math.round(l.scrollWidth - l.clientWidth)]; }); const h = document.querySelector(".economic-report > header.report-hero"); return { t, hero: h ? getComputedStyle(h).display : "gone" }; });
-    assert.equal(r.t.length, 5); assert.ok(r.t.every(x => x[0] >= 150 && x[0] < 300 && x[1] === r.t[0][1] && x[2] <= 1), JSON.stringify(r)); assert.notEqual(r.hero, "none", "the masthead shows the title");
+    const r = await p.evaluate(() => { const t = [...document.querySelectorAll(".cpj-s")].map(l => { const b = l.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, over: l.scrollWidth - l.clientWidth }; }); const h = document.querySelector(".economic-report > header.report-hero"); return { t, hero: h ? getComputedStyle(h).display : "gone" }; });
+    assert.equal(r.t.length, 5); assert.ok(r.t.every(x => x.r - x.l >= 150 && x.over <= 1), JSON.stringify(r)); assert.notEqual(r.hero, "none", "the masthead shows the title");
+    for (const a of r.t) for (const b of r.t) if (a !== b) assert.ok(a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1, "two figures overlap: " + JSON.stringify([a, b]));
   });
 });
 test("launcher Laws: the Level column shows the whole word, Press archive labels are readable", async () => {

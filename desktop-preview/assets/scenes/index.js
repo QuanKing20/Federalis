@@ -235,8 +235,8 @@ const SCENE_PAINT = {
     "file": "wide-justice.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 206648,
-    "sha256": "b62cd0f7c3980e0344767e545273b1f234d8b972f033a1d8da791da2f64b7e0b"
+    "bytes": 207562,
+    "sha256": "b8963f763b9c0bff2f155f88cd7e4204dd89d86d727b683574f465997d05bc19"
   },
   "wide-address": {
     "file": "wide-address.webp",
@@ -256,15 +256,15 @@ const SCENE_PAINT = {
     "file": "wide-race.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 333828,
-    "sha256": "2f7a3f852c3933bacf297093aeaad4e67704259733425ad6fce38cb5c00de281"
+    "bytes": 315746,
+    "sha256": "178e012382f062353f692aa6bc91be5f9e1cbf42cb1b21ba4b81473a88c6cd57"
   },
   "wide-law": {
     "file": "wide-law.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 212738,
-    "sha256": "7a5d0f0cd95c6b30bc77374e2dd2f421356d5de37322b86d0b40bf215b8feb11"
+    "bytes": 225572,
+    "sha256": "853dc091a4d957f7fc6058bbec01bd946b2479eb8f054562fb36b5dd7c09509d"
   },
   "wide-press": {
     "file": "wide-press.webp",
