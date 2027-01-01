@@ -56,7 +56,7 @@ test("election night says what the last quarter's work was worth, and the same s
   const doors = play('campPlanDo("org");campPlanDo("fund")'), again = play('campPlanDo("org");campPlanDo("fund")'), visits = play('campPlanDo("meet");appear("s");appear("r")');
   assert.deepEqual(again, doors, "the same moves from the same save give the same result");
   const idle = play(""); assert.equal(idle.lw, 0); assert.equal(idle.say, "", "a player who did nothing is not told their work cost votes");
-  assert.ok(visits.share > doors.share + .3, "a different last move changes the vote");
+  assert.ok(visits.share > idle.share + .5 && Math.abs(visits.share - doors.share) > .05, "a different last move changes the vote");
   for (const r of [doors, visits]) { assert.ok(Math.abs(r.lw - r.moved) <= .051, "the figure is the estimate's own change"); assert.match(r.say, new RegExp("added about " + r.lw.toFixed(1).replace(".", "\\.") + " points")); assert.match(r.why, /After that poll: /); }
   assert.equal(run('lastWorkSay({lw:1.3,myShare:50.1})'), "Your campaign work in the last quarter added about 1.3 points. You won by less than that, so it decided the race.");
   assert.doesNotMatch(run('lastWorkSay({lw:1.3,myShare:53})'), /decided/); assert.doesNotMatch(run('lastWorkSay({lw:1.3,myShare:49.9})'), /decided/);
@@ -78,4 +78,22 @@ test("a save that lost half a chamber, or a member without a number, is refused 
 });
 test("no label on election night is smaller than 12 pixels", () => {
   for (const l of read("src/night.css").split("\n")) { if (/nva-axis/.test(l)) continue; for (const m of l.matchAll(/font(?:-size)?:[^;}]*?([\d.]+)px/g)) assert.ok(+m[1] >= 12, l.slice(0, 90)); }
+});
+test("each further visit in a quarter is worth half of the one before, and the button says so first", () => {
+  const { run } = newGame("GA", "R", 11); run("for(let i=0;i<6;i++)tick(1);G.cap=4;rnd=()=>.99;msg='';globalThis.S0=()=>cs(G.camp,G.me)");
+  assert.equal(run("tripSay(S0())"), ""); assert.doesNotMatch(run("rkTerrain(rkData())"), /trail-worn/); assert.match(run("rkTerrain(rkData())"), /Each further visit in the same quarter is worth half of the one before/);
+  const fav = [], reach = []; for (let i = 0; i < 3; i++) { const b = ["u", "s", "r"][i], shown = run(`tripReach(S0(),"${b}")`), f = run("S0().fav"), p = run(`S0().pr.${b}`); run(`appear("${b}")`); fav.push(run("S0().fav") - f); reach.push(run(`S0().pr.${b}`) - p); assert.equal(run(`S0().pr.${b}`), shown); }
+  [fav.map(x => x / 1.5), reach.map(x => x / .4)].forEach(L => L.forEach((x, i) => assert.ok(Math.abs(x - [1, .5, .25][i]) < 1e-9, String(L))));
+  run("G.cap=1"); assert.match(run("rkTerrain(rkData())"), /You have made 3 visits this quarter, so the next is worth less than a quarter of a first one\./);
+  const copy = run("(()=>{const t=saveText();loadText(t);return tripsNow(S0())})()"); assert.equal(copy, 3, "a save keeps the count");
+  run("if(!G.en)tick(1)"); assert.equal(run("G.camp?tripsNow(cs(G.camp,G.me)):0"), 0, "a new quarter starts afresh");
+});
+test("a rival for President is on the road under the player's own rule: the second day in a quarter is worth half", () => {
+  const { run } = newGame("OH", "R", 2);
+  const d = JSON.parse(run(`(()=>{const a=G.me,b=members("USS").find(m=>!m.P&&m.p!==G.me.p),s={pr:{u:.1,s:.2,r:.3},fav:0,cash:0,gnd:0,nid:90,end:0,st:"ground"};
+   const C={k:"pres",ph:"gen",depth:1,player:true,nom:{[a.p]:a,[b.p]:b},hop:{D:[],R:[]},ind:null,cs:{[b.id]:s},log:[]};
+   const keep=[rivalAnswer,shareOf,campaignOwnShare,aiStyle,adTargets,donorFactor,contestOffice];rivalAnswer=()=>{};shareOf=()=>null;adTargets=()=>[];donorFactor=()=>0;contestOffice=()=>"pres";
+   try{aiAct(C,0)}finally{[rivalAnswer,shareOf,campaignOwnShare,aiStyle,adTargets,donorFactor,contestOffice]=keep}
+   return JSON.stringify([s.pr.u,s.pr.s,s.pr.r,s.fav])})()`)).map(x => +x.toFixed(4));
+  assert.deepEqual(d, [.5, .4, .3, 2.25]);
 });
