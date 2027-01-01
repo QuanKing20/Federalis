@@ -4148,7 +4148,7 @@
   "src/storylines.js": "a251a41489e2b54adf0e51c6297143776663ef3400bf28eb5080e093b1b2dd5c",
   "src/storyui.js": "1fcaeadda6d09529882522bbc46de382f8996d9cdb351d3ed84f2acdbd412db0",
   "src/style.css": "066387d185afdfd9aea646e4995f631f51f59c9ce2280623a4ff50d9c55a90ef",
-  "src/ui.js": "bee5f4704f92b0e64d189c980031a991fe331a565d940c497f5a89ca013f0612",
+  "src/ui.js": "37e586c255737f4f36b660104f8ad05c55c863eb86b387fe6059e5ae9ba096c1",
   "src/ui2.css": "99854fd9249c94653ea8560c7898c87b359720a3a914ce33ef3eeaca4ac92788",
   "src/ui3.css": "5151ac82a527d164acea6ccc4300f23fd154cc216c9bded16c98eee18b1f83a2",
   "src/ui4.css": "4ce327fa14467e374b587bde8fb658c9f4cc294d1b168373c36cd804f7ac0133",
@@ -4159,5 +4159,5 @@
   "src/stage.js": "106cc7ab1dfde8bdaa7621c4bb0d35eb53a1efcad5393e68aba352762e289f1f",
   "src/stage.css": "1d01b126c67168ebb81200907054d73da9dcbdf782fadbf1bb8086304683204e",
   "src/justice-desk.css": "3adfd65f144c1f40ca235ee29509fb98a33a81d13a4060bac8f145842d51b4c1",
-  "src/figures-desk.css": "a29c45b820ae639b9bf7c40a574d88e4c0a58ab2757d9411fdb303814bae4b1b"
+  "src/figures-desk.css": "1c2a3c4b271eabedfcd95fa301bf0f078f6009e59523950d70f9b8d14248ae60"
 }

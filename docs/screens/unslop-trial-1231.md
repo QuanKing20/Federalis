@@ -82,6 +82,7 @@ Fresh reviewers, pictures only, each on the version of that moment. Every named 
 | 7 | 3 | 2.5 | 3 | 3 |
 | 8 | 3 | 2.5 | 3 | 3 |
 | 9 | 3 | 3 | 3 | 3.5 |
+| 10 | 3 | 3 | 2.5 | 3 |
 
 The score of the last version stands in the pull request. Reviewers differ by half a point on the same page.
 
