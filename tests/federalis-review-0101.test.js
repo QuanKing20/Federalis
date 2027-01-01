@@ -48,10 +48,12 @@ test("a law held back by its limit says so beside the smaller sum, and a tiny co
   assert.doesNotMatch(say, /\$0 per person/); assert.match(say, /less than \$1 per person a year/);
 });
 test("the Elections page never says both \"well ahead\" and \"either of you could be ahead\", and gives one figure for the change in the poll", () => {
-  const { run } = newGame("MI", "D", 5); run("for(let i=0;i<5;i++)tick(1)");
+  const { run } = newGame("MI", "D", 5); run("for(let i=0;i<2;i++)tick(1)");
   run("globalThis.rvShare=shareOf;globalThis.rvPoll=pollAsMe");
   const say = (gap, lead) => { run(`shareOf=(C,o)=>({...rvShare(C,o),sh:G.me.p==="D"?50+${gap}/2:50-${gap}/2});pollAsMe=(C,o)=>({...rvPoll(C,o),sh:G.me.p==="D"?50+${lead}/2:50-${lead}/2})`); return run("campaignBriefH(G.camp,\"\",[],[])"); };
-  assert.doesNotMatch(say(16, 8.6), /well ahead/); assert.match(say(16, 15), /well ahead/);
+let met = 0; // the line gives way to a debate or a filing date in some quarters, so read every quarter of the campaign
+  for (let i = 0; i < 4; i++) { const sure = say(16, 15); assert.doesNotMatch(say(16, 8.6), /well ahead/); if (/well ahead/.test(sure)) met++; run("shareOf=rvShare;pollAsMe=rvPoll;tick(1);if(G.en)enClose()"); }
+  assert.ok(met, "the line was read at least once");
   run("shareOf=rvShare;pollAsMe=(C,o)=>({...rvPoll(C,o),sh:54.3});G.camp.hist=[[4,57.9],[5,54.47]]");
   assert.match(run("rkStill(G.camp)"), /moved 3\.6 points/);
 });
