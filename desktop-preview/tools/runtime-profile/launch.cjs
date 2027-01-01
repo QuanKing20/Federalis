@@ -13,7 +13,7 @@ function lf(b){
  assert.ok(c===0||c===n,"Mixed line endings in runtime source");
  return c?Buffer.from(t.replace(/\r\n/g,"\n"),"utf8"):b
 }
-const types={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".svg":"image/svg+xml",".webp":"image/webp",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".ico":"image/x-icon",".woff":"font/woff",".woff2":"font/woff2",".ttf":"font/ttf",".txt":"text/plain; charset=utf-8"};
+const types={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".svg":"image/svg+xml",".webp":"image/webp",".ogg":"audio/ogg",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".ico":"image/x-icon",".woff":"font/woff",".woff2":"font/woff2",".ttf":"font/ttf",".txt":"text/plain; charset=utf-8"};
 const textExt=new Set([".html",".js",".css",".json",".svg",".txt"]);
 function readSafe(root,relative){
  if(!relative||relative.includes("\\")||relative.split("/").some(x=>!x||x==="."||x===".."||x.startsWith(".")))throw Error("Unsafe profile path: "+relative);
@@ -22,7 +22,7 @@ function readSafe(root,relative){
  const rel=path.relative(root,fs.realpathSync(p));if(!rel||rel.startsWith(".."+path.sep)||path.isAbsolute(rel)||!fs.statSync(p).isFile())throw Error("Unsafe profile file: "+relative);
  return fs.readFileSync(p)
 }
-const INVENTORY_SHA="8f3c4f15772dc7836d0a37293632e33b93593b04a6bccf7f3e0ec236ab527e08";
+const INVENTORY_SHA="302f7ab1e04c90fe28e60a3a397ab4d419f5d6ab6fc9f1f3c81bd4162ae29fca";
 // Included in the portable launcher at build time. All runtime bytes are
 // allowlisted at build time, then rechecked before binding the loopback port.
 function snapshot(root, profileDir) {
