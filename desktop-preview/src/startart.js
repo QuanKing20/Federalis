@@ -22,11 +22,10 @@ function stCut(img){const W=img.naturalWidth,H=img.naturalHeight,c=document.crea
 const ST_CUT=new Map();
 function stFigures(){if(typeof document==="undefined"||!document.querySelectorAll)return;
  const L=[...document.querySelectorAll(".st-fig img[data-cut]")];
- const show=(img,u)=>{const f=img.closest(".st-fig");if(!f)return;if(u){img.src=u;f.classList.add("cut")}else f.classList.add("framed");img.removeAttribute("data-cut")};
+ const show=(img,c)=>{if(!img.hasAttribute("data-cut"))return;const f=img.closest(".st-fig");if(!f)return;if(c){const d=document.createElement("canvas");d.width=c.width;d.height=c.height;d.getContext("2d").drawImage(c,0,0);img.after(d);img.hidden=true;f.classList.add("cut")}else f.classList.add("framed");img.removeAttribute("data-cut")};
  const next=()=>{const img=L.shift();if(!img)return;if(!img.isConnected)return next();const k=img.getAttribute("src");if(ST_CUT.has(k)){show(img,ST_CUT.get(k));return next()}
-  const go=()=>{let c=null;try{c=stCut(img)}catch(e){}if(!c){ST_CUT.set(k,"");show(img,"");return setTimeout(next,0)}
-   c.toBlob(b=>{const u=b?URL.createObjectURL(b):"";ST_CUT.set(k,u);show(img,u);setTimeout(next,0)},"image/webp",.95)};
-  if(img.complete&&img.naturalWidth)go();else{img.addEventListener("load",go,{once:true});img.addEventListener("error",()=>{show(img,"");next()},{once:true})}};
+  const go=()=>{let c=null;try{c=stCut(img)}catch(e){}ST_CUT.set(k,c);show(img,c);setTimeout(next,0)};
+  if(img.complete&&img.naturalWidth)go();else{img.addEventListener("load",go,{once:true});img.addEventListener("error",()=>{show(img,null);next()},{once:true})}};
  next()}
 // The opening is drawn as text; whenever a page with figures appears, they are cut in before the next frame where they are already known.
 if(typeof MutationObserver==="function"&&typeof document!=="undefined"&&document.documentElement)new MutationObserver(()=>{if(document.querySelector(".st-fig img[data-cut]"))stFigures()}).observe(document.documentElement,{childList:true,subtree:true});
@@ -34,9 +33,9 @@ if(typeof MutationObserver==="function"&&typeof document!=="undefined"&&document
 const stScene=(k,cls="pr-paint")=>{const a=typeof SCENE_PAINT!=="undefined"&&SCENE_PAINT[k];return a?`<img class="${cls}" data-scene="${k}" src="assets/scenes/${a.file}" alt="" aria-hidden="true" decoding="async" draggable="false" onerror="this.remove()">`:""};
 // ---- the arrival: the career has begun and is already saved behind this page; it only shows the player walking in, and goes at the first click or key.
 function stArriveText(){const st=sn(NG.st),n=SIZES[NG.st];
- if(NG.start==="organizer")return["wide-hall","Your first evening",st,"They came to hear you","You hold no office and have little money. But the chairs are full, and that is how it starts.","Start organizing"];
- if(NG.start==="citizen")return["wide-street","Your first morning",st,"Nobody here knows your name yet","That changes one door at a time.","Knock on the first door"];
- return["wide-corridor","Your first day",st,"They are calling the roll",NG.st==="NE"?`${n.find(Boolean)} senators are finding their desks. One of the desks is yours.`:`${n[0]} members of the ${loHouse(NG.st)} are finding their desks. One of the desks is yours.`,"Take your seat"]}
+ if(NG.start==="organizer")return["start-hall","Your first evening",st,"They came to hear you","You hold no office and have little money. But the chairs are full, and that is how it starts.","Start organizing"];
+ if(NG.start==="citizen")return["wide-street","Your first evening",st,"Nobody here knows your name yet","That changes one door at a time.","Knock on the first door"];
+ return["start-chamber","Your first day",st,"They are calling the roll",NG.st==="NE"?`${n.find(Boolean)} senators are finding their desks. One of the desks is yours.`:`${n[0]} members of the ${loHouse(NG.st)} are finding their desks. One of the desks is yours.`,"Take your seat"]}
 function stArrive(){if(typeof document==="undefined"||!document.body)return;const old=$("st-arr");if(old)old.remove();const t=stArriveText(),d=document.createElement("div");d.id="st-arr";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","st-arr-h");
  d.innerHTML=`<div class="st-place">${stScene(t[0])}</div><div class="st-fig">${ngPort(640,0,1).replace('loading="lazy"','loading="eager"').replace("<img ","<img data-cut ")}</div><div class="st-words"><small>${t[1]} · ${esc(t[2])}</small><b class="st-who">${esc(NG.nm.trim())}</b><h2 id="st-arr-h">${t[3]}</h2><p>${t[4]}</p><button type="button" id="st-go">${t[5]} <span aria-hidden="true">→</span></button></div>`;
  const go=()=>{document.removeEventListener("keydown",key,true);if(!d.isConnected||d.classList.contains("gone"))return;d.classList.add("gone");d.style.pointerEvents="none";setTimeout(()=>d.remove(),ST.rm||!ST.fx?0:480)},key=e=>{if(!d.isConnected)return document.removeEventListener("keydown",key,true);if(["Enter"," ","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();go()}else if(e.key!=="Tab")e.stopPropagation();else{e.preventDefault();$("st-go")?.focus()}};

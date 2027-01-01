@@ -5,7 +5,8 @@ const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const A = hex(a), B = hex(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 // stone turned to the light: t 0 away from it, 1 toward it
 const tone = v => { const t = Math.max(0, Math.min(1, v)); return t < .5 ? mix("#45587a", "#b59a88", t * 2) : mix("#b59a88", "#ffe9c0", (t - .5) * 2); };
-module.exports = ({ S, op, grad, glow, U, rn }) => {
+module.exports = ({ S, op, grad, glow, U }) => {
+  let sd = 1; const rn = n => (sd = n || sd * 16807 % 2147483647, sd / 2147483647); // the same people every time
   const f = x => x.toFixed(1);
   // a round wall seen from the front, cut into flat faces; the sun stands low on the right
   const drum = (cx, w, y, h, n, k = 1) => N(n, i => { const a = -Math.PI / 2 + i * Math.PI / n, b = a + Math.PI / n, x1 = cx + w * Math.sin(a), x2 = cx + w * Math.sin(b), m = (a + b) / 2; return P(`M${f(x1)} ${y}H${f(x2 + .6)}V${y + h}H${f(x1)}z`, tone(k * (.5 + .5 * Math.sin(m * .96 + .12)))); });
@@ -41,4 +42,33 @@ module.exports = ({ S, op, grad, glow, U, rn }) => {
       + tree(640, 590, 1.05, "#22344a", "#3a5060") + tree(520, 600, 1.3, "#1b2b41", "#2f4658") + tree(1800, 590, 1.15, "#59504f", "#a77b56") + tree(1900, 600, 1.35, "#4a4549", "#93694b")
       + R(0, 760, 1920, 274, U("lawn")) + P(`M${cx - 330} 760h660l420 274H${cx - 760}z`, "#5d5a68") + P(`M${cx} 760h330l420 274H${cx}z`, "#8a7468")
       + R(0, 0, 1920, 1034, U("lf")); } };
+
+  // People who look at you: shoulders, neck, a face in two planes and hair; small enough that a face needs no more
+  const SK = [["#e8b98f", "#b98060"], ["#c98a5e", "#945c3c"], ["#8f5a3b", "#643a27"], ["#dba67a", "#a8714e"], ["#5f3b2a", "#40261c"]], HR = ["#2a1d1a", "#4a3022", "#7a4a2a", "#8f8a86", "#c9c3ba", "#1b1718"], JK = [["#24405f", "#172b43"], ["#4a2b33", "#321c24"], ["#3a3f48", "#272b33"], ["#2f5a50", "#1f3f38"], ["#6b4a32", "#4a3222"], ["#8a3b34", "#632822"], ["#b08a4a", "#80622f"]];
+  const person = (x, y, k, dim) => { const q = a => a[rn() * a.length | 0], sk = q(SK), h = q(HR), j = q(JK), v = rn() * 4 | 0, tie = q(["#a8392f", "#e6b45a", "#4d7ba8"]); return G(f(x), f(y), f(k), P("M-52 96q2-46 34-56l18-6 18 6q32 10 34 56z", j[0]) + P("M0 34l18 6q32 10 34 56H0z", j[1]) + P("M-13 38L0 62 13 38 8 26H-8z", v % 2 ? "#efe5cf" : sk[1]) + (v === 1 ? P("M-4 44h8l4 30-8 10-8-10z", tie) : "") + P("M-9 14H9V34L0 44-9 34z", sk[1]) + P("M-18-10q0-20 18-20t18 20l-3 20-9 12H-6l-9-12z", sk[0]) + P("M2-30q16 2 16 20l-3 20-9 12H0z", sk[1]) + [P("M-21-4q-4-34 21-34t21 34l-5-12-16-6-16 6z", h), P("M-24 22q-6-62 24-62t24 62l-8 4-1-34-15-10-15 10-1 34z", h), P("M-20-8q-2-28 20-28 24 0 20 28l-6-12-26 2z", h), P("M-28 0q-4-44 28-44t28 44l-8 14-4-30-16-8-16 8-4 30z", h)][v] + (dim ? op(dim, P("M-54 98q0-50 30-60-10-80 24-82t24 82q30 10 30 60z", "#0d1729")) : "")); };
+  const faces = (rows, seed) => { rn(seed); return rows.map(([y, k, step, n, bow, dim, cx, front]) => N(n, i => { const u = i - (n - 1) / 2; return Math.abs(u) < .6 && front === "aisle" ? "" : person(cx + u * step + (rn() - .5) * 10, y - bow * u * u + (rn() - .5) * 6, k * (.95 + rn() * .1), dim); }) + (front ? N(n, i => { const u = i - (n - 1) / 2; if (Math.abs(u) < .6 && front === "aisle") return ""; const x = cx + u * step, yy = y - bow * u * u + 78 * k, w = step * .47; return P(`M${f(x - w)} ${f(yy)}h${f(w * 2)}v${f(13 * k)}H${f(x - w)}z`, "#c98a55") + P(`M${f(x - w * .94)} ${f(yy + 13 * k)}h${f(w * 1.88)}v${f(66 * k)}H${f(x - w * .94)}z`, "#7c4a2e") + P(`M${f(x + w * .2)} ${f(yy + 13 * k)}h${f(w * .74)}v${f(66 * k)}h${f(-w * .74)}z`, "#5c3421") + P(`M${f(x - w * .5)} ${f(yy)}l${f(6 * k)}-${f(9 * k)}h${f(30 * k)}l${f(5 * k)} ${f(9 * k)}z`, "#efe5cf"); }) : "")).join(""); };
+  const darkLeft = `<linearGradient id="lf"><stop offset="0" stop-color="#0c1526"/><stop offset=".26" stop-color="#0c1526" stop-opacity=".86"/><stop offset=".52" stop-color="#0c1526" stop-opacity="0"/></linearGradient>`;
+
+  // A state house on the first morning, seen from the front of the room: members at their desks under the gallery
+  S["start-chamber"] = { w: 1920, h: 1034, d: () => grad("wl", ["#37587a"], ["#1f3854"]) + grad("fl", ["#5a2f33"], ["#2a1620"]) + glow("lg", "#ffe2a4", .9) + darkLeft,
+    s: () => { const cx = 1060; return R(0, 0, 1920, 1034, U("wl"))
+      + P("M0 0h1920v54H0z", "#d9b98c") + R(0, 54, 1920, 8, "#8f6a4c") + N(24, i => R(i * 80 + 20, 14, 46, 26, "#b08a62") + R(i * 80 + 44, 14, 22, 26, "#8f6a4c"))
+      + N(9, i => { const x = 60 + i * 215, lit = i > 3; return P(`M${x} 300V150a66 66 0 0 1 132 0v150z`, lit ? "#f7dca6" : "#a9b3ba") + P(`M${x + 66} 84a66 66 0 0 1 66 66v150h-66z`, lit ? "#e9be7e" : "#8796a3") + R(x + 62, 84, 8, 216, "#efe0c0") + R(x, 190, 132, 6, "#efe0c0") + R(x - 52, 62, 30, 250, "#f0ddb8") + R(x - 37, 62, 15, 250, "#b9946c") + R(x - 60, 62, 46, 14, "#ffeec8"); })
+      + N(5, i => op(.1, P(`M${900 + i * 215} 90h132l-420 900h-190z`, "#ffe2a4")))
+      + R(0, 312, 1920, 16, "#e6c593") + R(0, 328, 1920, 62, "#6e4229") + N(30, i => R(i * 66 + 10, 338, 44, 42, "#57311f") + R(i * 66 + 10, 338, 44, 4, "#a0673d")) + R(0, 390, 1920, 10, "#3a2015")
+      + R(0, 400, 1920, 634, U("fl")) + P(`M${cx - 46} 400h92l190 634H${cx - 240}z`, "#8d4a45") + P(`M${cx + 6} 400h40l190 634H${cx + 30}z`, "#743a3a")
+      + R(cx - 54, 404, 108, -0, "#000") + P(`M${cx - 52} 400v-60h104v60z`, "#ffe9bd") + P(`M${cx} 340h52v60h-52z`, "#f3c987")
+      + EL(cx + 330, 420, 620, 300, U("lg")) + faces([[440, .62, 92, 21, .9, .2, cx, "aisle"], [548, .86, 128, 17, 1.6, .08, cx, "aisle"], [694, 1.2, 178, 13, 3, 0, cx, "aisle"], [896, 1.66, 250, 9, 6, 0, cx, "aisle"]], 11)
+      + R(0, 0, 1920, 1034, U("lf")); } };
+
+  // A church hall in the evening, seen from where you stand: everybody came
+  S["start-hall"] = { w: 1920, h: 1034, d: () => grad("wl", ["#8a5a3a"], ["#4a2c1e"]) + grad("fl", ["#5a3a28"], ["#22140e"]) + glow("lg", "#ffd992", .95) + darkLeft,
+    s: () => R(0, 0, 1920, 1034, U("wl")) + N(7, i => op(.16, P(`M${i * 300 - 40} 0h150l-260 1034H${i * 300 - 300}z`, "#ffd992")))
+      + N(6, i => P(`M${i * 380 - 190} 0L${i * 380} 150 ${i * 380 + 190} 0h-22L${i * 380} 124 ${i * 380 - 168} 0z`, "#3a2117")) + R(0, 150, 1920, 12, "#3a2117")
+      + [560, 820, 1420, 1680].map(x => P(`M${x} 330V216q0-40 50-40t50 40v114z`, "#efe0c0") + P(`M${x + 9} 322V218q0-32 41-32t41 32v104z`, "#16294a") + R(x + 47, 186, 6, 136, "#efe0c0") + R(x + 9, 250, 82, 5, "#efe0c0") + C(x + 30, 222, 2.4, "#fff4d9") + C(x + 74, 236, 1.9, "#fff4d9")).join("")
+      + R(1060, 196, 230, 204, "#efe0c0") + R(1072, 208, 100, 192, "#2f5a50") + R(1178, 208, 100, 192, "#264a42") + C(1166, 312, 5, "#e6b45a") + C(1184, 312, 5, "#e6b45a") + R(1110, 166, 130, 24, "#a8392f")
+      + N(5, i => { const x = 480 + i * 330; return L(`M${x} 0V92`, "#241510", 4) + P(`M${x - 40} 116l18-26h44l18 26z`, "#2f5a50") + EL(x, 120, 30, 9, "#fff0c4") + EL(x, 150, 210, 170, U("lg")); })
+      + R(0, 400, 1920, 634, U("fl")) + EL(1250, 560, 900, 360, U("lg"))
+      + faces([[410, .66, 92, 22, .3, .22, 1060, 0], [492, .84, 112, 19, .5, .1, 1075, 0], [596, 1.06, 142, 15, .8, 0, 1060, 0], [730, 1.36, 184, 12, 1.2, 0, 1080, 0], [910, 1.8, 246, 9, 2, 0, 1060, 0]], 29)
+      + R(0, 0, 1920, 1034, U("lf")) };
 };

@@ -286,5 +286,19 @@ const SCENE_PAINT = {
     "height": 1034,
     "bytes": 160580,
     "sha256": "029fb454764848eca8bf1a75fd8830b7ebe3c278f78e9722f33008f9343a4815"
+  },
+  "start-chamber": {
+    "file": "start-chamber.webp",
+    "width": 1920,
+    "height": 1034,
+    "bytes": 184218,
+    "sha256": "ccd0afb9c67a586f9eaa764ca687d766e64994bdc8f9d35d62e1d370d22ae364"
+  },
+  "start-hall": {
+    "file": "start-hall.webp",
+    "width": 1920,
+    "height": 1034,
+    "bytes": 211358,
+    "sha256": "f58c8bc151d0991d501653a19c42f5ac6c331d8646c3cd27681f92c677c754e7"
   }
 };
