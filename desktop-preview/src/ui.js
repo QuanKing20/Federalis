@@ -228,7 +228,7 @@ const TABS=[["Office","office","Office"],["Stories","book","Stories"],["People",
  NAVG={Office:"Career",Legislature:"Legislature",Executive:"Government",State:"The Nation",News:"Information"};
 const openPro=id=>{PRO=id;HLP=0;MNU=0;render()},closeDw=()=>{PRO=null;HLP=0;MNU=0;render()};
 // The Federalis mark, a star between wings. Every place that shows the logo draws it with this one function (logo.css sets its gold and its lettering).
-function fedMark(cls){return`<svg class="fed-mark ${cls||""}" viewBox="0 0 112 44" aria-hidden="true"><path fill="currentColor" d="M56 3l5 14h15L64 26l5 15-13-9-13 9 5-15-12-9h15zM0 6h44l-3 7H8zm11 11h18l9 7H19zm11 11h19l-2 7h-9zM112 6H68l3 7h33zm-11 11H83l-9 7h19zM90 28H71l2 7h9z"/></svg>`}
+function fedMark(cls){return`<svg class="fed-mark ${cls||""}" viewBox="0 0 45 45" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 2H42L37 9H22V18H37L32.5 25H22V37H25V43H3V37H6V9H3ZM10.1 14.5V31.5A1.3 1.3 0 0 0 12.7 31.5V14.5A1.3 1.3 0 0 0 10.1 14.5ZM15.3 14.5V31.5A1.3 1.3 0 0 0 17.9 31.5V14.5A1.3 1.3 0 0 0 15.3 14.5Z"/></svg>`}
 function sealSvg(){return fedMark("seal")}
 /* The dossier ribbon presents existing values; it never updates the simulation. */
 function ribbonMetric(key,label,value,detail,extra=""){

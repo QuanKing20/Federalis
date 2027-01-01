@@ -2407,7 +2407,6 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts .toast.toa
 .qr-stop{margin:14px 0 0;padding:10px 12px;border-left:3px solid #e3c070;background:#e3c07018;color:#fff8e4;border-radius:0 8px 8px 0}
 
 /* Round portraits: the painted frame in the source art left thin gold slivers at the circle's edge; zoom the picture slightly inside every round holder */
-html body :is(.cpf,.cp-face,.cp-ag-f,.el-vs .vs-face,.xg-pf,.people-strip .ps,.nva-face,.qr-face) :is(img,svg){transform:scale(1.07);transform-origin:50% 42%}
 /* Report panel top: painted scene like the moment cards */
 .qr-back .qr header{position:relative;overflow:hidden;margin:-22px -26px 0;padding:0;border-radius:14px 14px 0 0;min-height:132px;border-bottom:1px solid #c8a24c66}
 .qr-back .qr header .qr-scene,.qr-back .qr header .qr-scene .scene{position:absolute;inset:0;margin:0;min-height:0;height:100%;border:0;border-radius:0;box-shadow:none}
@@ -2588,7 +2587,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .bench{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr)) !important;gap:8px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus{display:grid !important;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-items:center;padding:8px 12px !important;min-height:0 !important;height:auto !important;text-align:left !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .pf{grid-row:1/4;width:64px !important;height:64px !important;border-radius:50% !important;overflow:hidden;padding:0 !important;margin:0 !important}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .pf :is(img,.pt,svg){width:100% !important;height:100% !important;object-fit:cover;border-radius:0 !important;transform:scale(1.07);transform-origin:50% 42%}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .pf :is(img,.pt,svg){width:100% !important;height:100% !important;object-fit:cover;border-radius:0 !important;transform-origin:50% 42%}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus h4{margin:0 !important;font-size:1rem !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .judicial-profile-meta{margin:0 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .jus-more{grid-column:2}
