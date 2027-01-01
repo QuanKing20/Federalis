@@ -4,6 +4,11 @@
 - `AGENTS.md` sends Codex to CLAUDE.md and docs/OWNER-DIRECTIVE.md, which it does not load by itself. `main` has its own AGENTS.md: keep both texts when the lines meet.
 - Impeccable pass on seven pages: docs/screens/impeccable-0101.md.
 
+## The screens before the first day (2027-01-01)
+- Title, load page, six setup steps and a new arrival picture share one light and one desk: `startart.js`, `start.css`, notes at the end of docs/research/opening.md.
+- A test that starts a career through the setup pages must press `#st-go` after Begin.
+- **Known.** Reviewers give about 3 of 4. Next: day-one people with gestures and faces, and scenes in the portraits' own drawing style.
+
 ## The new portraits are in the regular game (2027-01-01)
 - All 256 cast members and 15 judges show their new drawings; 15 retired people in older careers have a flat version of their own painting. Rules, tools and open points: docs/research/new-portraits.md. Campaign posters moved out of the game to `art/posters`.
 - Settings switches to the original paintings. Both nominees for President have a portrait on election night.
