@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "kind": "republic-kaggle-collector",
-  "observedAt": "2027-01-01T12:49:21.489145+00:00",
+  "observedAt": "2027-01-01T13:59:21.386087+00:00",
   "source": "local",
   "jobs": {
     "office-art-v1": {
