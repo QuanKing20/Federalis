@@ -14,7 +14,8 @@ test("each area on the trail shows what a visit is worth there, and the game mov
   const pts = [...t.matchAll(/Visit (?:\+([\d.]+) points|(under 0\.1) points) brings reach to (\d+)%/g)]; assert.equal(pts.length, 3, t);
   assert.ok(new Set(pts.map(p => p[1])).size > 1, "areas with more voters are worth more");
   ["u", "s", "r"].forEach((k, i) => {
-    const v = JSON.parse(g.run(`(()=>{const C=G.camp,s=cs(C,G.me),a=s.pr.${k},f=()=>termsOf(C,{nom:{D:G.me,R:C.hop.R[0]},poll:1}).x.P.find(z=>z[0]==="Local presence")[1],b=f();s.pr.${k}=Math.min(1,a+.4);const c=f();s.pr.${k}=a;return JSON.stringify([b,c])})()`));
+    // the whole visit (coverage, recognition and good will), made for real without a gaffe, and then undone: until 2027-01-01 the button counted the coverage alone and showed less than it gave
+    const v = JSON.parse(g.run(`(()=>{const f=()=>shareOf(G.camp,{poll:1}).sh,t=saveText(),q=rnd,b=f();rnd=()=>.99;G.cap=4;appear("${k}");rnd=q;const c=f();loadText(t);return JSON.stringify([b,c])})()`));
     const real = Math.abs(v[1] - v[0]); assert.ok(Math.abs(real - +(pts[i][1] || 0)) < .1, `${k}: shown ${pts[i][1]}, real ${real}`);
   });
 });

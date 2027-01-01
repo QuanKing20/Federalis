@@ -15,13 +15,16 @@ function jTpl(s){const J=s.jx||jxInit(s),m=x=>Math.max(1,Math.round(x));
 const jCanFile=()=>introOpts().some(c=>!FEDQ(c));
 // What the federal government does here, for the people who work for it.
 const jFedH=()=>usView()?`<p class="jfed"><span>Police, courts and most prisons belong to the states, so no federal bill in this game changes them. What Washington can do is change what drives crime: jobs, poverty and the grants states live on.</span> <button type="button" class="jgo" onclick="tab='Economy';ESUB='fed';render()">Open the federal budget</button> <button type="button" class="jgo" onclick="tab='Economy';ESUB='ov';render()">Open the economy</button></p>`:"";
-function jDraft(i){const s=G.S[G.home],t=jTpl(s)[i];TTL="";DFID=0;TXT="Title: "+t[1]+"\n"+t[2];tab="Draft";PRO=null;render()}
+function jDraft(i){const s=G.S[G.home],t=jTpl(s)[i];if(!dfMayReplace(t[2],t[1]))return;TTL="";DFID=0;DR=null;DRC=0;TXT="Title: "+t[1]+"\n"+t[2];tab="Draft";PRO=null;render()}
 const JLAW=["jus","prison","sent","mand","decrim","divert"];
 function jActive(s){const o=[];for(const L of s.laws)if(L.st!="repealed")for(const it of L.items)if(JLAW.includes(it.p.t)&&it.st!="ended"&&it.st!="void"){o.push([L.title,it]);break}return o}
 function vJust(){if(JSUA!==G){JSUA=G;J109SEL="";JSUB=usView()&&G.S[G.home].jx?"cmp":"st"}const s=G.S[G.home],J=s.jx;if(!J)return`<section class="economic-report institutional-report" aria-label="Justice report">${reportMastH("Public safety and justice","Justice in "+sn(G.home))}<div class="c"><p class="m">The justice system fills in after your first quarter.</p></div></section>`;
  const T=[["st",usView()?sn(G.home):"Your state"],["cmp","Compare states"]];
  return`<section class="economic-report institutional-report" aria-label="Justice report">${reportMastH("Public safety and justice",JSUB==="cmp"?"Justice across the states":"Justice in "+sn(G.home))}<div class="subnav">${T.map(t=>`<button class="${t[0]==JSUB?"on":""}" aria-pressed="${t[0]===JSUB}" onclick="JSUB='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+(JSUB=="cmp"?jCmp():jMine(s,J))+"</section>"}
 // ---- Justice tab, round 3: the state as a public-safety system rather than a row of cards.
+// The bills that move the strained measure most, by the game's own two-year projection in OH, CA and AL (tests/justice-screen-1231.test.js repeats the check).
+const JHELP={"Offenses":[0,2],"Cleared by police":[0],"Convicted":[3,8],"In prison":[5,8],"Arrested again":[2,5]};
+const jRange=v=>{const V=v.filter(Number.isFinite),a=V.reduce((x,y)=>x+y,0)/Math.max(1,V.length);return{min:Math.min(...V,a*.9),max:Math.max(...V,a*1.1)}}; // a change of one in a thousand must not look like a cliff
 // A sparkline is a trend, not a decoration: it is drawn only from the quarters the model actually recorded.
 function jSpark(vals,col){const V=vals.filter(v=>v!=null);if(V.length<3)return"";
  const mx=Math.max(...V),mn=Math.min(...V),w=86,h=20,rng=mx-mn||1;
@@ -35,32 +38,34 @@ function jStandH(s,J){const ids=Object.keys(G.S).filter(id=>G.S[id]&&G.S[id].jx)
   ["Prison population","per 100,000 residents",id=>jsum(G.S[id].jx.inm)/Math.max(1,G.S[id].pop*10),id=>Math.round(jsum(G.S[id].jx.inm)/Math.max(1,G.S[id].pop*10))],
   ["Re-offending","released and re-arrested within three years",id=>G.S[id].jx.rr*100,id=>Math.round(G.S[id].jx.rr*100)+"%"]];
  return `<div class="c just-stand"><h3>${ic("map",14)} Where ${esc(sn(mine))} stands</h3><p class="m">Every state runs its own police, courts and prisons. The ticks are the other forty-nine; yours is marked.</p>
- ${rows.map(([nm,unit,f,fmt])=>{const V=ids.map(f),mn=Math.min(...V),mx=Math.max(...V),rng=mx-mn||1,me=f(mine),rank=1+ids.filter(id=>f(id)<me).length,
+ ${rows.map(([nm,unit,f,fmt])=>{const V=ids.map(f),mn=Math.min(...V),mx=Math.max(...V),rng=mx-mn||1,me=f(mine),rank=1+ids.filter(id=>f(id)<me).length,say=stRankSay(V,me),
   ticks=ids.map(id=>`<i style="left:${((f(id)-mn)/rng*100).toFixed(1)}%"${id===mine?' class="me"':""}></i>`).join("");
-  return `<figure class="stand-row"><figcaption><b>${esc(nm)}</b><span>${esc(String(fmt(mine)))}</span><small>${ord(rank)} lowest of ${ids.length} · ${esc(unit)}</small></figcaption><div class="stand-track" role="img" aria-label="${esc(nm+": "+fmt(mine)+", "+rank+" of "+ids.length+" states, lowest first")}">${ticks}</div></figure>`}).join("")}</div>`}
+  return `<figure class="stand-row"><figcaption><b>${esc(nm)}</b><span>${esc(String(fmt(mine)))}</span><small>${say.replace(/^[a-z]/,c=>c.toUpperCase())} · ${esc(unit)}</small></figcaption><div class="stand-track" role="img" aria-label="${esc(nm+": "+fmt(mine)+", "+rank+" of "+ids.length+" states, lowest first")}">${ticks}</div></figure>`}).join("")}</div>`}
 function jMine(s,J){const H=(J.h||[]).slice(-60),qs=H.map((x,i)=>qlab(G.n.q-H.length+1+i)),inm=jsum(J.inm),
  cf=J.cf!=null?J.cf:J.cr,
  kp=(label,value,note,bad,vals,col)=>`<div class="kp${bad?" bad":""}"><small>${esc(label)}</small><b>${esc(value)}</b><span>${esc(note)}</span>${jSpark(vals,col)}</div>`,
  kpRow=[kp("Violent crime",String(Math.round(J.O.v)),"per 100,000 residents",J.O.v>J.V0*1.1,H.map(x=>x[0]),"#e0796f"),
-  kp("Property crime",String(Math.round(J.O.p)),"per 100,000",J.O.p>J.P0*1.1,H.map(x=>x[1]),"#e6b45c"),
+  kp("Property crime",Math.round(J.O.p).toLocaleString("en-US"),"per 100,000",J.O.p>J.P0*1.1,H.map(x=>x[1]),"#e6b45c"),
   kp("Prisons",Math.round(J.oc*100)+"% full",`${Math.round(inm).toLocaleString("en-US")} of ${Math.round(J.cap).toLocaleString("en-US")} beds`,J.oc>1.15,H.map(x=>x[4]*100),J.oc>1.15?"#e0796f":J.oc>.9?"#e6b45c":"#7fc79b"),
   kp("Re-offending",Math.round(J.rr*100)+"%","released and re-arrested within 3 years",J.rr>.6,H.map(x=>x[5]*100),"#e0796f"),
   kp("Police",f1(J.po),"officers per 1,000 residents",false,H.map(x=>x[6]),"#8fb7d6"),
   kp("Convictions",Math.round(cf*100)+"%","of cases filed end in conviction · courts "+(J.bl>.25?"backlogged":"keeping up"),J.bl>.25,H.map(x=>x[9]!=null?x[9]*100:null),"#c9a24e")].join(""),
- act=jActive(s),T=jTpl(s);
+ act=jActive(s),T=jTpl(s),weak=typeof cpJustWeak==="function"&&J.clr?cpJustWeak(J):"",top=JHELP[weak]||[],aim={"Offenses":"violent crime","Cleared by police":"unsolved crimes","Convicted":"the courts","In prison":"full prisons","Arrested again":"repeat arrests"}[weak],
+ bill=i=>{const d=tplDone(T[i][1]);return`<div class="n jbill"><b>${esc(T[i][0])}</b><small class="m">${d&&d.law?"Already law here; another would add to it. ":""}${esc(T[i][3])}</small>${d&&d.run?`<button onclick="${tplOpen(d.run)}">Open your bill</button>`:`<button onclick="jDraft(${i})">${jCanFile()?"Use this bill":"Read it on the desk"}</button>`}</div>`},
+ laws=`<div class="c"><h3>${ic("laws",14)} Justice laws in force</h3>${act.length?act.map(a=>`<div class="n"><b>${esc(a[0])}</b><br><small class="m">${esc(upFirst(PROV[a[1].p.t].desc(a[1].p,s)))}${a[1].st=="pending"?" · starts later":a[1].st=="enj"?" · blocked by a court":""}</small></div>`).join(""):`<p class="m">Nothing yet. Your state’s justice system runs on its starting budgets, sentencing rules and courts.</p>`}
+ <p class="m" style="margin-top:8px">Police, prosecutors, courts and prisons are state and local; federal drug and immigration law is not yours to change.</p></div>`;
  return`<div class="kpis justice-kpis">${kpRow}</div>
- <div class="just-brief"><small class="command-kicker">This quarter · ${esc(qlab(G.n.q))}</small><p>${esc(jxBrief(s))}</p><p class="m">${esc(jxWhy(s))}</p></div>
+ <div class="just-brief"><small class="command-kicker">This quarter · ${esc(qlab(G.n.q))}</small><p>${esc(jxBrief(s))}</p><p class="m">${esc(jxWhy(s,1))}</p></div>
  <div class="cols"><div>
- ${H.length<2?"":`<div class="c"><h3>${ic("chart",14)} ${j109On()?"Annualized crime rate by quarter":"Crime, quarter by quarter"}</h3>${reportSeriesH([{label:"Violent crime",unit:"per 100,000 residents",color:EC[0],values:H.map(x=>x[0])},{label:"Property crime",unit:"per 100,000 residents",color:EC[2],values:H.map(x=>x[1])}],qs)}<p class="m">${j109On()?"Modeled offenses, not arrests. Police capacity affects clearances and can also deter offending.":"Reported offenses, not arrests: policing changes how many are cleared, not how many happen."}</p></div>`}
- ${j109On()?`<div class="c"><h3>Court and public safety activity</h3>${j109Activity(s,J)}</div>`:""}<div class="c"><h3>${ic("office",14)} Prisons</h3>${H.length<2?"":lineChart([{n:"Prison population",c:EC[1],d:H.map(x=>x[3])},{n:"Beds (as built at the time)",c:EC[0],d:H.map(x=>x[8]!=null?x[8]:null)}],{labels:qs,title:"Prison population and beds"})}<p class="m">Prison numbers follow arrests, convictions and sentence length, not the crime rate alone, and they respond slowly: a sentence imposed today is still being served years from now.</p></div>
- </div><div>
+ ${H.length<2?"":`<div class="c"><h3>${ic("chart",14)} ${j109On()?"Annualized crime rate by quarter":"Crime, quarter by quarter"}</h3>${reportSeriesH([{label:"Violent crime",unit:"per 100,000 residents",color:EC[0],values:H.map(x=>x[0]),...jRange(H.map(x=>x[0]))},{label:"Property crime",unit:"per 100,000 residents",color:EC[2],values:H.map(x=>x[1]),...jRange(H.map(x=>x[1]))}],qs)}<p class="m">${j109On()?"Modeled offenses, not arrests. Police capacity affects clearances and can also deter offending.":"Reported offenses, not arrests: policing changes how many are cleared, not how many happen."}</p></div>`}
+ <div class="c"><h3>${ic("office",14)} Prisons</h3>${H.length<2?"":lineChart([{n:"Prison population",c:EC[1],d:H.map(x=>x[3])},{n:"Beds (as built at the time)",c:EC[0],d:H.map(x=>x[8]!=null?x[8]:null)}],{labels:qs,title:"Prison population and beds"})}<p class="m">Prison numbers follow arrests, convictions and sentence length, not the crime rate alone, and they respond slowly: a sentence imposed today is still being served years from now.</p></div>
+ ${laws}</div><div>
+ ${j109On()?`<div class="c"><h3>Court and public safety activity</h3>${j109Activity(s,J)}</div>`:""}
  ${jStandH(s,J)}
  <div class="c"><h3>${ic("people",14)} Who runs it</h3>${jInst(s,J)}</div>
- <div class="c"><h3>${ic("laws",14)} Justice laws in force</h3>${act.length?act.map(a=>`<div class="n"><b>${esc(a[0])}</b><br><small class="m">${esc(PROV[a[1].p.t].desc(a[1].p,s))}${a[1].st=="pending"?" · starts later":a[1].st=="enj"?" · blocked by a court":""}</small></div>`).join(""):`<p class="m">Nothing yet. Your state’s justice system runs on its starting budgets, sentencing rules and courts.</p>`}
- <p class="m" style="margin-top:8px">Police, prosecutors, courts and prisons are state and local; federal drug and immigration law is not yours to change.</p></div>
  </div></div>
  <div class="c just-draft"><h3>What a law could change</h3><p class="m">${jCanFile()?"Pick a ready-made bill. It opens on your drafting desk, sized for your state, and you see its cost and its votes before you file.":usView()?"Police, courts and prisons belong to the states, so these bills can only be filed in a statehouse. You can still read what each one would do.":"You hold no office that can file a bill now. You can still read what each one would do."}</p>
-  ${T.map((t,i)=>`<div class="n jbill"><div class="ebc-h"><i class="ebc-i" aria-hidden="true">${ic(["shield","people","book","gavel","office","handshake","clock","laws","star"][i],24)}</i><b>${esc(t[0])}</b></div><small class="m">${esc(t[3])}</small><button onclick="jDraft(${i})">${jCanFile()?"Use this bill":"Read it on the desk"}</button></div>`).join("")}</div>`}
+  ${top.length?`<div class="jb-lead"><h4>${top.length>1?"These two do the most about "+aim:"This one does the most about "+aim}</h4>${top.map(bill).join("")}</div>`:""}<div class="jb-rest"><h4>${top.length?"Other ready-made bills":"Ready-made bills"}</h4>${T.map((_,i)=>i).filter(i=>!top.includes(i)).map(bill).join("")}</div></div>`}
 // CH109: view-only justice comparison; never modifies G or RNG.
 let J109SEL="",J109SORT="v";
 const j109On=()=>document.documentElement.dataset.ch109==="1";
@@ -89,7 +94,7 @@ function j109Cmp(){
 function j109Activity(s,J){
  const stages=[["Offenses",jsum(J.O)*s.pop*10],["Arrests",jsum(J.A)],...(J.h?.length?[["Cases processed",J.prA],["Convictions",J.cvA],["Prison admissions",J.adm],["Prison releases",J.rel]].filter(x=>Number.isFinite(x[1])):[])];
  const max=Math.max(1,...stages.map(x=>Number.isFinite(x[1])?x[1]:0));
- return `<div class="j109-activity"><p class="m">Annualized activity at the current quarter; these are separate counts, not a single group of people followed through the system.</p><dl>${stages.map(([n,v])=>`<div><dt>${n}</dt><dd>${Number.isFinite(v)?j109Fmt(v,0):"—"}<span aria-hidden="true" class="j109-track"><i style="width:${Number.isFinite(v)?100*v/max:0}%"></i></span></dd></div>`).join("")}</dl><p class="m">${J.h?.length?"Courts may process cases filed in earlier quarters. Convictions and admissions are model totals, not estimated offense-type allocations.":"The courts and prisons report their first counts when the quarter closes."}</p></div>`;
+ return `<div class="j109-activity"><p class="m">Counts for a full year at this quarter’s pace. Each is its own count, not one group of people followed through. Offenses are violent, property and drug crimes together.</p><dl>${stages.map(([n,v])=>`<div><dt>${n}</dt><dd>${Number.isFinite(v)?j109Fmt(v,0):"—"}<span aria-hidden="true" class="j109-track"><i style="width:${Number.isFinite(v)?100*v/max:0}%"></i></span></dd></div>`).join("")}</dl><p class="m">${J.h?.length?"Courts may process cases filed in earlier quarters. Convictions and prison admissions count all kinds of crime together.":"The courts and prisons report their first counts when the quarter closes."}</p></div>`;
 }
 
 function jCmp(){if(j109On())return j109Cmp();const me=G.home,rows=Object.keys(G.S).filter(id=>G.S[id].jx).map(id=>{const s=G.S[id],J=s.jx;return{id,v:J.O.v,im:jsum(J.inm)/(s.pop*10),oc:J.oc,rr:J.rr,po:J.po,dv:J.V0?(J.O.v-J.V0)/J.V0:0}}).sort((a,b)=>b.v-a.v);
@@ -99,7 +104,7 @@ function jCmp(){if(j109On())return j109Cmp();const me=G.home,rows=Object.keys(G.
 
 // the institutions behind the numbers: the attorney general's department, the courts, corrections and policing, each with its condition
 function jInst(s,J){const a=G.ex&&G.ex.ag&&agOf("S","jus"),h=a&&headOf(a),row=(n,r,t)=>`<div class="n"><b>${esc(n)}</b> <small class="m">${esc(r)}</small><br><small class="m">${esc(t)}</small></div>`;
- return row(h?h.nm:"Vacant","Attorney General"+(a?` · department performance ${Math.round(a.perf)}`:""),"Runs the state justice department, prosecutes the largest cases and defends the state’s laws in court.")
+ return row(h?h.nm:"Vacant","Attorney General"+(a?` · department performance ${Math.round(a.perf)}`:""),h?"Runs the state justice department, prosecutes the largest cases and defends the state’s laws in court.":a?"Nobody holds this post. "+(G.off===1?"You can name someone on the Executive page.":"The governor names someone for it."):"This post is filled when the first quarter closes.")
   +row("State courts",`${Math.round((J.cf!=null?J.cf:J.cr)*100)}% of cases filed end in conviction · ${J.bl>.25?"backlogged":"keeping up"}`,J.bl>.25?"Cases pile up: delays free some offenders and push others to plead.":"Judges and prosecutors are keeping pace with arrests.")
-  +row("Department of Corrections",`${Math.round(J.oc*100)}% full · ${Math.round(jsum(J.inm)).toLocaleString("en-US")} inmates`,J.oc>1.15?"Crowding strains staff and programs and raises re-offending.":J.oc>.92?"Nearly every bed is taken.":"There are beds to spare for now.")
+  +row("Department of Corrections",`${Math.round(J.oc*100)}% full · ${Math.round(jsum(J.inm)).toLocaleString("en-US")} inmates`,J.oc>1.15?"Crowding strains staff and programs and raises re-offending.":J.oc>=.995?"No beds to spare.":J.oc>.92?"Nearly every bed is taken.":"There are beds to spare for now.")
   +row("Police departments",`${f1(J.po)} officers per 1,000 residents`,"Local forces whose size sets the odds of an arrest.")}

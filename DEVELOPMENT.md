@@ -1,7 +1,14 @@
-## New portraits, batch by batch (2026-12-30)
-- Approved new drawings go into a test version only (docs/research/new-portraits.md): `tools/new-portraits/add.py` adds a batch, `tools/new-portraits/build.js` builds it. 67 of 256 people are in. The regular game shows the same faces as before.
-- With paintings or new drawings the portrait has no party color, so Politics shows a yard sign in each party's colors (`pzSign`, steps.js), and the name plate always takes the party color (`ppPlate`, posters.js). Both also fix the "Paintings" setting of the regular game.
-- Open: 13 retired people and the retired judges have no new drawing yet; older careers still show their paintings.
+## The new portraits are in the regular game (2027-01-01)
+- All 256 cast members and 15 judges show their new drawings; 15 retired people in older careers have a flat version of their own painting. Rules, tools and open points: docs/research/new-portraits.md. Campaign posters moved out of the game to `art/posters`.
+- Settings switches to the original paintings. Both nominees for President have a portrait on election night.
+- `tests/casting-careers.test.js` has no exception left. Open: late in some 25-year careers a leader can still show an initials card.
+
+## The Federalis review (2027-01-01)
+- The game is called Federalis wherever a player reads it. Kept on the old name so saves and shortcuts work: the save mark, the browser store, `/__republic/`, START- and STOP-REPUBLIC.cmd. The top-level `index.html` and `src/` are frozen by the comparison gates and keep it too.
+- Same save, different last move: in 116 close State House careers the single best last move was meeting voters in 97, worth about 0.6 points; 9 of 37 lost races turned. The hidden part of a result is fixed in the save, so a replay has the same luck.
+- Election night now says what the last quarter's work was worth (`lastWorkNote`, `lastWorkSay`, career.js) and names the two largest small causes instead of none. The Visit button counts recognition and good will as well as coverage. Tests: tests/federalis-review-0101.test.js.
+- `saveSeats` refuses a save that lost part of a chamber or a member without a number: it used to open and then stop the game. Labels on election night are at least 12 px.
+- **Known.** Visiting voters with every slot does as well as varied play over the last four quarters, so visits may need to wear off when repeated (proposal with measurements: docs/research/last-quarter-moves.md; not built). A card that asks the player to choose between two people can show one without a face: painting them early left a leader without one 14 to 16 years later. Both wait.
 
 ## Bills of a real size, and no answer that does nothing (2026-12-30)
 - Leaders bring bills that can pass (`leadBill`; docs/research/leaders-bills.md). State bills by others have the size of real state laws (`realSize`, parser.js; docs/research/bill-sizes.md).
@@ -9,6 +16,10 @@
 - tests/every-answer-1230.test.js presses the answers on every card of 16 careers. It would have caught the President's "Send Congress a bill", which did nothing: `inboxAct` took every answer called "bill" for a link to a bill. A card whose matter was settled another way now says so (`sxDo0`), and cards that came with an office leave with it (`sxLeftOffice`).
 - 12-30 evening: the five issues are ranked by polls, the state's condition and attention (`voterCare`, docs/research/issue-priorities.md); a governor only defies an order in force (`defyOrd`).
 
+
+## Justice page, Unslop trial (2026-12-31)
+- `cpHundredH` draws the strained measure as a counted hundred; `cpJustWeak` names it; `JHELP` puts the bills that help it most first (checked by projection in `tests/justice-screen-1231.test.js`). Styles: `justice-desk.css`. Audit: `docs/screens/unslop-trial-1231.md`.
+- Second round, same branch: Economy, Energy and Nation (`figures-desk.css`), one bright element a page; `cpJustDoH` puts the two best bills under the Justice headline; `ecSpan` keeps small changes small. Checks: `tests/figures-pages-1231.test.js`.
 
 ## Reading every card of a first term (2026-12-31 round)
 Played as text, card by card: a legislator, two governors and a President. Fixed: the Chamber forgot a roll call taken in the other chamber; a failed override said "Passed"; chairs asked for the job they have; a promised vote was silently broken by an earlier choice on the same bill (`voteWord`); a district forgot its former member overnight (`homeKnown`, docs/research/incumbents.md); federal petitions spoke of parole hearings (docs/research/clemency.md); a plant card remembered its own answer as history; a candidate 40 points behind was told "Your lead". Method: print every open card with its answers each quarter and read it as a player would. A rival "not on the ballot" ran and won (`leaveKeep`, docs/research/moving-up.md); a goodbye said "I called for my resignation". Open: computer rivals who once held a seat are not better known for it; about half the states appoint rather than elect a replacement legislator, and the game always holds a special election.

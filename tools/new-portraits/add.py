@@ -2,14 +2,15 @@
 
 The batch file names each approved person and what the drawing shows (h: hair, skin and color as in CW_LOOKS of castwall.js; g: glasses 0/1;
 f: first age with facial hair, 0 for always, null for none; ages: the file letters from 22 to 80, read from the review PDF). Nothing is written unless every person has all seven ages at full size.
-A person who is already in keeps the same names, so a corrected picture simply replaces the older one. Masters stay outside the repository."""
+A person who is already in keeps the same names, so a corrected picture simply replaces the older one. Masters stay outside the repository.
+Afterwards run: node tools/new-portraits/index.js"""
 import json, re, sys
 from pathlib import Path
 from PIL import Image
 
 SIZE, QUALITY = (768, 960), 90
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "art/new-portraits/files"
+OUT = ROOT / "desktop-preview/assets/portraits-new"
 
 def main(batch, folder):
     people = json.loads(Path(batch).read_text())["people"]

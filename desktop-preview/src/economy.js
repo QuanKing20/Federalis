@@ -80,7 +80,7 @@ function whyFresh(g){for(const s of Object.values(g.S)){const R=s.ec&&s.ec.R;if(
 // Plain-language reasons for a state's figures. Each phrase is switched on by the engine term that moves the figure; formula parts and index numbers stay out of the player's text (docs/research/plain-words.md).
 function whyWords(s,n,R,rv,tot){const ec=s.ec,hs=ec.hs,ws=[],inv=4*(1-s.inv),up=[],dn=[],pull=[],push=[];
  ws.push(R.Dn>=1.01?"Employers want more workers than usual.":R.Dn>=.985?"Employers want about as many workers as usual.":"Employers want fewer workers than usual.");
- if(inv>=.15)ws.push("Weak business investment is costing jobs.");else if(inv<=-.15)ws.push("Strong business investment is adding jobs.");
+ if(inv>=.15)ws.push("Weak business investment is costing jobs.");else if(inv<=-.15)ws.push(R.Dn<.985?"Strong business investment is softening the losses.":"Strong business investment is adding jobs.");
  if(s.sh>=.05)ws.push("Recent disasters are costing jobs.");
  if(R.m>.55)ws.push("The minimum wage is high for local pay, which costs some low-paid jobs.");
  if(s.reg>=6.5)ws.push("Heavy rules on business slow hiring.");
@@ -98,7 +98,7 @@ function whyWords(s,n,R,rv,tot){const ec=s.ec,hs=ec.hs,ws=[],inv=4*(1-s.inv),up=
  p:`${M<.1?"About as many people move in as move out.":s.mig>0?`More people move in than move out, adding ${f1(M)}% a year.`:`More people move out than move in, a loss of ${f1(M)}% a year.`}${pull.length?` Compared with the rest of the country, ${andList(pull)} draw${pull.length==1&&pull[0]=="higher pay"?"s":""} people in.`:""}${push.length?` ${andList(push).replace(/^./,c=>c.toUpperCase())} push${push.length==1&&push[0]=="lower pay"?"es":""} people away.`:""} ${ec.dm.nat>=.05?"Births outnumber deaths.":ec.dm.nat<=-.05?"Deaths outnumber births.":"Births and deaths are about even."}`,
  h:`${up.length?`Pushing home prices up: ${andList(up)}.`:""}${dn.length?`${up.length?" ":""}Holding them down: ${andList(dn)}.`:""}`,
  pov:`After taxes and housing costs, the poorest families have ${Math.abs(p5)<.5?"about as much to live on as":`${f1(Math.abs(p5))}% ${p5>0?"more":"less"} to live on than`} when this game began.`,
- b:`The state takes in $${pdl(rv)} and spends $${pdl(tot)} per person. It has ${resTxt(s.res)} per person.${s.cutq?` States must balance their budgets, so programs were cut ${f1(s.cutq*100)}% this quarter.`:""}`}}
+ b:`The state takes in $${pdl(rv)} and spends $${pdl(tot)} per person. It has ${Math.round(s.res)===0?"no savings left":resTxt(s.res)+" per person"}.${s.cutq?` States must balance their budgets, so programs were cut ${f1(s.cutq*100)}% this quarter.`:""}`}}
 // The voters' mood runs from -3 (furious) to 3 (delighted) in the engine; players read a word.
 const moodWord=v=>v>=1.2?"Happy":v>=.4?"Content":v>-.4?"Mixed":v>-1.2?"Uneasy":"Angry",homeYrs=v=>f1(v)+" years’ income";
 function agg(){const A=Object.values(G.S),P=A.reduce((a,s)=>a+s.pop,0),av=f=>A.reduce((a,s)=>a+f(s)*s.pop,0)/P,n=G.n;n.u=av(s=>s.u);n.h=av(s=>s.h);n.aw=av(s=>s.w);n.mood=av(s=>s.mood);n.tb=av(s=>rev(s)/y(s)*100)}

@@ -66,7 +66,9 @@ const OFS=3.8;
 function omny(x){return mnyF(x*1000*OFS)}
 function mny(x,k,st){const h=typeof G!=="undefined"&&G&&G.S&&G.S[st||G.home];return h?mnyF(x*1000*mfac(k||moneyK(),st)):"$"+Math.round(x)+"k"}
 const UNT=(k,st)=>k=="seat"?18:k=="ss"?30:k=="ush"?60:k=="pres"?2.5*(G.S[st||G.home].pop):4*(G.S[st||G.home].pop);
-function issuesOf(st){const s=G.S[st]||h0(),v={hou:(s.h-5)*.9,wel:(s.pov-11)/3,edu:.2,hlt:.3,inf:.15,jobs:(s.u-4.5)*.8,tax:.35};
+function issuesOf(st,local){const s=G.S[st]||h0(),v={hou:(s.h-5)*.9,wel:(s.pov-11)/3,edu:.2,hlt:.3,inf:.15,jobs:(s.u-4.5)*.8,tax:.35};
+ // Local priorities compete with statewide shocks rather than displacing them.
+ if(local){v[local.pri[0]]+=1;v[local.pri[1]]+=.35}
  return Object.keys(v).map(k=>[k,v[k]+hn(st.charCodeAt(0)+st.charCodeAt(1)*7,k.charCodeAt(0))*.9]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>({k:x[0],sal:cl(.5+x[1]*.25,.35,1.4)}))}
 function blocsOf(st){const s=G.S[st]||h0(),u=cl(.14+s.pop/45+hn(st.charCodeAt(0)+st.length,3)*.22,.12,.6),r=cl(.52-u*.7+(hn(st.charCodeAt(1),9)-.5)*.2,.08,.6);return{u,r,s:1-u-r}}
 // Campaign-depth v1 applies only to newly declared player races. Legacy
@@ -172,7 +174,15 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
  if(hd&&runs&&hd.aff=="I"&&!hd.P){C.ind=hd;C.indN=hd.pl||"Independent";regCand(C,hd)}
- C.iss=issuesOf(C.st);C.bl=blocsOf(C.st);C.hid={nz:cl(gs()*1.5,-LOCALCAP,LOCALCAP),ld:gs()*.9,tu:gs()*.8,sw:gs()*1.3,sd:C.id*17+yr+(G.pws||0)};natCap(C);
+ const district=C.player&&C.k==="seat"&&C.ch==="SH"&&C.st==="MI"&&!C.away&&
+  (C.seat===me||G.off<0&&!me.dst?.lv&&(!C.seat?.dst?.miSite||C.seat.dst.miSite===me.dst?.miSite))&&districtProfile(me.dst);
+ C.bl=blocsOf(C.st);
+ if(district?.local){
+  C.miSite=me.dst.miSite;
+  const focus={core:"u",inner:"s",outer:"s",town:"u",farm:"r",resort:"r"}[me.dst.ar];
+  for(const key of ["u","s","r"])C.bl[key]=C.bl[key]*.6+(key===focus?.4:0)
+ }
+ C.iss=issuesOf(C.st,C.miSite?district:null);C.hid={nz:cl(gs()*1.5,-LOCALCAP,LOCALCAP),ld:gs()*.9,tu:gs()*.8,sw:gs()*1.3,sd:C.id*17+yr+(G.pws||0)};natCap(C);
  [...C.hop.D,...C.hop.R].forEach(x=>cs(C,x));
  // Independent entrants also need a campaign stock at declaration, not on the first poll/read.
  if(C.ind)cs(C,C.ind);hoBacked(C);return C}
@@ -214,7 +224,7 @@ const doorShare=(C,s)=>s&&s.met&&doorRace(C)?Math.min(DOORMAX,s.met/doorVoters(C
 // A newcomer is marked down for a short record. Someone defending the office they hold is not: they are never less experienced in it than a challenger, and the
 // vote they gain for holding it (vs(), 2.5 points each way) is what was measured: about 5.3 points and 30 points more likely to win (docs/research/incumbents.md). The national race keeps its own rule (expLine).
 const holdExp=(C,x)=>C.seat&&C.seat===G.me&&C.k!=="pres"?Math.max(0,x):x;
-function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
+function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=C.miSite&&C.bl&&st===C.st?C.bl:blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];{const dm=doorShare(C,d)-doorShare(C,r);if(dm)ex.push(["Voters you met",DOORPTS*dm])}if(C.away&&(D.P||R.P))ex.push(["Local roots",(D.P?-1:1)*AWAYPTS]);
  {const ag=ageGap(D,R);if(ag)ex.push(["Age and stamina",ag])}

@@ -116,15 +116,33 @@ function sxAsk(s,urg){if(!s.t&&STY[s.k]&&STY[s.k].title)s.t=STY[s.k].title(s);if
 // choosing "Wait" means wait: the same stage does not ask again for three quarters (a new stage always may)
 function sxMuted(s){return !!(s.mute&&s.mute.stg==s.stg&&G.n.q<s.mute.q)}
 // Drawing a card only reads the current options: an offer by a volunteer must not turn into the player's own time when the team changes between clicks.
-function sxShownOptions(it){if(it.k!=="sx")return it.opts;const s=G.sx.st.find(x=>x.id===it.sid);if(s?.k!=="prj"||!sxReceiptMatches(s,it))return it.opts;
- const a=sxLiveAsk(s);return a?sxReceiptOptions(a):[{id:"sxfile",l:"Open the case file"}]}
-function sxDo(sid,oid,stage,due,askId,actor){return sxRng(()=>sxDo0(sid,oid,stage,due,askId,actor))}
-function sxDo0(sid,oid,expectedStage,expectedDue,expectedId,actor){const s=G.sx.st.find(x=>x.id==sid);
+// Render live prices and choices without changing the saved inbox record.
+function sxSectorPrice(s,id){
+ if(s.k!=="sec")return null;
+ const M=secM(s.d);
+ return id==="tax"||id==="ext"?M:id==="train"?Math.round(M*.6):id==="share"?miShare(s)?.cost:null
+}
+function sxShownReceipt(it){
+ if(it.k!=="sx"||it.st!=="open")return it;
+ const s=G.sx.st.find(x=>x.id===it.sid);
+ if(!["prj","sec","clo"].includes(s?.k)||!sxReceiptMatches(s,it))return it;
+ const a=sxLiveAsk(s);
+ if(!a)return {...it,opts:[{id:"sxfile",l:"Open the case file"}]};
+ const opts=sxReceiptOptions(a);
+ if(s.k==="sec")for(const o of opts)o.quote=sxSectorPrice(s,o.id);
+ if(s.k==="prj")return {...it,opts};
+ const prefix=s.stg===0&&s.why&&it.body?.includes(s.why)?it.body.slice(0,it.body.indexOf(s.why)):"";
+ return {...it,opts,t:a.t,body:prefix+a.body,why:a.why}
+}
+function sxShownOptions(it){return sxShownReceipt(it).opts}
+function sxDo(sid,oid,stage,due,askId,actor,quote){return sxRng(()=>sxDo0(sid,oid,stage,due,askId,actor,quote))}
+function sxDo0(sid,oid,expectedStage,expectedDue,expectedId,actor,quote){const s=G.sx.st.find(x=>x.id==sid);
  if(!s||!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q||(expectedStage!=null&&s.stg!==expectedStage)||(expectedDue!=null&&s.due!==expectedDue)||(expectedId!=null&&s.askId!==expectedId))return"";
  const T=STY[s.k],a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
  // Something else can settle the matter, or replace a choice, while the card lies on the desk: say so instead of leaving a button that does nothing.
  if(!o){const it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i));if(!a||!a.opts.some(x=>!x.lock&&x.id!="ign")){sxRetire(s,"This was settled before you answered.");s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==sid)G.sx.halt=null;msg="This was settled before you answered."}else{if(it){it.opts=sxReceiptOptions(a);it.body=a.body}msg="That choice is no longer open. These are the choices now."}render();return""}
  if(o.lock){msg="Not available: "+o.lock;render();return""}
+ if(quote!=null&&quote!==sxSectorPrice(s,oid)){msg="The cost changed. Review the new price before committing funds.";render();return""}
  if(actor!=null&&actor!==o.actor){msg="The project team changed. Review who will do the work and choose again.";render();return""}
  const stage=s.stg,promptId=s.askId,it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i)),res=sxResolveChoice(s,T,oid);if(res===false)return"";s.used=s.used||{};s.used[stage+":"+oid]=1;s.act.push({q:G.n.q,d:dt(),t:o.l,r:res||"",stage,id:oid});if(!s.open){const h=G.sx.hist.find(x=>x.id===s.id);if(h)h.you=s.act.length}if(s.stg===stage&&s.askId===promptId)s.acted=1;sxLog(s,`You: ${o.l}${res?" — "+res:""}`,1);if(G.off<0&&typeof runFresh=="function")runFresh();
  // a decision stays open until you say you are done or the deadline passes, so you can do several things in one quarter
@@ -140,7 +158,7 @@ function sxOtherGov(s){return (s.cast.g&&s.cast.g.id!=null?who(s.cast.g.id):null
 function sxOther(sid,oid){return sxRng(()=>{const s=G.sx.st.find(x=>x.id==sid);if(!s||!s.open||s.sc==G.home||s.oth||G.off<0||!["call","say"].includes(oid))return;const g=sxOtherGov(s);
  if(oid=="call"){if(!sxCanCall())return render();if(!g){msg="No governor is available to call.";return render()}if(!sxSlot())return render();remember(g,"help",3,"you called to offer support",0);s.oth=1;sxLog(s,`You called Gov. ${g.nm}: “${G.off==1?"It helps to hear it from another governor.":"Washington is watching."}”`,1);s.act.push({q:G.n.q,d:dt(),t:"Called the governor",r:""});msg=`${g.nm} took your call.`}
  else{pub("press",.15,`You spoke up about ${sn(s.sc)}`);remember(g,"note",1,"you commented on their state’s crisis",0);s.oth=1;sxLog(s,"You commented publicly.",1);s.act.push({q:G.n.q,d:dt(),t:"Commented publicly",r:""})}render()})}
-function sxInbox(it,oid,done,actor){const s=G.sx.st.find(x=>x.id==it.sid);
+function sxInbox(it,oid,done,actor,quote){const s=G.sx.st.find(x=>x.id==it.sid);
  if(!sxReceiptMatches(s,it)){done("This decision is no longer current.");return render()}
  if(oid=="sxfile"||oid=="go"&&!(it.opts||[]).some(o=>o.id==="sxfile")){
   // Older saves can hold two "go" buttons that cannot be told apart: open the file on the first click and separate them for the next one.
@@ -150,7 +168,11 @@ function sxInbox(it,oid,done,actor){const s=G.sx.st.find(x=>x.id==it.sid);
  if(s.k==="prj"&&(oid==="fund"||oid==="rally")){const shown=it.opts.find(o=>o.id===oid),options=sxShownOptions(it),live=options.find(o=>o.id===oid);
   if(!live||(actor!=null?actor!==live.actor:!shown||shown.l!==live.l||shown.actor!==live.actor)){it.opts=options;msg="The project team changed. Review who will do the work and choose again.";return render()}
   actor=live.actor}
- const r=sxDo(it.sid,oid,s.stg,s.due,s.askId,actor);
+ if(s.k==="sec"&&quote==null&&sxSectorPrice(s,oid)!=null){
+  const old=it.opts.find(o=>o.id===oid),live=sxShownReceipt(it).opts.find(o=>o.id===oid);
+  if(old&&live&&old.l!==live.l){it.opts=sxShownReceipt(it).opts;msg="The cost changed. Review the new price before committing funds.";return render()}
+ }
+ const r=sxDo(it.sid,oid,s.stg,s.due,s.askId,actor,quote);
  if(it.st==="open"&&!(s.open&&s.pend))done(r||"Decision closed.")}
 function sxExpire(it){const s=G.sx.st.find(x=>x.id==it.sid);if(!sxReceiptMatches(s,it)){it.res=it.res||"This decision is no longer current.";return}
  s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null;

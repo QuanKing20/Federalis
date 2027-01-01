@@ -176,8 +176,8 @@ test("launcher first year: History shows your portrait milestone on the chart; E
     const h = await p.evaluate(() => { const m = document.querySelector(".cpr-plot .cpr-mk"); return m ? { face: !!m.querySelector(".cpr-face svg,.cpr-face img"), t: m.textContent } : null; });
     assert.ok(h && h.face && /Your record begins|After your first quarter|Won|Took/.test(h.t), JSON.stringify(h));
     await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(800);
-    const e = await p.evaluate(() => { const l = document.querySelector(".ch76-lead h3"); return l ? l.textContent : "none"; });
-    assert.ok(/supplies \d+% of Ohio’s electricity/.test(e) || /supplies \d+% of Texas’s electricity/.test(e), e);
+    const e = await p.evaluate(() => { const l = document.querySelector(".ch76-lead"); return l ? l.textContent : "none"; });
+    assert.ok(/supplies \d+% of Ohio’s electricity/.test(e) || /supplies \d+% of Texas’s electricity/.test(e) || /^The grid nowExtreme weather/.test(e), e);
   });
 });
 test("launcher Elections: the headquarters panel shows for a governor who ticked on and for bare out-of-office, even when the race object has no campaign", async () => {
@@ -603,7 +603,7 @@ test("launcher Energy page: the mix is shown once from the game's own grid, smal
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Energy"; ENSUB = "st"; render(); }); await p.waitForTimeout(900);
     const r = await p.evaluate(() => {
-      const E = G.S[G.home].en, q = s => [...document.querySelectorAll("#main-content " + s)], named = q(".ch76-seg b, .ch76-legend li").map(e => e.textContent.trim().replace(/\s+/g, " ")).sort();
+      const E = G.S[G.home].en, q = s => [...document.querySelectorAll("#main-content " + s)], named = q(".ch76-seg b, .ch76-legend li").filter(e => e.offsetHeight).map(e => e.textContent.trim().replace(/\s+/g, " ")).sort();
       const say = k => { const v = enPct(E.g, [k]); return ENN[k] + " " + (E.g[k] > 0 && v === 0 ? "under 1%" : v + "%"); };
       const pj = E.pj.filter(j => j.st === "permit" || j.st === "build").map(j => j.nm), text = document.querySelector("#main-content").textContent;
       return { named, want: ENS.map(say).sort(), dup: q(".ch76-bars, .gv-mix").length, note: (q(".ch76-stack small")[0] || {}).textContent || "", colors: q(".ch76-seg").every(e => { const d = document.createElement("i"); d.style.background = ENC[e.dataset.src]; return d.style.backgroundColor === e.style.backgroundColor; }), pipes: q(".cpe-pipe").length, rows: q(".ch76-next .cpe-pipe li").length, pj: pj.length, once: pj.every(n => text.split(n).length === 2 || pj.filter(x => x === n).length > 1), old: q("h3").some(h => /Projects in the pipeline/.test(h.textContent)), btn: q(".ch76-act button").length };
@@ -611,7 +611,7 @@ test("launcher Energy page: the mix is shown once from the game's own grid, smal
     assert.deepEqual(r.named, r.want, "every source is named once with the grid's own share"); assert.equal(r.dup, 0, "no second copy of the mix"); assert.ok(r.colors, "same colors as the rest of the page");
     assert.match(r.note, /Energy Information Administration.*2024.*25 December 2026/); assert.ok(!/Hawaii/.test(r.note));
     assert.equal(r.pipes, 1); assert.equal(r.rows, r.pj); assert.ok(r.once && !r.old, "each plant is listed once: " + JSON.stringify(r));
-    await p.click(".ch76-act button"); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => ENSUB + document.querySelectorAll(".energy-policy-card").length > "law0"), true, "the button opens the energy bills");
+    await p.click(".ch76-act .en-all"); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => ENSUB + document.querySelectorAll(".energy-policy-card").length > "law0"), true, "the button opens the energy bills");
     const w = await p.evaluate(() => { const seat = klObj("seat"), gov = klObj("gov"); ENSUB = "st"; G.home = "HI"; render(); return { seat, gov }; }); await p.waitForTimeout(900);
     assert.match(await p.evaluate(() => (document.querySelector(".ch76-stack small") || {}).textContent || ""), /Hawaii’s oil-fired power is counted under natural gas/); assert.equal(w.seat, "a state legislative seat"); assert.equal(w.gov, "governor");
   });

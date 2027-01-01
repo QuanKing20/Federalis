@@ -20,48 +20,103 @@ const SITE$={low:18000,amb:66000,bid:40000,max:75000,back:22000,unit:44000},site
  siteJobs=u=>{const z=4.91*(Math.pow(u,.14)-Math.pow(1-u,.14)),n=cl(810*Math.exp(1.1*z),150,8000);return n>=2000?Math.round(n/100)*100:Math.round(n/10)*10};
 function sxSite(st,b,bid,jobs){const s=G.S[st],i=b.ind,z=s.ec.ind[i],r=IND[i];return .9*(z.m-r[4])/r[4]-.3*(s.tx.corp-6)/3-.25*(s.reg-5)/3+.3*(s.ec.dm.edu-.45)/.1+.3*(s.sp.inf/s.b.inf-1)*3-.5*(s.w/G.n.aw-1)+(st==b.st?.25:0)+Math.min(1.2,.3*(bid*1e6/Math.max(100,jobs)/SITE$.unit))}
 const PLGOV=()=>G.off==1,PLLEG=()=>[0,3,4,5].includes(G.off),sxWho=(s,r)=>sxEnt(s.cast[r]);
+// Fictional Michigan auto supply contracts. Stable geography without another RNG draw.
+function sxAutoBrief(st,i,b){
+ if(st!=="MI"||IND[i][0]!=="mfg")return "";
+ const sites=["Detroit assembly lines need a new tooling order","Flint suppliers face a gap between truck contracts","Lansing parts makers are waiting on a model changeover"];
+ return sites[Number(b.id.slice(1))%sites.length]+". ";
+}
+// Reserve the ceiling at signing. Only jobs that stay in Michigan earn payment.
+function sxAidWeight(d){
+ // Keep pre-pilot commitments at their original terms. New Michigan deals
+ // discount one-time aid against ongoing losses and value a guarantee at 85%.
+ const offer=d.inc||(d.miTerms?.85:.7)*(d.escrow||0);
+ return Math.min(.55,(d.miTerms?.36:.4)*(offer*1e6/d.jobs/20000))
+}
+function sxSettleRetention(s,lost){
+ const d=s.d;
+ if(!d.escrow||d.settlement)return "";
+ const kept=d.jobs-lost,paid=d.escrow*kept/d.jobs,refund=d.escrow-paid;
+ d.settlement={kept,paid,refund};
+ if(refund)sxPay(s.sc,-refund);
+ return " Michigan kept "+kept.toLocaleString()+" of "+d.jobs.toLocaleString()+" jobs. "+
+  (paid?"The company earned "+sxM(paid)+".":"The company earned nothing.")+
+  (refund?" The reserve recovered "+sxM(refund)+".":"");
+}
 // ============================================================ major employer in trouble
 STY.clo={title:s=>`${sxWho(s,"b").nm} weighs closing its ${sn(s.sc)} operations`,
- scan(){const o=[];for(const st in G.S){const s=G.S[st];for(const i of[0,1,3,5,7]){const z=s.ec.ind[i],r=IND[i],bad=(r[4]-z.m)/r[4]+Math.max(0,1-z.d)*1.2;if(bad<.3)continue;o.push({key:"clo"+st+i,sc:st,w:(bad-.2)*(st==G.home?3:.7),cool:14,go:()=>STY.clo.mk(st,i)})}}return o},
- mk(st,i){const s=G.S[st],z=s.ec.ind[i],dv=sxDrv(st,i);let b=G.sx.biz.filter(x=>x.st==st&&x.ind==i).sort((a,c)=>c.emp-a.emp)[0]||sxNewBiz(st,i);const emp=s.pop*1e6*s.ls*(1-s.u/100)*z.sh,jobs=Math.max(150,Math.round(Math.min(Math.max(b.emp,emp*.05),emp*.14)/10)*10);b.emp=Math.max(b.emp,jobs);const g=sxGov(st);
-  const t=sxMake("clo",st,{b:{k:"b",id:b.id},g:{k:"p",id:g.id},u:{k:"g",id:IGRP[IND[i][0]]=="lab"?"lab":"lab"}},{i,jobs,drv:dv[0],inc:0,meet:0,pr:0,need:Math.round(jobs*(18+14*(1-z.d))/1000)},`${IND[i][1]} margins in ${sn(st)} are ${f1(z.m)}% against a normal ${IND[i][4]}%: ${dv[2]}.`,{her:"Workers say they were the last to find out.",dis:"Business owners say the state’s costs left the company little choice."});
+ scan(){
+  const o=[];
+  for(const st in G.S)for(const i of [0,1,3,5,7]){
+   const z=G.S[st].ec.ind[i],r=IND[i],bad=(r[4]-z.m)/r[4]+Math.max(0,1-z.d)*1.2;
+   // A supplier tied to one model can lose an order before the industry as a whole
+   // is in distress. Model the missed sales as a fraction of normal gross margin.
+   const local=st==="MI"&&G.home===st&&PLGOV()&&G.me.dst0?.miSite&&r[0]==="mfg";
+   const gap=local&&z.d<.98?Math.max(0,Math.min(.3,(1-z.d)*100/r[4],.55-bad)):0;
+   if(bad+gap<.3)continue;
+   o.push({key:"clo"+st+i,sc:st,w:local?1+3*(bad+gap-.3):(bad-.2)*(st==G.home?3:.7),cool:14,go:()=>STY.clo.mk(st,i,gap)})
+  }
+  return o
+ },
+ mk(st,i,gap=0){const s=G.S[st],z=s.ec.ind[i],dv=sxDrv(st,i);let b=G.sx.biz.filter(x=>x.st==st&&x.ind==i).sort((a,c)=>c.emp-a.emp)[0]||sxNewBiz(st,i);const emp=s.pop*1e6*s.ls*(1-s.u/100)*z.sh;
+  // A missed contract affects this supplier, not the statewide minimum for a major closure.
+  const jobs=gap?b.emp:Math.max(150,Math.round(Math.min(Math.max(b.emp,emp*.05),emp*.14)/10)*10);
+  if(!gap)b.emp=Math.max(b.emp,jobs);
+  const g=sxGov(st);
+  const t=sxMake("clo",st,{b:{k:"b",id:b.id},g:{k:"p",id:g.id},u:{k:"g",id:IGRP[IND[i][0]]=="lab"?"lab":"lab"}},{i,jobs,...(gap?{contractGap:gap}:{}),drv:gap?"demand":dv[0],inc:0,meet:0,pr:0,need:Math.round(jobs*(18+14*(1-z.d))/1000)},`${sxAutoBrief(st,i,b)}${gap?`A missed order puts about ${Math.round(gap*100)}% of the plant’s normal profit at risk. `:""}${IND[i][1]} margins in ${sn(st)} are ${f1(z.m)}% against a normal ${IND[i][4]}%: ${dv[2]}.`,{her:"Workers say they were the last to find out.",dis:"Business owners say the state’s costs left the company little choice."});
   sxLog(t,`${b.nm} tells ${sn(st)} officials it is reviewing its operations there (${jobs.toLocaleString()} jobs).`);b.log.push({q:G.n.q,t:`Put its ${sn(st)} operations under review (${t.why})`});
   sxCover(t,`${b.nm} weighs closing ${sn(st)} operations`,`${b.ceo}, chief executive, calls the ${IND[i][1].toLowerCase()} operation employing ${jobs.toLocaleString()} people “under review.” ${t.why}`,`${jobs.toLocaleString()} jobs at risk at ${b.nm}`,`${b.nm} warns that costs in ${sn(st)} are unsustainable`);return t},
  urgent:s=>s.stg==0&&s.sc==G.home,
  step(s){const b=sxBiz(s.cast.b.id),st=s.sc,S=G.S[st],i=s.d.i,age=G.n.q-s.t0;
-  if(s.stg==0&&age>=3){const z=S.ec.ind[i],r=IND[i],P=(r[4]-z.m)/r[4]+Math.max(0,1-z.d)*1.2,rel=sxRelief(st,s.d.drv,s.q),inc=Math.min(.55,.4*(s.d.inc*1e6/s.d.jobs/20000)),x=.35+rel+inc+.12*cl(relOf(b)/20,-1,1)+(s.d.meet?.06:0)-P+.1*gs(),dst=Object.keys(G.S).filter(k=>k!=st).sort((a,c)=>sxSite(c,b,0,s.d.jobs)-sxSite(a,b,0,s.d.jobs))[0];let k,lost=0;
+  if(s.stg==0&&age>=3){const z=S.ec.ind[i],r=IND[i],P=(r[4]-z.m)/r[4]+Math.max(0,1-z.d)*1.2+(s.d.contractGap||0),rel=sxRelief(st,s.d.drv,s.q),inc=sxAidWeight(s.d),x=.35+rel+inc+.12*cl(relOf(b)/20,-1,1)+(s.d.meet?.06:0)-P+.1*gs(),dst=Object.keys(G.S).filter(k=>k!=st).sort((a,c)=>sxSite(c,b,0,s.d.jobs)-sxSite(a,b,0,s.d.jobs))[0];let k,lost=0;
    if(x>.1)k="stay";else if(x>-.12){k="down";lost=Math.round(s.d.jobs*.4/10)*10}else{k=rnd()<.5?"move":"close";lost=s.d.jobs}
    s.d.res={k,lost,dst:k=="move"?dst:null,x:+x.toFixed(2),rel:+rel.toFixed(2)};sxStage(s,1);
    if(lost)sxJobs(st,i,-lost);if(k=="move"){sxJobs(dst,i,lost*.7);b.st=dst;const gd=sxGov(dst);news(`${b.nm} picks ${sn(dst)}`,`${gd.nm}, ${gd.p=="D"?"a Democrat":"a Republican"}, welcomes ${Math.round(lost*.7).toLocaleString()} jobs moving from ${sn(st)}. “${sn(dst)} is open for business,” the governor said.`,undefined,gd);chron(gd,`Landed ${b.nm} (${Math.round(lost*.7)} jobs) from ${sn(st)}`)}
    const T={stay:[`${b.nm} stays in ${sn(st)}`,`After ${s.d.inc?"a state package worth "+sxM(s.d.inc)+" and ":""}talks with officials, ${b.ceo} says the company will keep its ${s.d.jobs.toLocaleString()} jobs. “${sn(st)} listened,” the company said.`],down:[`${b.nm} cuts ${lost.toLocaleString()} jobs in ${sn(st)}`,`The company will keep part of its operation but lay off ${lost.toLocaleString()} workers. ${s.why}`],
     move:[`${b.nm} leaves ${sn(st)} for ${sn(dst)}`,`${s.d.jobs.toLocaleString()} jobs end in ${sn(st)}. The company cited ${s.d.drv=="labor"?"labor costs":s.d.drv=="tax"?"taxes":s.d.drv=="reg"?"regulation":s.d.drv=="trade"?"tariffs":s.d.drv=="rates"?"borrowing costs":"weak demand"} and a better offer from ${sn(dst)}. ${s.why}`],close:[`${b.nm} closes its ${sn(st)} operations`,`${s.d.jobs.toLocaleString()} workers lose their jobs. ${s.why}`]}[k];
    s.t=T[0]; // the file is now named for what happened, not for the question it opened with
-   sxLog(s,T[0]+".");sxCover(s,T[0],T[1],k=="stay"?`Workers’ pressure keeps ${b.nm} in ${sn(st)}`:`${lost.toLocaleString()} workers pay the price at ${b.nm}`,k=="stay"?`${b.nm} stays — at what cost to taxpayers?`:`${b.nm} leaves a high-cost ${sn(st)}`);
+   const settlement=sxSettleRetention(s,lost);
+   sxLog(s,T[0]+"."+settlement);sxCover(s,T[0],T[1]+settlement,k=="stay"?`Workers’ pressure keeps ${b.nm} in ${sn(st)}`:`${lost.toLocaleString()} workers pay the price at ${b.nm}`,k=="stay"?`${b.nm} stays — at what cost to taxpayers?`:k=="down"?`${b.nm} trims its workforce in ${sn(st)}`:k=="close"?`${b.nm} shuts down in ${sn(st)}`:`${b.nm} leaves a high-cost ${sn(st)}`);
    b.log.push({q:G.n.q,t:T[0]});const home=st==G.home,exec=home&&sxExec();
-   if(k=="stay"){b.mood+=.5;sxRem(s.cast.u,"help",3,"");if(home&&s.act.length&&G.off>=0)moment("clo"+s.id,"Jobs saved",`${b.nm} stays in ${sn(st)}`,[["The stakes:",`${s.d.jobs.toLocaleString()} jobs in ${IND[i][1].toLowerCase()}.`],["What you did:",s.act.map(x=>x.t.replace(/ \(1 slot\)| \(state funds\)/g,"")).join("; ")+"."],s.d.inc?["The price:",`a ${sxM(s.d.inc)} state package; taxpayers will ask whether it was needed.`]:["The price:","no state money."],["Who remembers:",`${b.ceo} and the workers’ union will recall who showed up.`]]);if(home&&s.act.length)pub("employer",1,`${b.nm} stayed in ${sn(st)} after you got involved`)}
+   if(k=="stay"){b.mood+=.5;sxRem(s.cast.u,"help",3,"");if(home&&s.act.length&&G.off>=0)moment("clo"+s.id,"Jobs saved",`${b.nm} stays in ${sn(st)}`,[["The stakes:",`${s.d.jobs.toLocaleString()} jobs in ${IND[i][1].toLowerCase()}.`],["What you did:",s.act.map(x=>x.t.replace(/ \(1 slot\)| \(state funds\)/g,"")).join("; ")+"."],s.d.inc?["The price:",`a ${sxM(s.d.inc)} state package; taxpayers will ask whether it was needed.`]:["The price:",settlement.trim()||"no state money."],["Who remembers:",`${b.ceo} and the workers’ union will recall who showed up.`]]);if(home&&s.act.length)pub("employer",1,`${b.nm} stayed in ${sn(st)} after you got involved`)}
    else{sxRem(s.cast.u,"slight",-2,"");if(home&&G.off>=0){const w=Math.min(3,lost/2500+.4)*(s.d.pr?.5:1)*(exec?1:.5);pub("employer",-w,`${b.nm} cut jobs in ${sn(st)}`);if(s.d.inc>0&&k!="down")pub("employer",-1.2,`${sxM(s.d.inc)} in state incentives did not keep ${b.nm}`)}}
    if(k!="stay"&&s.d.inc>0&&home)s.d.waste=s.d.inc;return}
   if(s.stg==1&&age>=4){const R=s.d.res,home=st==G.home&&G.off>=0,did=[...new Set(s.act.filter(a=>a.r).map(a=>a.t.replace(/ \((?:1 slot|state funds)\)/g,"").replace(/^./,c=>c.toLowerCase())))],
-   what=R.k=="stay"?`${b.nm} kept its ${s.d.jobs.toLocaleString()} jobs`:R.k=="down"?`${b.nm} cut ${R.lost.toLocaleString()} of ${s.d.jobs.toLocaleString()} jobs`:R.k=="move"?`${b.nm} moved ${s.d.jobs.toLocaleString()} jobs to ${sn(R.dst)}`:`${b.nm} closed, ending ${s.d.jobs.toLocaleString()} jobs`;
+   what=R.k=="stay"?`${b.nm} kept its ${s.d.jobs.toLocaleString()} jobs`:R.k=="down"?`${b.nm} cut ${R.lost.toLocaleString()} of ${s.d.jobs.toLocaleString()} jobs`:R.k=="move"?`${b.nm} ended ${R.lost.toLocaleString()} jobs in ${sn(st)} and moved ${Math.round(R.lost*.7).toLocaleString()} to ${sn(R.dst)}`:`${b.nm} closed, ending ${s.d.jobs.toLocaleString()} jobs`;
    sxEnd(s,`${what}. ${home?(did.length?`Your steps: ${did.join("; ")}. `:"You took no action. "):""}Aftermath: ${sn(st)} unemployment ${f1(S.u)}%. ${R.k=="stay"?"The company kept its word for now.":"The workers are still looking."}`)}},
- ask(s){const home=s.sc==G.home,b=sxBiz(s.cast.b.id),d=s.d;if(s.stg!=0)return s.stg==1&&d.waste&&!d.clawed&&home&&(PLGOV()||PLLEG())?{t:`${sxWho(s,"b").nm} took ${sxM(d.waste)} and left`,body:`The package you offered did not hold the jobs. Taxpayers want it back.`,why:"Incentives usually carry clawbacks only if you write them in. Demanding a refund costs a favor with the business community; letting it go costs trust with taxpayers.",dl:2,opts:[{id:"claw",l:"Demand a refund",lock:sxLock(G.cap>=1,"no schedule slot left")},{id:"let",l:"Let it go"}]}:null;
+ ask(s){const home=s.sc==G.home,b=sxBiz(s.cast.b.id),d=s.d;if(s.stg!==0){
+   if(s.stg!==1||!d.waste||d.clawed||s.used?.["1:let"]||!home||!(PLGOV()||PLLEG()))return null;
+   const result=d.res.k==="down"?`cut ${d.res.lost.toLocaleString()} jobs`:d.res.k==="move"?`moved operations to ${sn(d.res.dst)}`:`closed its ${sn(s.sc)} operations`;
+   return {t:`${b.nm} ${result} after taking ${sxM(d.waste)}`,
+    body:`The company kept ${(d.jobs-d.res.lost).toLocaleString()} of ${d.jobs.toLocaleString()} jobs in ${sn(s.sc)}. Taxpayers want the state to recover its incentive.`,
+    why:"Demanding a refund can recover part of the payment but hurts relations with the company. Letting it go ends the claim and costs public trust.",
+    dl:2,opts:[{id:"claw",l:"Demand a refund",lock:sxLock(G.cap>=1,"no schedule slot left")},{id:"let",l:"Let it go"}]}
+  }
   const opts=[];const lv=sxLv();
   if(home){opts.push({id:"meet",l:"Meet the CEO (1 slot)",lock:sxLock(!d.meet&&(G.off>=0),d.meet?"you already met":"")});
-   opts.push({id:"inc",l:`Offer a ${sxM(d.need)} incentive package (state funds)`,lock:sxLock(PLGOV(),"only the governor can commit state money")||sxLock(sxRes(s.sc)>d.need*3,"the reserve is too thin")||sxLock(!d.inc,"already offered")});
+   opts.push({id:"inc",l:`Offer a ${sxM(d.need)} incentive package (state funds)`,lock:sxLock(PLGOV(),"only the governor can commit state money")||sxLock(sxRes(s.sc)>d.need*3,"the reserve is too thin")||sxLock(!d.inc&&!d.escrow,"already offered")});
+   if(s.sc==="MI"&&IND[d.i][0]==="mfg"&&d.need>0){
+    opts.push({id:"retain",l:`Tie up to ${sxM(d.need)} to Michigan jobs kept`,lock:opts.find(o=>o.id==="inc").lock});
+   }
    opts.push({id:"bill",l:"Draft a relief bill aimed at the cause",lock:sxLock(PLLEG()||PLGOV(),"you hold no lawmaking office")});
    opts.push({id:"union",l:"Stand with the workers (1 slot)",lock:sxLock(!d.pr,"already done")});opts.push({id:"urge",l:"Publicly urge the company to stay"})}
   else{opts.push({id:"call",l:`Call Gov. ${sxGov(s.sc).nm} to offer support (1 slot)`});opts.push({id:"urge",l:`Comment on the layoffs in ${sn(s.sc)}`})}
   opts.push({id:"ign",l:"Leave it to state officials"});
-  return{t:`${sxWho(s,"b").nm}: ${d.jobs.toLocaleString()} jobs in ${sn(s.sc)} are under review`,body:`${s.why} ${d.inc?`A ${sxM(d.inc)} package is on the table. `:""}${d.meet?`In your meeting ${b.ceo} said the decision will turn on ${d.drv=="labor"?"labor costs":d.drv=="tax"?"taxes":d.drv=="reg"?"regulation":d.drv=="trade"?"tariffs and trade":d.drv=="rates"?"borrowing costs":"demand"} and whether the state shows it is serious.`:""}`,why:"The company decides in about three quarters. What it sees in that time — real laws, money, and whether officials treat it as a partner or a target — is what it weighs.",mid:s.cast.g.id,dl:2,opts}},
+  return{t:`${sxWho(s,"b").nm}: ${d.jobs.toLocaleString()} jobs in ${sn(s.sc)} are under review`,body:`${s.why} ${d.escrow?`${sxM(d.escrow)} is set aside. Each job lost returns its share to the reserve. `:opts.some(o=>o.id==="retain"&&!o.lock)?"A conditional offer reserves the full amount now. The company values it at 85% of an upfront offer. Each job lost returns its share to the state. ":""}${d.inc?`A ${sxM(d.inc)} package is on the table. `:""}${d.meet?`In your meeting ${b.ceo} said the decision will turn on ${d.drv=="labor"?"labor costs":d.drv=="tax"?"taxes":d.drv=="reg"?"regulation":d.drv=="trade"?"tariffs and trade":d.drv=="rates"?"borrowing costs":"demand"} and whether the state shows it is serious.`:""}`,why:"The company decides in about three quarters. What it sees in that time — real laws, money, and whether officials treat it as a partner or a target — is what it weighs.",mid:s.cast.g.id,dl:2,opts}},
  act(s,oid){const b=sxBiz(s.cast.b.id),d=s.d,st=s.sc;
   if(oid=="meet"){if(!sxSlot())return false;d.meet=1;remember(b,"help",3,"you took their call seriously",0);return`${b.ceo} laid out the numbers: ${s.why} A package near ${sxM(d.need)} “would be taken seriously.”`}
-  if(oid=="inc"){d.inc=d.need;sxPay(st,d.need);remember(b,"help",4,`offered a ${sxM(d.need)} incentive`,0);b.log.push({q:G.n.q,t:`Was offered a ${sxM(d.need)} package by ${sn(st)}`});return`You committed ${sxM(d.need)} from the state reserve.`}
+  if(oid=="retain"){
+   d.miTerms=1;d.escrow=d.need;sxPay(st,d.escrow);
+   const note=`Michigan reserved ${sxM(d.escrow)} for ${d.jobs.toLocaleString()} jobs. Payment depends on how many stay.`;
+   b.log.push({q:G.n.q,t:note});return note
+  }
+  if(oid=="inc"){if(st==="MI"&&IND[d.i][0]==="mfg")d.miTerms=1;d.inc=d.need;sxPay(st,d.need);remember(b,"help",4,`offered a ${sxM(d.need)} incentive`,0);b.log.push({q:G.n.q,t:`Was offered a ${sxM(d.need)} package by ${sn(st)}`});return`You committed ${sxM(d.need)} from the state reserve.`}
   if(oid=="bill"){const D=d.drv,S=G.S[st],t=D=="labor"&&S.mw>8.5?"Lower the minimum wage by $1":D=="reg"?"Loosen business regulation by 2 points":D=="tax"||D=="labor"?"Cut corporate tax by 1 point":"Spend $"+Math.max(60,Math.round(S.pop*30))+" million on infrastructure";return sxDraft(t)}
   if(oid=="union"){if(!sxSlot())return false;d.pr=1;sxRem(s.cast.u,"help",8,"you stood with the workers");remember(b,"slight",-2,"you sided publicly with the workers",0);return"You met workers at the gate. The union will remember; the company noted who stood where."}
   if(oid=="urge"){pub("employer",.3,`You urged ${b.nm} to stay`);remember(b,"note",1,"you urged them to stay",0);return"Your statement ran in the local paper."}
   if(oid=="call"){if(!sxSlot())return false;const g=sxGov(st);remember(g,"help",3,"you called to offer support",0);return`${g.nm} took your call: “Washington could help.”`}
   if(oid=="claw"){if(!sxSlot())return false;d.clawed=1;const got=Math.round(d.waste*(.35+.3*rnd()));G.S[st].res+=got/G.S[st].pop;remember(b,"slight",-4,"you demanded their incentive back",0);pub("employer",.8,`You demanded ${sxM(d.waste)} back from ${b.nm}`);return`${b.nm} returned ${sxM(got)} after a legal threat.`}
-  if(oid=="let"){pub("employer",-.5,"You let a departing company keep state incentives");return"You let it go."}
+  if(oid=="let"){pub("employer",-.5,`You let ${b.nm} keep its state incentive after cutting ${d.res.lost.toLocaleString()} jobs`);return"You let it go."}
   return"You left it to state officials."},
  auto:s=>"Officials handled it without you."};
 // ============================================================ investment: states compete for a new plant
@@ -174,7 +229,7 @@ STY.cor={gap:10,title:s=>`Questions about ${sxWho(s,"o").nm}, ${agDp(s.d.l,s.d.a
   opts.push({id:"hear",l:"Demand a hearing and subpoena the invoices (1 slot)",lock:sxLock(PLLEG()&&sxLv()==d.l,d.l=="F"?"only a member of Congress can summon federal officials":PLLEG()?"only the legislature of that government can summon its officials":"only a legislator can call hearings")||sxLock(!d.push,"already called")});
   opts.push({id:"ins",l:"Order an inspector review (1 slot)",lock:sxLock(PLGOV()&&d.l=="S"||G.off==2&&d.l=="F","only the chief executive of that government can order it")||sxLock(!d.ev,"already ordered")});
   opts.push({id:"fire",l:`Remove ${h?h.nm:"the official"} now`,lock:sxLock(PLGOV()&&d.l=="S"||G.off==2&&d.l=="F","you do not control this agency")});
-  /* a governor or President does not call on their own official from outside: they remove them */if(!own)opts.push({id:"call",l:`Call for ${h?h.nm:"the official"} to step aside`,lock:sxLock(!d.call,"already said")});opts.push({id:"def",l:`Stand by ${h?h.nm:"the official"} until the facts are in`,lock:sxLock(!d.def,"already said")});opts.push({id:"ign",l:"Stay out of it"});
+  /* a governor or President does not call on their own official from outside: they remove them */if(!own)opts.push({id:"call",l:`Call for ${h?h.nm:"the official"} to step aside`,lock:sxLock(!d.call,"already said")||sxLock(!(d.def&&s.stg==0),"you said you would wait for the facts")});opts.push({id:"def",l:`Stand by ${h?h.nm:"the official"} until the facts are in`,lock:sxLock(!d.def,"already said")||sxLock(!d.call,"you already called for them to step aside")});opts.push({id:"ign",l:d.call||d.def||d.push||d.ev||d.mt?"Leave it there for now":"Stay out of it"});
   return{t:`Who got the ${d.wh?d.wh+" ":""}contracts?`,/* the charge first: what the paper says, and who says it */body:[jr&&h&&!String(s.why||"").includes(`contracts at the ${agDp(d.l,d.aid)} went to firms with ties to ${h.nm}`)?`${jr.nm} of ${OUT[jr.out].n} reports that ${d.wh?d.wh+" ":""}contracts at the ${agDp(d.l,d.aid)} went to firms with ties to ${h.nm}.`:"",s.why,d.shown&&s.stg==0?"Your source says the paper may have more.":"",s.stg==1?`Documents have leaked (${sxM(d.loss)} at issue).`:""].filter(Boolean).join(" "),why:"Whether the allegation is true is hidden from you. Hearings and reviews surface evidence; a quick call for resignation is risky if the official is cleared. The reporter remembers how you treated the story.",dl:2,opts}},
  act(s,oid){const d=s.d,h=who(s.cast.o.id),j=sxJr(s.cast.j.id);
   if(oid=="meet"){if(!sxSlot())return false;d.mt=1;d.shown=1;remember(j,"help",4,"met you off the record",0);const read=rnd()<.72?d.guilty:!d.guilty;return`${j.nm} says: “${read?"I have invoices that do not add up.":"Honestly, the paper trail is thinner than the tip suggested."}”`}
@@ -444,7 +499,7 @@ function ooStand(wide){const me=G.me,o=oo(),own=CHALL.flatMap(members).filter(m=
 // me.nem = {id, q, k} is set when a race is lost (career.js); it is optional, so old saves simply have no rival until the next loss.
 // Each rival action is a row in RVA ({l: label, lock: reason or "", act: (s,m,o,f) => text}), so a personality can later change what a rival allows or how they answer.
 function nemOf(){const n=G.me&&G.me.nem;if(!n)return null;const m=who(n.id);if(!m||m.P)return null;const gone=!!m.out||m.now==null&&m.out!=null;
- const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1];let pt=null;
+ const dk=districtProfile(G.me.dst);let pt=null;
  try{const R=recOf(m).slice(0,14);const v=R.find(r=>r.y===0&&r.law&&r.sp&&r.sp.id!==m.id);if(v)pt={t:v.t,q:v.q,how:"voted against"};}catch(e){}
  return{n,m,gone,pt}}
 const rvOddsP=()=>cl(.55+.003*(G.me.nid||fame()),.2,.85),rvOddsM=r=>cl(.45+.008*r.m.rel+(r.m.p==G.me.p?.1:-.05),.12,.85),rvIn=p=>p>=.7?"likely":p>=.5?"about even":p>=.35?"unlikely":"a long shot";
@@ -525,7 +580,7 @@ function ooYear(id){const me=G.me,w=OOW[id]||{},st=ooStand();let nid=pwNid(),org
  const p=cl(.45+.02*o0+.04*st.al+.002*n0,.2,.9),cash=4*(p*(2+o0*.18+st.al*.5+n0*.05)+(1-p));return{n0,nid,o0,org,al:st.al,cash}}
 const ooRd=v=>Math.round(v);
 // The issue of the nth house meeting: your priorities in turn, or the district's first concern if you named none. Pure.
-function ooMeetPri(n){const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1],L=(G.plat||[]).length?G.plat:[dk.pri[0]];return L[(n-1)%L.length]}
+function ooMeetPri(n){const dk=districtProfile(G.me.dst),L=(G.plat||[]).length?G.plat:[dk.pri[0]];return L[(n-1)%L.length]}
 function ooYearSay(id){const y=ooYear(id),known=`about ${ooRd(y.nid)}% of voters know your name, ${ooRd(y.nid)>ooRd(y.n0)?`up from ${ooRd(y.n0)}%`:"holding steady where it would otherwise fade"}`,vol=ooRd(y.org)>ooRd(y.o0)?`about ${ooRd(y.org)} volunteers, up from ${ooRd(y.o0)}`:`the ${ooRd(y.o0)} volunteers you have, kept together`;
  return{paper:`After a full year: ${known}. Best before a bigger race, because donors give to names they know.`,
   door:`After a full year: ${known}, and ${vol}. A bit of both, close to home.`,
@@ -563,14 +618,14 @@ STY.out={gap:2,once:0,title:s=>G.me.cit&&!G.me.held?"Make your name in the distr
    if(yr){const n=s.act.filter(x=>x.q>=s.t0).length;sxLog(s,`Year ${oo().eps} ${cit?"of building your base":"out of office"} ended: ${n?`you took ${nn(n,"step")}${cit?"":" to rebuild"}`:"you let it pass quietly"}.`);oo().eps=(oo().eps||0)+1;s.t0=G.n.q;s.act=s.act.slice(-6);s.ll=ooPick(s)}
    if(yr||why||s.loud==null)return ooLoud(s,why);
    if(s.pend&&s.loud&&!s.plan)return;ooQuiet(s)},
- ask(s){if(G.off>=0)return null;const o=oo(),me=G.me,st=ooStand(),opts=[],plat=(G.plat||[]).map(k=>OOG[k]).filter(Boolean),dk=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1],pk=dk.pri[0],okb=G.gov&&G.gov.p==me.p&&(G.yrs>=2||(me.hi||0)>=1);
+ ask(s){if(G.off>=0)return null;const o=oo(),me=G.me,st=ooStand(),opts=[],plat=(G.plat||[]).map(k=>OOG[k]).filter(Boolean),dk=districtProfile(me.dst),pk=dk.pri[0],okb=G.gov&&G.gov.p==me.p&&(G.yrs>=2||(me.hi||0)>=1);
   {if(!crewOf("door")){opts.push({id:"door",l:"Knock doors in your district (1 slot)"});opts.push({id:"meet",l:"Host a house meeting on your top issue (1 slot)"})}if(!crewOf("fund"))opts.push({id:"fund",l:"Hold a kitchen-table fundraiser (1 slot)"})}
   for(const x of crewOutOpts())opts.push(x);
   opts.push({id:"party",l:"Work the county party committees (1 slot)"});
   if(!o.roles.includes("chair"))opts.push({id:"chair",l:"Run for county party chair (1 slot)",lock:sxLock((o.org>=4||st.al>=3)&&!(o.tried&&G.n.q-(o.tried.chair||-9)<4),(o.tried&&G.n.q-(o.tried.chair||-9)<4)?"the county committee votes once a year and you ran this year":"you need either a volunteer organization or colleagues who back you")});
   opts.push({id:"camp",l:"Work a colleague’s hard race (1 slot)",lock:sxLock(st.own.length>0,"no one from your party is on the ballot")});
   opts.push({id:"adv",l:o.adv?"Your advocacy work continues":"Join an advocacy coalition on your platform (1 slot)",lock:sxLock(!o.adv&&plat.length,o.adv?"you are already working with a coalition":"choose a platform issue first")});
-  {const run=sxOpen().some(x=>x.k=="prj");if(run)opts.push({id:"proj",l:"A project of yours is already under way",lock:"you already have a project under way",g:"Community projects"});else prjChoices().forEach((k,i)=>opts.push({id:prjOption(k,i),l:`Start ${PJN[k][0]} (1 slot)`,g:"Community projects"}))}
+  {const run=sxOpen().some(x=>x.k=="prj");if(run)opts.push({id:"proj",l:"A project of yours is already under way",lock:"you already have a project under way",g:"Community projects"});else prjChoices().forEach((k,i)=>opts.push({id:prjOption(k,i),l:`Start ${projectNames(k)[0]} (1 slot)`,g:"Community projects"}))}
   opts.push({id:"brd",l:o.brd?"You already hold a board seat":"Ask the governor for a board appointment (1 slot)",lock:sxLock(!o.brd&&okb&&!(o.tried&&G.n.q-(o.tried.brd||-9)<4),o.brd?"you already hold a seat":(o.tried&&G.n.q-(o.tried.brd||-9)<4)?"the governor’s staff gave you an answer this year; ask again next year":"the governor must be of your party and you need some record or years of service")});
   opts.push({id:"paper",l:"Write for the local paper (1 slot)"});rvOpts(opts);opts.push(s.loud?{id:"ign",l:"Make no plan for now"}:{id:"replan",l:s.plan?"Make a different plan":"Make a plan for the year"});
   if(s.loud&&!s.plan)for(const x of opts)if(OOYR[x.id])x.l=OOYR[x.id]+" (1 slot each quarter)";
@@ -591,14 +646,14 @@ STY.out={gap:2,once:0,title:s=>G.me.cit&&!G.me.held?"Make your name in the distr
    for(const m of L){remember(m,"help",OOW.camp.help*f,"you worked their hard race when you did not have to",0);m.mo=(m.mo||0)+.1*f}ooOrg(OOW.camp.org*f);if(G.grp.lab)G.grp.lab.rel=cl(G.grp.lab.rel+1,-100,100);
    const now=L.filter(m=>m.rel>=8);return`You worked for ${names}. ${near.nm}’s seat, which leans ${near.dl>0?"Democratic":"Republican"}, could go either way. ${now.length?`${now.length===L.length?"They":now.map(m=>m.nm).join(" and ")} would endorse you if you ran today.`:"They will remember it."}`}
   if(oid=="adv"){if(!sxSlot())return false;const k=(G.plat||[]).map(k=>OOG[k]).filter(Boolean)[0];o.adv={g:k,n:0};G.grp[k].rel=cl(G.grp[k].rel+5,-100,100);ooC("nid",3.5);ooC("fav",1.5);pub("press",.3,`You joined the ${ownOf(GNAME(k))} campaign`);return`The ${GNAME(k)} gave you a platform: briefings, rallies and their members’ phone numbers. They expect you to stay on message for two years.`}
-  if(oid=="proj"||oid.startsWith("proj_")){const pk=prjChoices().find((k,i)=>prjOption(k,i)===oid);if(!pk||sxOpen().some(x=>x.k=="prj"))return false;if(!sxSlot())return false;const t=STY.prj.mk(pk);sxAsk(t,0);return`You committed to ${PJN[t.d.pk][0]}. It will take about a year; your crew can help with some tasks.`}
+  if(oid=="proj"||oid.startsWith("proj_")){const pk=prjChoices().find((k,i)=>prjOption(k,i)===oid);if(!pk||sxOpen().some(x=>x.k=="prj"))return false;if(!sxSlot())return false;const t=STY.prj.mk(pk);sxAsk(t,0);return`You committed to ${t.d.nm}. It will take about a year; your crew can help with some tasks.`}
   if(oid=="brd"){if(!sxSlot())return false;(o.tried=o.tried||{}).brd=G.n.q;const gv=G.gov,p=cl(.2+.01*gv.rel+.03*st.al+.002*fame()+(me.hi?.1:0),.05,.8);const as=ags("S");
    if(rnd()<p&&as.length){const a=as[Math.floor(rnd()*as.length)];o.brd={l:"S",ag:a.id,n:0};remember(gv,"help",1,"you accepted a board seat",0);const h=headOf(a);if(h)remember(h,"note",1,"you joined their board",0);ooC("nid",2);ooOrg(1);chron(me,`Appointed to the ${AGT.S[a.id]} board`);return`Governor ${gv.nm} appointed you to the board of ${AGT.S[a.id]}. You will be judged by how it performs.`}
    remember(gv,"note",-.5,"you asked for an appointment and were turned down",0);return"The governor’s staff said there is no opening for you now."}
   if(oid=="paper"){if(!sxSlot())return false;const j=sxJr(s.cast.j.id);remember(j,"help",2,"ran your column",0);{const f=ooRec("paper");ooC("nid",OOW.paper.nid()*f);ooC("fav",OOW.paper.fav*f)}pub("press",.3,"You wrote for the local paper while out of office");return`${j.nm} ran your column and noted your name.`}
-  if(oid=="door"){if(!sxSlot())return false;const dk=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1],nd=o.nd=(o.nd||0)+1,pk=dk.pri[(nd-1)%dk.pri.length];ooOrg(OOW.door.org);ooC("nid",OOW.door.nid(o.org));(G.con||[]).slice(0,3).forEach(c=>{c.mood=Math.min(2,(c.mood||0)+.3)});
+  if(oid=="door"){if(!sxSlot())return false;const dk=districtProfile(me.dst),nd=o.nd=(o.nd||0)+1,pk=dk.pri[(nd-1)%dk.pri.length];ooOrg(OOW.door.org);ooC("nid",OOW.door.nid(o.org));(G.con||[]).slice(0,3).forEach(c=>{c.mood=Math.min(2,(c.mood||0)+.3)});
    const dn=me.dst?me.dst.nm:"the district",V=[`You spent your evenings walking ${dn}, ${dAn(distAdj(dk))} area. People mostly raised ${CATS[pk]}, and a few promised to put up a sign.`,`On a Saturday you took two volunteers up the blocks you had skipped. A retired machinist talked for twenty minutes about ${CATS[pk]} and said he had never seen a candidate on his porch.`,`Most doors stayed shut. The ones that opened gave you short answers on ${CATS[pk]}, except one woman who asked for your number and said she would call her whole church.`,`You went back to the streets where you had been before. Two people remembered your name from the last visit, which is how you know it is working. ${CATS[pk][0].toUpperCase()+CATS[pk].slice(1)} came up again.`,`A dog, a rainstorm and a man who wanted to argue about ${CATS[pk]}: it was not a good night, but you finished the route and left a flyer at every door.`,`You walked ${dn} with a clipboard and wrote down every concern. By the end you had a page on ${CATS[pk]} and the names of nine people who offered to help.`];return V[(nd-1)%V.length]+" Name recognition rises, and volunteers who walked with you stayed on."}
-  if(oid=="meet"){if(!sxSlot())return false;const dk=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1],nm=o.nm2=(o.nm2||0)+1,pk=ooMeetPri(nm),g=G.grp[OOG[pk]];if(g)g.rel=cl(g.rel+OOW.meet.grp,-100,100);ooC("nid",OOW.meet.nid());ooC("fav",OOW.meet.fav);ooOrg(OOW.meet.org);
+  if(oid=="meet"){if(!sxSlot())return false;const dk=districtProfile(me.dst),nm=o.nm2=(o.nm2||0)+1,pk=ooMeetPri(nm),g=G.grp[OOG[pk]];if(g)g.rel=cl(g.rel+OOW.meet.grp,-100,100);ooC("nid",OOW.meet.nid());ooC("fav",OOW.meet.fav);ooOrg(OOW.meet.org);
    const V=[`You hosted a house meeting on ${CATS[pk]}. About thirty neighbors came, argued about it, and left with your name and phone number.`,`A neighbor lent you her living room for a talk on ${CATS[pk]}. Fewer people came than you hoped, but the ones who did stayed an hour and two offered to host the next one.`,`The meeting on ${CATS[pk]} ran long. A man in the back challenged your numbers; you said you would find out and write to him, and you will.`,`You held a meeting in a church basement. Forty chairs, thirty-one people, and a long line of questions about ${CATS[pk]} afterward.`,`You tried a smaller format: eight people around a kitchen table, one subject, ${CATS[pk]}. It was the most honest conversation of the month.`];return V[(nm-1)%V.length]+(g?` The ${GNAME(OOG[pk])} noticed.`:"")}
   if(oid=="fund"){if(!sxSlot())return false;const p=cl(.45+.02*o.org+.04*st.al+.002*fame(),.2,.9);
    if(rnd()<p){const amt=Math.round(1+o.org*.18+st.al*.5+pwNid()*.05+rnd()*2);G.cash+=amt;return `Friends, neighbors and a few small donors gave ${mny(amt)} at a kitchen-table fundraiser.`}

@@ -258,10 +258,12 @@ test("Stories: 'More on this' always holds the rest of the story, no sentence st
     const Q = require("../tools/qa/screens/lib.js"); let more = 0, law = 0, says = 0;
     for (const role of ["president", "governor", "legislator"]) { const p = await open(b, game, "office", 0, 1706, 919); await Q.career(p, role);
       for (const k of [4, 3, 4]) { await Q.adv(p, k); const ids = await p.evaluate(() => { G.mm = []; QREP = null; return sxOpen().map(s => s.id); });
-        for (const id of ids) { await p.evaluate(id => { SXV = id; tab = "Stories"; render(); }, id); await p.waitForTimeout(160);
-          const r = await p.evaluate(id => { const s = G.sx.st.find(x => x.id === id), c = document.querySelector(".bst-story"); if (!c) return null; const n = t => String(t || "").replace(/\s+/g, " ").trim(), L = n((c.querySelector(".sty-why") || {}).textContent), d = c.querySelector(".bst-more:not(.sty-law)"), M = d ? n([...d.querySelectorAll("p")].map(p => p.textContent).join(" ")) : null;
+        for (const id of ids) { await p.evaluate(id => { SXV = id; tab = "Stories"; render(); }, id); // Stories mounts on an animation frame. Wait for this specific case before reading it.
+          const selected = '.sty-pane article[data-sid="' + id + '"] .bst-story';
+          await p.locator(selected).waitFor({state:"attached",timeout:10000});
+          const r = await p.locator(selected).evaluate((c, id) => { const s = G.sx.st.find(x => x.id === id); const n = t => String(t || "").replace(/\s+/g, " ").trim(), L = n((c.querySelector(".sty-why") || {}).textContent), d = c.querySelector(".bst-more:not(.sty-law)"), M = d ? n([...d.querySelectorAll("p")].map(p => p.textContent).join(" ")) : null;
             return { t: s.t, why: n(sxWhy(s)), L, M, law: [...c.querySelectorAll("p")].filter(p => /^The law: /.test(p.textContent.trim())).map(p => !!p.closest("details.sty-law")), says: c.querySelectorAll(".sty-says>p").length }; }, id);
-          if (!r || !r.why.startsWith(r.L.slice(0, 20))) continue;
+          assert.ok(r.why.startsWith(r.L.slice(0, 20)), r.t + ": expected the selected story lead");
           assert.doesNotMatch(r.L, /\b(Gov|Sen|Rep|Dr|Lt|St)\.$/, r.t); assert.equal([r.L, r.M].filter(Boolean).join(" "), r.why, r.t + ": the lead and 'More on this' together are the whole text"); if (r.M !== null) { more++; assert.ok(r.M.length > 10, r.t + ": 'More on this' is empty"); }
           assert.ok(r.law.every(Boolean), r.t + ": the law is folded"); law += r.law.length; if (r.says) { says++; assert.equal(r.says, 2); } } }
       assert.deepEqual(p.errs, []); await p.close(); }
@@ -343,13 +345,14 @@ test("one fact once: a campaign warning gives figures and no false deadline, an 
   } finally { await b.close(); game.server.close(); }
 });
 
-test("Nation names the best and worst of every measure it shows, and the Chamber fits a page at 200% zoom", async () => {
+test("The Nation headline counts the colored dots below it, and the Chamber fits a page at 200% zoom", async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30979, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await open(b, game, "office", 4, 640, 360);
-    const bad = await p.evaluate(() => { const K = [["unemployment", "u", -1], ["average pay", "w", 1], ["poverty", "pov", -1], ["home price", "h", -1], ["voter mood", "mood", 1], ["net migration", "mig", 1]], out = []; let late = 0; tab = "Nation";
-      for (const id of Object.keys(G.S)) { SSEL = id; const d = document.createElement("div"); d.innerHTML = cpNationH(); const h = d.querySelector("h3").textContent, m = / does best on (.+) and worst on (.+)$/.exec(h); if (!m) continue; const R = Object.fromEntries(K.map(([l, k, g]) => [l, Object.values(G.S).filter(s => (s[k] - G.S[id][k]) * g > 1e-9).length])), v = Object.values(R); if (R[m[1]] !== Math.min(...v) || R[m[2]] !== Math.max(...v)) out.push([h, R]); if (/voter mood|net migration/.test(h)) late++; } return { out, late }; });
-    assert.deepEqual(bad.out, []); assert.ok(bad.late > 0, "mood and migration can win too");
+    const bad = await p.evaluate(() => { const W = ["none", "one", "two", "three", "four", "five", "six"], out = []; let said = 0; tab = "Nation";
+      for (const id of Object.keys(G.S)) { SSEL = id; const d = document.createElement("div"); d.innerHTML = cpNationH(); const h = d.querySelector("h3").textContent, n = c => d.querySelectorAll(".cpn-track .cpn-me." + c).length, all = d.querySelectorAll(".cpn-track").length, m = / does (better|worse) than the average state on (?:(\w+) of (\w+) measures|(every) measure)$/.exec(h);
+        if (!m) { if (n("g") || n("b")) out.push(h); continue; } said++; const c = m[1] === "better" ? n("g") : n("b"), o = m[1] === "better" ? n("b") : n("g"); if (c < o || (m[4] ? c !== all : W[c] !== m[2] || W[all] !== m[3])) out.push([h, n("g"), n("n"), n("b")]); } return { out, said }; });
+    assert.deepEqual(bad.out, []); assert.ok(bad.said > 40, "the headline says something in nearly every state");
     await go(p, "Legislature"); const wide = await p.evaluate(() => [...document.querySelectorAll("main.view .cir-mast *, main.view .lgx-swing, main.view .lgx-biz-row, main.view .lgx-biz-acts, main.view .lgx-biz-list")].filter(e => e.offsetWidth && getComputedStyle(e).display !== "inline" && !["SELECT", "BUTTON"].includes(e.tagName) && getComputedStyle(e).position !== "absolute" && (e.scrollWidth > e.clientWidth + 2 || e.getBoundingClientRect().right > innerWidth + 1)).map(e => e.className + " " + e.clientWidth + " " + e.scrollWidth));
     assert.deepEqual(wide, []); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }

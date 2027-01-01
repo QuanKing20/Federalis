@@ -53,7 +53,7 @@ function rkStandH(d,big,gen){const s=rkStand(d),P=gen?null:s.prim;
 // The figure a candidate has in the last published poll, or null when there is none: every panel prints the poll before the model.
 const rkPub=(d,c)=>!d.pub||!c?null:c===d.me?d.pub.you:c===d.C.ind?d.pub.ind:d.pub.opp;
 // A quiet quarter. When the poll itself still moved, say so: the change is then ordinary variation, not something the campaign did.
-const rkStill=C=>{const h=C.hist||[],a=h.at(-1),b=h.at(-2);return a&&b&&Math.abs(a[1]-b[1])>=1?`The poll moved ${f1(Math.abs(a[1]-b[1]))} points since last quarter. Nothing you or your opponent did explains it, and polls move a few points on their own.`:"Little has moved since last quarter."};
+const rkStill=C=>{const h=C.hist||[],a=h.at(-1),b=h.at(-2),now=a&&C.nom&&!nomAsMe(C)?pollAsMe(C).sh:a&&a[1];/* the figure the page and its chart show today, so that one change is not printed as two numbers */return a&&b&&Math.abs(now-b[1])>=1?`The poll moved ${f1(Math.abs(now-b[1]))} points since last quarter. Nothing you or your opponent did explains it, and polls move a few points on their own.`:"Little has moved since last quarter."};
 // Nobody to name yet: say which contest is still empty, so it never contradicts the likely November opponent shown above.
 const rkNoRival=pr=>pr?"Nobody else has filed for your party\u2019s nomination.":"Nobody has filed against you.",rkNoTarget=d=>d.primary?"No rival in your primary to run these against.":"Nobody has filed against you, so there is no one to contrast.";
 // The moves a campaign can make this quarter, with their real price. One list, three presentations.
@@ -343,13 +343,15 @@ function rkTerrain(d){
  return `<section class="trail-map" aria-label="Campaign trail">
  <div class="trail-label"><strong>${d.pres?"National campaign trail":"Campaign trail"}</strong><span data-t="Your ground game: volunteers and organizers who knock on doors and bring your voters out.">Ground game ${Math.round(s.gnd)} of 100 · ${G.cap} slot${G.cap===1?"":"s"} left</span></div>
  <div class="trail-stops">${RKT.map(([k,l])=>{
-  const team=precinctPlan(d.C,s,k),n=trailForecast(s,k),at=s.pr[k],worth=v=>{const w=((d.C.bl||{})[k]||0)*2.4*(v-at);return w>0&&w<.05?"under 0.1 points":`+${f1(w)} points`},pct=Math.round(at*100),max=n.ground===s.gnd&&at===n.presence;
+  const team=precinctPlan(d.C,s,k),n=trailForecast(s,k),at=s.pr[k],worth=v=>{const w=((d.C.bl||{})[k]||0)*2.4*(v-at);return w>0&&w<.05?"under 0.1 points":`+${f1(w)} points`},
+   // what a visit really adds today: the coverage, and the recognition and good will that come with it (the same change `appear` makes)
+   vis=v=>{const o=d.pres?null:campaignOutlook(d.C,X=>{const c=cs(X,G.me);c.pr[k]=v;c.nid=cl(c.nid+roadGain(X,c),0,100);c.fav=cl(c.fav+1.5,-60,60)});return!o||o.prim||!Number.isFinite(o.now)?worth(v):o.now>0&&o.now<.05?"under 0.1 points":`+${f1(Math.max(0,o.now))} points`},pct=Math.round(at*100),max=n.ground===s.gnd&&at===n.presence;
   return `<div class="trail-stop">
    ${precinctScene(k)}
    <div class="trail-label"><strong>${d.pres?{u:"Cities",s:"Suburbs",r:"Small towns and farms"}[k]:l}</strong><span>${d.pres?`presence ${pct} of 100`:`${pct}% reached so far`}</span></div>
    <div class="trail-meter"><i style="width:${pct}%"></i></div>
    <div class="trail-pair">
-   <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe. The points are what this coverage is worth in the vote; areas with more of your voters are worth more." ${full?"disabled":""}>${d.pres?"Tour":"Visit"} <span>${worth(Math.min(1,at+.4))}<br>${d.pres?`presence rises to ${Math.round(Math.min(1,at+.4)*100)}`:`brings reach to ${Math.round(Math.min(1,at+.4)*100)}%`}</span></button>
+   <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe. The points are what the visit is worth in the vote today; areas with more of your voters are worth more." ${full?"disabled":""}>${d.pres?"Tour":"Visit"} <span>${vis(Math.min(1,at+.4))}<br>${d.pres?`presence rises to ${Math.round(Math.min(1,at+.4)*100)}`:`brings reach to ${Math.round(Math.min(1,at+.4)*100)}%`}</span></button>
    <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>${d.pres?"Organize":"Canvass"} <span>${worth(n.presence)}<br>${d.pres?`presence rises to ${Math.round(n.presence*100)}`:`brings reach to ${Math.round(n.presence*100)}%`}${n.ground>s.gnd?`<br>adds ${Math.round(n.ground-s.gnd)} to ground game`:""}</span></button>
    </div>
    ${short?"":`<button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" ("+team.reason+")":""}`}</button>`}

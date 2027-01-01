@@ -5,7 +5,7 @@ set "NODE_EXE=%~dp0runtime\node.exe"
 if not exist "%NODE_EXE%" set "NODE_EXE=node.exe"
 "%NODE_EXE%" --version >nul 2>nul
 if errorlevel 1 (
-  echo Republic could not be stopped from here, because the runtime folder is missing and Node.js is not installed.
+  echo Federalis could not be stopped from here, because the runtime folder is missing and Node.js is not installed.
   echo Close the game window instead: the game stops by itself ten minutes later. Your saved careers are not affected.
   pause
   exit /b 1

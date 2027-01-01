@@ -1,4 +1,4 @@
-# Campaign-poster portraits: every painting in desktop-preview/assets/portraits/ becomes desktop-preview/assets/posters/<same name>.svg.
+# Campaign-poster portraits: every painting in desktop-preview/assets/portraits/ becomes art/posters/<same name>.svg. The posters left the game on 2027-01-01.
 # No new picture is generated: a person is cut out of their own painting and the painting is reduced to four flat tones. Paintings are only read, never written.
 # What, why, sources and licenses: docs/research/portrait-posters.md.
 #   python3 make.py --work DIR              everything (about 2 minutes once the cutouts are there, about 25 minutes without them)
@@ -11,7 +11,7 @@ import cv2, numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.join(HERE, "../../desktop-preview")
-PAINTINGS = os.path.join(GAME, "assets/portraits/"); OUT = os.path.join(GAME, "assets/posters/")
+PAINTINGS = os.path.join(GAME, "assets/portraits/"); OUT = os.path.join(os.path.dirname(GAME.rstrip("/")), "art/posters/")
 SKIN = json.load(open(os.path.join(HERE, "skin.json")))  # measured lightness (CIE L*, 0..100) of each person's face, median of seven ages
 TAG = dict(re.findall(r"(\w+):[A-Z]([lmd])", open(os.path.join(GAME, "src/castwall.js")).read()))  # the skin tone judged by eye for the menu's filters
 # Single pictures that needed a hand, as {picture: {what: value}}; why each is there: docs/research/portrait-posters.md.

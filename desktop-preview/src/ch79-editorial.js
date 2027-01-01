@@ -8,7 +8,7 @@ const exact=new Map([
  ["Nobody in this chamber is a friend or a rival yet. The bar fills only as you deal with people.","No friendly or wary relationships yet. Interactions can change trust."],
  ["Nobody in this chamber has a record with you yet. Trust stays neutral until a bill, a promise or a favor is actually on the record.","No prior interactions in this chamber. Trust can change through bills, promises and favors."],
  ["No case pending.","No cases pending."],
- ["Re-offending","Recidivism"],
+ ["Re-offending","Arrested again"],
  ["No order in force.","No orders in force."]
 ]);
 const SKIP="script,style,svg,textarea,input,select,option,[contenteditable],template,[aria-hidden=true],.sr,.sr-only,.visually-hidden";

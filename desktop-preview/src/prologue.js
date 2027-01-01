@@ -27,7 +27,7 @@ const prAct=(label,fn,sub,cls)=>`<button type="button" class="op-act${cls?" "+cl
 function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&typeof saveBrowserUnopenedH==="function"?saveBrowserUnopenedH():"")+(!G&&typeof saveBrowserElsewhereH==="function"?saveBrowserElsewhereH():"");
  const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')",G||m?"":typeof loadNone==="function"&&!loadNone()?"":"No saves yet. Open one from a file.");
  const foot=`<footer class="op-foot"><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button><span class="op-made-up">The people in this game are made up. Any likeness to a real person is a coincidence.</span></footer>`;
- const brand=`<header class="pr-brand">${o.wings}<h1>Republic</h1>${o.switcher}</header>`;
+ const brand=`<header class="pr-brand">${o.wings}<h1>Federalis</h1>${o.switcher}</header>`;
  if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null?m.ap+"% approval":""].filter(Boolean).join(" · ");
   return `<main class="pr-title pr-has">${prRoomH(prRoom(m.off||""))}${brand}
   <section class="pr-hero" aria-label="Your career"><div class="pr-heroface">${metaPort(m,640)}</div>
@@ -59,7 +59,7 @@ const prSplit=L=>{const ln=+(RAW.split(",").map(a=>a.split(":")).find(a=>a[0]===
 function prEffects(i){
  if(i===0)return["Your look",["Only your picture. It never changes a vote.","It ages with you for the whole career."].map(t=>prChip(t))];
  if(i===1)return["When you may run",[[loHouse(NG.st),...ngSeatAges()],["U.S. House",MINAGE.ush],["U.S. Senate",MINAGE.uss],["President",MINAGE.pres]].map(([n,a,z])=>prChip(z>a&&NG.age<z?`${n} <b>at ${a} to ${z}, by state</b>`:`${n} <b>${prAt(a)}</b>`))];
- if(i===2&&!ngPicked())return["What your party changes",["Who you sit with","Who opposes you",ppOn()?"The color of your poster":"The color of your campaign signs"].map(t=>prChip(t))];
+ if(i===2&&!ngPicked())return["What your party changes",["Who you sit with","Who opposes you","The color of your campaign signs"].map(t=>prChip(t))];
  if(i===2){const pp=effP(),sg=pp==="D"?-1:1,brk=NG.pa==="I"?[]:POL.map((a,k)=>[a[1],NG.pos[k]*sg]).filter(x=>x[1]<=-1.5).map(x=>x[0].toLowerCase());
   return["What your beliefs change",[prChip(wzJoin(pp,ixOf(NG.pos))),...prGw(brk.length?0:3,grpOf(NG.pos)),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(pzPol(brk.slice(0,2).join(", ")))}</b>${brk.length>2?` and ${brk.length-2} more`:""}`):""]]}
  if(i===3){const b=BGS.find(x=>x.id===NG.bg)||BGS[0],n=NG.pri.length;
@@ -76,7 +76,7 @@ function prFxH(){const [t,L]=prEffects(MN.step);return `<b class="pr-fxt">${t}</
 const prNmK=nm=>nm.length<=14?1:nm.length<=20?.8:.66;
 // ---- the person who stands beside every step
 function prPersonH(){const bg=careerBackground(BGS.find(b=>b.id===NG.bg)||BGS[0],NG.age),nm=NG.nm.trim(),i=MN.step;
- return `<div class="pr-face op-person">${ngHasPortrait()?ngPort(640,0,1).replace('loading="lazy"','loading="eager"')+ppInk(ngMe()):""}</div>
+ return `<div class="pr-face op-person">${ngHasPortrait()?ngPort(640,0,1).replace('loading="lazy"','loading="eager"'):""}</div>
  <div class="pr-plate" ${ppPlate(ppPal(ngMe()))}><h2${nm?"":' class="un"'} style="--k:${prNmK(nm)}">${esc(nm||"Your name here")}</h2><p>${i>=2&&ngPicked()?partyLab()+" · ":""}Age ${NG.age}${i>=4?" · "+esc(sn(NG.st)):""}</p>${i>=3?`<p class="pr-life">${esc(PR_CAP(bg.job))}${i===5?" · "+(NG.start==="office"?"State legislator":NG.start==="organizer"?"Community organizer":"Private citizen"):""}</p>`:""}</div>`}
 let PR_AT=null; // the step last drawn, so a page fades in when it opens and never while it is being edited
 function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels();
@@ -103,5 +103,5 @@ if(typeof document!=="undefined"&&document.addEventListener){
 // The first faces of the wall are fetched while the title is up, so step 1 opens with people instead of empty tiles. Pictures only; done once, after the page has settled.
 if(typeof window!=="undefined"&&typeof Image==="function"&&typeof addEventListener==="function")addEventListener("load",()=>setTimeout(()=>{
  if(!pfOn()||(typeof G!=="undefined"&&G))return;
- prWarm.kept=CW_LOOKS.slice(0,20).map(r=>pfKnown(r.split(" ")[0].split(":")[0])).filter(Boolean).map(e=>{const i=new Image();i.decoding="async";i.src=ppSrc(e.i+pfBand(NGD().age,e),ppNew());return i})},400));
+ prWarm.kept=CW_LOOKS.slice(0,20).map(r=>pfKnown(r.split(" ")[0].split(":")[0])).filter(Boolean).map(e=>{const i=new Image();i.decoding="async";i.src=ppSrc(e.i+pfBand(NGD().age,e));return i})},400));
 function prWarm(){return (prWarm.kept||[]).length}

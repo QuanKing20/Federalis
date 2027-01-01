@@ -4,8 +4,6 @@ on:
   pull_request:
     paths:
       - 'desktop-preview/**'
-      - 'art/new-portraits/**'
-      - 'tools/new-portraits/**'
       - 'tools/qa/check-zip.js'
       - 'tools/qa/fetch-node.js'
       - 'tools/qa/index-file-start.cjs'
@@ -18,10 +16,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   windows-zip-start:
-    strategy:
-      fail-fast: false
-      matrix:
-        edition: [regular, portraits]
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -31,12 +25,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: 22}
-      - name: Package portrait test with bundled Node
-        if: matrix.edition == 'portraits'
-        shell: pwsh
-        run: python tools/new-portraits/windows-zip.py "$env:RUNNER_TEMP\Republic.zip"
       - name: Package like a release (zip with bundled Node)
-        if: matrix.edition == 'regular'
         shell: pwsh
         run: |
           node tools/qa/fetch-node.js desktop-preview
@@ -72,7 +61,7 @@ jobs:
           # stop with the file a player double-clicks, still with no Node on the PATH
           $said = cmd /c "`"$d\STOP-REPUBLIC.cmd`" < nul 2>&1" | Out-String
           "STOP-REPUBLIC.cmd said: $said"
-          if ($LASTEXITCODE -ne 0 -or $said -notmatch 'Republic was stopped') { throw "STOP-REPUBLIC.cmd did not stop the game" }
+          if ($LASTEXITCODE -ne 0 -or $said -notmatch 'Federalis was stopped') { throw "STOP-REPUBLIC.cmd did not stop the game" }
           Start-Sleep 3
           $r3 = Get-Page "http://127.0.0.1:47725/index.html"; if ($r3) { throw "the game still answers after stop" }
           # ROLLBACK.cmd must find the bundled Node too, and stop again
@@ -116,7 +105,7 @@ jobs:
           "start with a foreign program on the port said: $out"
           $f1 = Get-Page "http://127.0.0.1:47725/"; if ($foreign.HasExited -or -not $f1 -or ([Text.Encoding]::UTF8.GetString([byte[]]$f1.RawContentStream.ToArray())) -ne 'foreign') { throw "the launcher killed another program that was using the port" }
           Stop-Process -Id $foreign.Id -Force
-          if ($refusal -ne 1 -or $out -notmatch 'Republic was not started' -or $out -notmatch 'Nothing was changed') {
+          if ($refusal -ne 1 -or $out -notmatch 'Federalis was not started' -or $out -notmatch 'Nothing was changed') {
             throw "Expected the occupied-port refusal with exit 1, received $refusal"
           }
           exit 0 # Both ownership probes and the expected rejection passed.
@@ -134,7 +123,7 @@ jobs:
           $out = cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open < nul 2>&1" | Out-String
           "start with a non-web program on the port said: $out"
           if ($tcp.HasExited) { throw "the launcher closed a program it did not start" }
-          if ($out -notmatch 'Another program is already using the address Republic needs') { throw "no plain message about the taken port" }
+          if ($out -notmatch 'Another program is already using the address Federalis needs') { throw "no plain message about the taken port" }
           Stop-Process -Id $tcp.Id -Force; Start-Sleep 1
           # 2) the Windows commands the launcher uses to recognize an old Republic: a stranger is left alone, an old Republic is stopped
           $probe = "$env:RUNNER_TEMP\stop-probe.js"
@@ -168,7 +157,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: windows-zip-start-log-${{ matrix.edition }}
+          name: windows-zip-start-log
           path: ${{ env.REPUBLIC_DIR }}\launcher-log.txt
           if-no-files-found: ignore
           retention-days: 7

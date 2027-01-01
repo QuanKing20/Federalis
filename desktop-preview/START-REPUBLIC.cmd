@@ -5,7 +5,7 @@ set "NODE_EXE=%~dp0runtime\node.exe"
 if not exist "%NODE_EXE%" set "NODE_EXE=node.exe"
 "%NODE_EXE%" --version >nul 2>nul
 if errorlevel 1 (
-  echo Republic needs Node.js 22 or newer, which is not installed on this computer.
+  echo Federalis needs Node.js 22 or newer, which is not installed on this computer.
   echo Download the LTS version from https://nodejs.org , install it, then double-click this file again.
   echo Your saved careers are not affected.
   pause

@@ -3,7 +3,7 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const dir = path.join(__dirname, "../desktop-preview"), files = fs.readdirSync(dir).filter(f => /\.cmd$/i.test(f));
 test("each .cmd file looks for the bundled Node first and never calls plain node", () => {
-  assert.deepEqual(files.sort(), ["PLAY-REPUBLIC.cmd", "ROLLBACK.cmd", "START-REPUBLIC.cmd", "STOP-REPUBLIC.cmd"]);
+  assert.deepEqual(files.sort(), ["PLAY-FEDERALIS.cmd", "ROLLBACK.cmd", "START-REPUBLIC.cmd", "STOP-REPUBLIC.cmd"]);
   for (const f of files) {
     const s = fs.readFileSync(path.join(dir, f), "latin1"), L = s.split("\r\n");
     assert.ok(!/[^\r]\n/.test(s), f + " has Windows line endings");

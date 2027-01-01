@@ -51,6 +51,8 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,m.p===G.me.p?"act":"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}
   // before the primary the Elections page already sets the player beside the other party's likeliest candidate at portrait size
   if(C.ph==="prim"&&inRace(C)&&G.me.aff!=="I"){const m=cand(C,G.me.p==="D"?"R":"D");if(m&&castReal(m.id)&&castPrints(m.id,CAST.OFFICE))put(m.id,"act")}}
+ // Election night sets the two nominees for President face to face, whoever the player is. The one who loses holds no office, so nothing else would paint them.
+ if(G.en&&G.en.k==="pres"&&typeof cpNamed=="function")for(const n of [G.en.D||G.en.names&&G.en.names.D,G.en.R||G.en.names&&G.en.names.R]){const m=n?cpNamed(String(n)):null;if(m&&m.nm===n&&castReal(m.id)&&castPrints(m.id,CAST.HEAD))put(m.id,"act")}
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
  for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
  for(const it of G.inbox||[])if(it.st==="open"&&castReal(it.mid))put(it.mid,"act");
@@ -274,7 +276,7 @@ function castState(st){if(!CAST_MAP.has(st)){const d=typeof MAPD!=="undefined"&&
  CAST_MAP.set(st,o)}return CAST_MAP.get(st)}
 function castPlate(m,sz,cls){const s=Math.max(16,Math.min(1024,Number(sz)||64)),h=Math.round(s*1.2),nm=String(m.nm||"").replace(/<[^>]*>/g,""),w=nm.split(/\s+/).filter(Boolean),
  ini=((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),p=m.p==="D"||m.p==="R"?m.p:"I",seat=s>=40?castSeat(m):["",""];
- return`<span class="pt pf-plate pf-plate-${p}${s<36?" pf-plate-xs":""} ${esc(cls||"")}" ${typeof ppPlate=="function"&&(ppOn()||naOn())?ppPlate(ppPal(m)):""}role="img" aria-label="${esc(nm+", "+(CAST_PARTY[p])+(seat[0]?", "+seat[0]:"")+(seat[1]?" "+seat[1]:""))}" style="--pw:${s}px;--ph:${h}px">${s>=40?castState(m.st||G.home):""}<u>${CAST_PARTY[p]}</u><b>${esc(ini)}</b><i>${esc(seat[0])}</i><s>${esc(seat[1])}</s></span>`}
+ return`<span class="pt pf-plate pf-plate-${p}${s<36?" pf-plate-xs":""} ${esc(cls||"")}" ${typeof ppPlate=="function"&&naOn()?ppPlate(ppPal(m)):""}role="img" aria-label="${esc(nm+", "+(CAST_PARTY[p])+(seat[0]?", "+seat[0]:"")+(seat[1]?" "+seat[1]:""))}" style="--pw:${s}px;--ph:${h}px">${s>=40?castState(m.st||G.home):""}<u>${CAST_PARTY[p]}</u><b>${esc(ini)}</b><i>${esc(seat[0])}</i><s>${esc(seat[1])}</s></span>`}
 portraitSvg=function(m,sz,cls){if(castOn()&&m&&!m.P&&pfOn()&&!pfPick(m))return castPlate(m,sz,cls);return _castSvg.apply(this,arguments)};
 // A newspaper prints a photograph when it has one. The front page always does; an older or inside story about somebody the player has never met runs without.
 const pressPhoto=m=>!castOn()||!m||m.P||!!pfPick(m);

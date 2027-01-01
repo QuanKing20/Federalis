@@ -148,6 +148,14 @@ function hqPay(C){
  }
  return plan.paid
 }
+// What the player's own work in this quarter did, in points of their share: the campaign estimate at the moment the player advances against the one they found when the quarter opened (`workStart`, the last step of `tick`, after the rival's
+// moves, the debate and everything that fades). Only the player's moves and answers change it in between. Kept for the result of the vote. Draws nothing.
+const workRace=C=>!!(C&&C.ph==="gen"&&C.k!=="pres"&&!C.ind&&inRace(C)&&C.nom&&C.nom[G.me.p]===G.me);
+function workStart(C){if(!C)return;delete C.lq;if(workRace(C)&&quartersToElection(C)===1)try{C.lq=[G.n.q,pollAsMe(C,{}).sh]}catch(e){}}
+function lastWorkNote(C){if(!C)return;delete C.lw;const h=C.lq;if(!h||h[0]!==G.n.q||!workRace(C))return;try{C.lw=+((pollAsMe(C,{}).sh-h[1])*(G.me.p==="D"?1:-1)).toFixed(1)}catch(e){}}
+// One sentence for election night: what the last quarter's work was worth, and whether the race was closer than that.
+function lastWorkSay(en){const w=en&&en.lw,sh=en&&en.myShare;if(!Number.isFinite(w)||!Number.isFinite(sh)||en.ro||Math.abs(w)<.05)return"";
+ return`Your campaign work in the last quarter ${w>0?"added":"cost you"} about ${f1(Math.abs(w))} points.${w>0&&sh>50&&sh-50<w?" You won by less than that, so it decided the race.":""}`}
 function campTick(){const me=G.me,yr=Y0(),q=G.n.q;if(G.off===2){me.nid=Math.max(me.nid||0,FAME_PRES);const s=pwStock();if(s)s.nid=Math.max(s.nid||0,FAME_PRES)}me.nid=cl((me.nid||fame())+(fame()-(me.nid||fame()))*.12,3,98);if(G.off>=0)me.hi=Math.max(me.hi||0,{0:0,3:1,4:1,5:2,1:2,2:3}[G.off]||0);
  if(G.cash<0)G.cash=0;ensureCamp();const C=G.camp;if(!C)return;
  const ey=C.yr==yr,qy=q%4,rel=q-(C.yr-2027)*4;if(rel>filQ(G.home,C.yr)&&rel<=3&&C.fl===0&&!C.dead){
@@ -563,7 +571,7 @@ function localPress(){const C=inC();if(!C)return;const s=cs(C,G.me);if(s.lp===G.
  msg=`Local press: name recognition +${f1(s.nid-n0)} (now ${f1(s.nid)}%), favorability +${f1(s.fav-f0)}.${rec?` Your record of ${rec} law${rec>1?"s":""} gave reporters something to print.`:" With little record to show, the stories stay short."}`;render()}
 // a town hall takes up one concern of the district; how it goes depends on what you actually did about it
 // Read-only: what the next town hall will be about and what you can say there. outreach() and the Elections card read the same plan.
-function townPlan(C){const me=G.me,dk=DK.find(x=>x.k==(me.dst&&me.dst.ar))||DK[1],k=dk.pri[(C.th||0)%dk.pri.length],
+function townPlan(C){const me=G.me,dk=campaignProfile(C),k=dk.pri[(C.th||0)%dk.pri.length],
   laws=(me.acc||[]).filter(a=>a.iss.includes(k)).length,filed=[...G.bills,...G.done].some(b=>b.sp.id==0&&!b.req&&bx(b).iss.has(k)),pledged=(G.plat||[]).includes(k);
  return{k,laws,filed,pledged,f:laws?4.5:filed?2.5:pledged?-2:1}}
 function outreach(){const C=inC();if(!C||!campSlot(C))return;const me=G.me,s=cs(C,me),n0=C.th||0,{k,laws,filed,pledged}=townPlan(C),nm=CATS[k],opp=mainOpp(C);let t,f;
@@ -773,7 +781,7 @@ function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.fi
  // The history stores the Democratic share. Presidential entries are home-state polls,
  // and a three-way race cannot infer Republican or independent support from that share.
  en.myPoll=!onBallot||c.k==="pres"||ind?null:pubP&&mine?pubP.two:!c.ind&&Number.isFinite(poll)?(me.p==="D"?poll:100-poll):null;
- try{const t0=pubP&&mine&&c.psn||(c.snap&&c.snap.t);if(c.k!=="pres"&&t0&&r.P&&onBallot){const sg=me.p==="D"?1:-1;en.mv=r.P.map(x=>[x[0],(x[1]-(t0[x[0]]||0))*sg]).filter(x=>Math.abs(x[1])>=.8).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>[x[0],+x[1].toFixed(1)])}}catch(e){}
+ try{const t0=pubP&&mine&&c.psn||(c.snap&&c.snap.t);if(c.k!=="pres"&&t0&&r.P&&onBallot){const sg=me.p==="D"?1:-1;en.mv=r.P.map(x=>[x[0],(x[1]-(t0[x[0]]||0))*sg]).filter(x=>Math.abs(x[1])>=.3).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));const big=en.mv.filter(x=>Math.abs(x[1])>=.8);/* many small causes: name the two largest rather than none */en.mv=(big.length?big.slice(0,3):en.mv.slice(0,2)).map(x=>[x[0],+x[1].toFixed(1)]);if(mine&&Number.isFinite(c.lw))en.lw=c.lw}}catch(e){}
  // A presidential result is explained from the national terms and the last projection: one swing reaches every state at once, so close states tend to fall together.
  if(c.k==="pres"&&onBallot&&!ind){try{const row=(G.pw||[]).filter(x=>x.rk&&x.rk.startsWith("pres|"+yr+"|")&&x.rk.endsWith("|gen")&&x.you>0&&x.opp>0).at(-1),i=row&&c.ind&&Array.isArray(row.f)?(row.f.find(z=>z[1]==="I"&&!z[3])||[])[2]||0:0,s=me.p==="D"?1:-1,N=c.nsnap;
   if(row)en.myPoll=100*row.you/(row.you+row.opp+i),en.pn=row.n;

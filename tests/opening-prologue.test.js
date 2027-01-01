@@ -50,7 +50,7 @@ nodeTest("the player keeps their own painting while the newer sets are out of th
   const m = J(run, "metaOf()"), full = run("pfFile(G.me)"); assert.match(full, /^c102_25/);
   run("G=null;PFL=PFL.filter(e=>!/^c102_/.test(e.i))");
   assert.equal(run("pfIdx().has('c102_25')"), false);
-  assert.ok(run(`metaPort(${JSON.stringify(m)},640)`).includes("assets/posters/" + full + ".svg"), "the title and the save list show the chosen face");
+  assert.ok(run(`metaPort(${JSON.stringify(m)},640)`).includes("assets/portraits-new/" + full + ".webp"), "the title and the save list show the chosen face");
   assert.equal(run("pfPick({id:9,P:0,p:'D'})&&!/^c102_/.test(pfPick({id:9,P:0,p:'D'}).i)"), true, "nobody else can be given a face that is not in the library");
 });
 nodeTest("on every page of the wizard a chosen painting is the same painting, for all of them and at every age", () => {

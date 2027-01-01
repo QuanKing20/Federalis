@@ -1,6 +1,6 @@
 "use strict";
 // Launch-session guard. Shows which build is open, and says so in plain words when the launcher window has been closed, an older
-// version is running. A page opened straight from the folder plays the same game; the title screen says where PLAY-REPUBLIC careers are (save-browser.js). Touches no game state, creates no people and uses no random numbers.
+// version is running. A page opened straight from the folder plays the same game; the title screen says where PLAY-FEDERALIS careers are (save-browser.js). Touches no game state, creates no people and uses no random numbers.
 (function(){
  // The test harness loads this file into a stub document: do nothing there.
  if(typeof document==="undefined"||typeof location==="undefined"||!document.head||!document.createElement||typeof document.addEventListener!=="function"||typeof fetch!=="function"&&!/^file:/.test(location.protocol||""))return;
@@ -27,11 +27,11 @@
    setInterval(()=>{ask().then(s2=>{
      fails=0;
      if(down){down=false;drop("rp-down");try{if(typeof render==="function")render()}catch(e){}/* paint again so failed pictures reload */}
-     if(s2.build!==built)note("rp-ver","<b>A different version of Republic is now running</b> (build "+s2.build+"; this tab shows build "+built+"). Press <b>F5</b> to load the running version. Your saved careers are not affected.");
+     if(s2.build!==built)note("rp-ver","<b>A different version of Federalis is now running</b> (build "+s2.build+"; this tab shows build "+built+"). Press <b>F5</b> to load the running version. Your saved careers are not affected.");
      else drop("rp-ver");
     }).catch(()=>{
      fails++;
-     if(fails>=2&&!down){down=true;note("rp-down","<b>The game window was closed.</b> This tab can no longer load pictures or save new files. Your careers are safe in this browser. Double-click <b>PLAY-REPUBLIC.cmd</b> again; this tab reconnects by itself within a few seconds.")}
+     if(fails>=2&&!down){down=true;note("rp-down","<b>The game window was closed.</b> This tab can no longer load pictures or save new files. Your careers are safe in this browser. Double-click <b>PLAY-FEDERALIS.cmd</b> again; this tab reconnects by itself within a few seconds.")}
     })},4000);
    // Exit in the game ends the background game as well (after the career has been saved by the game itself).
    try{const orig=window.mnExit;if(typeof orig==="function"&&!orig.rp){const w=function(){const r=orig.apply(this,arguments),end=ok=>{if(ok===true)setTimeout(()=>fetch("/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1"}}).catch(()=>{}),800)};if(r&&typeof r.then==="function")r.then(end);else end(r);return r};w.rp=1;window.mnExit=w}}catch(e){}

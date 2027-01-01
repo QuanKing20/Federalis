@@ -6,7 +6,7 @@
   const html = document.documentElement, qs = new URLSearchParams(location.search), q = qs.get("ch59"), VARS = ["", "A", "B"];
   let obs = null, raf = 0;
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
-  const LEAD = { Justice: /crime, quarter/i, Economy: /growth, prices/i, Energy: /power comes from/i, History: /career timeline/i };
+  const LEAD = { Justice: /crime, quarter/i, Economy: /growth, prices/i, Energy: /power comes from|power mix has changed/i, History: /career timeline/i };
   function tagLead(main, tab) {
     for (const c of main.querySelectorAll(".cols .c")) { const h = c.querySelector("h3"); if (h && LEAD[tab].test(h.textContent)) { c.dataset.ch59Lead = "1"; return; } }
   }
@@ -67,7 +67,7 @@
       if (t) dec.setAttribute("aria-label", t.trim() + ", open your desk");
       dec.dataset.ch59 = "1";
     }
-    const rail = document.querySelector("aside.rail"); if (rail && !rail.getAttribute("aria-label")) rail.setAttribute("aria-label", "Republic sidebar");
+    const rail = document.querySelector("aside.rail"); if (rail && !rail.getAttribute("aria-label")) rail.setAttribute("aria-label", "Federalis sidebar");
     const bar = document.getElementById("bar"); if (bar && !bar.getAttribute("role")) { bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Quarter controls"); }
   }
   function dateline(main, tab) {

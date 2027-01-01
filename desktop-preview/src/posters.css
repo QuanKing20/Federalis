@@ -1,9 +1,9 @@
-/* Campaign-poster portraits (posters.js). The colors are in the files; the small light corrections older sheets make to single paintings must not touch them. */
-img.pt.pf[data-pp],img.pt.pf[src^="assets/portraits-new/"]{filter:none!important}
+/* The new drawings (newart.js): the small light corrections older sheets make to single paintings must not touch them. */
+img.pt.pf[src^="assets/portraits-new/"]{filter:none!important}
 /* The new drawings leave little room above the hair: a wide slot takes from the bottom, never from the head. */
 html body img.pt.pf[src^="assets/portraits-new/"]:is(.pt,#_#_#_){object-position:50% 2%!important}
 /* Somebody who has died is shown without color, as the painted portraits are. */
-html body .ch67-face.dead img.pt.pf:is([data-pp],[src^="assets/portraits-new/"]){filter:grayscale(1) brightness(.75)!important}
+html body .ch67-face.dead img.pt.pf[src^="assets/portraits-new/"]{filter:grayscale(1) brightness(.75)!important}
 html body .op #stp .cw-f button:disabled{opacity:.35;cursor:not-allowed}
 /* The opening: readable line lengths, and no single word left alone on a last line. */
 html body .op #stp .ng-tide{max-width:60ch}
@@ -13,7 +13,6 @@ html body .op :is(p,dd){text-wrap:pretty}
 html body .op .pr{--paper:#efe5d2;--edge:clamp(6px,.6vw,12px)}
 html body .op .pr #pv{display:flex;flex-direction:column;padding:clamp(12px,2.4vh,28px) clamp(12px,1.6vw,34px) clamp(12px,2vh,24px);background:radial-gradient(120% 70% at 50% 30%,#1d2530,#0a0e15 75%)}
 html body .op .pr #pv .cw-stage{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
-html body .op .pr #pv .pp-row{display:flex;gap:clamp(8px,.9vw,18px);flex:1 1 0;min-height:0}
 html body .op .pr #pv :is(.pr-face,.cw-big){position:relative;inset:auto;flex:1 1 0;min-width:0;min-height:0;width:auto!important;height:auto;box-sizing:border-box;border:var(--edge) solid var(--paper);-webkit-mask:none;mask:none;box-shadow:0 1px 0 #fff8,0 18px 40px #000b,0 2px 6px #000a;overflow:hidden}
 html body .op .pr #pv .cw-empty{min-height:0}
 html body .op .pr #pv :is(.pr-face,.cw-big,.cw-peek)>img{object-position:50% 20%}
@@ -27,24 +26,10 @@ html body .op .pr #pv .pr-plate[data-pp="D"]{background:#173a5c}
 html body .op .pr #pv .pr-plate[data-pp="R"]{background:#6d1f22}
 html body .op .pr #pv .pr-plate[data-pp="N"]{background:#3c3545}
 html body .op .pr #pv .pr-plate :is(h2,p,.pr-life){color:#f6edda;text-shadow:none}
-html body .op .pr #pv .pp-trio{flex:0 0 clamp(62px,5.6vw,120px);display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.6vh,20px)}
-html body .op .pr #pv .pp-trio button{display:block;padding:0;margin:0;border:0;min-width:0;min-height:0;background:none;box-shadow:none;color:#e6dcc9;cursor:pointer}
-html body .op .pr #pv .pp-trio img{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border:3px solid var(--paper)!important;border-radius:0;box-shadow:0 6px 14px #0009}
-html body .op .pr #pv .pp-trio button:hover img{translate:0 -2px}
-html body .op .pr #pv .pp-trio .on img{outline:2px solid var(--accent)!important;outline-offset:2px}
-html body .op .pr #pv .pp-trio small{display:block;padding-top:5px;font:600 clamp(10px,.72vw,13px)/1.2 var(--sans);text-align:center}
-html body .op .pr #pv .pp-trio .on small{color:var(--accent)}
-/* the old color is wiped away as the new one is printed */
-html body .op .pr #pv .pp-was{position:absolute;inset:0;display:block;clip-path:inset(0 0 0 100%)}
-html body .op .pr #pv .pp-was>img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 20%;border:0!important;border-radius:0}
-@media(prefers-reduced-motion:no-preference){body:not(.rm) .op .pr #pv .pp-was{animation:pp-ink .9s cubic-bezier(.6,0,.3,1) both}}
-@keyframes pp-ink{from{clip-path:inset(0)}to{clip-path:inset(0 0 0 100%)}}
-@media(max-height:700px){html body .op .pr #pv .pp-trio small{display:none}html body .op .pr #pv .pr-plate{padding-top:8px}}
+@media(max-height:700px){html body .op .pr #pv .pr-plate{padding-top:8px}}
 /* face and name plate are one sheet of paper: no shadow of its own on the seam between them */
 html body .op .pr #pv .pr-face{box-shadow:none}
 html body .op .pr #pv .pr-plate{clip-path:inset(0 -60px -60px -60px)}
-/* narrow windows: the three colors stand under the poster, so the face is not cut to a strip */
-@media(max-width:900px){html body .op .pr #pv .pp-row{flex-direction:column}html body .op .pr #pv .pp-trio{flex:none;flex-direction:row}html body .op .pr #pv .pp-trio button{flex:1 1 0}html body .op .pr #pv .pp-trio img{height:62px;aspect-ratio:auto;object-position:50% 15%}}
 /* somebody without similar faces keeps the empty row, so the poster does not change size while the mouse moves over the wall */
 html body .op .pr #pv .pp-alone .cw-like{visibility:hidden}
 @media(max-height:760px){html body .op .pr #pv .pp-alone{display:none}}
@@ -61,11 +46,6 @@ html body .op .pr #pv .cw-info{gap:7px;justify-content:space-evenly}
 html body .op .pr #pv .cw-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 html body .op .pr #pv .cw-info .cw-d{margin:0;min-width:0;font-size:.98rem;line-height:1.3}
 html body .op .pr #pv .cw-d span{display:block;font-size:.9rem;color:#e6dcc9}
-html body .op .pr #pv .pp-trio{flex:none;display:flex;flex-direction:row;align-items:center;gap:7px}
-html body .op .pr #pv .pp-trio small{display:block;padding:0;font:500 .86rem/1.2 var(--sans);color:#e6dcc9}
-html body .op .pr #pv .pp-trio button{flex:none;width:28px;height:28px;padding:3px;border:2px solid transparent;border-radius:50%}
-html body .op .pr #pv .pp-trio button i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 1px #f6edda99}
-html body .op .pr #pv .pp-trio button.on{border-color:var(--accent)}
 html body .op .pr #pv .cw-tabs{display:flex;gap:16px}
 html body .op .pr #pv .cw-tabs button{padding:0 0 2px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#e6dcc9;font:600 .9rem/1.25 var(--sans)}
 html body .op .pr #pv .cw-tabs button.on{border-color:var(--accent);color:#fff}
@@ -74,9 +54,7 @@ html body .op .pr #pv :is(.cw-years,.cw-like) img{height:clamp(52px,9.2vh,104px)
 html body .op .pr #pv .cw-years small{padding-top:3px;color:#f6edda}
 html body .op .pr #pv .cw-years .on small{color:var(--accent)}
 html body .op .pr #pv .cw-empty .cw-info h2{font-size:calc(var(--u)*34)}
-@media(max-width:1000px){html body .op .pr #pv .pp-trio small,html body .op .pr #pv .cw-d span{display:none}html body .op .pr #pv :is(.pr-plate,.cw-info){padding-inline:10px}html body .op .pr #pv .cw-years small{font-size:9px}html body .op .pr #pv :is(.cw-years,.cw-like){gap:3px}}
-/* undecided: no color at all */
-html body img.pt.pf[data-pp="U"],html body .op .pr :is(#pv,#stp) img.pt.pf[data-pp="U"],html body .op .pr #stp .pz .pz-age img[data-pp="U"]{filter:grayscale(1) sepia(.14)!important}
+@media(max-width:1000px){html body .op .pr #pv .cw-d span{display:none}html body .op .pr #pv :is(.pr-plate,.cw-info){padding-inline:10px}html body .op .pr #pv .cw-years small{font-size:9px}html body .op .pr #pv :is(.cw-years,.cw-like){gap:3px}}
 html body .op .pr #pv .cw-id{min-width:0;display:flex;flex-direction:column;gap:4px}
 html body .op .pr #pv .cw-tabs button{white-space:nowrap}
 html body .op .pr #pv .cw-d i{font-style:normal}

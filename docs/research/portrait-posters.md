@@ -1,5 +1,7 @@
 # Campaign-poster portraits, 2026-12-28
 
+**History.** The posters left the game on 2027-01-01 (docs/research/new-portraits.md). Their files are in `art/posters`.
+
 DQuann chose the look from samples ("this is perfect i like the csampiagn poster design"): flat campaign-poster portraits, blue for Democrats, red for Republicans. No new pictures may be generated, so every poster is made from the painting the person already had.
 
 ## How a poster is made (`tools/portrait-posters/make.py`)

@@ -13,7 +13,7 @@ test("the start screen says that the people are made up", { skip, timeout: 60000
   assert.deepEqual(t, { t: "The people in this game are made up. Any likeness to a real person is a coincidence.", ok: true });
 });
 test("Economy and Nation give a state one rank and one color, and the first quarter compares instead of leaving a hole", { skip, timeout: 60000 }, async () => {
-  await career(); await go("Economy", "st");
+  await career(); await go("Economy", "st"); await p.locator(".cp-tile").first().click(); await p.waitForTimeout(200); // the page opens on what home is worst at; the Nation map opens on unemployment
   const e = await p.evaluate(() => ({ cap: document.querySelector(".cp-valmap figcaption").textContent, tiles: [...document.querySelectorAll(".cp-tile .cp-tl-d")].map(x => x.textContent), bars: document.querySelectorAll(".cp-econ-vs .ev-r").length, fill: [...document.querySelectorAll(".cp-valmap svg path")].map(x => x.getAttribute("fill")).filter(x => /^#[0-9a-f]{6}$/.test(x || "") && !["#223140", "#394854"].includes(x) /* the District has no figure */).sort().join("|") }));
   await go("State");
   const n = await p.evaluate(() => ({ s: [...document.querySelectorAll(".cp-nation li small")].map(x => x.textContent), fill: [...document.querySelectorAll(".nation-atlas svg path")].map(x => x.getAttribute("fill")).filter(x => /^#[0-9a-f]{6}$/.test(x || "") && !["#223140", "#394854"].includes(x) /* the District has no figure */).sort().join("|"), dots: document.querySelectorAll(".cpn-same .cpn-me").length }));
@@ -30,7 +30,7 @@ test("first day: Stories offers three people to meet, Press does not list its on
   assert.equal(await p.locator(".sty-meet .bst-cand button:not(.bst-p)").count(), 3); await p.locator(".sty-meet .bst-cand button:not(.bst-p)").first().click(); await p.waitForTimeout(400); assert.ok(await p.evaluate(() => PRO != null), "a card opens the person's file"); await p.evaluate(() => { PRO = null; render(); });
   await go("News"); const w = await p.evaluate(() => { const L = [...new Set(document.querySelector(".mp").innerText.split("\n"))], h = document.querySelector("#mp-headline").textContent; return { n: document.querySelector(".mp").innerText.split(h).length - 1, empty: /No items in the notebook/.test(document.querySelector(".mp").innerText), L: L.length }; });
   assert.equal(w.n, 1); assert.equal(w.empty, false);
-  await go("Energy"); await p.locator(".en-open button").click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => ENSUB), "law");
+  await go("Energy"); await p.locator(".en-open .en-all").click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => ENSUB), "law");
 });
 test("citizen's Office: the briefing is as wide as the desk, and one button is gold", { skip, timeout: 60000 }, async () => {
   await career({ start: "citizen", age: 29, sd: 21, pri: ["edu", "hlt"] }); await go("Office");
@@ -91,7 +91,7 @@ test("every picture ends above the first panel and reaches the window's edge; no
   }
 });
 test("the Nation page says where the state does best and worst", { skip, timeout: 60000 }, async () => {
-  await career(); await go("State"); const r = await p.evaluate(() => { const R = (k, g) => Object.values(G.S).filter(x => (x[k] - G.S.OH[k]) * g > 1e-9).length, L = [["unemployment", R("u", -1)], ["average pay", R("w", 1)], ["poverty", R("pov", -1)], ["home price", R("h", -1)]].sort((a, b) => a[1] - b[1]); return [document.querySelector(".cp-nation h3").textContent, `Ohio does best on ${L[0][0]} and worst on ${L[3][0]}`]; });
+  await career(); await go("State"); const r = await p.evaluate(() => { const n = c => document.querySelectorAll(".cp-nation .cpn-track .cpn-me." + c).length, W = ["none", "one", "two", "three", "four"], g = n("g"), b = n("b"); return [document.querySelector(".cp-nation h3").textContent, `Ohio does ${g >= b ? "better" : "worse"} than the average state on ${W[Math.max(g, b)]} of four measures`]; });
   assert.equal(r[0], r[1]);
 });
 test("every scene stands whole: the band holds the picture's subject", { skip, timeout: 60000 }, async () => {

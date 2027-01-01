@@ -24,8 +24,8 @@ const starterMine=f=>[...(G.bills||[]),...(G.done||[]),...(G.arch||[])].filter(b
 const starterLive=f=>(G.bills||[]).filter(b=>b&&b.sp&&b.sp.id==0&&!b.req&&b.st!="dead"&&b.st!="law"&&!!FEDQ(b.org||b.ch)===f).length;
 function starterOpen(){if(typeof G==="undefined"||!G||!G.me||G.off<0)return false;const o=introOpts();if(!o.length)return false;const f=!!FEDQ(o[0]);
  return !(G.fl>0)&&!(starterLive(f)&&starterMine(f).length<2)}
-function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],fed=!!FEDQ(ch),mine=starterMine(fed),key=[mine.length,fed,G.n.q,G.home,ch,G.me.p,G.me.id,(G.me.pos||[]).join(),(G.plat||[]).join()].join("|");if(STC&&STC.k===key)return STC.v;
- const h=G.S[G.home],pri=((typeof DK!=="undefined"&&DK.find(x=>x.k==(G.me.dst&&G.me.dst.ar)))||{}).pri||[],ideo=G.me.pos?posIdeo(G.me.pos):(G.me.p=="D"?-.5:G.me.p=="R"?.5:0),side=ideo<0?-1:1,out=[];
+function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],fed=!!FEDQ(ch),mine=starterMine(fed),key=[mine.length,fed,G.n.q,G.home,ch,G.me.p,G.me.id,G.me.dst?.ar,G.me.dst?.miSite,G.me.dst?.nm,(G.me.pos||[]).join(),(G.plat||[]).join()].join("|");if(STC&&STC.k===key)return STC.v;
+ const h=G.S[G.home],pri=typeof districtProfile==="function"&&G.me.dst?.miSite?districtProfile(G.me.dst).pri:((typeof DK!=="undefined"&&DK.find(x=>x.k==(G.me.dst&&G.me.dst.ar)))||{}).pri||[],ideo=G.me.pos?posIdeo(G.me.pos):(G.me.p=="D"?-.5:G.me.p=="R"?.5:0),side=ideo<0?-1:1,out=[];
  for(const[text,area,cat]of(fed?STARTERS_F:STARTERS).concat(mine.length?fed?STARTERS2_F:STARTERS2:[])){let r;try{r=parse(text,h,fed)}catch(e){continue}if(!r.P.length||r.bad.length)continue;
   const P=r.P;if(mine.some(b=>provNear(b.p||[],P))||mine.length&&liveTwin(ch,P))continue; // not a bill the player has already filed, nor one a colleague has moving
   const i=bi(P),b={id:G.bid,p:P,sp:{id:0,p:G.me.p},i,def:fed?0:stat(h,P)/rev(h),ver:{}},w=whip(b,ch),co=chairOutlook(P,ch,autoTitle(text));if(!co||!w.tot)continue;
@@ -75,6 +75,12 @@ function provFin(P,h,fed){const v=fed?natView(h):h;return P.map(p=>({p,v:Math.ro
 const TPLF={0:["Raise federal excise taxes by 0.5 points.","Excise taxes"],2:["Spend $20 billion on education.","Fund a service"],5:["Build 200,000 homes over 5 years at $200,000 each.","Build homes"],8:["Grant $5 billion to schools over 3 years.","Give a grant"]};
 const tplOf=i=>{let f=0;try{f=FEDQ(draftCh())}catch(e){}return f&&TPLF[i]||TPL[i]};
 function dfTplRange(text,i){const t=tplOf(i);if(!t)return null;const src=String(text||""),needle=t[0].trim().split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s+");const m=new RegExp("(^|[.!?;]\\s*|\\n\\s*)("+needle+")(?=\\s|$)","i").exec(src);return m?[m.index+m[1].length,m.index+m[0].length]:null}
+// "Write a bill" beside a figure names that figure's bill and lays its sample on an empty sheet. A draft already on the sheet is replaced only after the player agrees.
+const dfMayReplace=(to,ti="")=>!(dfTitle()||String(TXT||"").trim()&&TXT!==DFTXT)||TXT===to&&(!dfTitle()||dfTitle()===ti)||window.confirm("Replace the draft currently on your desk? Save it first if you want to keep it.");
+const BILLFOR={w:[/minimum wage/i,"Write a minimum wage bill"],pov:[/tax credit/i,"Write a child tax credit bill"],h:[/^Build/i,"Write a housing bill"]};
+// not where the economy page itself says the minimum wage is already high for local pay (economy.js)
+const billForI=k=>k==="w"&&/minimum wage is high/.test((G.S[G.home].why||{}).u||"")?-1:BILLFOR[k]?TPL.findIndex(t=>BILLFOR[k][0].test(t[0])):-1,billForSay=k=>billForI(k)<0?"Write a bill":BILLFOR[k][1];
+function billForGo(k){const i=billForI(k);if(i>=0&&!dfMayReplace(tplOf(i)[0]))return;PRO=null;tab="Draft";if(i<0)return render();TTL="";TTLX=0;TXT=tplOf(i)[0];DR=null;DRC=0;DFID=0;msg="";render();dfShow()}
 const TPLO=[0,1,4,2,3,8,5,6,7,9]; // taxes, then money going out, then rules, then timing
 const dfTplLabel=(i,text=TXT)=>(dfTplRange(text,i)?"Show in draft: ":"Add: ")+tplOf(i)[1];
 // Each button carries the exact sentence it adds, and says so when that sentence is already in the draft.
