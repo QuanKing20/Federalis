@@ -482,7 +482,7 @@ function courtLeader(id){const C=inC();if(!C)return;const s=cs(C,G.me),x=courtLi
 // `parts` are the existing moves a plan is made of (those already done this quarter drop out); `now` and `fin` are its effect on the vote at once and on the day voters decide. Raising money counts as what it would buy: organizers now or ads in
 // the last quarter, whichever is worth more. Forecasts run on a copy of the race (campaignOutlook), so this is as pure as they are.
 // The visit goes where it moves the most votes: a place already well visited (presence is capped) gives way to another. Ties go to the place seen least.
-const roadStop=(C,left=quartersToElection(C))=>{const p=cs(C,G.me).pr||{},v=b=>{const o=campaignOutlook(C,X=>{const c=cs(X,G.me);c.pr[b]=tripReach(c,b)},null,left);return o&&Number.isFinite(o.fin)?o.fin:0};
+const roadStop=(C,left=quartersToElection(C))=>{const p=cs(C,G.me).pr||{},v=b=>{const o=campaignOutlook(C,X=>{const c=cs(X,G.me);c.pr[b]=cl(c.pr[b]+.4,0,1)},null,left);return o&&Number.isFinite(o.fin)?o.fin:0};
  return["s","u","r"].map(b=>[b,v(b)]).reduce((a,b)=>b[1]>a[1]+.005||Math.abs(b[1]-a[1])<=.005&&(p[b[0]]||0)<(p[a[0]]||0)-.001?b:a)[0]};
 function campPlans(C){const me=G.me,s=cs(C,me),left=quartersToElection(C),q=G.n.q,gk=gndKeep(C),mine=X=>cs(X,me),out=f=>{const o=campaignOutlook(C,f,null,left);return o&&Number.isFinite(o.fin)?o:{now:0,fin:0}},
   done=k=>!!(C.pl&&C.pl.q===q&&C.pl.d[k]),L=[],add=(k,parts,f,x={})=>{const P=parts.slice(0,Math.min(2,Math.max(1,G.cap))),o=f(P.map(p=>p.k));L.push({k,parts:P,cost:P.filter(p=>!p.free).length,now:o.now,fin:o.fin,done:done(k)||!P.length,none:k==="party"&&!P.length&&!done(k),...x})};
@@ -493,7 +493,7 @@ function campPlans(C){const me=G.me,s=cs(C,me),left=quartersToElection(C),q=G.n.
  const late=gain((X,a)=>{if(a>0)adEffect(X,"rec",a*eff,"nat",null)},Math.min(left,1)),field=gain((X,a)=>{if(a>0)buyField(X,me,a*fldEffK(C),HQ().fld?.4:0)},left);
  add("fund",[{k:"fund",f:fund},{k:"fund",f:fund}],()=>({now:0,fin:Math.max(late,field)}),{call,done:false,late:late>=field});
  const pg=pressGain(s),b=roadStop(C,left);
- add("meet",[s.lp!==q?{k:"press",f:localPress}:0,{k:"road",f:()=>appear(b)}].filter(Boolean),K=>out(X=>{const c=mine(X);if(K.includes("press")){c.nid=cl(c.nid+pg.dn,0,100);c.fav=cl(c.fav+pg.df,-60,60)}if(K.includes("road"))tripOn(C,c,b)}),{b,dn:(s.lp!==q?pg.dn:0)+(G.cap>1||s.lp===q?roadGain(C,s)*tripW(s):0)});
+ add("meet",[s.lp!==q?{k:"press",f:localPress}:0,{k:"road",f:()=>appear(b)}].filter(Boolean),K=>out(X=>{const c=mine(X);if(K.includes("press")){c.nid=cl(c.nid+pg.dn,0,100);c.fav=cl(c.fav+pg.df,-60,60)}if(K.includes("road")){c.pr[b]=cl(c.pr[b]+.4,0,1);c.nid=cl(c.nid+roadGain(C,c),0,100);c.fav=cl(c.fav+1.5,-60,60)}}),{b,dn:(s.lp!==q?pg.dn:0)+(G.cap>1||s.lp===q?roadGain(C,s):0)});
  let T=[];try{T=endTargets().filter(x=>{const m=who(x.id);return m&&endYes(m)}).sort((a,b)=>b.v-a.v)}catch(e){}
  // Endorsements: whatever adds most for the time it takes (a close ally’s word takes none, so it counts double here): asking somebody who would say yes or sitting down with a leader who might be won over.
  const A=T.slice(0,5).map(x=>({k:"ask",x,free:who(x.id).rel>=30,f:()=>askEnd(x.id)})).concat(courtList(C).map(x=>({k:"court",x,f:()=>courtLeader(x.id)}))).map((p,i)=>[p,p.free?2*p.x.v:p.x.v/(p.k==="court"?p.x.n:1),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(z=>z[0]),end=(X,P)=>{const c=mine(X);P.forEach(p=>c.end=Math.min(3,c.end+p.x.v))},PP=A.slice(0,Math.min(2,Math.max(1,G.cap))),cv=PP.find(p=>p.k==="court");
@@ -543,15 +543,8 @@ function trailShift(b){
  render()
 }
 // A day on the road adds three points of recognition. In a race for President it reaches a share of the voters who do not know the candidate yet, so it is worth most to an unknown and little to a household name.
-// A day with voters, one place for what it does. Each further day in the same quarter is worth half of the one before (TRIPHALF), so a campaign that only travels gives up what volunteers, leaders or money would add.
-// A deliberate simplification: no source was found for how fast visits wear off (docs/research/last-quarter-moves.md). To undo it, set TRIPHALF to 1.
-const TRIPHALF=.5,tripsNow=s=>s&&s.tq&&s.tq[0]===G.n.q?s.tq[1]:0,tripW=s=>Math.pow(TRIPHALF,tripsNow(s)),
- tripReach=(s,b)=>cl(s.pr[b]+.4*tripW(s),0,1);
-function tripOn(C,s,b){const w=tripW(s);s.pr[b]=tripReach(s,b);s.nid=cl(s.nid+roadGain(C,s)*w,0,100);s.fav=cl(s.fav+1.5*w,-60,60);s.tq=[G.n.q,tripsNow(s)+1]}
-// Said before the choice, wherever a visit is offered.
-const tripSay=s=>{const n=tripsNow(s),w=tripW(s);return!n||TRIPHALF===1?"":`You have made ${n===1?"one visit":n===2?"two visits":n+" visits"} this quarter, so the next is worth ${w===.5?"half":w===.25?"a quarter":"less than a quarter"} of a first one.`};
 const roadGain=(C,s)=>C.k==="pres"?6*(1-s.nid/100):3;
-function appear(b){if(!["u","s","r"].includes(b))return;const C=inC();if(!C||!campSlot(C))return;const me=G.me,s=cs(C,me);tripOn(C,s,b);let t=`You spent a day with ${BLN[b]}.`;
+function appear(b){if(!["u","s","r"].includes(b))return;const C=inC();if(!C||!campSlot(C))return;const me=G.me,s=cs(C,me);s.pr[b]=cl(s.pr[b]+.4,0,1);s.nid=cl(s.nid+roadGain(C,s),0,100);s.fav=cl(s.fav+1.5,-60,60);let t=`You spent a day with ${BLN[b]}.`;
  if(rnd()<.09+(me.rsk-.5)*.1-(HQ().mgr?.05:0)){s.fav=cl(s.fav-6,-60,60);t+=" A stray remark was clipped and circulated; it will cost you.";C.log.unshift({q:G.n.q,t:"a gaffe on the trail hurts you"})}msg=t;render()}
 // A small flight (radio, digital and mail aimed at one region) buys 2.5 times the exposure per dollar of a statewide buy: no waste on voters outside the target. An estimate, noted in docs/research/campaign-money.md.
 const SMALLEFF=2.5;

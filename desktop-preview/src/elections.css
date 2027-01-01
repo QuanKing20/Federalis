@@ -754,7 +754,6 @@
 .rkv .trail-label{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
 .rkv .trail-label strong{font:600 18px var(--serif);color:#f6ecd9}
 .rkv .trail-label span{color:#eac78c;font-variant-numeric:tabular-nums}
-.rkv .trail-worn{margin:4px 0 0;font-size:14px;line-height:1.4;color:#eac78c}
 .rkv .trail-stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-top:10px}
 .rkv .trail-stop{container-type:inline-size;min-width:0;padding:10px 12px;border-radius:6px;background:#0e1c28;border:1px solid #324c5d;--area:#77cacf}
 .rkv .trail-stop:nth-child(2){--area:#e8b979}
