@@ -109,7 +109,7 @@ for (const [label, ok] of rules) if (!ok) fail("compatibility rule failed: " + l
 
 const manifest = {
   schema: "republic-ch73-package-gate-keyboard/1",
-  name: "Republic CH73 Package Gate and Chamber Keyboard Candidate (internal)",
+  name: "Federalis CH73 Package Gate and Chamber Keyboard Candidate (internal)",
   label: "INTERNAL COMPARISON — NOT AN APPROVED RELEASE",
   branch: "freebuff/ch73-package-gate-keyboard-1219",
   base: { commit: PINS.baseCh71, pr: 360, role: "CH71 combined CH70 successor" },

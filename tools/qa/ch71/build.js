@@ -136,7 +136,7 @@ for (const [label, ok] of rules) if (!ok) fail("compatibility rule failed: " + l
 
 const manifest = {
   schema: "republic-ch71-combined-ch70/1",
-  name: "Republic Combined CH70 Successor Candidate CH71 (internal)",
+  name: "Federalis Combined CH70 Successor Candidate CH71 (internal)",
   label: "INTERNAL COMPARISON — NOT AN APPROVED RELEASE",
   branch: "freebuff/ch71-combined-ch70-1218",
   base: { commit: PINS.baseCh68, pr: 357, role: "CH68 combined successor candidate (CH65 layers + CH66 mechanics + CH67 workspaces + phase-label fixes)" },

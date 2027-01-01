@@ -9,10 +9,10 @@ const outFile = process.env.LOG || process.argv[3] || "docs/chamber-v84/real-zoo
 const sizes = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1600]];
 const zooms = [1.25, 1.5, 2];
 (async () => {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), "republic-ch47-zoom-"));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "federalis-ch47-zoom-"));
   const ext = path.join(work, "ext"), profile = path.join(work, "profile");
   fs.mkdirSync(ext, { recursive: true }); fs.mkdirSync(profile, { recursive: true });
-  fs.writeFileSync(path.join(ext, "manifest.json"), JSON.stringify({ manifest_version: 3, name: "Republic CH47 zoom QA", version: "1.0", permissions: ["tabs"], host_permissions: ["<all_urls>"], background: { service_worker: "bg.js" } }));
+  fs.writeFileSync(path.join(ext, "manifest.json"), JSON.stringify({ manifest_version: 3, name: "Federalis CH47 zoom QA", version: "1.0", permissions: ["tabs"], host_permissions: ["<all_urls>"], background: { service_worker: "bg.js" } }));
   fs.writeFileSync(path.join(ext, "bg.js"), "self.addEventListener('install',()=>self.skipWaiting());\n");
   const out = { schema: "republic-ch47-real-zoom/1", method: "Actual Chromium browser page zoom via chrome.tabs.setZoom (local MV3 helper extension), headed Chromium channel", game: root, sizes, zooms, matrix: { creator: ["A-portrait", "A-identity", "A-review", "B-portrait", "B-identity", "B-review"], info: ["citizen-Office", "citizen-People", "citizen-Stories", "office-Office"] }, rows: [], failures: 0, axeViolations: 0, errors: [] };
   const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
