@@ -27,6 +27,9 @@ const MI_SEATS={
  resort:[["Grand Traverse shore",7,"hou","Seasonal staff struggle to find year-round rentals."],
          ["Straits of Mackinac",7,"inf","Ferry connections shape the summer workday."]]
 };
+// The name as it reads inside a sentence ("the Oakland County suburbs") and its verb ("the suburbs lie").
+function distSay(d){return !d?"":d.miSite&&d.miSite===d.nm&&!d.nm.startsWith("Wyoming")?"the "+d.nm:d.nm}
+const distVerb=d=>d&&d.miSite===d.nm&&/suburbs|outskirts|^Straits/.test(d.nm)?"lie":"lies";
 function districtProfile(d){
  const base=DK.find(x=>x.k===d?.ar)||DK[1];
  if(!d||d.sw||d.miSite!==d.nm)return base;

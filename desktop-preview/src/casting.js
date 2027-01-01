@@ -53,7 +53,9 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
   if(C.ph==="prim"&&inRace(C)&&G.me.aff!=="I"){const m=cand(C,G.me.p==="D"?"R":"D");if(m&&castReal(m.id)&&castPrints(m.id,CAST.OFFICE))put(m.id,"act")}}
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
  for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
- for(const it of G.inbox||[])if(it.st==="open"&&castReal(it.mid))put(it.mid,"act");
+ for(const it of G.inbox||[]){if(it.st!=="open")continue;if(castReal(it.mid))put(it.mid,"act");
+  // a card that asks the player to choose between people shows each of them at portrait size, not only the one who brought it
+  for(const o of it.opts||[]){const id=o.pick&&o.pick.mid;if(castReal(id)&&castPrints(id,CAST.OFFICE))put(id,"act")}}
  // A governor in another state’s news is a background figure until
  // the player calls or speaks up. Local matters, the player’s contacts,
  // open letters and everyone with a painting keep their usual priority.

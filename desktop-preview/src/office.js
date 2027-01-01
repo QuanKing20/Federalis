@@ -381,7 +381,7 @@ function witCands(b,V0){const bb=bv(b,V0),x=bx(bb),ev=evidence(b,V0),w=[],net=st
  for(const[g,nm]of GROUPS){const st=x.gs[g];if(Math.abs(st)<.35)continue;const side=st>0?1:-1,sup=side>0?ev.good:ev.bad,t=x.bad[g]||"the bill";
   w.push({id:"g:"+g,nm,g,side,kind:"group",pow:+(.5*(sup?1.25:.55)).toFixed(2),sup:sup?"backed by the projections":ev.have?"claims the projections do not support":"unverified",
    say:side>0?`Supports it because of ${t}${sup?`, pointing to the state’s own projections`:""}.`:`Opposes ${t}, warning of harm${sup?" that the projections partly bear out":" the projections do not show"}.`})}
- w.push({id:"lbo",nm:"Legislative Budget Office",kind:"expert",side:0,pow:.8,sup:"nonpartisan",say:`Scores the bill at a net ${net>0?"cost":"gain"} of $${Math.abs(Math.round(net))} per person a year (${f1(Math.abs(net)/rev(h0())*100)}% of revenue); ${net>0?"the net cost must come from the reserve or cuts":"it raises more than it spends"}.`});
+ w.push({id:"lbo",nm:"Legislative Budget Office",kind:"expert",side:0,pow:.8,sup:"nonpartisan",say:`Scores the bill at a net ${net>0?"cost":"gain"} of ${Math.abs(net)<1?"less than $1":"$"+Math.abs(Math.round(net))} per person a year (${f1(Math.abs(net)/rev(h0())*100)}% of revenue); ${net>0?"the net cost must come from the reserve or cuts":"it raises more than it spends"}.`});
  if(ev.have)w.push({id:"eco",nm:"State economists",kind:"expert",side:ev.good&&!ev.bad?1:ev.bad&&!ev.good?-1:0,pow:.9,sup:"nonpartisan",say:[ev.du,ev.dpov,ev.dh*1].every(x=>Math.abs(x)<.05)?"Expect no change you could measure in jobs, poverty or housing costs within two years.":`Project over two years: unemployment ${sg(ev.du)} points, poverty ${sg(ev.dpov)} points, housing cost ratio ${sg(ev.dh*1)}.`});
  const c=(G.con||[]).find(k=>x.iss.has(k.iss));if(c)w.push({id:"c:"+c.id,nm:`${c.nm}, ${c.job} from ${c.town}`,kind:"resident",side:1,pow:.55,sup:"personal story",iss:c.iss,say:`${WITSAY[c.iss]||"Tells the committee how this has touched their life"}, and asks for a Yea.`});
  return w}
@@ -487,7 +487,7 @@ function inboxAct(id,oid,actor,quote){const it=G.inbox.find(i=>i.id==id);if(!it|
  if(it.sub=="waver"){chWaverAct(it,oid,m,b,done);if(it.st=="done")msg=it.res;return render()}
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
  if(oid=="talk"&&b&&it.mid&&who(it.mid)){it.st="done";it.res=`You went to speak with ${who(it.mid).nm}.`;tab="Legislature";CHV=b.ch;G.foc=b.id;return talk(it.mid,b.id)}
- if(oid=="go"){if(it.sub!=="bud"){it.st="done";it.res="You took it up."}else if(typeof xgBudgetShow==="function")xgBudgetShow();/* the budget reminder stays until the budget is settled */if(it.tab){tab=it.tab;return render()}if(b){tab="Legislature";CHV=b.ch;G.foc=b.id}return render()}
+ if(oid=="go"){if(it.sub!=="bud"){it.st="done";it.res="You took it up."}else if(typeof xgBudgetShow==="function")xgBudgetShow();/* the budget reminder stays until the budget is settled */if(it.tab){tab=it.tab;return render()}if(b){tab="Legislature";CHV=b.ch;G.foc=b.id}render();if(b&&it.k==="hear"&&typeof dfShow==="function")dfShow(".wit-pick");return}
  if(it.k=="hear"){if(oid=="staff"){const hb=G.bills.find(x=>x.id==it.bill);if(hb)hb.wst=1;done("Your staff will choose witnesses.")}}
  else if(it.k=="carry")done(carryAct(it,oid))
  else if(it.k=="sign")done(signAct(it,oid))

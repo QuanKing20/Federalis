@@ -53,7 +53,7 @@ function rkStandH(d,big,gen){const s=rkStand(d),P=gen?null:s.prim;
 // The figure a candidate has in the last published poll, or null when there is none: every panel prints the poll before the model.
 const rkPub=(d,c)=>!d.pub||!c?null:c===d.me?d.pub.you:c===d.C.ind?d.pub.ind:d.pub.opp;
 // A quiet quarter. When the poll itself still moved, say so: the change is then ordinary variation, not something the campaign did.
-const rkStill=C=>{const h=C.hist||[],a=h.at(-1),b=h.at(-2);return a&&b&&Math.abs(a[1]-b[1])>=1?`The poll moved ${f1(Math.abs(a[1]-b[1]))} points since last quarter. Nothing you or your opponent did explains it, and polls move a few points on their own.`:"Little has moved since last quarter."};
+const rkStill=C=>{const h=C.hist||[],a=h.at(-1),b=h.at(-2),now=a&&!nomAsMe(C)?pollAsMe(C).sh:a&&a[1];/* the figure the page and its chart show today, so that one change is not printed as two numbers */return a&&b&&Math.abs(now-b[1])>=1?`The poll moved ${f1(Math.abs(now-b[1]))} points since last quarter. Nothing you or your opponent did explains it, and polls move a few points on their own.`:"Little has moved since last quarter."};
 // Nobody to name yet: say which contest is still empty, so it never contradicts the likely November opponent shown above.
 const rkNoRival=pr=>pr?"Nobody else has filed for your party\u2019s nomination.":"Nobody has filed against you.",rkNoTarget=d=>d.primary?"No rival in your primary to run these against.":"Nobody has filed against you, so there is no one to contrast.";
 // The moves a campaign can make this quarter, with their real price. One list, three presentations.
