@@ -52,3 +52,11 @@ nodeTest("on every main page one wide picture opens the page, it has loaded, and
     console.log(got.join(" ")); assert.ok(new Set(got.map(x => x.split(":")[1])).size >= 10, "the pages do not share one picture: " + got);
   } finally { await b.close(); await g.close(); }
 });
+
+nodeTest("every wide picture a page can ask for is in the game, the desk at home included", () => {
+  const d = path.join(R, "desktop-preview"), src = fs.readFileSync(path.join(d, "src/back.js"), "utf8");
+  const room = /const bkRoom = (.*)/.exec(src)[1], ask = new Set([...room.matchAll(/"([a-z]+)"/g)].map(m => m[1]));
+  for (const m of src.matchAll(/(?:bkPlace\([^"\n]*?|BK_WIDE\()([^,;]*)/g)) for (const q of m[1].matchAll(/"([a-z]+)"/g)) ask.add(q[1]);
+  assert.ok(ask.has("home") && ask.has("justice") && ask.size >= 10, "names found: " + [...ask]);
+  const gone = [...ask].filter(n => !fs.existsSync(path.join(d, "assets/scenes/wide-" + n + ".webp"))); assert.deepEqual(gone, []);
+});

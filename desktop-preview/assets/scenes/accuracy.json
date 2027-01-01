@@ -415,7 +415,7 @@
    ],
    "gaps": [
     "The photograph shows one level on one side; three levels on both sides and the glass roof are ours",
-    "The open door, the man leaving and the people in the cells are ours; all are made up",
+    "The open door, the hills and road outside, the man walking out (seen from behind) and the people in the cells are ours; all are made up",
     "Cleaner and wider than the real place, which stood empty when photographed",
     "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
    ],
@@ -536,6 +536,7 @@
    "status": "simplified",
    "checked": "2027-01-01"
   },
+  "wide-home": {"real": "A front room in a house; no single building", "links": [], "matches": ["A shelf with books and a photograph, a window on a street of houses, coat hooks and a lamp, which are common furnishings"], "gaps": ["No particular house or street is shown, and the photograph on the shelf shows nobody real"], "status": "generic", "reason": "It stands for the home of a player who holds no office, in any of the fifty states", "checked": "2027-01-01"},
   "wide-legislator": {
    "real": "The New Hampshire State House in Concord, seen through the window",
    "links": [

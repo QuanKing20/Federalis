@@ -423,7 +423,7 @@ c+=A('Justice')+""".bk-on{& .bk-prop,& .bk-vi{display:none} & .bk-px{font-style:
  }
  & .bk-rise circle{stroke:#fbf4e2;stroke-width:2} & .bk-rise text{font:500 13px var(--sans)!important}
 }
-@media(min-width:1400px){"""+A('Justice')+""".bk-on .bk-pic::after{background:linear-gradient(90deg,#0a1220e6 0,#0a1220d4 26%,#0a122080 38%,#0a122000 47%),linear-gradient(180deg,#0a122000 80%,#0c1420 100%)}}
+@media(min-width:1400px){"""+A('Justice')+""".bk-on .bk-pic::after{background:linear-gradient(90deg,#0a1220e6 0,#0a1220dc 28%,#0a1220a8 40%,#0a122000 51%),linear-gradient(180deg,#0a122000 80%,#0c1420 100%)}}
 @media(min-width:1600px){"""+A('Elections')+""".bk-on{& .camp-plan .cp-fig .cp-bar{display:block!important;height:6px!important;margin-top:6px!important;background:#d8c9a2!important} & .bk-unit{font-weight:400}}
  """+A('Laws')+""".bk-on{& .subnav{margin-bottom:0!important} & .ch67-bar{margin-top:-14px!important} & .bst-law{margin-bottom:10px!important;padding-top:6px!important} & .ch67-reg{margin-top:12px!important} & .ch67-fc{min-height:38px!important}}}
 @media(max-width:1599px){"""+A('Elections')+""".bk-on .bk-unit{display:none}}
@@ -437,6 +437,34 @@ c+="""@media(max-width:999px){"""+A('Office')+""".bk-on .dk-list::after{content:
 c+='@media(min-width:1400px){'+A('Justice')+""".bk-on{& .cpj-do button.bk-bill{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important} & .cpj-do button.bk-bill::after{margin-top:auto!important} & .bk-does{padding-bottom:9px}}}
 """
 c+=A('Draft')+""".bk-on :is(.dfs-chip,.dfstart>h3,.draft-editor label,.draft-editor .lab){text-transform:none!important;letter-spacing:.01em!important}
+"""
+c+=A('Elections')+""".bk-on .bk-key{display:none}
+@media(min-width:1400px){"""+A('Elections')+""".bk-on .bk-key{display:flex;justify-content:center;gap:22px;margin-top:7px;font:500 14px/18px var(--sans);color:#fff2d6;text-shadow:0 1px 6px #0a1220;white-space:nowrap}
+ """+A('Elections')+""".bk-on .bk-key{& span{display:inline-flex;align-items:center} & i{width:13px;height:13px} & i+i{margin-right:7px} & .bk-k-safe i{background:#2f74a6} & .bk-k-safe i+i{background:#a8472f} & .bk-k-lean i{background:#5ba6d3} & .bk-k-lean i+i{background:#d5714f} & .bk-k-near i{background:#a5d8f2;box-shadow:0 0 0 1.5px #fff6df} & .bk-k-near i+i{background:#f6b59b}}}
+@media(min-width:1600px){"""+A('Elections')+""".bk-on .pc-arc>svg{width:min(408px,31vw)!important}
+ """+A('Laws')+""".bk-on{& .ch67-bar{margin:-60px 0 0!important;padding-left:104px!important;position:relative;z-index:2;pointer-events:none} & .ch67-bar *{pointer-events:auto} & .ch67-search>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} & .ch67-row>:nth-child(3)::before{content:"Passed "} & .ch67-row>:nth-child(4)::after{content:" law"} & .ch67-row{grid-template-columns:84px 128px 96px minmax(0,1fr) 62px!important}}
+ """+A('Justice')+""".bk-on{& .bk-prop>em{grid-column:3;font-size:14px!important;color:#3a3324!important} & .bk-prop>small,& .bk-prop>b{grid-row:1/3}}}
+"""
+c+='@media(min-width:1400px){'+A('Elections')+""".bk-on .bk-key span+span{margin-left:22px!important}}
+@media(min-width:1600px){"""+A('Laws')+""".bk-on{& .ch67-row>*::after{color:inherit!important} & .ch67-row>:nth-child(4)::after{color:#2a2619!important} & .ch67-bar{margin-top:-53px!important} & .bk-pic{background-position:right 88%!important}}
+ """+A('Justice')+""".bk-on{& .bk-prop>em{font-style:normal!important} & .bk-viol{display:none}}}
+"""
+c+=A('Elections')+""".bk-on .bk-us-map .bk-lit{opacity:.35}
+@media(min-width:1400px) and (max-width:1599px){"""+A('Elections')+""".bk-on .bk-key{display:none} """+A('Justice')+""".bk-on .cpj-do button.bk-bill{padding-bottom:10px!important}}
+@media(min-width:1400px){"""+A('Elections')+""".bk-on .bk-us-map text{font-size:36px}}
+@media(min-width:1600px){"""+A('Laws')+""".bk-on{& .ch67-row{grid-template-rows:1fr auto!important} & .ch67-row>*{align-self:end!important} & .ch67-row>:is(.ch67-art,.ch67-t){align-self:start!important} & .ch67-row>*{line-height:22px} & .ch67-search input{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23d9ccac' stroke-width='2'%3E%3Ccircle cx='7.5' cy='7.5' r='5.5'/%3E%3Cpath d='M12 12l5 5'/%3E%3C/svg%3E") 12px 50%/17px no-repeat #0c1624!important;padding-left:40px!important}}
+ """+A('Justice')+""".bk-on .cpj-do button.bk-bill{padding-bottom:12px!important;padding-top:11px!important}}
+"""
+c+=A('Justice')+""".bk-on{& .bk-does strong{display:block;margin-top:3px;font-weight:600;color:#1b2430} & .bk-opens{font-style:normal}}
+@media(max-width:1399px){"""+A('Justice')+""".bk-on .bk-opens{display:none}}
+@media(min-width:1600px){"""+A('Justice')+""".bk-on{& .cpj-do>small{font-size:16px!important;color:#eef1ec!important} & .cpj-row>.cpj-s:nth-child(-n+5)>:is(span,em),& .bk-prop>:is(span,em){font-size:15px!important} & .cpj-hundred{padding-bottom:40px!important}}}
+"""
+c+='@media(min-width:1400px) and (max-width:1599px){'+A('Justice')+""".bk-on .cpj-row>.cpj-warn:nth-child(7)>em{right:14px;bottom:-16px;font-size:12px!important;padding:4px 7px!important}}
+"""
+# nothing waiting: the same sheet of paper, and dark ink on all of it
+c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
+  & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
+  & .dk-read.dk-clear:not(.dk-first) button{background:#fffaf0!important;color:#1b2430!important;border:1px solid #c9b88e!important;border-radius:3px!important} & .dk-read.dk-clear:not(.dk-first) button:hover{background:#fff!important;border-color:#8a6a2f!important}}
 """
 # smaller windows
 c+="""

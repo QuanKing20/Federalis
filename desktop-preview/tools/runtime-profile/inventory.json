@@ -1969,7 +1969,7 @@
   "assets/scenes/economic-office.webp": "7d7e7a734f08c459b17248fdc0872908adb540d1261a36764dc22f8fb038f29b",
   "assets/scenes/governor-office.webp": "b13c966ca6072f9c27c81e7a3da97ad4e8ab5f4ce7770b9c6c4ebfee4d99670e",
   "assets/scenes/house-office.webp": "fcb4af79945825f9cdcb3e7440b16ff317bae46ec6fe8e6aaf4e13dd9a17d612",
-  "assets/scenes/index.js": "f5a6d276c639ad779268ca3e3506b5090cfe021d3fed5eb8d2fa40870733da4a",
+  "assets/scenes/index.js": "fd8f84d1e687d5668c3b2b6aec6451d1115c2fccd73cf9d144c97d7d94842fbf",
   "assets/scenes/judicial-chamber.webp": "9c064224cc037d0ed983fd94a4d281135b97c0b74e7b64400c87bed6475bc449",
   "assets/scenes/justice-institution.webp": "19b06505517786a5d1cad6037ecd8eec54202575381bd6aacdfbb4e932ff8ea8",
   "assets/scenes/law-library.webp": "17687a7941c2a8b0b83c879e2765647cd49fed8263686a7c33da7396cc6ff6d7",
@@ -2058,7 +2058,7 @@
   "src/chamber-ch63.css": "d0572618ef0551e83f309982ba77aa9c8b20aae515b1401d9db382a091ee4f36",
   "src/chamber-ch63.js": "9eb752796ba36e5decfe7871d44ea4f61bfcba412ff66146920f461273880d50",
   "src/chamber-ch67.css": "63223a8184225951ba5b0ffc37d9e2c6aeadce2078153787b8dd0246835daed2",
-  "src/chamber-ch67.js": "480ef030318d6651aec2662afdee6658f57afe1a86f33d684bdbd80e91dd0ec9",
+  "src/chamber-ch67.js": "262b2129a4c1432d68acb015c751557954b3e78e325e6f835d1de5344f45d20e",
   "src/chamber-ch70.css": "427a665b7b0f0871d7078ba0630896dedfff9560b520c6a7479d812fbe29905a",
   "src/chamber-ch70.js": "861f33af4abe624b4db8377a77ddbe7fb9f401126ded6001a0a97d8f6cc37a8f",
   "src/chamber-ch73.css": "c06b635f3ccee4e5fb40b87f38004eab3247e0278d66a98fade80447bedf4eb6",
@@ -4171,7 +4171,7 @@
   "assets/scenes/wide-economy.webp": "fd508341d5304df0406f46785cc67aa3274d0c1adc50459b4b54a381f8651c6f",
   "assets/scenes/wide-governor.webp": "5516ec9aab459f6467a484e17e3d1ff0fd6cfa067fdfa33afa620def51b3da8b",
   "assets/scenes/wide-hall.webp": "266f4e3ad8ac6e4de01ddc1bc557baac7f39b5a282f617ba34c1d6b52901eb33",
-  "assets/scenes/wide-justice.webp": "b8963f763b9c0bff2f155f88cd7e4204dd89d86d727b683574f465997d05bc19",
+  "assets/scenes/wide-justice.webp": "b660bedd98e84716955fa882599e0a13fff108461cb4387e5016c5f490985a89",
   "assets/scenes/wide-law.webp": "853dc091a4d957f7fc6058bbec01bd946b2479eb8f054562fb36b5dd7c09509d",
   "assets/scenes/wide-legislator.webp": "50b1e5276527fd4628fb9c5620d28f3f058559ecf6a6f1f3e4688aef053cb060",
   "assets/scenes/wide-paper.webp": "858ed6229dcfa76118a5399c00b7c49ee35a50ee3d3431b7665700ce1fd7c312",
@@ -4184,7 +4184,8 @@
   "assets/scenes/wide-sea.webp": "314beb4f5a596fb8b2ad66163e19effb5f183f43cf0d3677a9424bc892dd2441",
   "assets/scenes/wide-street.webp": "bcbe226b2db7971c1b7c8e0161702b4df7e662201139f72c8a42dad621602945",
   "src/atlasrelief.js": "06a10db8d273616911faabc83cde9b0775a1a4c0f877d884c48115bdda2e28a7",
-  "src/back.css": "f1588764f86f881f319547b9962a6c9676d7931464aef30aba1ed0e9ee80f007",
-  "src/back.js": "c743ab76d06b5af4b215f1d408c8129ce89765d10b4b8538b1f49dac9c4e8168",
-  "src/logo.css": "68fc76cbd54bd4cb3b5d074e41f6c325e59917c4702c9d20eae0a9b529a3b1a2"
+  "src/back.css": "9e1ffaa7d8679f1148ef40411bc83dee1c058941509efc1757417a256bd8ce83",
+  "src/back.js": "9a83cc72e7e8516b6fedb48cb20d100b99937094a3e2a0dab3817e8e9e1de68c",
+  "src/logo.css": "68fc76cbd54bd4cb3b5d074e41f6c325e59917c4702c9d20eae0a9b529a3b1a2",
+  "assets/scenes/wide-home.webp": "342e71b1b00249f0e672be505a8402272cb49f4c451f3a45cb45fc11232880d5"
 }
