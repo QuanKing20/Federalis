@@ -905,12 +905,13 @@ function cpJusticeH() {
   const st = G.S[G.home], J = st && st.jx; if (!J || !J.clr) return "";
   const cf = J.cf != null ? J.cf : J.cr, inm = jsum(J.inm), occ = J.oc, clr = J.clr.v;
   const H = (J.h || []).slice(-40), sp = (i, mul, col) => typeof jSpark == "function" ? jSpark(H.map(x => x[i] != null ? x[i] * mul : null), col) : "";
+  const r0 = (J.h || [])[0], full = (J.h || []).length >= G.n.q - 1, rr0 = r0 ? Math.round(r0[5] * 100) : null, rr1 = Math.round(J.rr * 100), rrSay = rr0 == null || !full || Math.abs(rr1 - rr0) < 2 ? "The lower, the better" : `${rr1 < rr0 ? "Down" : "Up"} from ${rr0}% when this game began`;
   const stg = [
-    ["Offenses", String(Math.round(J.O.v)), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) === 0 ? "No change yet" : (J.O.v > J.V0 ? "Up " : "Down ") + Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) + "% since the start"}. Property crime: ${Math.round(J.O.p).toLocaleString("en-US")}`, sp(0, 1, "#e0796f")],
+    ["Offenses", String(Math.round(J.O.v)), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) === 0 ? (G.n.q < 2 ? "No change yet" : "About the same as at the start") : (J.O.v > J.V0 ? "Up " : "Down ") + Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) + "% since the start"}. Property crime: ${Math.round(J.O.p).toLocaleString("en-US")}`, sp(0, 1, "#e0796f")],
     ["Cleared by police", Math.round(clr * 100) + "%", "of violent offenses", clr * 100, clr < .4 ? "bad" : "ok", f1(J.po) + " officers per 1,000 residents"],
     ["Convicted", Math.round(cf * 100) + "%", "of cases filed", cf * 100, J.bl > .25 ? "bad" : "ok", J.bl > .25 ? "Courts are backlogged" : "Courts are keeping up", sp(9, 100, "#c9a24e")],
     ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1.005 ? "Over capacity" : occ >= .995 ? "No beds to spare" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],
-    ["Back within 3 years", Math.round(J.rr * 100) + "%", "of those released are re-arrested", J.rr * 100, J.rr > .5 ? "bad" : "ok", "The lower, the better", sp(5, 100, "#e0796f")]];
+    ["Back within 3 years", Math.round(J.rr * 100) + "%", "of those released are re-arrested", J.rr * 100, J.rr > .5 ? "bad" : "ok", rrSay, sp(5, 100, "#e0796f")]];
   const cells = stg.map((x, i) => `<li class="cpj-s cpj-${x[4]}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b><span>${esc(x[2])}</span><em>${esc(x[5])}</em>${x[6] || ""}</li>${i < stg.length - 1 ? '<li class="cpj-arr" aria-hidden="true">›</li>' : ""}`).join("");
   const bad = stg.filter(x => x[4] == "bad"), warn = stg.filter(x => x[4] == "warn"), weak = bad[0] || warn[0];
   const HEAD = { "Offenses": "Violent crime is climbing", "Cleared by police": "Most violent crimes go unsolved", "Convicted": "The courts cannot keep up", "In prison": occ > 1.005 ? "The prisons are over full" : occ >= .995 ? "The prisons are full" : "The prisons are nearly full", "Back within 3 years": "More than half of those released are arrested again" };
@@ -918,11 +919,20 @@ function cpJusticeH() {
   const call = `<header class="cpj-weak${weak ? "" : " cpj-fine"}"><span class="cp-kick">Where it strains</span><h2>${esc(weak ? HEAD[weak[0]] : "No part of the system is under strain")}</h2><p>${esc(weak ? (also.length ? "Also, " + also.map(low).join(", and ") + ". " : "") + (weak[0] === "Back within 3 years" ? "Rehabilitation, less crowding, shorter sentences and more jobs all bring that down." : weak[0] === "In prison" ? Math.round(inm).toLocaleString("en-US") + " people are held in " + Math.round(J.cap).toLocaleString("en-US") + " beds." : weak[5] + ".") : "Every step from offense to release is holding.")}</p>${cpJustDoH(weak ? weak[0] : "")}</header>${cpHundredH(weak ? weak[0] : "", J, cf)}`;
   return `<section class="cp cp-justice" aria-label="How the justice system is working">${call}<ol class="cpj-row">${cells}</ol></section>`;
 }
+// What has become of a ready-made bill the player already took: {run: bill} while it is in motion, {law: 1} once it is in force, or null. Reading only.
+function tplDone(title) {
+  const same = t => { t = String(t || "").replace(/^\[Federal\] /, ""); return t === title || t.startsWith(title + " "); };
+  const run = (G.bills || []).find(b => b.sp && b.sp.id == 0 && !b.req && b.st != "dead" && b.st != "law" && same(b.t)); if (run) return { run };
+  return ((G.S[G.home] && G.S[G.home].laws) || []).concat(G.laws || []).some(L => L && L.st != "repealed" && same(L.title)) ? { law: 1 } : null;
+}
+const tplOpen = b => `tab='Legislature';PRO=null;CHV='${b.ch}';G.foc=${b.id};render()`;
 // The bills that act on the strained part, one press from the headline. Names and order come from the page below (JHELP, jTpl).
 function cpJustDoH(weak) {
   if (!weak || typeof JHELP == "undefined" || typeof jTpl != "function") return "";
-  const T = jTpl(G.S[G.home]), ids = (JHELP[weak] || []).filter(i => T[i]); if (!ids.length) return "";
-  return `<div class="cpj-do" role="group" aria-label="Bills that would help"><small>${ids.length > 1 ? "Two ready-made bills" : "A ready-made bill"} that would help${jCanFile() ? "" : ". You can read " + (ids.length > 1 ? "them" : "it") + ", not file " + (ids.length > 1 ? "them" : "it")}</small>${ids.map(i => `<button type="button" onclick="jDraft(${i})">${esc(T[i][0])}</button>`).join("")}</div>`;
+  const T = jTpl(G.S[G.home]), all = (JHELP[weak] || []).filter(i => T[i]).map(i => [i, tplDone(T[i][1])]), ids = all.filter(x => !x[1]).map(x => x[0]), run = all.filter(x => x[1] && x[1].run); if (!ids.length && !run.length) return "";
+  const mine = run.map(x => `<button type="button" onclick="${tplOpen(x[1].run)}">Open your ${esc(T[x[0]][1])}</button>`).join("");
+  if (!ids.length) return `<div class="cpj-do" role="group" aria-label="Your bills on this"><small>${run.length > 1 ? "Your bills on this are" : "Your bill on this is"} before the legislature</small>${mine}</div>`;
+  return `<div class="cpj-do" role="group" aria-label="Bills that would help"><small>${ids.length > 1 ? "Two ready-made bills" : "A ready-made bill"} that would help${jCanFile() ? "" : ". You can read " + (ids.length > 1 ? "them" : "it") + ", not file " + (ids.length > 1 ? "them" : "it")}</small>${ids.map(i => `<button type="button" onclick="jDraft(${i})">${esc(T[i][0])}</button>`).join("")}${mine}</div>`;
 }
 // The sentence above the tiles: the measure where the state stands best among the fifty, and the one where it stands worst.
 function cpNationSay(sid, M) {
@@ -941,7 +951,7 @@ function cpNationH() {
     // On the first day every state starts equal on mood and migration: nothing to compare, so no tile until they differ.
     if (same) return "";
     return `<li class="cpn-${near ? "n" : better ? "g" : "b"}"><span class="cpn-l">${l}</span><b>${k == "h" ? fm(me).replace(/ (years.*)$/, ' <span class="cpn-u">$1</span>') : fm(me)}</b><span class="cpn-track" role="img" aria-label="${esc(l + ": " + sn(sid) + " " + fm(me) + ", " + say + "; fifty-state average " + fm(avg))}"><i class="cpn-avg" style="left:${pos(avg)}%"></i><i class="cpn-me ${near ? "n" : better ? "g" : "b"}" style="left:${pos(me)}%"></i></span><small>${own ? `${say.charAt(0).toUpperCase() + say.slice(1)} · ${k === "mood" && fm(avg) === fm(me) ? near ? "about average" : better ? "better than average" : "worse than average" : "average " + fm(avg).replace("’ income", "")}` : `${esc(sn(G.home))}: ${fm(G.S[G.home][k])}`}</small></li>`; }).join("");
-  return `<section class="cp cp-nation" aria-label="${esc(sn(sid))} against the nation"><h3>${cpNationSay(sid, M)}</h3><ul>${rows}</ul><p class="cpn-key"><i class="cpn-me g"></i> better than average <i class="cpn-me n"></i> about average <i class="cpn-me b"></i> worse <i class="cpn-avg"></i> the average state</p></section>`;
+  return `<section class="cp cp-nation" aria-label="${esc(sn(sid))} against the nation"><h3>${cpNationSay(sid, M)}</h3><ul>${rows}</ul><p class="cpn-key"><span><i class="cpn-me g"></i> better than average</span><span><i class="cpn-me n"></i> about average</span><span><i class="cpn-me b"></i> worse</span><span><i class="cpn-avg"></i> the average state</span></p></section>`;
 }
 // ---- Press: what the papers have been covering, by kind and quarter (G.news only; reading creates nothing).
 function cpPressH() {

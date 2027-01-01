@@ -185,7 +185,7 @@ function rollcallDeskH(ch){
 let CHVO=null;
 // The chamber a screen opens on: your own seat, else the legislature you deal with (a governor, the state house; a president, Congress).
 const homeCh=()=>pch()||(G.off==2?"USH":G.off==1?"SH":null);
-function chvSync(all,po){po=po||homeCh();if(CHVO!==po){CHVO=po;if(po&&all.includes(po))CHV=po}if(!all.includes(CHV))CHV=all[0];return CHV}
+function chvSync(all,po){po=po||homeCh();if(CHVO!==po){const named=CHVO===null&&CHV!=="SH"&&all.includes(CHV);/* the first visit after a load, by a button that names a bill in another chamber: open that chamber, not the player's own */CHVO=po;if(po&&all.includes(po)&&!named)CHV=po}if(!all.includes(CHV))CHV=all[0];return CHV}
 function vL(){const all=CHALL.filter(c=>members(c).length);chvSync(all,pch());const ch=CHV,M=members(ch),ld=G.ld[ch],d=M.filter(m=>m.p=="D").length,pl=pch(),lead=who(ld.lead),mn=who(ld.min);
  const BL2=G.bills.filter(b=>b.ch==ch),mine=BL2.filter(b=>b.sp.id==0&&!b.req),other=BL2.filter(b=>!(b.sp.id==0&&!b.req)),DN=G.done.filter(b=>b.org==ch||b.ch==ch).slice(0,8),rule=ch=="USS"?"Cloture needs 60 of 100; fiscal bills may use budget reconciliation (51 votes) once a year; the Vice President’s party breaks ties.":FEDQ(ch)?"The Speaker controls the floor; the majority usually needs most of its own caucus.":`Simple majority. The governor may veto; an override needs ${ovLab(ch)} in each chamber.`;
  const exAw=G.bills.filter(b=>b.st=="exec"&&G.off==(b.lvl=="F"?2:1)),hb=HM[0]=="b"?BL2.find(b=>"b"+b.id==HM):null,mode=HM=="trust"?"trust":"party";
