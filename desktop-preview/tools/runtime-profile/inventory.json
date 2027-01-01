@@ -4046,7 +4046,7 @@
   "src/elections.js": "76f17a0181fdbfc8228a947955d66e33df878c782f092ebc3eebf8ba68527bd1",
   "src/encyc.js": "3362c58d51b4366c3127217f9d4f120a5157faec42cc5bdad7c65d2d02f83f70",
   "src/energy.js": "4982fca5d03c050a480523ca67c1c7a736799be8db775aa458c63d04be90384e",
-  "src/energyui.js": "338a787bf6f405befabf7eeebc8cd9d3e592a766d99a85724194b44bd4bd3898",
+  "src/energyui.js": "ed958a810c887a3b6935771a1df823a2565414b620b38fbc8bc712ef9105125a",
   "src/exdesk.css": "612a564a08dbdf00e3c2dd8ac6410f213b2a5dfd71652911e06cdab55c941033",
   "src/exdesk.js": "9d3d4bd0b5e1f63c3cdf8df67cfb46e2197f2891059ef4334466580922ae4154",
   "src/exec-desk.css": "59ec5062b2c1e96ed9540f0b04a745465293e46e8a481cf5840d43182cb8a2bd",
@@ -4159,5 +4159,5 @@
   "src/stage.js": "106cc7ab1dfde8bdaa7621c4bb0d35eb53a1efcad5393e68aba352762e289f1f",
   "src/stage.css": "1d01b126c67168ebb81200907054d73da9dcbdf782fadbf1bb8086304683204e",
   "src/justice-desk.css": "3adfd65f144c1f40ca235ee29509fb98a33a81d13a4060bac8f145842d51b4c1",
-  "src/figures-desk.css": "1c2a3c4b271eabedfcd95fa301bf0f078f6009e59523950d70f9b8d14248ae60"
+  "src/figures-desk.css": "2a16a1a88cc74cc0cc4700a258ac84fdd48f0c9d23b90c0cd8c5b5ebd92ade05"
 }

@@ -12,7 +12,7 @@ const enGWh=g=>Object.values(g||{}).reduce((a,b)=>a+b,0),
  enJobs=E=>Math.round(ENS.reduce((a,k)=>a+E.c[k]*ENP[k].jb,0)),
  enPrivP=p=>`<span style="display:inline-block;width:10px;height:10px;background:${p};border-radius:2px;margin-right:5px"></span>`;
 // generation over time as stacked bars (TWh a year by source), with capacity-factor-free honesty: it is what was actually dispatched
-function enStack(E){const H=(E.h||[]).slice(-40),w=560,h=280,L=40,B=22,T=10,R=8;if(H.length<2)return`<p class="m">The chart fills in as quarters pass.</p>`;
+function enStack(E,w=560,h=280){const H=(E.h||[]).slice(-40),L=40,B=22,T=10,R=8;if(H.length<2)return`<p class="m">The chart fills in as quarters pass.</p>`;
  const tot=H.map(x=>x.slice(0,6).reduce((a,b)=>a+b,0)),mx=Math.max(1,...tot)*1.08,bw=(w-L-R)/H.length,Y=v=>h-B-(h-B-T)*v/mx;
  const bars=H.map((x,i)=>{let y0=h-B,sum=0;return ENS.map((k,j)=>{const v=x[j];if(v===0)return "";sum+=v;const y1=Y(sum),hh=y0-y1;const r=`<rect x="${(L+i*bw).toFixed(1)}" y="${y1.toFixed(1)}" width="${Math.max(1,bw-.6).toFixed(1)}" height="${Math.max(0,hh).toFixed(1)}" fill="${ENC[k]}"><title>${ENN[k]}: ${f1(v)} TWh</title></rect>`;y0=y1;return r}).join("")}).join("");
  const q0=G.n.q-H.length+1,ticks=[0,.5,1].map(f=>{const v=mx/1.08*f;return`<text x="${L-4}" y="${Y(v)+3}" text-anchor="end" class="ax">${Math.round(v)}</text><line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/>`}).join(""),
@@ -128,6 +128,14 @@ function en107Pick(id,control="map"){
 function rankHeat(vals,good){const L=vals.slice().sort((a,b)=>a-b),A=[63,143,138],B=[216,195,122],C=[200,88,77];
  const at=t=>{t=good?1-t:t;const z=t<.5?A.map((x,i)=>x+(B[i]-x)*t*2):B.map((x,i)=>x+(C[i]-x)*(t-.5)*2);return "#"+z.map(x=>Math.round(x).toString(16).padStart(2,"0")).join("")};
  return{at,of:v=>at(L.length<2||L[0]===L[L.length-1]?.5:Math.max(0,L.findIndex(x=>x>=v))/(L.length-1))}}
+// The national view opens on one finding for the measure on show, the average state and home.
+function enNatlH(ids,m,n){
+ const L=ids.map(id=>[id,m[1](G.S[id])]).filter(x=>Number.isFinite(x[1])).sort((a,b)=>a[1]-b[1]);if(L.length<2)return"";
+ const u=v=>n(v).replace(/t$/," tons"),a=L[0],z=L.at(-1),avg=L.reduce((t,x)=>t+x[1],0)/L.length,A=sn(a[0]),Z=sn(z[0]),h=L.find(x=>x[0]===G.home),x=z[1]/Math.max(1e-9,a[1]),most=L.filter(r=>r[1]>50).length,thin=L.filter(r=>r[1]<15).length;
+ const t=a[1]===z[1]?"Every state is at the same level.":{price:x>=1.5?`Power costs ${x>=10?Math.round(x):f1(x)} times as much in ${Z} as in ${A}.`:`${Z} pays the most for power, ${A} the least.`,
+  clean:`${Z} has the cleanest power, ${A} the least clean.`,coal:most?`${most===1?"One state still gets":most+" states still get"} most of ${most===1?"its":"their"} power from coal.`:"No state gets most of its power from coal.",
+  rm:thin?`${thin===1?"One state has":thin+" states have"} less spare power than planners want.`:"Every state has the spare power planners want.",co2:`${Z}’s power plants put out the most carbon per person.`}[ENMET]||"";
+ return `<section class="ch76-lead en-natl" aria-label="The nation in one line"><h3>${esc(t)}</h3><p>The average state is at ${u(avg)}${h?` and ${esc(sn(G.home))} at ${u(h[1])}`:""}.</p>${usView()?`<p class="jfed"><span>Congress can tax fuel, pay for clean power and set national rules. Only a state can approve a plant or set what its people pay.</span> <button type="button" class="jgo" onclick="ENSUB='law';render()">See the energy bills</button></p>`:""}</section>`}
 function en107Map(){
  const ids=Object.keys(G.S).filter(id=>G.S[id].en).sort((a,b)=>sn(a).localeCompare(sn(b)));
  if(!ids.length)return '<p class="m">No measured grids yet.</p>';
@@ -141,7 +149,7 @@ function en107Map(){
  const tab=Object.keys(ENM).map(k=>`<button class="${k===ENMET?"on":""}" aria-pressed="${k===ENMET}" data-en107-metric="${k}" onclick="en107Metric('${k}')">${esc(ENM[k][0])}</button>`).join("");
  const options=ids.map(id=>`<option value="${id}" ${id===sel?"selected":""}>${esc(sn(id))}${id===G.home?" (home)":""}</option>`).join("");
  const rows=en107Rows.map(([key,label,unit,read,d])=>{const at=(e,z)=>+read(e,z).toFixed(d),a=at(E,s),b=home?.en?at(home.en,home):NaN;return `<tr data-en107-key="${key}"><th scope="row">${label}<small>${unit}</small></th><td>${en107Num(a,d)}</td><td>${en107Num(b,d)}</td><td>${en107Delta(a-b,d)}</td></tr>`}).join("");
- return `${usView()?`<p class="jfed"><span>Congress can tax fuel, pay for clean power and set national rules. Only a state can approve a plant or set what its people pay.</span> <button type="button" class="jgo" onclick="ENSUB='law';render()">See the energy bills</button></p>`:""}<div class="c107-energy"><div class="subnav c107-metrics">${tab}</div><div class="c107-layout">
+ return `${enNatlH(ids,m,n)}<div class="c107-energy"><div class="subnav c107-metrics">${tab}</div><div class="c107-layout">
  <section class="c c107-map" aria-label="National grid map"><h3>${esc(m[0])} by state</h3><label class="c107-select" for="en107-state">Compare state<select id="en107-state" onchange="en107Pick(this.value,'select')">${options}</select></label>
  ${usMap({fill,sel,home:G.home,click:"en107Pick",tip:id=>G.S[id]?.en?`${sn(id)}: ${n(m[1](G.S[id]))}`:`${id}: no measured grid`})}
  <div class="c107-legend"><span>Low · ${n(lo)}</span><i style="background:linear-gradient(90deg,${heat.at(0)},${heat.at(.5)},${heat.at(1)})"></i><span>High · ${n(hi)}</span></div><p class="m">${lo===hi?"All measured states have the same value.":`Colored by rank among the states. Teal is ${good?"the most":"the least"}, red is ${good?"the least":"the most"}.`}</p></section>
@@ -149,7 +157,7 @@ function en107Map(){
  ${own?`<p class="c107-why">The cheapest power ${enBest()===Object.keys(G.S).filter(id=>G.S[id].en).sort((a,b)=>G.S[a].en.p-G.S[b].en.p)[0]?"in the country":"outside your state"}. Pick any state on the map to compare it.</p>`:""}<p class="c107-utility">${esc(E.ut)} · ${cnt(E.pj.filter(j=>j.st!=="dead").length,"project")} in the pipeline</p>
  <table class="c107-table"><thead><tr><th scope="col">Measure</th><th scope="col">${esc(sn(sel))}</th><th scope="col">${esc(sn(G.home))}</th><th scope="col">Difference</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="m">A plus sign means ${esc(sn(sel))} has more than ${esc(sn(G.home))}. More is not always better.</p>
- <h3>Generation history</h3>${enStack(E)}</section></div></div>`;
+ </section></div>${(E.h||[]).length<2?"":`<section class="c c107-history"><h3>How ${esc(sn(sel))} makes its power</h3>${enStack(E,innerWidth<900?560:1120,innerWidth<900?280:230)}</section>`}</div>`;
 }
 function en107Pipe(E){
  const pj=(E.pj||[]).filter(j=>j.st==="permit"||j.st==="build");

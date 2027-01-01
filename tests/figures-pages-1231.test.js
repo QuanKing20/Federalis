@@ -71,7 +71,7 @@ test("Nation names what the home state is behind on, and the list under the map 
       red += r.red.length; assert.equal(r.list.length, 6); assert.equal(r.top.length, 4);
       if (r.red.length && r.red.length < r.all) for (const m of r.red) assert.ok(r.say.includes(m), r.say + " names " + m); else assert.equal(r.say, "");
       assert.equal(r.say ? r.say.split(/,| and /).filter(x => x.trim()).length : 0, r.red.length < r.all ? r.red.length : 0, r.say);
-      for (const v of r.list.slice(0, 4)) assert.match(v, q ? /^(Up|Down) |^About the same$/ : / (over|under)$|^As the average$/, "a level is printed twice: " + v);
+      for (const v of r.list.slice(0, 4)) assert.match(v, q ? /^(Up|Down) |^About the same$/ : /^$/, "a level is printed twice: " + v);
       if (q && Math.abs(r.d) >= .1) assert.match(r.list[0], r.d > 0 ? /^Up / : /^Down /);
       assert.match(r.list[4], /^[\d.]+M/); assert.match(r.list[5], /\$\d+/);
     }
@@ -103,4 +103,14 @@ test("the average-state line is the average of the fifty records, the bill butto
     const fit = p.locator(".ch76-act .en-fit"); assert.equal(await fit.count(), 1); await p.evaluate(() => { TXT = ""; TTL = ""; DR = null; }); const k = await p.evaluate(() => enWorst(G.S[G.home].en, G.S[G.home].pop).k); assert.equal(await fit.innerText(), await p.evaluate(k => ENFIT[k][1], k)); await fit.click(); assert.deepEqual(await p.evaluate(k => [tab, TXT === enTpl(G.S[G.home])[ENFIT[k][0]][2], parse(TXT, G.S[G.home], false).bad.length], k), ["Draft", true, 0]);
     assert.deepEqual(s.errs, []);
   } finally { await s.close(); }
+});
+
+test("the national Energy view opens on a finding for each measure, with the average state beside it", { skip: !pw }, async () => {
+  const L = require("../tools/qa/screens/lib"), b = await L.boot(1440, 900), p = b.p; try { await L.career(p, "legislator"); await L.adv(p, 3);
+  const r = await p.evaluate(() => { const o = {}; tab = "Energy"; render(); ENSUB = "map"; for (const k of Object.keys(ENM)) { ENMET = k; render(); const h = document.querySelector(".en-natl h3"), s = document.querySelector(".en-natl p"); o[k] = [h && h.textContent, s && s.textContent]; }
+    const L = Object.values(G.S).filter(s => s.en).sort((a, b) => a.en.p - b.en.p); return { o, lo: sn(L[0].id), hi: sn(L.at(-1).id), x: f1(L.at(-1).en.p / L[0].en.p), avg: f1(L.reduce((a, s) => a + s.en.p, 0) / L.length), most: L.filter(s => enPct(s.en.g, ["coal"]) > 50).length }; });
+  assert.equal(r.o.price[0], `Power costs ${r.x} times as much in ${r.hi} as in ${r.lo}.`); assert.ok(r.o.price[1].includes(r.avg + "¢/kWh"), r.o.price[1]);
+  assert.ok(r.most < 2 || r.o.coal[0].startsWith(r.most + " states"), r.o.coal[0]);
+  for (const k in r.o) assert.ok(/^[A-Z0-9].{20,}\.$/.test(r.o[k][0]) && /average state is at [\d.]+/.test(r.o[k][1]), k + ": " + r.o[k]);
+  } finally { await b.close(); }
 });
