@@ -98,3 +98,10 @@ test("on election night both nominees for President have a portrait, also for a 
   for (let i = 0; i < 12 && !run("!!G.en&&G.en.k==='pres'"); i++) { run("if(G.en){enSkip();enClose()}nq(1);if(ADV)advGo()"); }
   assert.equal(run("G.en.k"), "pres"); assert.equal(run("[G.en.D,G.en.R].every(n=>pfImg(cpNamed(n),72,'')?.includes('portraits-new/'))"), true);
 });
+
+test("every label is one the face menu has a button for, and the two that were wrong are right", () => {
+  const run = start(), hair = JSON.parse(run("JSON.stringify(Object.keys(CW_HAIR))")).filter(k => k >= "A" && k <= "Z"), skin = JSON.parse(run("JSON.stringify(CW_SKIN.map(x=>x[0]))"));
+  for (const id of ids) { const h = people[id].h; assert.ok(h.length === 3 && hair.includes(h[0]) && skin.includes(h[1]) && "krb".includes(h[2]), id + " " + h); }
+  run("pfClear();pfFilter('gl',1)"); assert.equal(run("pfList().some(e=>e.i==='civic4203')"), true);
+  run("pfClear();pfFilter('sk','l')"); assert.equal(run("pfList().some(e=>e.i==='studio2004')"), true);
+});
