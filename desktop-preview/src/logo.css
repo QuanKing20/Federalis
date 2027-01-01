@@ -4,7 +4,7 @@ html body svg.fed-mark:is(.fed-mark,#_#_#_){color:var(--fed-gold)!important;fill
 html body :is(.brand h1,.pr-brand h1,.op-head .fed-word,.title-identity h1,.op-civic h1,.op-film h1,.op-paper h1,.mp-bug .fed-word,.nva-brandname,.nvb-org b):is(:not(i),#_#_#_){font-family:var(--serif)!important;font-weight:400!important;letter-spacing:.11em!important;text-transform:uppercase!important;color:var(--fed-gold)!important}
 /* the column is as tall as the capitals beside it and stands on their line */
 html body .fed-name:is(.fed-name,#_#_#_){display:inline-block;white-space:nowrap;position:relative;font-weight:500}
-html body .fed-name svg.fed-f:is(.fed-mark,#_#_#_){display:inline-block!important;height:.735em!important;width:.7em!important;max-width:none!important;min-width:0!important;aspect-ratio:39/41;margin:0 .09em 0 0!important;padding:0!important;vertical-align:-.012em!important;position:static!important;color:inherit!important}
+html body .fed-name svg.fed-f:is(.fed-mark,#_#_#_){display:inline-block!important;height:.735em!important;width:.7em!important;max-width:none!important;min-width:0!important;aspect-ratio:39/41;margin:0 .13em 0 0!important;padding:0!important;vertical-align:-.012em!important;position:static!important;color:inherit!important}
 html body .fed-name .fed-sr:is(.fed-sr,#_#_#_){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 html body :is(.shell .rail,.wz .steps) .brand:is(.brand,#_#_#_){display:flex;align-items:center}
 html body .shell .rail .brand h1:is(h1,#_#_#_){font-size:21px!important;line-height:1.1!important;letter-spacing:.09em!important;white-space:nowrap}
