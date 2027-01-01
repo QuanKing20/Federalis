@@ -172,6 +172,7 @@ const bkRep = (k, pad) => m => bkPlace(m, k, m.querySelector(".economic-report .
 // Pages mount their parts after the first drawing, so the place is put in when they stand, and again when the open story changes. What it needs is there before the window is painted.
 const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkJustice], Economy: [".economic-report", bkRep("economy", 470)],
   Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev", bkRace],
+  Legislature: [".cir-mast", m => bkPlace(m, "chamber", m.querySelector(".cir-mast"), 2, 1)],
   Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now", bkExec],
   Draft: [".draft-workspace", bkDraft], State: [".nation-map-caption", bkNation], News: [".mp-spread,.mp-A", bkPress] };
 let bkFor = null;

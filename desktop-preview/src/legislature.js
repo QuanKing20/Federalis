@@ -173,7 +173,7 @@ const LGX = (() => {
   function legend(st, mode, b) {
     if (b) return `<i class="lgx-sw ok"></i>Likely Yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely Nay`;
     if (mode === "trust") return `<i class="lgx-sw ok"></i>Trusts you <i class="lgx-sw un"></i>Neutral <i class="lgx-sw no"></i>Distrusts you`;
-    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker: less moderate</span>${G.me && chOf(G.me) === st.ch ? ` <i class="lgx-sw lgx-you"></i>your seat` : ""}`;
+    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker seats are further from the center</span>${G.me && chOf(G.me) === st.ch ? ` <i class="lgx-sw lgx-you"></i>your seat` : ""}`;
   }
 
   function filterSelect(st, mode) {
@@ -200,7 +200,7 @@ const LGX = (() => {
     const action = b && st.my === st.ch ? G.act && G.act["v" + b.id] : undefined;
     if (b && action !== undefined) {
       const label = G.me.nm + " · Your vote: " + (action === 1 ? "yea" : action === 0 ? "nay" : "present");
-      const fill = action === 0 ? "#d68b82" : action === 2 ? "#8c9aa7" : "#86bba0";
+      const fill = action === 0 ? "#cf5a4b" : action === 2 ? "#26323e" : "#8fd6ae";
       html = html.replace(/<g class="seat[^"]*\bme\b[^"]*"[^>]*>[\s\S]*?<\/g>/, m => m
         .replace(/aria-label="[^"]*"/, 'aria-label="' + E(label) + '"')
         .replace(/<title>[^<]*<\/title>/, '<title>' + E(label) + '</title>')
@@ -224,7 +224,7 @@ const LGX = (() => {
     if (b.st !== "calendar") return "";
     const x = bv(b, b.ver[st.ch] || b.p), seen = m => { try { return pfOn() && !!pfPick(m); } catch (e) { return false; } };
     const all = members(st.ch).filter(m => !m.P).map(m => [m, Math.abs(V(m, x))]).filter(z => z[1] <= .12), more = all.length - 3, L = all.sort((p, q) => seen(q[0]) - seen(p[0]) || p[1] - q[1] || p[0].id - q[0].id).slice(0, 3);
-    return L.length ? `<div class="lgx-swing"><b>Undecided</b>${L.map(([m], i) => `<button type="button"${i ? "" : ' class="first"'} onclick="openPro(${m.id})" aria-label="Meet ${E(m.nm)}, undecided on ${E(b.t)}">${portrait(m, 48)}<span>${E(m.nm)}<small>${m.aff === "I" ? "Independent" : m.p === "D" ? "Democrat" : "Republican"} · Meet</small></span></button>`).join("")}${more > 0 ? `<span>and ${more} more</span>` : ""}</div>` : "";
+    return L.length ? `<div class="lgx-swing"><b>Undecided</b>${L.map(([m], i) => `<button type="button" onclick="openPro(${m.id})" aria-label="Meet ${E(m.nm)}, undecided on ${E(b.t)}">${portrait(m, 48)}<span>${E(m.nm)}<small>${m.aff === "I" ? "Independent" : m.p === "D" ? "Democrat" : "Republican"} · ${E(FNAME(m.fac))}</small></span></button>`).join("")}${more > 0 ? `<span>The other ${more} sit in the hollow seats.</span>` : ""}</div>` : "";
   }
   function seatingPanel(st, mode, b) {
     return `<section class="lgx-panel lgx-seating" aria-labelledby="lgx-seating-title">
@@ -497,7 +497,9 @@ const LGX = (() => {
     // the bill the player just opened from the desk comes first; the rest keep their order
     const pending = (G.bills || []).filter(b => b.st === "exec" && G.off === (b.lvl === "F" ? 2 : 1)).sort((a, b) => (b.id === G.foc) - (a.id === G.foc));
     if (!pending.length) return "";
-    return `<section class="lgx-panel lgx-sign" aria-label="Awaiting your signature"><header class="lgx-panel-head"><div><h2>Awaiting your signature</h2><p class="lgx-sub">Bills that have passed the legislature and now need your signature or veto.</p></div></header><div class="lgx-sheets" data-n="${pending.length}">${pending.map(b => signH(b, histH(b))).join("")}</div></section>`;
+    // One line above the seats, so the page still opens on the chamber. A bill the player just opened from the desk stands open.
+    const n = pending.filter(b => G.act["x" + b.id] === undefined).length, open = pending.some(b => b.id === G.foc) || X.sg;
+    return `<details class="lgx-panel lgx-sign bill-fold" aria-label="Awaiting your signature"${open ? " open" : ""} ontoggle="LGX.sg=this.open"><summary><b>${n ? `${n} ${n === 1 ? "bill waits" : "bills wait"} for your signature` : "You have decided these bills"}</b><span>${pending.map(b => E(b.t)).join(" · ")}</span><em>Read and decide</em></summary><div class="lgx-sheets" data-n="${pending.length}">${pending.map(b => signH(b, histH(b))).join("")}</div></details>`;
   }
 
   function mastheadA(st) {

@@ -293,5 +293,12 @@ const SCENE_PAINT = {
     "height": 300,
     "bytes": 46624,
     "sha256": "342e71b1b00249f0e672be505a8402272cb49f4c451f3a45cb45fc11232880d5"
+  },
+  "wide-chamber": {
+    "file": "wide-chamber.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 83298,
+    "sha256": "9c312e9a08d7e34cf85032f66feda303f2082c8da33fc30f6b06a81ad965c545"
   }
 };
