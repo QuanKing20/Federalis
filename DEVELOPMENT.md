@@ -1,3 +1,8 @@
+## Campaign forecasts and rival decisions (2027-01-01)
+- Forecast repeated volunteer weekends and press work on the same evolving copy. Label the spending recommendation "Hire field organizers" to distinguish it from the field summary. In three-way races use the leading rival in the pre-spending estimate for attacks. Keep truce checks.
+- Controlled Ohio seed 311, quarter 4. Repeating a volunteer weekend now projects 2.69 points for a Democrat and 2.65 for a Republican, down from 3.33 and 3.29. In New Hampshire the corresponding estimates changed from 7.88 and 7.97 to 4.99 and 5.05. Single-action forecasts and saved state were unchanged. These are estimates, not win rates.
+- Run node --test tests/campaign-rival-choice.test.js tests/screen-words-1229.test.js tests/small-race-doors.test.js. Twenty checks passed. Final inventory f3fdc95726c6ff0be6e36499e96a232d648cb9cd777f2eb761f17b4f3a00bc38. Broader balance and browser review remain open.
+
 ## Portrait development baseline (2026-12-31)
 - [Start here](docs/DEVELOPMENT-BASELINE.md). All 256 cast members and 15 judges are complete. Use the assembled portrait build for development and QA.
 - With paintings or new drawings the portrait has no party color, so Politics shows a yard sign in each party's colors (`pzSign`, steps.js), and the name plate always takes the party color (`ppPlate`, posters.js). Both also fix the "Paintings" setting of the regular game.

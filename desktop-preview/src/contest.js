@@ -400,6 +400,15 @@ function rivalAnswer(C,c,poll){const me=G.me;if(C.depth!==1||!C.player||!inRace(
  else if(m.nid-s.nid>8){k="nid";s.nid=cl(s.nid+4,0,100);t=`${nm} answered your publicity with a press tour`}
  else{const z=hit(C,c,me,.6);k="con";t=z.back?`${nm} attacked you, and it looked petty`:`${nm} attacked you on ${z.w[1]||"your record"}`}
  C.ans={q:G.n.q,k,nm};C.log.unshift({q:G.n.q,t})}
+// Compare the two rivals using only the estimate made before this spending round.
+function campaignAttackTarget(C,c,poll){
+ const {D,R}=C.nom;
+ if(!C.ind)return c===D?R:D;
+ const [a,b]=c===C.ind?[D,R]:[c===D?R:D,C.ind];
+ if(!a||!b)return a||b;
+ const gap=campaignOwnShare(C,a,poll)-campaignOwnShare(C,b,poll);
+ return gap===0&&c===C.ind?null:gap>=0?a:b;
+}
 function aiAct(C,f){const targets=C.k=="pres"?adTargets(C):null,gen=C.ph=="gen",all=gen?[C.nom.D,C.nom.R,C.ind]:[...C.hop.D,...C.hop.R],poll=gen?shareOf(C,{poll:1}):null;
  for(const c of all){if(!c||c.P)continue;const s=cs(C,c),inc=C.seat===c;rivalAnswer(C,c,poll);
   // A nominee for President spends the general election on the road too: each quarter two days, among the voters they have seen least, worth what the same days are worth to the player.
@@ -407,7 +416,7 @@ function aiAct(C,f){const targets=C.k=="pres"?adTargets(C):null,gen=C.ph=="gen",
   if(gen&&poll){const own=campaignOwnShare(C,c,poll);s.st=aiStyle(own,s.cash,s.gnd,s.st,C.depth===1?persona(c):undefined)}
   s.cash+=Math.round((6+rnd()*8)*FS[contestOffice(C)]*(.6+c.amb*.6)*(inc?1.3:1)*(f>.2?1:.5)*donorFactor(C,c,gen,poll));
   // The purchase helpers debit actual NPC spending; reserving amt here would charge the campaign twice.
-  const amt=Math.round(s.cash*f);if(amt<1)continue;const opp=gen?(c.p=="D"?C.nom.R:c.p=="R"?C.nom.D:C.nom.D):(C.hop[c.p].filter(x=>x!==c)[0]);
+  const amt=Math.round(s.cash*f);if(amt<1)continue;const opp=gen?campaignAttackTarget(C,c,poll):(C.hop[c.p].filter(x=>x!==c)[0]);
   if(C.k=="pres"){const near=targets(c).slice(0,6);
    const nat=s.st=="air"?.4:.6;buyAds(C,c,amt*nat*(s.st=="ground"?.5:.8),"nat");near.forEach(id=>buyAds(C,c,amt*(1-nat)/6*(s.st=="ground"?.5:.8),id));if(s.st=="ground"||s.st=="frontrunner")buyField(C,c,amt*.3)}
   else if(s.st=="ground"){buyField(C,c,amt*.55);buyAds(C,c,amt*.45)}else if(s.st=="frontrunner"){buyAds(C,c,amt*.45);buyField(C,c,amt*.25)}else buyAds(C,c,amt);
