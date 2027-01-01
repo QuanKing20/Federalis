@@ -31,7 +31,7 @@ test("an initials card is a pale poster card with dark, readable initials on eve
   assert.ok(seen >= 10, `cards seen: ${seen}`); assert.deepEqual(p.errs, []); await p.close();
 });
 test("with the painted portraits chosen, the initials cards keep the dark painted look", async () => {
-  const p = await open(); await p.evaluate(() => { ST.pst = "paint"; render(); });
+  const p = await open(); await p.evaluate(() => { ST.pst = "old"; render(); });
   const L = await plates(p); assert.ok(L.length >= 5); for (const x of L) { assert.equal(x.pp, ""); assert.ok(!(x.solid && x.bg > .4), "dark card"); }
   await p.close();
 });

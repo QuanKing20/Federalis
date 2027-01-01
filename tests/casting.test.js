@@ -339,17 +339,13 @@ test("judicial portraits are age-limited, pinned, reversible across saves and ne
   run("G.ct.sc.S=[];G.ct.sc.F=[];castSync('test')");
   for(const id of ids)assert.equal(run("G.cast.f["+id+"]"),before[id]);
 });
-test("every senior court portrait has its approved source bytes and matching poster palettes", () => {
+test("every senior court portrait has its approved source bytes", () => {
   const sha = require("node:crypto"), sources = require("../tools/casting/judges.json");
   const dir = path.join(ROOT,"assets","judges");
   const list = fs.readdirSync(path.join(dir,"portraits")).sort();
   const names = J(game(4,0), "[...courtPortraits.keys()]");
   assert.equal(names.length,17);
   assert.deepEqual(list,names.flatMap(id=>[..."defg"].map(c=>id+c+".webp")).sort());
-  assert.deepEqual(fs.readdirSync(path.join(dir,"posters")).sort(),list.map(f=>f.replace(".webp",".svg")));
-  const template=fs.readFileSync(path.join(ROOT,"assets","posters","studio0020d.svg"),"utf8");
-  const palettes=s=>[...s.matchAll(/tableValues="[^"]+"/g)].map(m=>m[0]);
-  assert.ok(palettes(template).length>=18);
   assert.equal(Object.keys(sources).length,list.length);
   const unique = new Set();
   for(const file of list){
@@ -360,9 +356,6 @@ test("every senior court portrait has its approved source bytes and matching pos
     const hash=sha.createHash("sha256").update(bytes).digest("hex");
     assert.equal(hash,sources[source],file);
     unique.add(hash);
-    const svg=fs.readFileSync(path.join(dir,"posters",file.replace(".webp",".svg")),"utf8");
-    assert.deepEqual(palettes(svg),palettes(template));
-    assert.ok(svg.includes("data:image/webp;base64,"+bytes.toString("base64")+'"'));
   }
   assert.equal(unique.size,list.length);
 });
@@ -405,9 +398,9 @@ test("opening reserves exclude the player's own portrait even when it is not in 
   }
 });
 
-test("a missing painted or poster frame retries with the replacement crop",()=>{
+test("a missing painted frame retries with the replacement crop",()=>{
   const run=game(4,0);
-  for(const src of ["assets/judges/portraits/bench0041f.webp","assets/judges/posters/bench0041f.svg#R"]){
+  for(const src of ["assets/judges/portraits/bench0041f.webp"]){
     const result=J(run,`(()=>{
       const img={parentNode:1,dataset:{},src:${JSON.stringify(src)},getAttribute(k){return k==="width"?"118":this.src},
         style:{setProperty(k,v){this[k]=v}}};
@@ -420,7 +413,7 @@ test("a missing painted or poster frame retries with the replacement crop",()=>{
 
 // Seven to nine minor figures of one presentation, gone 70 quarters, each with a painting; `mark` makes some of them people who keep theirs.
 const minorFigures = `G.n.q=80;const C=G.cast,K0=castKnown(),L=[...members("SS"),...members("SH")].filter(m=>!m.P&&!C.pin[m.id]&&!K0.has(m.id)&&C.f[m.id]==null&&(lookOf(m).g||0)===2).slice(0,9),F=PFL.filter(e=>e.g===2&&!castHold().has(e.i)&&!PF_OUT.has(e.i)&&e.i!==castPlayerFace()).slice(0,9);
-   L.forEach((m,i)=>{for(const k of["SS","SH"]){const A=members(k),j=A.indexOf(m);if(j>=0)A.splice(j,1)}m.mem=[];m.rel=0;m.nk=null;m.now=null;m.car=[{q:1,t:"Retired from the State Senate"}];m.out={q:10,how:"retired"};G.pool[m.id]=m;C.f[m.id]=F[i].i;C.pin[m.id]=1;C.seen[m.id]=10});IX=null;`;
+   L.forEach((m,i)=>{for(const k of["SS","SH"]){const A=members(k),j=A.indexOf(m);if(j>=0)A.splice(j,1,{...JSON.parse(JSON.stringify(m)),id:90000+i,nm:"New Member "+i})/* the seat is filled: a save with empty seats is refused */}m.mem=[];m.rel=0;m.nk=null;m.now=null;m.car=[{q:1,t:"Retired from the State Senate"}];m.out={q:10,how:"retired"};G.pool[m.id]=m;C.f[m.id]=F[i].i;C.pin[m.id]=1;C.seen[m.id]=10});IX=null;`;
 test("the last resort for a new chair is the painting of a minor figure gone 15 years; significant people and everybody the player dealt with keep theirs", () => {
   const run = game(2, 2);
   // 60 quarters is 15 years. The first eight keep their painting, each for its own reason; the ninth gives it up.

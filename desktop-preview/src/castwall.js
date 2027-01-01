@@ -123,21 +123,21 @@ const CW_SKIN=[["l","Lighter skin","#e3b58f"],["m","Medium skin","#b27a50"],["d"
 // Paintings no new career uses (PF_OUT) are not offered. "Play again" keeps the face it had: it stands first on the wall until another setup is started.
 const cwKept=()=>NG.keep&&PF_OUT.has(NG.keep)?pfIdx().get(NG.keep):null;
 const CW_TAG=new Map(CW_LOOKS.flatMap(r=>r.split(" ").map(x=>x.split(":"))));
+const cwTag=i=>naLab(i).h||CW_TAG.get(i)||""; // the new drawing where there is one, else the painting
 let CWT=0; // under the portrait: 0 every age, 1 similar faces
 function cwTab(i){CWT=i;pvUp();if(hasDom())document.querySelector('[data-k="cw-tab'+i+'"]')?.focus({preventScroll:true})}
 let CWV=null; // which age stage the big portrait shows (null: the starting age). A way of looking, never part of the character.
-// A poster has no hair color: it shows light hair and dark hair, so "Red" is a choice only when the paintings are on.
-const cwHairs=()=>Object.entries(CW_HAIR).filter(([k])=>k!=="r"||!ppOn()).map(([k,l])=>[k,k==="b"&&ppOn()?"Light":l]);
-const cwHairOk=(e,h)=>{const t=CW_TAG.get(e.i)||"";return !h||(h==="r"||h==="b"?t[2]===h&&t[0]!=="B":t[0]===h)};
+const cwHairs=()=>Object.entries(CW_HAIR);
+const cwHairOk=(e,h)=>{const t=cwTag(e.i);return !h||(h==="r"||h==="b"?t[2]===h&&t[0]!=="B"&&!(naHas(e.i)&&pfBandOf(NG.age)>4):t[0]===h)};
 // Looks that still have someone in them after the filters. A painting missing from the lines above (new art) stands on its own at the end, so nobody is ever unreachable.
 function cwLooks(){const ok=new Map(pfList().map(e=>[e.i,e])),out=[];
  const kept=!pfAny()&&cwKept();if(kept)out.push([kept]);
  for(const r of CW_LOOKS){const m=r.split(" ").map(x=>ok.get(x.split(":")[0])).filter(Boolean);if(m.length)out.push(m)}
  for(const e of ok.values())if(!CW_TAG.has(e.i)&&!PF_OUT.has(e.i))out.push([e]);return out}
 // Plain words for a painting, used by screen readers and under the big portrait.
-function cwDesc(e){const t=CW_TAG.get(e.i)||"",col=(ppOn()?{k:"dark ",b:"light "}:{k:"dark ",r:"red ",b:"blond "})[t[2]]||"";
+function cwDesc(e,age=NG.age){const t=cwTag(e.i),b=pfBandOf(age),col=naHas(e.i)&&b>3?["graying ","gray ","white "][b-4]:{k:"dark ",r:"red ",b:"blond "}[t[2]]||"";
  const hair=t[0]==="B"?"bald":{S:"short "+col+"hair",M:"medium-length "+col+"hair",L:"long "+col+"hair",C:"curly "+col+"hair",U:col+"hair tied up",R:col+"hair in braids or locs"}[t[0]]||"portrait";
- return [hair,e.gl?"glasses":"",e.fh?"facial hair":""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())}
+ return [hair,naGlasses(e)?"glasses":"",naFacial(e,age)?"facial hair":""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())}
 const cwPid=()=>ngHasPortrait()?NG.app.pid:null;
 function cwTile(m,i,cur){const on=m.find(e=>e.i===cur),e=on||m[0],k=m.length-1;
  return `<button type="button" class="cw-t${on?" on":""}" data-g="pid" data-v="${esc(e.i)}" data-n="${i}" tabindex="${on||(!i&&!cur)?0:-1}" aria-pressed="${!!on}" aria-label="${esc(cwDesc(e)+(k?", "+k+" similar "+(k>1?"faces":"face"):""))}" onclick="ngPid('${esc(e.i)}')">${i<20?pfThumb(e,NG.age,160).replace('loading="lazy"','loading="eager"'):pfThumb(e,NG.age,160)}${k?`<span class="cw-k" aria-hidden="true">+${k}</span>`:""}</button>`}
@@ -176,6 +176,6 @@ function cwStage(who){const e=who||cwPid()&&pfIdx().get(NG.app.pid),big=(x,a,alt
  const b=CWV==null?pfBandOf(NG.age):CWV,fam=(CW_LOOKS.map(r=>r.split(" ").map(x=>x.split(":")[0])).find(r=>r.includes(e.i))||[]).map(i=>pfIdx().get(i)).filter(x=>x&&(!PF_OUT.has(x.i)||x===e)),now=CWV==null;
  // The poster and its plate are the same sheet, the same size and in the same place, as on every later step (prPersonH). Under the portrait: every age, or the faces that look alike.
  const like=fam.length>1&&CWT===1,tab=(n,t)=>`<button type="button" data-k="cw-tab${n}" class="${CWT===n?"on":""}" aria-pressed="${CWT===n}" onclick="cwTab(${n})">${t}</button>`;
- return `<div class="cw-stage"><div class="cw-big">${big(e,CW_AGES[b],"Your portrait",ppSeen())}</div><div class="cw-info" ${ppAttr(ppSeen())}><div class="cw-top"><div class="cw-id"><p class="cw-d"><b>${now?"Age "+NG.age+"<i>, at the start</i>":"Age "+cwAgeLab(b)}</b>${fam.length>1?"":`<span>${esc(cwDesc(e))}</span>`}</p>${fam.length>1?`<div class="cw-tabs" role="group" aria-label="Under the portrait">${tab(0,"Every age")}${tab(1,(fam.length-1)+" similar face"+(fam.length>2?"s":""))}</div>`:""}</div>${ppTrio(e,CW_AGES[b])}</div>
- ${like?`<div class="cw-like" role="group" aria-label="Similar faces">${fam.map(x=>`<button type="button" class="${x.i===e.i?"on":""}" data-k="cw-l${esc(x.i)}" aria-pressed="${x.i===e.i}" aria-label="${esc(cwDesc(x))}" onclick="cwLike('${esc(x.i)}')">${pfThumb(x,CW_AGES[b],72)}</button>`).join("")}</div>`:cwYears(e,b)}</div></div>`}
+ return `<div class="cw-stage"><div class="cw-big">${big(e,CW_AGES[b],"Your portrait",ppNew())}</div><div class="cw-info" ${ppPlate(ppNew())}><div class="cw-top"><div class="cw-id"><p class="cw-d"><b>${now?"Age "+NG.age+"<i>, at the start</i>":"Age "+cwAgeLab(b)}</b>${fam.length>1?"":`<span>${esc(cwDesc(e,CW_AGES[b]))}</span>`}</p>${fam.length>1?`<div class="cw-tabs" role="group" aria-label="Under the portrait">${tab(0,"Every age")}${tab(1,(fam.length-1)+" similar face"+(fam.length>2?"s":""))}</div>`:""}</div></div>
+ ${like?`<div class="cw-like" role="group" aria-label="Similar faces">${fam.map(x=>`<button type="button" class="${x.i===e.i?"on":""}" data-k="cw-l${esc(x.i)}" aria-pressed="${x.i===e.i}" aria-label="${esc(cwDesc(x,CW_AGES[b]))}" onclick="cwLike('${esc(x.i)}')">${pfThumb(x,CW_AGES[b],72)}</button>`).join("")}</div>`:cwYears(e,b)}</div></div>`}
 function cwLike(i){ngPid(i);if(hasDom())document.querySelector('[data-k="cw-l'+i+'"]')?.focus({preventScroll:true})}
