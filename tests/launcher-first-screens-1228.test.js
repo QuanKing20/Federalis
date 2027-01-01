@@ -611,7 +611,7 @@ test("launcher Energy page: the mix is shown once from the game's own grid, smal
     assert.deepEqual(r.named, r.want, "every source is named once with the grid's own share"); assert.equal(r.dup, 0, "no second copy of the mix"); assert.ok(r.colors, "same colors as the rest of the page");
     assert.match(r.note, /Energy Information Administration.*2024.*25 December 2026/); assert.ok(!/Hawaii/.test(r.note));
     assert.equal(r.pipes, 1); assert.equal(r.rows, r.pj); assert.ok(r.once && !r.old, "each plant is listed once: " + JSON.stringify(r));
-    await p.click(".ch76-act button"); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => ENSUB + document.querySelectorAll(".energy-policy-card").length > "law0"), true, "the button opens the energy bills");
+    await p.click(".ch76-act .en-all"); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => ENSUB + document.querySelectorAll(".energy-policy-card").length > "law0"), true, "the button opens the energy bills");
     const w = await p.evaluate(() => { const seat = klObj("seat"), gov = klObj("gov"); ENSUB = "st"; G.home = "HI"; render(); return { seat, gov }; }); await p.waitForTimeout(900);
     assert.match(await p.evaluate(() => (document.querySelector(".ch76-stack small") || {}).textContent || ""), /Hawaii’s oil-fired power is counted under natural gas/); assert.equal(w.seat, "a state legislative seat"); assert.equal(w.gov, "governor");
   });

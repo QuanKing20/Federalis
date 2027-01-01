@@ -691,11 +691,11 @@ function cpEconSrc(sub) {
 // The measure that moved most for its size opens the page; a flat line tells the player nothing.
 const cpEconPick = (T, at) => at != null ? at : T.map((t, i) => [Math.abs(Math.max(...t[1]) - Math.min(...t[1])) / t[4], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])[0][1];
 // Before the first quarter ends there is no line to draw. A state's figure is set against the lowest and highest state and the average; the national pages say what each figure is.
-function cpEconFirstH(S, T) {
+function cpEconFirstH(S, T, mean) {
   const soon = `<p class="cp-econ-first">The chart over time starts when this quarter ends.</p>`;
   if (!T[7]) return `<dl class="cp-econ-mean">${S.T.map(x => `<div${x === T ? ' class="on"' : ""}><dt>${esc(x[0])}</dt><dd>${esc(x[5])}</dd></div>`).join("")}</dl>${soon}`;
   const L = Object.keys(G.S).map(k => [k, G.S[k][T[7]]]).filter(x => Number.isFinite(x[1])).sort((a, b) => a[1] - b[1]), top = L[L.length - 1], avg = L.reduce((a, x) => a + x[1], 0) / L.length;
-  const rows = [[`Lowest: ${sn(L[0][0])}`, L[0][1]], [sn(G.home), T[1][0], "me"], T[7] === "u" ? ["The whole country", G.n.u, "avg"] : ["Average of the 50 states", avg, "avg"], [`Highest: ${sn(top[0])}`, top[1]]].sort((a, b) => a[1] - b[1]);
+  const rows = [[`Lowest: ${sn(L[0][0])}`, L[0][1]], [sn(G.home), T[1][0], "me"], T[7] === "u" && !mean ? ["The whole country", G.n.u, "avg"] : ["Average of the 50 states", avg, "avg"], [`Highest: ${sn(top[0])}`, top[1]]].sort((a, b) => a[1] - b[1]);
   return `<figure class="cp-econ-vs"><figcaption>${esc(T[0])}: ${esc(sn(G.home))} is ${stRankSay(L.map(x => x[1]), T[1][0])}</figcaption>${rows.map(([l, x, c]) => `<div class="ev-r ${c || ""}"><span>${esc(l)}</span><i><b style="width:${Math.max(2, x / (top[1] || 1) * 100).toFixed(1)}%"></b></i><em>${T[2](x)}</em></div>`).join("")}</figure><p class="cp-econ-say">${esc(T[5])}</p>${soon}`;
 }
 // One large chart of the chosen measure over the stored quarters. Pure: it reads the recorded history and draws, nothing else.

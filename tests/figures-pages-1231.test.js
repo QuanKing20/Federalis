@@ -8,7 +8,7 @@ test("figure pages: actions in reach, readable text, honest chart scales", { ski
     await L.career(p, "legislator"); await L.adv(p, 3);
     const show = (t, js) => p.evaluate(async ([t, js]) => { QREP = null; PRO = null; G.mm = []; tab = t; render(); if (js) (0, eval)(js); render(); await new Promise(r => setTimeout(r, 500)); document.querySelector("main.view").scrollTop = 0; }, [t, js]);
     const free = sel => p.evaluate(sel => { const b = document.querySelector(sel).getBoundingClientRect(), bar = document.querySelector("#bar").getBoundingClientRect().top, e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { room: bar - b.bottom, hit: !!e && !!e.closest(sel), x: b.x + b.width / 2, y: b.y + b.height / 2 }; }, sel);
-    for (const [t, js, sel, after] of [["Energy", "ENSUB='st'", ".ch76-act button", "ENSUB==='law'"], ["Justice", "JSUB='st'", ".cpj-do button", "tab==='Draft'"]]) {
+    for (const [t, js, sel, after] of [["Energy", "ENSUB='st'", ".ch76-act .en-all", "ENSUB==='law'"], ["Justice", "JSUB='st'", ".cpj-do button", "tab==='Draft'"]]) {
       await show(t, js); const f = await free(sel); assert.ok(f.room >= 10 && f.hit, t + ": " + JSON.stringify(f));
       await p.mouse.click(f.x, f.y); await p.waitForTimeout(300); assert.equal(await p.evaluate(after), true, t + ": the button works");
     }
@@ -96,6 +96,8 @@ test("the average-state line is the average of the fifty records, the bill butto
     await go("Economy", "ESUB='st';TXT='Spend $5 million on education.'"); await p.locator(".cp-econ-go").click(); assert.equal(await p.evaluate(() => TXT), "Spend $5 million on education.", "a draft on the sheet stays");
     // A very hot quarter: the page says why the cuts are long.
     await go("Energy", "ENSUB='st';Object.assign(G.S[G.home].en,{hot:.8,rm:.22,H:60,H0:7})"); assert.match(await p.locator(".ch76-lead").innerText(), /Extreme weather.*power cuts longer/); await go("Energy", "G.S[G.home].en.H=7"); assert.doesNotMatch(await p.locator(".ch76-lead").innerText(), /weather/);
+    // The gold button answers the headline with the bill that fits it, and it lands on the desk.
+    const fit = p.locator(".ch76-act .en-fit"); assert.equal(await fit.count(), 1); await p.evaluate(() => { TXT = ""; TTL = ""; DR = null; }); const k = await p.evaluate(() => enWorst(G.S[G.home].en, G.S[G.home].pop).k); assert.equal(await fit.innerText(), await p.evaluate(k => ENFIT[k][1], k)); await fit.click(); assert.deepEqual(await p.evaluate(k => [tab, TXT === enTpl(G.S[G.home])[ENFIT[k][0]][2], parse(TXT, G.S[G.home], false).bad.length], k), ["Draft", true, 0]);
     assert.deepEqual(s.errs, []);
   } finally { await s.close(); }
 });

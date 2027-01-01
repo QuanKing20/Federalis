@@ -30,7 +30,7 @@ test("first day: Stories offers three people to meet, Press does not list its on
   assert.equal(await p.locator(".sty-meet .bst-cand button:not(.bst-p)").count(), 3); await p.locator(".sty-meet .bst-cand button:not(.bst-p)").first().click(); await p.waitForTimeout(400); assert.ok(await p.evaluate(() => PRO != null), "a card opens the person's file"); await p.evaluate(() => { PRO = null; render(); });
   await go("News"); const w = await p.evaluate(() => { const L = [...new Set(document.querySelector(".mp").innerText.split("\n"))], h = document.querySelector("#mp-headline").textContent; return { n: document.querySelector(".mp").innerText.split(h).length - 1, empty: /No items in the notebook/.test(document.querySelector(".mp").innerText), L: L.length }; });
   assert.equal(w.n, 1); assert.equal(w.empty, false);
-  await go("Energy"); await p.locator(".en-open button").click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => ENSUB), "law");
+  await go("Energy"); await p.locator(".en-open .en-all").click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => ENSUB), "law");
 });
 test("citizen's Office: the briefing is as wide as the desk, and one button is gold", { skip, timeout: 60000 }, async () => {
   await career({ start: "citizen", age: 29, sd: 21, pri: ["edu", "hlt"] }); await go("Office");

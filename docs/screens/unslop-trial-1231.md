@@ -79,12 +79,13 @@ Fresh reviewers, pictures only, each on the version of that moment. Every named 
 | 4 | 3 | 3 | 2.5 | 3.5 |
 | 5 | 3 | 3 | 2.5 | 3 |
 | 6 | 3 | 2.5 | 3 | 3.5 |
+| 7 | 3 | 2.5 | 3 | 3 |
 
 The score of the last version stands in the pull request. Reviewers differ by half a point on the same page.
 
 What changed:
 - Economy: the headline, chart, map and bill button speak about one measure, and the page opens on what the state is worst at, or on unemployment when it has climbed 0.4 points within a year. The button never offers a minimum wage bill where the page says the minimum wage is already high for local pay.
-- Energy: the headline says what the state is worst at beside the average state. In a quarter of extreme weather it says why the power cuts are longer. The source shares are printed once.
+- Energy: the headline says what the state is worst at beside the average state. In a quarter of extreme weather it says why the power cuts are longer. The source shares and plant sizes are printed once. The gold button opens the ready-made bill that answers the headline; the full list stands under it.
 - Nation: one subject ("Ohio among the fifty states"), the bill button beside the line that names the weak spots, the state's line against the average state's, who governs the state instead of text copied from Economy. A President gets a headline about the country.
 - Justice: "Arrested again" everywhere, plain English in the notes.
 
