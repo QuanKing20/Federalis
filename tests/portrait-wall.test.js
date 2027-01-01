@@ -37,7 +37,7 @@ nodeTest("the common faces are spread over the whole wall, not piled up in the l
 nodeTest("filters: hair and skin combine with the others, a face that no longer matches is hidden, and clearing restores all", () => {
   const run = wiz(), all = run("cwLooks().length");
   run("pfHair('C');pfFilter('sk','d')");
-  assert.equal(run('pfList().length>0&&pfList().every(e=>CW_TAG.get(e.i).startsWith("Cd"))'), true);
+  assert.equal(run('pfList().length>0&&pfList().every(e=>cwTag(e.i).startsWith("Cd"))'), true);
   assert.match(run("pfGridH()"), /\d+ of \d+ portraits, \d+ different looks?/);
   run("pfFilter('g',2);pfHair('U')"); assert.match(run("pfGridH()"), /No portrait matches all of those/);
   run("pfHair('nonsense')"); assert.equal(run("pffOf().h"), "", "only known hair filters are accepted");
