@@ -10,15 +10,44 @@ const PJN={edu:["a free tutoring program","the tutoring program"],hlt:["a mobile
 const prjInc=s=>{const m=s.d.inc!=null?who(s.d.inc):null;return m&&m.out&&m.out.how==="died"?null:m};
 const prjG=s=>OOG[s.d.pk],prjUp=t=>t[0].toUpperCase()+t.slice(1);
 // Keep the selected project stable from preview to commitment; district needs and platform issues are offered first.
-function prjChoices(){const me=G.me,dk=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1];return [...new Set([...dk.pri,...(G.plat||[]),...Object.keys(PJN)])].filter(k=>Object.hasOwn(PJN,k))}
+// The same project name follows the player from the offer to opening day.
+// The issue key stays compatible with existing groups and saved projects.
+const MI_PROJECTS={
+ "Saginaw area":["a neighborhood health center", "the health center"],
+ "Kalamazoo area":["a community science lab", "the lab"],
+ "Washtenaw County outskirts":["a park-and-ride lot", "the lot"],
+ "Ottawa County outskirts":["a rehabilitation clinic near the industrial park", "the clinic"],
+ "Livingston County suburbs":["an after-school learning center", "the learning center"],
+ "Wyoming near Grand Rapids":["a school crossing with a raised median", "the crossing"],
+ "Southfield area":["an evening clinic", "the clinic"],
+ "Warren area":["an apprenticeship workshop", "the workshop"],
+ "Detroit riverfront":["a truck-route safety center","the safety center"],
+ "Grand Rapids center":["a housing desk for hospital workers","the housing desk"],
+ "Dearborn area":["a night-shift shuttle stop","the shuttle stop"],
+ "Oakland County suburbs":["a technical training workshop","the workshop"],
+ "Macomb County suburbs":["a pedestrian crossing near the factory gates","the crossing"],
+ "Kent County outskirts":["a first-time buyer counseling center","the counseling center"],
+ "Flint area":["a neighborhood water testing center","the testing center"],
+ "East Lansing area":["a tenant advice center","the advice center"],
+ "Marquette area":["a telehealth room for specialist visits","the telehealth room"],
+ "Michigan Thumb":["a farm freight transfer site","the freight site"],
+ "Upper Peninsula interior":["a shared ambulance station","the ambulance station"],
+ "Grand Traverse shore":["a rental desk for seasonal workers","the rental desk"],
+ "Straits of Mackinac":["a shelter for ferry commuters","the shelter"]
+};
+function projectNames(pk){
+ const d=G.me.dst,profile=districtProfile(d);
+ return G.home==="MI"&&profile.local&&profile.pri[0]===pk&&MI_PROJECTS[d.miSite]||PJN[pk]
+}
+function prjChoices(){const me=G.me,dk=districtProfile(me.dst);return [...new Set([...dk.pri,...(G.plat||[]),...Object.keys(PJN)])].filter(k=>Object.hasOwn(PJN,k))}
 const prjOption=(k,i)=>i===0?"proj":"proj_"+k;
 // A project must use the same live-leader eligibility as quarterly crew work.
 const prjEffort=l=>l&&l.m&&!(l.rest>0)&&l.m.out?.how!=="died"&&!(typeof ageOf==="function"&&ageOf(l.m)>=75)?Math.max(0,l.sk*Math.max(0,1-.16*l.fat)):0;
 STY.prj={gap:0,once:0,title:s=>s.d.tt||"A project of your own",scan:()=>[],
- mk(pk=prjChoices()[0]){if(!Object.hasOwn(PJN,pk))return null;const me=G.me,inc=grInc(),dn=me.dst?me.dst.nm:"your district",
-  d={pk,sh:PJN[pk][1],nm:PJN[pk][0],q:0,inc:inc?inc.id:null,gap:Math.round(3+rnd()*4),opp:pick(["A neighborhood association","A group of landlords","The county commissioner’s office","A coalition of homeowners"]),done:0,dn};
-  const t=sxMake("prj",G.home,{},d,`You have decided to bring ${PJN[pk][0]} to ${dn}. It will take about a year and four decisions. Your crew can help with fundraising and outreach.`);
-  t.t=d.tt=`${prjUp(PJN[pk][0])} for ${dn}`;sxLog(t,`You commit to ${PJN[pk][0]}`);return t},
+ mk(pk=prjChoices()[0]){if(!Object.hasOwn(PJN,pk))return null;const names=projectNames(pk),me=G.me,inc=grInc(),dn=me.dst?me.dst.nm:"your district",
+  d={pk,sh:names[1],nm:names[0],q:0,inc:inc?inc.id:null,gap:Math.round(3+rnd()*4),opp:pick(["A neighborhood association","A group of landlords","The county commissioner’s office","A coalition of homeowners"]),done:0,dn};
+  const t=sxMake("prj",G.home,{},d,`You have decided to bring ${names[0]} to ${dn}. It will take about a year and four decisions. Your crew can help with fundraising and outreach.`);
+  t.t=d.tt=`${prjUp(names[0])} for ${dn}`;sxLog(t,`You commit to ${names[0]}`);return t},
  step(s){const d=s.d;if(G.off>=0){sxEnd(s,"You took office, and the project passed to the volunteers.");return}
   if(!d.done)return;d.done=0;if(s.stg>=3){STY.prj.finish(s);return}sxStage(s,s.stg+1);sxLog(s,PJS[s.stg][0])},
  finish(s){const d=s.d,o=oo(),me=G.me,g=G.grp[prjG(s)],inc=prjInc(s),p=cl(.32+.11*d.q+.012*o.org+(g?.002*g.rel:0),.1,.92);

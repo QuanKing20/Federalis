@@ -258,10 +258,12 @@ test("Stories: 'More on this' always holds the rest of the story, no sentence st
     const Q = require("../tools/qa/screens/lib.js"); let more = 0, law = 0, says = 0;
     for (const role of ["president", "governor", "legislator"]) { const p = await open(b, game, "office", 0, 1706, 919); await Q.career(p, role);
       for (const k of [4, 3, 4]) { await Q.adv(p, k); const ids = await p.evaluate(() => { G.mm = []; QREP = null; return sxOpen().map(s => s.id); });
-        for (const id of ids) { await p.evaluate(id => { SXV = id; tab = "Stories"; render(); }, id); await p.waitForTimeout(160);
-          const r = await p.evaluate(id => { const s = G.sx.st.find(x => x.id === id), c = document.querySelector(".bst-story"); if (!c) return null; const n = t => String(t || "").replace(/\s+/g, " ").trim(), L = n((c.querySelector(".sty-why") || {}).textContent), d = c.querySelector(".bst-more:not(.sty-law)"), M = d ? n([...d.querySelectorAll("p")].map(p => p.textContent).join(" ")) : null;
+        for (const id of ids) { await p.evaluate(id => { SXV = id; tab = "Stories"; render(); }, id); // Stories mounts on an animation frame. Wait for this specific case before reading it.
+          const selected = '.sty-pane article[data-sid="' + id + '"] .bst-story';
+          await p.locator(selected).waitFor({state:"attached",timeout:10000});
+          const r = await p.locator(selected).evaluate((c, id) => { const s = G.sx.st.find(x => x.id === id); const n = t => String(t || "").replace(/\s+/g, " ").trim(), L = n((c.querySelector(".sty-why") || {}).textContent), d = c.querySelector(".bst-more:not(.sty-law)"), M = d ? n([...d.querySelectorAll("p")].map(p => p.textContent).join(" ")) : null;
             return { t: s.t, why: n(sxWhy(s)), L, M, law: [...c.querySelectorAll("p")].filter(p => /^The law: /.test(p.textContent.trim())).map(p => !!p.closest("details.sty-law")), says: c.querySelectorAll(".sty-says>p").length }; }, id);
-          if (!r || !r.why.startsWith(r.L.slice(0, 20))) continue;
+          assert.ok(r.why.startsWith(r.L.slice(0, 20)), r.t + ": expected the selected story lead");
           assert.doesNotMatch(r.L, /\b(Gov|Sen|Rep|Dr|Lt|St)\.$/, r.t); assert.equal([r.L, r.M].filter(Boolean).join(" "), r.why, r.t + ": the lead and 'More on this' together are the whole text"); if (r.M !== null) { more++; assert.ok(r.M.length > 10, r.t + ": 'More on this' is empty"); }
           assert.ok(r.law.every(Boolean), r.t + ": the law is folded"); law += r.law.length; if (r.says) { says++; assert.equal(r.says, 2); } } }
       assert.deepEqual(p.errs, []); await p.close(); }

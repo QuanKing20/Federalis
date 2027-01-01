@@ -63,7 +63,7 @@ function crewEv(){const c=crewS(),q=G.n.q;if(sxOpen().some(s=>s.k=="crw"))return
  const amb=c.ld.find(l=>l.amb>.6&&l.loy>=.45&&q-l.since>=3&&!l.asked);if(amb&&open("ask"))W.push(["ask",2.2,{i:amb.m.id}]);
  if(c.riv&&!c.riv.gone&&c.riv.str>6&&c.ld.length&&open("poach")){const l=c.ld.slice().sort((x,y)=>x.loy-y.loy)[0];W.push(["poach",1.6,{i:l.m.id}])}
  if(c.riv&&!c.riv.gone&&c.riv.str>4.5&&open("forum"))W.push(["forum",1.5,{}]);
- if(open("fight")&&(c.ld.length||oo().org>=3))W.push(["fight",2,{pk:(()=>{const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1];return pick(dk.pri)})()}]);
+ if(open("fight")&&(c.ld.length||oo().org>=3))W.push(["fight",2,{pk:pick(districtProfile(G.me.dst).pri)}]);
  if(crewRivalReady(c,q)&&q>=3&&oo().org>=4&&open("riv0"))W.push(["riv0",4,{}]);
  if(!W.length||rnd()>.55)return;let r=rnd()*W.reduce((a,x)=>a+x[1],0),w=W[0];for(const x of W){r-=x[1];if(r<=0){w=x;break}}
  const kd=w[0],d=Object.assign({kd},w[2]);if(kd=="riv0")crewRival();if(crewRivalStory(d)&&c.riv)d.rid=c.riv.m.id;c.ev[kd]=q;
