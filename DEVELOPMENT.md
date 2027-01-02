@@ -1,3 +1,10 @@
+## A career has an ending (2027-01-02)
+- `src/ending.js` and `ending.css`: retire on any day (History, Your career, Retire), serve out a last term, or go on until health decides from age 75, with two warnings. Then one closing page, which an ended career always opens on. State: `G.epx` and `G.epi`, both optional, so older careers open unchanged and `SAVE_VER` stays 11. Rules, sources and simplifications: [docs/research/career-ending.md](docs/research/career-ending.md). Tests: `tests/career-ending.test.js`.
+- Only `nq()` can end a career. Scripts that call `tick()` never end one: call `epiAfter()` after each tick if they should.
+- `G.epx.rc` keeps every race of the player's as it was decided (opponent and shares), from now on.
+- Fresh reviewers gave the closing page 3.2, 3.0 and then 3.3 of 4; the faults the last one named were fixed afterward and not scored again.
+- **Open.** The closing page does not say who fills the seat after a resignation. Chances of illness before 75 are left out on purpose.
+
 ## The two copies are one game (2027-01-02)
 - ChatGPT's line (`development/federalis` 20cc8e82) is joined into ours (`claude/casting-preview-next` c27f4858). What was kept, what was left out and why, and how to bring in later changes: [docs/JOINED-COPIES.md](docs/JOINED-COPIES.md). Guard: `tests/joined-copies.test.js`.
 - A merge without a clash can still lose work: the start screen picture, two newspaper pictures and the Settings columns were dropped silently and had to be put back. After the next join, read every changed file of ours, not only the clashing ones.
