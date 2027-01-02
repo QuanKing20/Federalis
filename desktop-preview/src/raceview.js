@@ -44,7 +44,7 @@ function rkStand(d){
  if(d.primary){const rows=[d.me,...d.riv].sort((a,b)=>(d.pst[b.id]||0)-(d.pst[a.id]||0)),rank=rows.indexOf(d.me)+1,v=d.pst[d.me.id];
   out.prim={v,rank,n:rows.length,lead:rows[0],youLead:rows[0]===d.me,txt:rows.length<2?"No other candidate has filed in the "+PN(d.me.p)+" primary.":rows[0]===d.me?"You lead the field.":esc(rows[0].nm)+" leads with "+rkPct(d.pst[rows[0].id])+"."}}
  out.gen=d.pres
-  ?{lab:d.C.ind?"General election · three-way model":"General election · your party’s projection",big:d.gp.ev+"",unit:" EV",sub:`${d.gp.tossups} EV in toss-up states · ${d.gp.majority} to win`,note:d.primary?"A projection for your party from state polling if it is nominated. It says nothing about whether you win the nomination.":d.C.ind?"A model estimate, not a published poll.":"A projection from state polling, not a count."}
+  ?{lab:d.C.ind?"General election · three-way model":"General election · your party’s projection",big:d.gp.ev+"",unit:" EV",sub:`${d.gp.tossups} electoral votes within five points · ${d.gp.majority} to win`,note:d.primary?"A projection for your party from state polling if it is nominated. It says nothing about whether you win the nomination.":d.C.ind?"A model estimate, not a published poll.":"A projection from state polling, not a count."}
   :{lab:d.pub?"General election · last published poll":d.C.ind?"General election · three-way model":d.primary&&!nomSure(d.C)?"General election · if you win the nomination":"General election · polling estimate",big:d.pub?`${d.pub.you}–${d.pub.opp}%`:rkPct(d.sh),unit:"",sub:d.pub?`Published poll, ${qlab(d.pub.q)}: ${d.pub.ind?`${d.pub.indN||"the independent"} ${d.pub.ind}%, `:""}${d.pub.und}% undecided · ±${f1(2*d.pub.moe)} on the lead. Campaign estimate today: ${rkPct(d.sh)}.`:d.C.ind?"Three-way model, not a published poll":`±${f1(d.p.moe)} points · two-party vote`,note:d.primary?"Polling against the likely opponent. Win the nomination first.":"Polls carry a margin of error and cannot see turnout or late deciders."};
  return out}
 function rkStandH(d,big,gen){const s=rkStand(d),P=gen?null:s.prim;
@@ -278,7 +278,7 @@ function rkA(d){
  ${typeof debateDesk==="function"?debateDesk(d):""}
  ${rkTerrain(d)}
  <div class="rk-board${d.primary?" rk-early":""}">
-  ${rkFoldH("poll","The polls and what moves them",d.primary?"your standing over time, and what a rival could use":"the trend, the reasons and the campaign log",d.pres&&d.primary?0:1,`<div class="rk-half"><section class="rk-pane rk-stand${F?" rk-wide":""}"><h3 class="rk-h">${rkVsShown()&&!d.pres?"What is moving the race":rkVsShown()?d.primary?"If you are nominated":"How November looks today":"Where you stand"}</h3>${rkVsShown()?d.pres?rkStandH(d,0,1):"":rkStandH(d)}${F?`<div class="rk-two rf-two"><div class="rf-poll">${rkTrend(d,215)}</div>${F}</div>`:`${d.pres&&rkTrend(d,110)?`<details class="rk-home"><summary>November polling in ${esc(sn(G.home))}, your home state</summary><div>${rkTrend(d,110)}</div></details>`:rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>`}${rkGaps(d)}</section>
+  ${rkFoldH("poll","The polls and what moves them",d.primary?"your standing over time, and what a rival could use":"the trend, the reasons and the campaign log",d.pres&&d.primary?0:1,`<div class="rk-half"><section class="rk-pane rk-stand${F?" rk-wide":""}"><h3 class="rk-h">${rkVsShown()&&!d.pres?"What is moving the race":rkVsShown()?d.primary?"If you are nominated":"How November looks today":"Where you stand"}</h3>${rkVsShown()?d.pres?rkStandH(d,0,1):"":rkStandH(d)}${rkDistrictSummary(d)}${F?`<div class="rk-two rf-two"><div class="rf-poll">${rkTrend(d,215)}</div>${F}</div>`:`${d.pres&&rkTrend(d,110)?`<details class="rk-home"><summary>November polling in ${esc(sn(G.home))}, your home state</summary><div>${rkTrend(d,110)}</div></details>`:rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>`}${rkGaps(d)}</section>
   <section class="rk-pane rk-moves">${typeof elWatchH=="function"?elWatchH(d.C):""}${C.log.length?`<h3 class="rk-h">Campaign log</h3>${rkLog(C.log).map(l=>`<div class="rk-log"><small>${qlab(l.q)}</small> ${esc(l.t)}${l.n>1?` <small>(${l.n} times since ${qlab(l.q0)})</small>`:""}</div>`).join("")}`:""}</section></div>`)}
   ${rkFoldH("ends",d.primary&&!d.riv.length?"Endorsements":d.riv.length>1?"Rivals and endorsements":"Opponent and endorsements",rkAsk(rkEnds(d).length),d.riv.length>1,`<section class="rk-pane rk-fieldp"><h3 class="rk-h">${d.primary?"Your rivals for the nomination":"Your opponents"}</h3>${d.riv.length?rkField(d):`<p class="m">${rkNoRival(d.primary)}</p>`}${d.primary?`<p class="m rk-fine">${C.k=="pres"?"Delegates are decided round by round. ":"The nomination is decided in one round. "}Your standing in the party, not the general-election poll, is what you have to move.</p>`:""}${C.prim&&C.prim[d.me.p]?`<h3 class="rk-h">${PN(d.me.p)} primary result</h3>${C.prim[d.me.p].rounds.map(r=>`<div class="rk-fine">${esc(r.n)}: ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` (${esc(dropTxt(r))})`:""}</div>`).join("")}`:""}<h3 class="rk-h">Endorsements <small>worth ${f1(d.s?d.s.end:0)} points in November</small></h3>${rkEndBlock(d)}${rkBattle(d)}</section>`)}
   ${rkFoldH("crew","Your campaign team",(n=>n?`${n} of ${Object.keys(HQN).length} hired`:"nobody hired yet")(Object.keys(HQN).filter(k=>HQ()[k]).length),0,`<section class="rk-pane rk-crew"><div class="rk-staff">${hqStaffH(C)}</div></section>`)}
@@ -298,7 +298,7 @@ function rkB(d){
   <article class="rk-ballot" aria-label="Polling standings, drawn as a ballot-style sheet">
    <header><small>Polling standings · ${esc(rkRaceName(C))}${d.pr?" · "+PN(d.me.p)+" primary":""}</small><h2>${esc(KN[contestOffice(C)]||"Race")}</h2><p>${d.pr?"This is the party-primary standing, not a vote. The nomination is settled before the autumn, so this standing, not the general-election poll, is the one to move.":"These are polling standings, not a vote. Polls carry a margin of error and cannot see turnout or late deciders."}</p></header>
    <ol class="rk-cands">${ballot||`<li class="rk-cand"><span class="rk-cand-t"><small>${rkNoRival(d.primary)}</small></span></li>`}</ol>
-   ${d.pres?`<div class="rk-ev"><b>${d.gp.ev} EV</b> · your party’s projected electoral votes in the general election (a party projection, not your own chances${d.primary?" of winning the nomination":""}) · ${d.gp.tossups} EV in toss-up states · ${d.gp.majority} to win</div>`:""}
+   ${d.pres?`<div class="rk-ev"><b>${d.gp.ev} EV</b> · your party’s projected electoral votes in the general election (a party projection, not your own chances${d.primary?" of winning the nomination":""}) · ${d.gp.tossups} electoral votes within five points · ${d.gp.majority} to win</div>`:""}
    <footer>${rkStandH(d)}${rkTrend(d,96)}<p class="m">${rkWhy(d)}</p></footer>
   </article>
   <aside class="rk-office" aria-label="Campaign office" id="campaign"><header><small>Campaign office · ${esc(qlab(G.n.q))}</small><h3>${d.ph.left} quarter${d.ph.left===1?"":"s"} to ${d.ph.target}</h3>${rkTrack(d)}${rkWallet()}</header>
@@ -315,18 +315,33 @@ const rkLum=h=>{const L=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;
 const rkBest=h=>{const l=rkLum(h);return Math.max(1.05/(l+.05),(l+.05)/(rkLum("#10151c")+.05))};
 const rkInk=h=>{const l=rkLum(h),w=1.05/(l+.05),k=(l+.05)/(rkLum("#10151c")+.05);return k>=w?"#10151c":"#ffffff"};
 const rkSelId=(d,R)=>RKS&&R[RKS]?RKS:(d.gp.close[0]?d.gp.close[0][0]:Object.keys(R)[0]);
+function rkDistrictSummary(d){
+ if(!d.pres||!d.gp)return "";
+ const side=d.C.ind===d.me?"I":d.me.p;
+ const rows=Object.keys(EVSPLIT).map(id=>{
+  const r=d.gp.states[id];if(!r||!r.split)return "";
+  const districts=r.districts.map((x,i)=>id+"-"+(i+1)+" "+(x.w===side?"yours":x.w==="I"?"Independent":x.w==="D"?"Democratic":"Republican"));
+  return `<p class="rk-fine"><b>${esc(sn(id))}</b> · ${r.split[side]} of ${r.ev} projected for you<br>${districts.join(" · ")}</p>`;
+ });
+ return `<details class="rk-home rk-districts"><summary>How Maine and Nebraska split electoral votes</summary><p class="rk-fine">The statewide winner gets two votes. Each congressional district awards one.</p>${rows.join("")}</details>`;
+}
+function rkElectors(d,r){
+ const side=d.C.ind===d.me?"I":d.me.p;
+ return r.split?r.split[side]+"/"+r.ev:String(r.ev);
+}
 function rkTiles(d){
  const rows=typeof NVT_ROWS!=="undefined"?NVT_ROWS:null;if(!rows)return"";
  const R=rkStates(d),close=new Set(d.gp.close.map(x=>x[0])),sel=rkSelId(d,R);
  const cell=id=>{const r=R[id];if(!r)return"";let a=Math.min(1,Math.abs(r.mg)/12)*.7+.25,bg=rkMix(r.win?"#5d8fd4":"#d0605a",a,"#151d28");
   while(a>.2&&rkBest(bg)<4.7){a-=.04;bg=rkMix(r.win?"#5d8fd4":"#d0605a",a,"#151d28")}
-  const ink=rkInk(bg),on=sel===id;
-  return`<button class="rk-tile${close.has(id)?" bg":""}${on?" on":""}" style="background:${bg};color:${ink}" onclick="rkSel('${id}')" aria-pressed="${on}" data-t="${esc(sn(id))}: ${f1(r.sh)}% · ${nn(r.ev,"electoral vote")}. Select to see its polling and ad options.">${id}<small>${r.ev}</small><span class="sr"> ${esc(sn(id))}, ${f1(r.sh)} percent for your side, ${r.win?"ahead":"behind"} by ${f1(Math.abs(r.mg))} points, ${r.ev} electoral votes. Select to see its polling and ad options.</span></button>`};
+  const ink=rkInk(bg),on=sel===id,allocation=r.split?rkElectors(d,r)+" electoral votes projected for you":nn(r.ev,"electoral vote");
+  return`<button class="rk-tile${close.has(id)?" bg":""}${on?" on":""}" style="background:${bg};color:${ink}" onclick="rkSel('${id}')" aria-pressed="${on}" data-t="${esc(sn(id))}: ${f1(r.sh)}% · ${allocation}. Select to see its polling and ad options.">${id}<small>${rkElectors(d,r)}</small><span class="sr"> ${esc(sn(id))}, ${f1(r.sh)} percent for your side, ${r.mg>=0?"ahead":"behind"} by ${f1(Math.abs(r.mg))} points statewide, ${allocation}. Select to see its polling and ad options.</span></button>`};
  return`<div class="rk-tiles" role="group" aria-label="State polling map, select a state">${rows.map((r,y)=>Object.entries(r).map(([id,x])=>`<span style="grid-row:${y+1};grid-column:${x+1}">${cell(id)}</span>`).join("")).join("")}</div><p class="rk-fine rk-key"><i class="w"></i> your side ahead <i class="l"></i> behind <i class="bg"></i> within five points. Depth is the size of the lead. Selecting a state costs nothing.</p>`}
 function rkStatePanel(d){
  const R=rkStates(d),K=rkSelId(d,R);
  const r=R[K],near=Math.abs(r.mg)<5;
- return`<div class="rk-sp" aria-live="polite"><div><small>Selected state</small><h4>${esc(sn(K))}</h4><p class="rk-fine">${r.ev} electoral votes</p></div><div><b class="rk-num sm">${f1(r.sh)}%</b><small class="rk-fine">${d.C.ind?"your decided-voter share":"your party’s two-party polling"}</small><small class="rk-fine">${r.win?"Ahead":"Behind"} by ${f1(Math.abs(r.mg))} points${near?" · within five points":""}</small></div><div class="rk-mv-b">${campaignAdButton(d.C,"rec",1,d.opp,K,"Record ads · ")} ${campaignAdButton(d.C,"att",0,d.opp,K,"Contrast ads · ")}</div></div>`}
+ const district=r.split?r.districts.map((x,i)=>K+"-"+(i+1)+" "+(x.mg>0?"+":"")+f1(x.mg)).join(" · "):"";
+ return`<div class="rk-sp" aria-live="polite"><div><small>Selected state</small><h4>${esc(sn(K))}</h4><p class="rk-fine">${r.split?rkElectors(d,r)+" electoral votes for you<br>District margins in points<br>"+district:r.ev+" electoral votes"}</p></div><div><b class="rk-num sm">${f1(r.sh)}%</b><small class="rk-fine">${d.C.ind?"your decided-voter share":"your party’s two-party polling"}</small><small class="rk-fine">${r.mg>=0?"Ahead":"Behind"} by ${f1(Math.abs(r.mg))} points statewide${near?" · within five points":""}</small></div><div class="rk-mv-b">${campaignAdButton(d.C,"rec",1,d.opp,K,"Record ads · ")} ${campaignAdButton(d.C,"att",0,d.opp,K,"Contrast ads · ")}</div></div>`}
 // Where the campaign goes, in the poster style of character creation (printart.js): the same four tones, in the player's party color. Generic places; no randomness.
 const PC_ART={
  u:()=>PA_C(304,46,30,3)+PA_N(17,i=>{const y=30+i*19%34;return PA_R(i*24-4,y,22,108-y,2)})+PA_N(12,i=>{const x=i*35-6,y=18+(i*31)%46,w=26+i%3*3;return PA_R(x,y,w,108-y,i%3?1:0)+(i%4===1?PA_R(x+w/2-1,y-14,2,14,0)+PA_R(x+5,y-4,w-10,4,0):PA_R(x-2,y-3,w+4,4,0))+PA_N(Math.floor((84-y)/11)+1,r=>PA_N(3,c=>PA_R(x+4+c*(w-6)/3,y+7+r*11,4.6,6,(i+r*2+c)%4===1?3:(i%3?0:1))))})

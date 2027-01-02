@@ -1,4 +1,5 @@
 # Completion tracker
+- 2027-01-01 — #1212 merged after independent review and hosted acceptance. District ad planning and poll details passed local checks and await separate review.
 
 - 2027-01-01 — Election projection and opponent strategy follow-up on the verified #1201 merge. The 52 focused tests passed. Independent review and hosted checks still required.
 

@@ -459,7 +459,16 @@ function fieldOutlook(C,t,left){const p=fieldOffer(C,cs(C,G.me),t);if(!(p.cost>0
 const BUYMIN=.2;
 function bestBuys(C,left,gp0){const L=[],add=(kind,t,q,o,st,w=1)=>{if(o&&Math.round(o.fin*10)/10>=BUYMIN)L.push({kind,t,cost:q.cost,now:o.now,fin:o.fin,prim:o.prim,st,w:o.fin*w,ok:!q.reason})};
  for(const t of[0,1,2]){add("ad",t,campaignAdQuote(C,"rec",t,"nat",null),adOutlook(C,"rec",t,"nat",null,left),null);add("field",t,fieldOffer(C,cs(C,G.me),t),fieldOutlook(C,t,left),null)}
- if(C.k==="pres"&&C.ph!=="prim"){const gp=gp0||presPoll(C);for(const x of gp.close){const st=x[0],g=C.ind?x[2]/2:x[1]-50,n=(gp.states[st]||{}).ev||3;if(Math.abs(g)<=4)for(const t of[0,1,2])add("ad",t,campaignAdQuote(C,"rec",t,st,null),adOutlook(C,"rec",t,st,null,left),st,n/538*Math.exp(-g*g/8)*4)}}
+ if(C.k==="pres"&&C.ph!=="prim"){
+  const gp=gp0||presPoll(C),states=new Set(gp.close.map(x=>x[0]));
+  // A close district can matter even if the statewide poll is not close.
+  for(const id of Object.keys(EVSPLIT))if(gp.states[id])states.add(id);
+  for(const st of states){
+   const r=gp.states[st],value=mg=>Math.abs(mg)<=8?adCloseness(mg):0;
+   const weight=r.split?2*value(r.mg)+r.districts.reduce((sum,d)=>sum+value(d.mg),0):r.ev*value(r.mg);
+   if(weight>0)for(const t of[0,1,2])add("ad",t,campaignAdQuote(C,"rec",t,st,null),adOutlook(C,"rec",t,st,null,left),st,weight/538*4);
+  }
+ }
  return L.sort((a,b)=>b.w-a.w||a.cost-b.cost)}
 // What `cost` is worth as ads in the last quarter before the vote, on top of the rest of the account and of what the campaign can expect to raise by then (two calls a quarter): each further buy adds less.
 function lateWorth(C,cost,left){const pot=Math.max(0,G.cash-cost)+fundAmt(contestOffice(C),.5)*2*left,w=a=>{const o=campaignOutlook(C,X=>adEffect(X,"rec",a*adEffK(C,"nat"),"nat",null),null,1);return o?o.fin:0};return w(pot+cost)-w(pot)}

@@ -48,3 +48,11 @@ Use half the first-place margin above or below 50 for existing two-party strateg
 Reuse the election-night district offsets and stEV allocation for Maine and Nebraska in the preview. Use each state's polling error for its districts and count their tossups separately. A three-way margin compares ballot shares only, keeping transfer metadata out of the arithmetic. Each opponent receives their own projected electoral votes.
 
 Twelve seeded Ohio checks (D and R with 311, 414, 9001, 21, 80 and 4) each allocated 538 electoral votes and left the serialized game unchanged. Comparing with the whole-state shortcut on the same polls, seed 80 changed from 336–202 to 337–201. This checks internal consistency. It does not establish real-world forecast calibration.
+
+### District electors and ad purchases (2027-01-01)
+
+For each candidate, compare their share with their strongest rival on one poll snapshot before spending. Apply the existing competitiveness curve to each margin. In Maine and Nebraska, count the statewide result twice and each district once. Rivals and managers rank states by the average across electors. Buying advice sums the weights within eight points, including districts outside the closest eight states. An ad still buys statewide coverage once.
+
+In an Ohio Democratic 2028 presidential simulation with seed 9001, the public statewide gap in Maine was 19.27 points, but the candidate trailed by only 1.64 points in the second district. Maine rose from 22nd to 10th in the targeting order, outside the first six purchases. Nebraska rose from 35th to 14th. These are changes in priority. They do not measure votes gained or real-world forecast accuracy.
+
+Controlled tests compare a single tied district with the statewide pair, check that rivals cannot respond to purchases within a round and compare targets, projections and next-quarter saves after reopening campaigns from both parties. The launcher test checks split results at 1138×613 and 1440×900.
