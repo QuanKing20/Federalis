@@ -24,6 +24,12 @@ Three older weak spots showed up once real names shuffled the careers, and are f
 - `AGENTS.md` sends Codex to CLAUDE.md and docs/OWNER-DIRECTIVE.md, which it does not load by itself. `main` has its own AGENTS.md: keep both texts when the lines meet.
 - Impeccable pass on seven pages: docs/screens/impeccable-0101.md.
 
+## Rounds one to four, election night and the pop-ups (2027-01-02)
+- Executive, People, Chamber, History, state races and the Drafting analysis now stand in drawn rooms like the first ten pages. Five more rooms: wide-corridor, wide-archive, wide-chamber, wide-campaign, wide-district (accuracy.json).
+- Election night is a whole window over the drawn campaign hall: square poster portraits, flat party colors, the result on paper, the President's electoral votes before the popular vote. The chart's scale runs from just under the lowest share to just over the highest, with 50% always in it. The quarter report and the big moments are solid paper sheets. All of it is written by `tools/scenes/back-css.py`; the older rules in night.css and ui4.css still stand under it.
+- Test: `tests/launcher-night-flat-0102.test.js`. Two older tests were fitted to pages that now have a whole drawn place instead of a strip: `screens-second-round-1229` (the race's place must be as wide as the page) and `launcher-graphics-0101` (History is opened from another page).
+- **Open.** None of these pages has been scored by a fresh reviewer yet. The "matters are waiting" bar is still one long paragraph.
+
 ## Ten pages redrawn (2027-01-01)
 - `src/back.js` lays a drawn room behind a page and `src/back.css` dresses it. back.css is written by `tools/scenes/back-css.py`: change that, not the sheet. Rooms are drawn by `tools/scenes/wide.js` and `wide-places.js`; each has its entry in accuracy.json. After any change run `node tools/qa/repin.js`.
 - Ten worst pages before the work: 2.2 to 3.3 of 4. After it, the one strict reviewer who followed the work gave 3.4 to 3.9, but reviewers who had never seen a page gave less: Justice 3.5 and 3.5 at the end, President's race 3.3, Laws 3.2 to 3.3. **No page is a 4.** Only fresh reviewers count.

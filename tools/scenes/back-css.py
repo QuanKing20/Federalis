@@ -563,7 +563,8 @@ c+=A('History')+""".bk-on{isolation:isolate;position:relative!important;backgrou
   & .cpf-road li>.cpf-ic{background:#f0e6cf!important;color:#1d2a3a!important;border-color:#8a8069!important} & .cpf-road li.done>.cpf-ic{background:#1d2a3a!important;color:#fff2d6!important;border-color:#1d2a3a!important} & .cpf-road li.now>.cpf-ic{background:#b3541e!important;color:#fff6df!important;border-color:#b3541e!important}
 }
 """
-c+='@media(min-width:1300px) and (min-height:781px){'+A('History')+""".bk-on .cp-record:has(>.cpr-poster){& .cpr-plot{--ph:150px!important;--band:216px!important} & .cpr-poster{width:232px!important} & .cpr-mk.cpr-r1{top:106px!important}}}
+c+='@media(min-width:1300px) and (min-height:781px){'+A('History')+""".bk-on .cp-record:has(>.cpr-poster){& .cpr-plot{--ph:150px!important;--band:216px!important} & .cpr-plot.cpr-3{--ph:120px!important;--band:312px!important} & .cpr-poster{width:232px!important} & .cpr-mk.cpr-r1{--top:106px!important;top:106px!important} & .cpr-mk.cpr-r2{--top:208px!important;top:208px!important}}}
+"""+A('History')+""" .cpr-mk :is(b,.cpr-t):is(b,span,#_#_#_){background:#ede3ca!important}
 """
 c+='@media(max-width:1399px){'+A('Elections')+""".bk-on[data-bk=campaign][data-bk]{& .rk-next>div{max-width:54%} & .rk-next p{font-size:16px!important;line-height:23px!important} & .bk-pic::after{background:linear-gradient(90deg,#0a1220f8 0,#0a1220f2 50%,#0a1220a6 60%,#0a122000 72%),linear-gradient(180deg,#0a122000 84%,#0c1420 100%)} & .rk-next{min-height:270px} & .bk-figs{margin-top:14px} & .bk-pic{background-position:left -300px top -16px}}}
 """
@@ -779,7 +780,7 @@ c+=A('Elections')+""".bk-on[data-bk=district] .bk-vs:not(.bk-pets) .bk-pic{-webk
 """
 # Election night, the big-moment pop-ups and the quarter report: whole-window pages and plain paper, in the same flat style as the rooms.
 import re
-N='html body .night.nv-a.nv-a:not(#_#_#_)'
+N='html body .night.nv-a.nv-a:not(#_#_#_#_)'
 def R(body,N=N):
     """each line: sel1, sel2 {decls} ; prefix added, !important added"""
     def rule(m):
@@ -1057,10 +1058,10 @@ MM=R("""
 .mmf{padding:8px 32px 20px 240px}
 .mmt{padding:8px 0}
 }
-""",'html body .mm[data-mood]:not(#_#_#_)')
+""",'html body .mm[data-mood]:not(#_#_#_#_)')
 for k,(w,p) in dict(veto=('governor','50% 40%'),office=('hall','100% 20%'),lose=('street','50% 60%'),removed=('corridor','50% 50%'),plain=('address','50% 50%')).items():
-    MM+='html body .mm[data-mood="%s"]:not(#_#_#_) .mmh::before{background-image:url(../assets/scenes/wide-%s.webp)!important;background-position:%s!important}\n'%(k,w,p)
-MM+='html body .mm:is([data-mood="lose"],[data-mood="removed"],[data-mood="veto"]):not(#_#_#_) .mmh-t .kick{background:#1f2a37!important;color:#f3e8cf!important}\n'
+    MM+='html body .mm[data-mood="%s"]:not(#_#_#_#_) .mmh::before{background-image:url(../assets/scenes/wide-%s.webp)!important;background-position:%s!important}\n'%(k,w,p)
+MM+='html body .mm:is([data-mood="lose"],[data-mood="removed"],[data-mood="veto"]):not(#_#_#_#_) .mmh-t .kick{background:#1f2a37!important;color:#f3e8cf!important}\n'
 QR=R("""
 @self{background:#0d1a2af0;backdrop-filter:none}
 .qr{background:#efe4cc;border:0;border-radius:0;box-shadow:none;color:#1f2a37;padding:0 0 0;max-width:900px;width:min(900px,100%);opacity:1}
@@ -1110,7 +1111,7 @@ QR=R("""
 .qr-fig{padding-block:10px}
 .qr-fig b{font-size:28px}
 }
-""",'html body .qr-back:not(#_#_#_)')
+""",'html body .qr-back:not(#_#_#_#_)')
 c+=NIGHT+MM+QR
 # your own bill after filing: one paper sheet on the solid teal board, no box inside a box
 c+=A('Legislature')+""" .lgx>.lgx-own:is(section,#_#_#_){background:#16363e!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:18px 22px 22px!important}
@@ -1122,6 +1123,10 @@ c+=A('Legislature')+""" .lgx>.lgx-own:is(section,#_#_#_){background:#16363e!impo
 """+A('Legislature')+""" .lgx-own .wt:is(.wt,#_#_#_){border-radius:0!important;box-shadow:none!important;border:1px solid #cdbd99!important}
 """+A('Legislature')+""" .lgx-own .pf img:is(img,#_#_#_){border-radius:0!important}
 """
+# a long governor's name runs over the first window: the wall stays dark under it
+c+='@media(min-width:1400px) and (max-width:1699px){'+A('Executive')+'.bk-on[data-bk=cabinet][data-bk] .bk-wall.bk-wall::after{background:linear-gradient(90deg,#0c1614f2 0,#0c1614e6 46%,#0c1614d1 56%,#0c161400 72%)!important}}\n'
+# the first row on a citizen's desk lies on its own light sheet
+c+=A('Office')+' .office-desk :is(.it,.office-row):is(div,article,li,#_#_#_){background:#fffaf0!important}\n'
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
