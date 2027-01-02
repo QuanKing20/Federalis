@@ -199,7 +199,7 @@ function bkGo() {
     // is written on the page itself (data-bk, data-bkx): a :has() on the whole page makes the browser check every element again at each small change.
     if (has) has.remove(); bkFor = e; BK_PUT.length = 0; m.classList.add("bk-on"); a[1](m);
     const b = m.querySelector(":scope>.bk"); if (!b) { m.classList.remove("bk-on"); return; } if (BK_EDGE[m.dataset.screen] != null) b.style.setProperty("--edge", BK_EDGE[m.dataset.screen] + "px"); m.dataset.bk = b.dataset.room || "";
-    m.dataset.bkx = [[".pc-ev", "ev"], [".xm-chief", "chief"], [".bk-speech", "speech"], [".arrival", "arr"]].filter(x => m.querySelector(x[0])).map(x => x[1]).join(" ");
+    m.dataset.bkx = [[".pc-ev", "ev"], [".xm-chief", "chief"], [".bk-speech", "speech"], [".arrival", "arr"], [":scope>.c[role]", "note"]].filter(x => m.querySelector(x[0])).map(x => x[1]).join(" ");
     for (const f of BK_PUT) f();
   } catch (e) { console.error("back", e); }
 }

@@ -508,6 +508,10 @@ c+='@media(min-width:1000px) and (max-width:1399px) and (max-height:780px){'+A('
 """
 c+='@media(min-width:1000px) and (max-width:1279px){'+A('State')+""".bk-on>header.scene{& h2:is(h2,.x){font-size:24px!important} & time{font-size:14px!important}}}
 """
+c+='@media(min-width:1000px) and (max-width:1399px){'+A('Justice')+""".bk-on .cpj-row.bk-file>.cpj-s.cpj-warn:is(li,.cpj-s):is(li,.cpj-s)>em:is(em,.cpj-s){top:calc(100% + 1px)!important;bottom:auto!important;right:6px!important}}
+"""
+c+=A('News')+""".bk-on[data-bkx~="note"]{& >.c{grid-area:1/1!important;z-index:2;margin:0 0 12px!important} & >.bk{grid-area:1/1!important} & >header.scene{grid-area:2/1!important} & >:is(.mp,.press,section){grid-row:3!important}}
+"""
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
