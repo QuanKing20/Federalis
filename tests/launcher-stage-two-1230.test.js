@@ -1,4 +1,5 @@
 "use strict";
+// The second half of launcher-stage-1230.test.js, in a file of its own: one file took longer than the ten minutes a slow machine gives it. Every check is unchanged.
 // The most-played pages open the way "Life before politics" does: one large subject, one line that says what is happening, and something to do,
 // all inside the window without scrolling. Drawing a page never changes the career.
 const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
@@ -14,19 +15,7 @@ async function open(b, game, start, q, w, h) {
 // The Chamber leads with a coming vote; whether one is due in a given quarter depends on the career, so play on until there is one.
 const untilVote = p => p.evaluate(() => { for (let i = 0; i < 8 && !G.bills.some(b => b.ch === pch() && b.st === "calendar"); i++) { if (G.en) enClose(); tick(1); } G.mm = []; msg = ""; });
 const go = async (p, t) => { await p.evaluate(t => { tab = t; render(); const m = document.querySelector("main.view"); if (m) m.scrollTop = 0; }, t); await p.waitForTimeout(700); };
-// The second half of launcher-stage-1230.test.js: together they ran close to the ten minutes one file may take online (370 to 581 s, 600 s is the end).
-test("Office at 778x745: whatever matter is open, its title and something to press or read about pressing are in view", async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30969, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
-  try {
-    const p = await open(b, game, "office", 0, 778, 745); await p.evaluate(() => { newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.off = 1; G.gov = G.me; syncSeat(); for (let i = 0; i < 4; i++) { if (G.en) enClose(); tick(1); } G.mm = []; QREP = null; });
-    await go(p, "Office"); const n = await p.evaluate(() => document.querySelectorAll(".dk-q").length); assert.ok(n >= 6, n + " matters wait");
-    for (let i = 0; i < n; i++) { await p.evaluate(i => { document.querySelectorAll(".dk-q")[i].click(); appMain().scrollTop = 0; }, i); await p.waitForTimeout(300);
-      const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top, R = document.querySelector(".dk-read"), B = [...R.querySelectorAll("button")].find(e => e.offsetWidth && !/lnk/.test(e.className)); return { t: document.querySelector(".dk-q.on").textContent.slice(0, 50), read: Math.round(R.getBoundingClientRect().top), first: Math.round(B.getBoundingClientRect().top), bar }; });
-      assert.ok(r.read < 330 && r.first < r.bar - 24, JSON.stringify(r)); }
-    assert.deepEqual(p.errs, []);
-  } finally { await b.close(); game.server.close(); }
-});
-
+// page: [the subject, its headline, something to press]
 test("a private meeting gives a long reply the room the answers leave: nothing is cut and no answer is under the bar", async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30970, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {

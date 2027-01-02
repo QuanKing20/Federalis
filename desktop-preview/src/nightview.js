@@ -267,7 +267,10 @@
     const frames = env.fr.slice(0, env.T);
     const W = wide ? 640 : 340, H = wide ? 130 : 156, L = 34, R = 12, TOP = 10, BOT = 24;
     const px = function(p){ return L + (clampPct(p) / 100) * (W - L - R); };
-    const py = function(v){ return TOP + (1 - clampPct(v) / 100) * (H - TOP - BOT); };
+    // The scale runs from just under the lowest share to just over the highest, always with the 50% line in it: on a scale from 0 to 100 every race looked like two flat lines.
+    const seen = []; frames.forEach(function(f){ list.forEach(function(c){ const v = f && num(f[c.p]); if (v != null) seen.push(v); }); });
+    const lo = Math.max(0, Math.floor((Math.min.apply(null, seen.concat(50)) - 2) / 5) * 5), hi = Math.min(100, Math.ceil((Math.max.apply(null, seen.concat(50)) + 2) / 5) * 5);
+    const py = function(v){ return TOP + (1 - (clampPct(v) - lo) / (hi - lo)) * (H - TOP - BOT); };
     const colors = { D: "#82b5ee", R: "#e9968f", I: "#dcc38d" };
     const parties = list.map(function(c){ return c.p; }).filter(function(p){ return frames.some(function(f){ return f && num(f[p]) != null; }); });
     if (!parties.length) return '<div class="nva-chart-empty"><span>Trend</span><p>The line starts with the first report.</p></div>';
@@ -282,7 +285,8 @@
     const ariaPts = series.map(function(s){ return (PARTY[s.p] || s.p) + " from " + f1H(s.pts[0][2]) + "% to " + f1H(s.pts[s.pts.length - 1][2]) + "%"; }).join(", ");
     const svg = '<svg class="nva-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Vote-share trend by reporting progress: ' + escH(ariaPts) + '">' +
       '<line x1="' + L + '" y1="' + py(50) + '" x2="' + (W - R) + '" y2="' + py(50) + '" class="nva-chart-mid"/>' +
-      '<text x="' + (L - 4) + '" y="' + (py(50) + 3) + '" text-anchor="end" class="nva-axis">50</text>' +
+      '<text x="' + (L - 4) + '" y="' + (py(50) + 3) + '" text-anchor="end" class="nva-axis">50%</text>' +
+      (py(50) - TOP > 12 ? '<text x="' + (L - 4) + '" y="' + (TOP + 6) + '" text-anchor="end" class="nva-axis">' + hi + '%</text>' : '') + (H - BOT - py(50) > 12 ? '<text x="' + (L - 4) + '" y="' + (H - BOT) + '" text-anchor="end" class="nva-axis">' + lo + '%</text>' : '') +
       '<line x1="' + L + '" y1="' + TOP + '" x2="' + L + '" y2="' + (H - BOT) + '" class="nva-axis-line"/>' +
       '<line x1="' + L + '" y1="' + (H - BOT) + '" x2="' + (W - R) + '" y2="' + (H - BOT) + '" class="nva-axis-line"/>' +
       '<text x="' + L + '" y="' + (H - 7) + '" class="nva-axis">0%</text><text x="' + (W - R) + '" y="' + (H - 7) + '" text-anchor="end" class="nva-axis">100% reported</text>' +
@@ -328,7 +332,7 @@
     const top = Math.max(ev.D, ev.R), who = ev.D === ev.R ? "" : ev.D > ev.R ? left : right;
     return '<div class="nva-ev" role="group" aria-label="Electoral vote count: ' + ev.D + ' Democratic, ' + ev.R + ' Republican' + (ev.I ? ', ' + ev.I + ' independent' : '') + '">' +
       '<div class="nva-ev-side nva-ev-d">' + evFace("D") + '<small>' + escH(leftLabel) + '</small><strong>' + ev.D + '</strong><span>' + sub + '</span></div>' +
-      '<div class="nva-ev-mid"><small>' + (final ? "Electoral College" : "The race to 270") + '</small><b>' + (final ? "270 to win" : who ? escH(String(who).split(" ").pop()) + (top >= 270 ? " has " + top : " needs " + (270 - top) + " more") : "270 to win") + '</b><small>' + (remaining ? remaining + " votes still to be decided" : who ? escH(String(who).split(" ").pop()) + " passed it by " + (top - 270) : "") + '</small>' +
+      '<div class="nva-ev-mid"><small>' + (final ? "Electoral College" : top >= 270 ? "The race is decided" : "The race to 270") + '</small><b>' + (final ? "270 to win" : who ? escH(String(who).split(" ").pop()) + (top >= 270 ? " wins" : " needs " + (270 - top) + " more") : "270 to win") + '</b><small>' + (remaining ? remaining + " votes still to be decided" : who ? top + " votes, " + (top - 270) + " more than needed" : "") + '</small>' +
       (ev.I ? '<small>' + escH(third) + ': ' + ev.I + ' EV</small>' : '') + '</div>' +
       '<div class="nva-ev-side nva-ev-r">' + evFace("R") + '<small>' + escH(rightLabel) + '</small><strong>' + ev.R + '</strong><span>' + sub + '</span></div></div>' +
       '<div class="nva-evbar" role="img" aria-label="Electoral vote bar: ' + ev.D + ' Democratic, ' + ev.R + ' Republican' + (ev.I ? ', ' + ev.I + ' independent' : '') + ', 270 needed to win">' +
@@ -345,7 +349,7 @@
       svg = usMap({
         fill: function(id){
           const r = seenSet.has(id) ? sd.res[id] : null;
-          if (!r) return "#203142";
+          if (!r) return "#4a5d70";
           return r.w === "D" ? "#3f6ea8" : r.w === "R" ? "#9e4b47" : "#8b7a50";
         },
         home: home,
@@ -386,7 +390,7 @@
       }).slice(0, 6);
       const closestHtml = closest.map(function(id){
         const r = sd.res[id];
-        return '<li><span>' + escH(snH(id)) + '</span><b>' + escH(String(r.w)) + '</b><small>' + (num(r.sh) != null ? "by " + f1H(Math.abs(2 * num(r.sh) - 100)) + " points" : '—') + '</small></li>';
+        return '<li><span>' + escH(snH(id)) + '</span><b data-w="' + escH(String(r.w)) + '">' + escH(String(r.w)) + '</b><small>' + (num(r.sh) != null ? "by " + f1H(Math.abs(2 * num(r.sh) - 100)) + " points" : '—') + '</small></li>';
       }).join("");
       return '<div class="nva-ev-wrap">' + evBoardA(env, ev, false) + '</div>' +
         '<div class="nva-pres-grid"><section class="nva-map-card"><header><h3>State of the race</h3><span>' + sd.seen.length + ' of ' + sd.total + ' called</span></header>' +
@@ -463,6 +467,12 @@
     if (en.ro) return '<p class="nva-margin nva-first"><span>' + (en.ro.k === "run" ? "First vote, " + dayH(en.ro.el) : "First choices") + '</span> ' + list.slice().sort(function(a, b){ return (num(shares[b.p]) || 0) - (num(shares[a.p]) || 0); }).map(function(c){ return escH(c.n) + ' <b>' + f1H(shares[c.p]) + '%</b>'; }).join(", ") + '. Nobody reached half.</p>';
     return '<div class="nva-final-shares">' + rowsA(en, list, shares, true, null) + marginLineA(en, list, shares, true) + '</div>';
   }
+  // The whole map, once every state is in: the picture of how the race was won.
+  function finalMapA(env) {
+    if (!env.pres) return "";
+    const sd = presStateData(env);
+    return sd.res ? '<div class="nva-final-map">' + presMapA(env, { res: sd.res, seen: Object.keys(sd.res) }) + '</div>' : "";
+  }
   function finalA(env, list) {
     const en = env.en;
     const cons = consText(en);
@@ -484,7 +494,7 @@
     return '<div class="res broadcast-result nva-result nva-k-' + escH(kind) + (ro ? ' nva-ro' : '') + ' nva-w-' + (party ? escH(party.charAt(0).toLowerCase()) : "x") + '"><div class="nva-result-head"><div><div class="broadcast-result-kicker">' + (ro ? (run ? "Runoff result · " + escH(ro.day) : "Ranked-choice result") : "Official result") +
       (party ? ' · ' + escH(party) : '') + '</div><h3 id="broadcast-winner">' + escH(resultWins(en)) + '</h3>' +
       ((personal || shareLine) ? '<p class="nva-personal">' + escH(personal) + (personal && shareLine ? ' ' : '') + shareLine + '</p>' : '') +
-      '</div>' + hero + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
+      '</div>' + hero + finalMapA(env) + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
       (ro && fs ? '<h4 class="nva-second-h">' + (run ? "The runoff, " + dayH(ro.day) : "The last count") + ' · ' + escH(en.w) + ' wins by ' + (f1H(ro.ws) === f1H(ro.ls) ? 'less than a tenth of a point' : f1H(Math.round(ro.ws * 10) / 10 - Math.round(ro.ls * 10) / 10) + ' points') + '</h4>' : '') + fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
       (cons ? '<div class="nva-outcome"><h4>Political outcome</h4><p>' + escH(cons) + '</p></div>' : '') +
       (en.chs && en.chs.t ? '<div class="nva-outcome nva-chambers"><h4>' + escH(en.chs.h) + '</h4><p>' + escH(en.chs.t) + '</p></div>' : '') +
@@ -498,7 +508,8 @@
     const env = normalize(en);
     const list = candidateList(en, env.fr);
     const pres = env.pres;
-    const live = env.fin ? "final" : "live";
+    const ev = pres && !env.fin ? evData(env) : null, called = !!ev && Math.max(ev.D, ev.R, ev.I || 0) >= 270;
+    const live = env.fin ? "final" : called ? "called" : "live";
     const offBallot = en.mine && !onBallot(en) ? (personalKind(en) === "primary" ? "Not on the November ballot · eliminated in the primary" : "Not on the November ballot") : "";
     const raceKicker = (pres ? "Presidential race" : "Race for office") + (en.pl ? " · " + (offBallot || "Your campaign") : "");
     const body = env.fin ? finalA(env, list) : bodyA(env, list);
@@ -508,7 +519,7 @@
       '<button type="button" id="election-skip" class="nv-btn nv-ghost" onclick="enSkip()">Skip to results</button>') + '</div>';
     return '<div class="night nv-a" data-night-variant="A" role="dialog" aria-modal="true" aria-label="Election night" aria-describedby="broadcast-race">' +
       '<div class="nbox nva-desk' + (pres ? ' nva-pres' : '') + '">' +
-      '<header class="nva-mast"><div class="nva-brand"><span class="nva-live ' + live + '"><i aria-hidden="true"></i>' + (env.fin ? "FINAL" : "LIVE") + '</span>' +
+      '<header class="nva-mast"><div class="nva-brand"><span class="nva-live ' + live + '"><i aria-hidden="true"></i>' + (env.fin ? "FINAL" : called ? "DECIDED" : "LIVE") + '</span>' +
       '<span class="nva-brandname">' + fedWord() + ' <small>Election Desk</small></span></div><span class="nva-edition">' + escH(String(en.yr == null ? "" : en.yr)) + (en.yr != null ? " · " : "") + 'Election night</span></header>' +
       '<div class="nva-race"><div><span class="nva-kicker">' + escH(raceKicker) + '</span>' +
       '<h2 id="broadcast-race">' + escH(titleOf(en)) + '</h2>' + placeA(en) + '</div><div class="nva-batch"><span>' + (env.fin ? "Count complete" : "Counting in progress") + '</span><b>' + escH(batchText(env)) + '</b></div>' + acts + '</div>' +

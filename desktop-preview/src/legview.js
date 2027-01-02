@@ -414,7 +414,7 @@ const legView = (() => {
           const label = G.me.nm + " · Your vote: " + (action === 1 ? "yea" : action === 0 ? "nay" : "present");
           seat.setAttribute("aria-label", label);
           seat.querySelector("title").textContent = label;
-          seat.querySelector(".seat-tile").setAttribute("fill", action === 1 ? "#86bba0" : action === 0 ? "#d68b82" : "#8c9aa7");
+          seat.querySelector(".seat-tile").setAttribute("fill", action === 1 ? "#8fd6ae" : action === 0 ? "#cf5a4b" : "#26323e");
         }
         names.push([seat.getAttribute("aria-label"), id]);
       }
