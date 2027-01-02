@@ -240,7 +240,7 @@ c+=A('Elections')+""".bk-on{
   & .bk-talk{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
   & .bk-talk>.chx{position:relative;padding:0 0 10px!important;overflow:hidden;background:#fffaf0!important;border:0!important;border-radius:2px!important;box-shadow:0 2px 4px #0005,0 14px 18px -12px #000b!important;display:flex!important;flex-direction:column;cursor:pointer}
   & .bk-word{display:block;position:relative;height:188px;overflow:hidden;background:var(--t1)} & .bk-word svg{display:block;width:100%;height:144px;--t4:#f0c67c} & .bk-word b{position:absolute;left:0;right:0;bottom:0;padding:5px 14px 7px;background:#17375c;color:#fffaf0!important;font:600 clamp(20px,1.75vw,30px)/1.1 var(--serif)!important}
-  & .bk-talk>.chx>button{font:600 15px/1.3 var(--sans)!important;margin:10px 12px 4px!important;padding:9px 18px!important;min-height:56px!important;text-align:center!important;text-wrap:balance;color:#1a1408!important;border:0!important;border-radius:3px!important;background:radial-gradient(circle at 0 50%,#fffaf0 7px,#0000 7.5px),radial-gradient(circle at 100% 50%,#fffaf0 7px,#0000 7.5px),#f4cd85!important;align-self:stretch;width:auto!important} & .bk-talk>.chx>button::after{content:"";position:absolute;inset:0} & .bk-talk .chx-f{padding:2px 14px 0!important;font-size:14px!important} & .bk-talk .chx-f p{font-size:14px!important;line-height:1.4!important}
+  & .bk-talk>.chx>button{font:600 15px/1.3 var(--sans)!important;margin:10px 12px 4px!important;padding:9px 18px!important;min-height:56px!important;text-align:center!important;text-wrap:balance;color:#1a1408!important;border:0!important;border-radius:3px!important;background:#f4cd85!important;align-self:stretch;width:auto!important} & .bk-talk>.chx>button::after{content:"";position:absolute;inset:0} & .bk-talk .chx-f{padding:2px 14px 0!important;font-size:14px!important} & .bk-talk .chx-f p{font-size:14px!important;line-height:1.4!important}
   & .bk-talk>.chx:hover{transform:translateY(-4px)}
 }}
 @media(min-width:1600px){"""+A('News')+""".bk-on .mp-A .mp-mast>div:first-child{white-space:nowrap} """+A('Energy')+""".bk-on .bk-plan{display:block;position:absolute;right:22px;top:18px;width:150px} """+A('Energy')+""".bk-on .bk-plan path,"""+A('Energy')+""".bk-on .bk-plan circle{fill:none;stroke:#cfe3f3;stroke-width:1.5;opacity:.8} """+A('Laws')+""".bk-on .ch67-row{grid-template-columns:84px minmax(0,1fr) 84px 76px 172px 64px!important}
@@ -285,7 +285,7 @@ c+=A('Draft')+""".bk-on{
   & .draft-editor input#ttl{background:none!important;box-shadow:none!important;border:0!important;border-bottom:1.5px solid #1b2430!important;border-radius:0!important;text-align:left!important;padding-inline:0!important}
   & .draft-actions select{background:none!important;border:0!important;border-bottom:1.5px solid #1b2430!important;border-radius:0!important;font:500 18px var(--serif)!important;color:#1b2430!important}
   & .draft-actions>button:first-of-type{background:#9c2b26!important;color:#fff6e2!important;border:0!important;border-radius:3px!important;box-shadow:0 0 0 3px #f0e6cf,0 0 0 5px #9c2b26!important;font:600 20px var(--serif)!important;transform:rotate(-1deg);margin:5px 12px 5px 5px!important} & .draft-actions>button:not(:first-of-type){background:none!important;border:0!important;border-bottom:1.5px solid #8a7b5c!important;border-radius:0!important;color:#1b2430!important}
-  & .dfx-tray .dfx{padding-right:16px!important;background:#fffaf0!important;border:0!important;border-radius:2px!important;box-shadow:0 1px 3px #0005,0 7px 10px -7px #0009!important;margin-bottom:8px!important} & .dfx-tray .dfx>svg{visibility:hidden} & .dfx-tray .dfx:nth-of-type(odd){transform:rotate(-.35deg)} & .dfx-tray .dfx:nth-of-type(even){transform:rotate(.3deg)}
+  & .dfx-tray .dfx{background:#fffaf0!important;border:0!important;border-radius:2px!important;box-shadow:0 1px 3px #0005,0 7px 10px -7px #0009!important;margin-bottom:8px!important} & .dfx-tray .dfx>svg{visibility:hidden} & .dfx-tray .dfx:nth-of-type(odd){transform:rotate(-.35deg)} & .dfx-tray .dfx:nth-of-type(even){transform:rotate(.3deg)}
   & .draft-analysis.bk-desk-help{background:none!important;outline:0!important;box-shadow:none!important;padding:6px 10px!important;display:grid!important;gap:16px!important}
   & .bk-desk-help>.c{border:0!important;border-radius:2px!important;color:#1b2430!important;padding:20px 24px!important;box-shadow:0 16px 24px -10px #000d,0 2px 6px #0008!important} & .bk-desk-help>.c :is(p,h3,span){color:#1b2430!important;max-width:none!important} & .bk-desk-help h3{font:600 23px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;border:0!important;margin:0 0 6px!important} & .bk-desk-help h3 svg{display:none!important}
   & .bk-desk-help>.c:nth-child(1){background:#fffaf0!important;transform:rotate(.7deg);width:86%;justify-self:end;z-index:1} & .bk-desk-help>.c:nth-child(1) p{font:400 18px/1.35 var(--serif)!important;margin:0!important} & .bk-desk-help>.c:nth-child(1){padding:14px 22px!important}
@@ -516,17 +516,16 @@ c+=A('Economy')+""".bk-on{
 # a story in a smaller window: its words reach further over the picture, so the dark does too
 c+="""@media(max-width:1299px){"""+A('Stories')+""".bk-on .bk-pic::after{background:linear-gradient(90deg,#0a1220f5 0,#0a1220ee 60%,#0a1220c4 72%,#0a122059 86%,#0a122014 100%),linear-gradient(180deg,#0a122000 66%,#0c1420 100%)!important}}
 """
-c+=P+'.bk-still:is(main,'+'#_'*60+') :is(*,*::before,*::after){transition:none!important}\n'
 # Elections: the home district and the campaign office
-c+=A('Elections')+""".bk-on:has(>.bk[data-room=district],>.bk[data-room=campaign]){isolation:isolate;
+c+=A('Elections')+""".bk-on:is([data-bk=district],[data-bk=campaign])[data-bk]{isolation:isolate;
   & .bk-pic{position:absolute;left:0;right:0;top:0;height:var(--edge,420px);background:#1b2432 center bottom -14px/auto 490px no-repeat}
   & .bk-pic::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 52% 62% at 50% 24%,#0a1220cc 30%,#0a122000 100%),linear-gradient(180deg,#0a122000 82%,#0a1220a6 88%,#0c1420 100%)}
   & .el-vs{background:none!important;border:0!important;box-shadow:none!important}
   & .vs-verdict{text-shadow:0 2px 12px #0a1220} & .vs-note,& .vs-when,& .vs-kick{color:#f4e9d0!important;text-shadow:0 1px 6px #0a1220}
 }
-@media(min-width:1400px){"""+A('Elections')+""".bk-on:has(>.bk[data-room=district]){& .vs-mid{justify-content:flex-start!important;gap:0;padding-top:0!important;margin-top:-20px} & .vs-verdict{margin:0 0 10px!important} & .vs-bar{margin:0!important;height:28px!important} & .vs-note{margin-top:7px!important}
+@media(min-width:1400px){"""+A('Elections')+""".bk-on[data-bk=district][data-bk]{& .vs-mid{justify-content:flex-start!important;gap:0;padding-top:0!important;margin-top:-20px} & .vs-verdict{margin:0 0 10px!important} & .vs-bar{margin:0!important;height:28px!important} & .vs-note{margin-top:7px!important}
   & .rk-phase{align-items:center!important;grid-template-columns:minmax(0,1fr) 340px!important;gap:16px!important;height:72px;padding:0!important;transform:translateY(12px)} & .rk-track{width:340px!important} & .rk-track li>:is(b,small){display:block!important;margin-left:0!important} & .rk-phase h2{font-size:22px!important;line-height:28px!important;white-space:nowrap}}}
-"""+A('Elections')+""".bk-on:has(>.bk[data-room=campaign]){
+"""+A('Elections')+""".bk-on[data-bk=campaign][data-bk]{
   & .bk-pic{background-position:right top;background-size:auto max(104%,570px);background-position:right -16px}
   & .bk-pic::after{background:linear-gradient(90deg,#0a1220f5 0,#0a1220f0 37%,#0a1220a6 46%,#0a122000 57%),linear-gradient(180deg,#0a122000 84%,#0c1420 100%)}
   & .bk-off{display:none!important}
@@ -536,8 +535,8 @@ c+=A('Elections')+""".bk-on:has(>.bk[data-room=district],>.bk[data-room=campaign
   & .bk-figs{display:flex!important;gap:32px;margin-top:20px} & .bk-figs .elh-fig{display:flex;align-items:baseline;gap:8px;background:none!important;border:0!important;padding:0!important;min-width:0} & .bk-figs b{font-size:24px!important} & .bk-figs small{font-size:15px!important;color:#f4e9d0!important}
 }
 """
-c+=A('Elections')+""".bk-on:has(>.bk[data-room=district]) .cp-inst{margin:0 0 8px!important;width:100%!important;max-width:none!important;text-align:left!important;left:0!important;justify-self:start!important}
-"""+A('Elections')+""".bk-on:has(>.bk[data-room=campaign]){& .bk-figs b{font-family:var(--serif)!important;font-size:28px!important}
+c+=A('Elections')+""".bk-on[data-bk=district][data-bk] .cp-inst{margin:0 0 8px!important;width:100%!important;max-width:none!important;text-align:left!important;left:0!important;justify-self:start!important}
+"""+A('Elections')+""".bk-on[data-bk=campaign][data-bk]{& .bk-figs b{font-family:var(--serif)!important;font-size:28px!important}
   & .cp-road{"""+PAPER+""";border:0!important;border-radius:3px!important;box-shadow:0 18px 40px #0009!important;padding:14px 24px 14px!important;color:#2a2619!important}
   & .cp-road .cp-map,& .cp-road .cp-kick{display:none!important} & .cp-road h2{color:#1d2a3a!important;font-size:25px!important;margin:0!important} & .cp-road-h{margin:0 0 4px!important;min-height:0!important}
   & .cp-road tr>:first-child{width:400px!important} & .cp-road :is(th,td){color:#2a2619!important;border-color:#b9a87c!important} & .cp-road :is(th b,th small,th span){color:#2a2619!important;text-transform:none!important;letter-spacing:0!important} & .cp-road tbody th b{font-size:16px!important} & .cp-road thead th{font-size:15px!important;letter-spacing:0!important} & .cp-road thead th.now{color:#8a3a22!important;font-weight:700!important} & .cp-road .now{background:#d9a84433!important}
@@ -566,7 +565,7 @@ c+=A('History')+""".bk-on{isolation:isolate;position:relative!important;backgrou
 """
 c+='@media(min-width:1300px) and (min-height:781px){'+A('History')+""".bk-on .cp-record:has(>.cpr-poster){& .cpr-plot{--ph:150px!important;--band:216px!important} & .cpr-poster{width:232px!important} & .cpr-mk.cpr-r1{top:106px!important}}}
 """
-c+='@media(max-width:1399px){'+A('Elections')+""".bk-on:has(>.bk[data-room=campaign]){& .rk-next>div{max-width:54%} & .rk-next p{font-size:16px!important;line-height:23px!important} & .bk-pic::after{background:linear-gradient(90deg,#0a1220f8 0,#0a1220f2 50%,#0a1220a6 60%,#0a122000 72%),linear-gradient(180deg,#0a122000 84%,#0c1420 100%)} & .rk-next{min-height:270px} & .bk-figs{margin-top:14px} & .bk-pic{background-position:left -300px top -16px}}}
+c+='@media(max-width:1399px){'+A('Elections')+""".bk-on[data-bk=campaign][data-bk]{& .rk-next>div{max-width:54%} & .rk-next p{font-size:16px!important;line-height:23px!important} & .bk-pic::after{background:linear-gradient(90deg,#0a1220f8 0,#0a1220f2 50%,#0a1220a6 60%,#0a122000 72%),linear-gradient(180deg,#0a122000 84%,#0c1420 100%)} & .rk-next{min-height:270px} & .bk-figs{margin-top:14px} & .bk-pic{background-position:left -300px top -16px}}}
 """
 c+='@media(max-width:1399px){'+A('Courts')+""".bk-on .judicial-bench .jus .jus-chief{padding:1px 2px!important;font-size:11px!important;letter-spacing:-.2px!important;max-width:100%}}
 """
@@ -590,7 +589,7 @@ c+=A('People')+""".bk-on{isolation:isolate;position:relative!important;backgroun
 }
 """
 # a legislator's view of the executive: the cabinet room, its members as papers on the table
-c+=A('Executive')+""".bk-on:has(.xm-chief):has(>.bk[data-room=cabinet]){isolation:isolate;position:relative!important;background:#24150c!important;
+c+=A('Executive')+""".bk-on[data-bkx~=chief][data-bk=cabinet][data-bk]{isolation:isolate;position:relative!important;background:#24150c!important;
   """+BK+"""
   & .bk-wall{position:absolute;left:0;right:0;top:0;height:var(--edge,150px);background:#20423f right bottom/cover no-repeat}
   & .bk-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c1614f2 0,#0c1614e0 38%,#0c161480 50%,#0c161400 64%)}
@@ -604,7 +603,7 @@ c+=A('Executive')+""".bk-on:has(.xm-chief):has(>.bk[data-room=cabinet]){isolatio
   & .xg-levers .c{background:#f0e6cf!important;border:0!important;border-radius:3px!important} & .xg-levers .c :is(*){color:#2a2619!important}
 }
 """
-c+=A('Executive')+""".bk-on:has(>.bk[data-room=cabinet]){& .xg-bar{background:#cbbd95!important;border:0!important} & .xg-bar>i{background:#9a6a14!important} & .xg-bar>i:is(.good,.hi,.g,.up,.strong){background:#1f6b5c!important}
+c+=A('Executive')+""".bk-on[data-bk=cabinet][data-bk]{& .xg-bar{background:#cbbd95!important;border:0!important} & .xg-bar>i{background:#9a6a14!important} & .xg-bar>i:is(.good,.hi,.g,.up,.strong){background:#1f6b5c!important}
   & .xm-card.bk-low{box-shadow:0 0 0 3px #b3541e,0 16px 28px -10px #000c!important;position:relative} & .xm-card.bk-low::after{content:"Weakest";position:absolute;right:12px;top:12px;padding:2px 9px;background:#b3541e;color:#fff6df;font:600 13px/20px var(--sans);border-radius:2px} & .xm-card.bk-low .xg-bar>i{background:#b3541e!important}}
 """+A('People')+""".bk-on{& .bk-pic::after{background:linear-gradient(90deg,#0c1017e6 0,#0c1017de 46%,#0c101799 60%,#0c10171f 76%,#0c101700 100%),linear-gradient(180deg,#0c1017a6 0,#0c101700 120px,#0c101700 84%,#0c1420 100%)}}
 """
@@ -632,12 +631,52 @@ c+="""html body .shell header.top.dossier-ribbon:is(header,#_#_#_#_) .dossier-me
 c+=A('Stories')+""".bk-on .pp-c{background:#0d1724f0!important}
 @media(max-height:780px){"""+A('Stories')+""".bk-on .bst-t:has(.pp-c){& .pp-wrap{margin-top:0!important;padding-top:0!important} & .pp{margin-top:0!important} & .dec{margin-top:10px!important;padding-top:0!important}}}
 """
-c+='@media(max-width:1399px){'+A('People')+""".bk-on .bk-pic::after{background:linear-gradient(90deg,#0c1017e6 0,#0c1017de 62%,#0c1017b8 84%,#0c101766 100%),linear-gradient(180deg,#0c1017a6 0,#0c101700 120px,#0c101700 84%,#0c1420 100%)}"""+A('Executive')+""".bk-on:has(>.bk[data-room=cabinet]) .bk-wall::after{background:linear-gradient(90deg,#0c1614f2 0,#0c1614e6 60%,#0c161466 76%,#0c161400 90%)}}
+c+='@media(max-width:1399px){'+A('People')+""".bk-on .bk-pic::after{background:linear-gradient(90deg,#0c1017e6 0,#0c1017de 62%,#0c1017b8 84%,#0c101766 100%),linear-gradient(180deg,#0c1017a6 0,#0c101700 120px,#0c101700 84%,#0c1420 100%)}"""+A('Executive')+""".bk-on[data-bk=cabinet][data-bk] .bk-wall::after{background:linear-gradient(90deg,#0c1614f2 0,#0c1614e6 60%,#0c161466 76%,#0c161400 90%)}}
 """
-c+='@media(max-height:700px){'+A('Elections')+""".bk-on:has(.pc-ev){& .camp-plan>div:first-child{min-height:0!important} & .pc-arc>svg{width:min(206px,24vw)!important} & .camp-plan>div>small{line-height:18px!important} & .pc-ev{padding-top:0!important;padding-bottom:0!important}}}
+c+='@media(max-height:700px){'+A('Elections')+""".bk-on[data-bkx~=ev]{& .camp-plan>div:first-child{min-height:0!important} & .pc-arc>svg{width:min(206px,24vw)!important} & .camp-plan>div>small{line-height:18px!important} & .pc-ev{padding-top:0!important;padding-bottom:0!important}}}
 """
 c+=A('Draft')+""".bk-on .dfx-tray .dfx:is(*,:nth-of-type(odd),:nth-of-type(even)){transform:none!important}
-@media(min-width:1400px) and (max-height:910px){"""+A('Elections')+""".bk-on:has(.pc-ev) .rk-plans{margin-top:-8px!important}}
+@media(min-width:1400px) and (max-height:910px){"""+A('Elections')+""".bk-on[data-bkx~=ev] .rk-plans{margin-top:-8px!important}}
+"""
+c+='@media(min-width:1400px){'+A('Office')+""".bk-on{
+  & .dk-read{position:relative}
+  & .bk-says{position:absolute;left:4px;top:356px;width:236px;display:grid;gap:12px;z-index:2}
+  & .bk-says>.say{margin:0!important;padding:12px 14px 13px!important;background:#fbf5e2!important;color:#33291a!important;border-radius:1px;box-shadow:0 8px 14px -7px #000c,0 1px 0 #fff8 inset;font:italic 400 15px/21px var(--serif)!important}
+  & .bk-says>.say:first-child{transform:rotate(-1deg)} & .bk-says>.say+.say{transform:rotate(.7deg);margin-left:10px!important}
+  & .bk-says>.say>b{display:block;font:600 13px/17px var(--sans);color:#7a4a12;margin-bottom:3px}
+  & .dk-read.dk-staged:has(.bk-says):has(>.bst-p)::after{content:none!important}
+  & .bk-many{grid-template-columns:1fr 1fr!important;gap:10px!important;grid-auto-rows:auto!important} & .bk-many>.chx{min-height:0!important;padding-bottom:10px!important}
+  & .bk-many>.chx>button{min-height:0!important;height:auto!important;padding:7px 12px!important;font-size:17px!important;line-height:22px!important}
+  & .bk-many .chx-f{padding:6px 14px 0!important} & .bk-many .chx-f p,& .bk-many .chx-f li{font-size:15px!important;line-height:20px!important;margin:0!important}
+  & .dk-read .chx.bk-alt:not(.bk-yes,.bk-no):has(>button){background:none!important;border:0!important;box-shadow:none!important;padding:0!important} & .chx.bk-alt>button{min-height:0!important;height:36px!important;padding:6px 14px!important;font-size:16px!important;border:1.5px solid #8d7b55!important;background:#fffaf0!important}
+  & .chx.bk-alt .chx-aim{display:none!important} & .chx-g:has(.bk-alt)>.chx{min-height:0!important} & .chx.bk-alt .chx-f{min-height:0!important;padding:5px 2px 0!important;font-size:14px!important} & .chx.bk-alt .chx-f :is(p,li,ul){margin:0!important;font-size:14px!important;line-height:19px!important}
+}}
+"""
+c+=A('Courts')+""".bk-on .ct-lead:has(>.ch63-docket-empty){display:block!important}"""
+c+=A('Draft')+""".bk-on{& .dfh{margin:0!important;display:grid;gap:0} & .dfh>div{display:grid;grid-template-columns:74px 1fr;gap:10px} & .dfh dt{font:600 15px/27px var(--sans)!important;color:#7c2821!important} & .dfh dd{margin:0!important;font:400 16px/27px var(--serif)!important;color:#33291a!important} & .draft-analysis>.c:not(:has(h3)):first-child:has(+.c h3){display:none!important}}"""
+c+=A('Energy')+""".bk-on{& .bk-blue .cpe-track{border-style:solid!important;border-color:#cfe3f340!important} & .bk-blue .cpe-scale .cpe-track{position:relative;border:0!important;overflow:visible!important;height:18px!important} & .bk-blue .cpe-scale u{position:absolute;top:0;bottom:auto;background:none!important;color:#e4f0fa!important;font:400 13px/18px var(--sans)!important;transform:translateX(-50%);white-space:nowrap;text-decoration:none} & .bk-blue .cpe-scale u:first-child{transform:none} & .bk-blue .cpe-scale u:last-child{transform:translateX(-100%)}}"""
+c+=A('Executive')+""".bk-on .bk-speech .bst-b>.dk-kick,"""+A('Executive')+""".bk-on .bk-speech .bst-k{display:none!important}"""
+c+='@media(min-width:1000px){'+A('Executive')+""".bk-on[data-bkx~=speech] .xhero{min-height:0!important;height:auto!important;padding-top:14px!important;padding-bottom:2px!important}}"""
+# Press: the picture takes the first cell of the page's own grid instead of hanging from a positioned page. A positioned page that holds a size-measuring newspaper is laid out twice on every draw.
+c+=A('News')+""".bk-on{position:static!important;background:#24150c!important;& >header.scene{grid-area:1/1!important} & >.bk{position:relative!important;inset:auto!important;grid-area:1/1!important;align-self:start!important;width:auto!important;height:0!important;overflow:visible!important;margin:-22px -24px 0!important} & .bk-top{bottom:auto;height:1100px}}
+@media(min-width:1600px){"""+A("News")+""".bk-on>.bk{margin:-26px -34px 0!important}}
+"""
+# Words over a picture read at 4.5 to 1 or better at 1400 to 1599 too; nothing asked for reaches under the bottom bar
+def SH2(k,g): return A(k)+'.bk-on .bk-pic::after{background:linear-gradient(90deg,'+g+'),linear-gradient(180deg,#0a122000 72%,#0c1420 100%)!important}\n'
+c+='@media(min-width:1400px) and (max-width:1599px){'+SH2('Justice','#0a1220f0 0,#0a1220ec 44%,#0a1220dc 51%,#0a122040 60%,#0a122000 66%')+SH2('Economy','#0a1220f0 0,#0a1220ea 52%,#0a1220dc 60%,#0a122040 70%,#0a122000 78%')+SH2('Energy','#0a1220e6 0,#0a1220d6 42%,#0a1220c4 52%,#0a122026 64%,#0a122000 70%')+'}\n'
+c+='@media(min-width:1300px) and (max-width:1599px){'+SH2('Stories','#0a1220f2 0,#0a1220ea 58%,#0a1220d0 76%,#0a122070 88%,#0a12201a 100%')+'}\n'
+c+=A('Justice')+""".bk-on .cpj-row.bk-file>.cpj-s.cpj-warn:is(li,.cpj-s)>em:is(em,.cpj-s){transform:rotate(-1.6deg)!important;padding:8px 14px!important}
+@media(min-width:1400px) and (max-height:910px){"""+A('Justice')+""".bk-on .cp-justice{margin-top:-22px!important}}
+"""+A('Courts')+""".bk-on :is(.court-nav,header) time,"""+A('Office')+""".bk-on .dk-hero .office-head-copy :is(p,small,.office-head-line){color:#eef1f4!important}
+@media(min-width:1000px) and (max-width:1399px) and (max-height:780px){"""+A('State')+""".bk-on{& .cp-nation.bk-report .cpn-next{display:flex!important;align-items:center;justify-content:space-between;margin:2px 0 0!important} & .cp-nation.bk-report .cpn-go{min-height:34px!important;padding:6px 12px!important} & .bk-report>ul{margin-top:4px!important} & .bk-report li:nth-child(-n+2)>b{font-size:32px!important;line-height:36px!important} & .bk-report li:nth-child(-n+2)>small{line-height:16px!important} & .bk-report li:nth-child(n+3){padding-block:5px!important} & .bk-report li:nth-child(n+3)>small{padding-top:0!important}}}
+"""
+c+=A('Energy')+""".bk-on .bk-blue.bk-blue.bk-blue{padding:18px 22px!important;& :is(h3,p,li,span,small){color:#eaf3fb!important;opacity:1!important}}
+"""+A('Justice')+""".bk-on .cpj-row.bk-file>.cpj-s.cpj-warn:is(li,.cpj-s)>em:is(em,.cpj-s){margin:2px 0 0!important}
+@media(min-width:1400px){"""+A("Justice")+""".bk-on .cpj-row.bk-file>.cpj-s.cpj-warn:is(li,.cpj-s):is(li,.cpj-s)>em:is(em,.cpj-s){top:100%!important;bottom:auto!important}}
+"""
+c+='@media(min-width:1600px){'+A('News')+'.bk-on .mp-nav nav{gap:5px!important}}'
+c+=A('Office')+""".bk-on[data-bkx~="arr"]>.bk i{background-image:none!important}
+"""+A('News')+""".bk-on section.mp-A .mp-nav nav button[aria-pressed="false"]:hover{background-color:#e9dcb8!important}
 """
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
@@ -652,4 +691,50 @@ c+="""
 """+",".join(A(k)+".bk-on .bk-stage .bk-pic::after" for k in ['Justice','Economy','Energy','Courts','Laws'])+"""{background:linear-gradient(90deg,#0a1220e6 0,#0a1220cc 62%,#0a122066 100%),linear-gradient(180deg,#0a122000 62%,#0c1420 100%)!important}
 """+A('State')+""".bk-on{& .cp-nation.bk-report{grid-column:1/-1!important;grid-row:auto!important;margin-top:64px!important} & >header.scene{order:-4} & :is(.nation-map-panel,.c:has(>.atlas-map),.c:has(.nation-map-caption)){grid-column:1/-1!important;order:-3} & .cp-nation.bk-report{order:-2} & .nation-trend{grid-column:1/-1!important;grid-row:auto!important;width:auto!important} & .nation-atlas{grid-row:auto!important} & .cols>.stack{grid-column:1/-1!important;grid-row:auto!important;width:auto!important} & .bk-report li:nth-child(n+3)>small{white-space:normal!important}}}
 """
-open('/tmp/wk/desktop-preview/src/back.css','w').write(c)
+# One block to a page. back.js turns on only the block of the page in view, so a browser never tests Press rules on the Office (they made every draw slower).
+import re
+def rules(t):
+    o,i,n=[],0,len(t)
+    while i<n:
+        if t[i].isspace(): i+=1; continue
+        if t.startswith('/*',i): i=t.index('*/',i)+2; continue
+        j,d,q=i,0,None
+        while True:
+            ch=t[j]
+            if q: q=None if ch==q else q
+            elif ch in '"\'': q=ch
+            elif t.startswith('/*',j): j=t.index('*/',j)+1
+            elif ch=='{': d+=1; h=j if d==1 else h
+            elif ch=='}':
+                d-=1
+                if d==0: break
+            j+=1
+        o.append((t[i:h].strip(),t[h+1:j])); i=j+1
+    return o
+def commas(s):
+    o,d,a=[],0,0
+    for i,ch in enumerate(s):
+        if ch in '([': d+=1
+        elif ch in ')]': d-=1
+        elif ch==',' and d==0: o.append(s[a:i].strip()); a=i+1
+    return o+[s[a:].strip()]
+def split(t):
+    P={}
+    for sel,body in rules(t):
+        if sel.startswith('@media'):
+            for k,v in split(body).items(): P.setdefault(k,[]).append(sel+'{'+'\n'.join(v)+'}')
+        elif sel[0]=='@': P.setdefault('',[]).append(sel+'{'+body+'}')
+        else:
+            by={}
+            for x in commas(sel):
+                many=re.search(r':is\((\[data-screen="?\w+"?\],?)+\)',x)  # a rule for several pages is written out in the block of each
+                for k in re.findall(r'data-screen="?(\w+)',many[0]) if many else [None]:
+                    y=x.replace(many[0],f'[data-screen="{k}"]') if k else x; m=re.search(r'data-screen="(\w+)"',y); by.setdefault(m[1] if m else '',[]).append(y)
+            for k,v in by.items(): P.setdefault(k,[]).append(','.join(v)+'{'+body+'}')
+    return P
+def write(c):
+    P=split(c); out='/* The place a page stands in, across the whole window (back.js, tools/scenes/wide.js). Linked last. Written by tools/scenes/back-css.py: one block to a page, and back.js turns on only the one in view. */\n'
+    out+='\n'.join(P.pop('',[]))+'\n'
+    for k,v in P.items(): out+='@media all{/* '+k+' */\n'+'\n'.join(v)+'\n}\n'
+    return out
+open('/tmp/wk/desktop-preview/src/back.css','w').write(write(c))
