@@ -24,3 +24,7 @@ test("letters do not all carry the same title", () => {
   const g = start("GA", 8), T = json(g, `(()=>{const o=[];for(let q=1;q<60&&o.length<9;q++){G.n.q=q;G.inbox=[];genCon();const i=G.inbox.find(x=>x.k=="con");if(i)o.push(i.t)}return o})()`);
   assert.ok(T.length >= 9, T.length + " letters"); assert.ok(new Set(T.map(mold).map(x => x.replace(/about .+/, "about"))).size >= 3, T.join(" | "));
 });
+test("the Energy page lists a state's laws, never bills that were vetoed or failed", () => {
+  const g = start("GA", 8), h = g.run(`(()=>{const f=(t,r)=>({i:9000,q:0,a:"env",sd:0,t,r,st:"active",x:"x"});alInit().lb.TX=[f("Vetoed Power Act","vetoed"),f("Failed Power Act","failed"),f("Signed Power Act","signed")];return enLawsH("TX")})()`);
+  assert.match(h, /Signed Power Act/); assert.doesNotMatch(h, /Vetoed|Failed/);
+});
