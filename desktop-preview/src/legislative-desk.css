@@ -34,3 +34,8 @@
 #main-content .mt2 .meeting-transcript .bub.me{border-color:#6ba999!important}
 
 .lgx-rosters>summary{cursor:pointer;padding:10px 0;font-weight:650}
+/* The count stands beside the kicker, so what the other person says keeps its room in a low window. */
+#main-content .meeting-heading>div:has(>.fd-count){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;flex:1 1 auto;min-width:0}
+#main-content .meeting-heading>div:has(>.fd-count)>h2{grid-column:1/-1}
+#main-content .meeting-heading>div:has(>.fd-count)>.fd-count{grid-area:1/2;justify-self:start;margin:0;padding:1px 9px}
+#main-content .meeting-heading>div:has(>.fd-count)>.fd-count[open]{grid-area:3/1/4/3;justify-self:stretch;margin:5px 0 0;padding:6px 11px}

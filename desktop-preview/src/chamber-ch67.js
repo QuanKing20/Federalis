@@ -399,7 +399,7 @@
     const body = el("div", "ch67-la-body"), reg = el("div", "ch67-reg"); reg.setAttribute("role", "group"); reg.setAttribute("aria-label", "Laws");
     reg.append(el("div", "ch67-reg-head", "<span>Law</span><span>Enacted</span><span>Level</span><span>Status</span>"));
     data.forEach(l => { const b = el("button", "ch67-row"); b.type = "button"; b.dataset.law = l.L.id;
-      b.innerHTML = `<i class="ch67-art" aria-hidden="true" style="${E(paVars(G.me && G.me.p))}">${paTall(stgArtOf(l.L.title, gist(l.L)))}</i><span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}<small class="ch67-gist">${gist(l.L).replace(/(?:regulation|rules) by [\d.]+ points?/, "$& on a scale of 10")}</small>${felt(l.L) ? `<small class="ch67-felt">${E(felt(l.L))}</small>` : ""}</span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${suing(l.L) ? " " + chip("susp", "In court") : ""}</span>`; reg.append(b); });
+      b.innerHTML = `<i class="ch67-art" data-subject="${stgArtOf(l.L.title, gist(l.L))}" aria-hidden="true" style="${E(paVars(G.me && G.me.p))}">${paTall(stgArtOf(l.L.title, gist(l.L)))}</i><span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}<small class="ch67-gist">${gist(l.L).replace(/(?:regulation|rules) by [\d.]+ points?/, "$& on a scale of 10")}</small>${felt(l.L) ? `<small class="ch67-felt">${E(felt(l.L))}</small>` : ""}</span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${suing(l.L) ? " " + chip("susp", "In court") : ""}</span>`; reg.append(b); });
     reg.append(el("p", "m ch67-none", "No law matches. Clear the search or choose All laws.")); reg.querySelector(".ch67-none").hidden = true;
     const det = el("div", "ch67-detail-wrap");
     // The eager path is retained only as a paired browser benchmark control.
@@ -438,6 +438,7 @@
     for (const c of [...main.children]) if (c !== scene && !c.classList.contains("rec-Stories") && !notice(c)) orig.append(c);
     let ws; try { ws = fn(main, orig); } catch (e) { if (console.warn) console.warn("CH67 failed; V8.4.4 shown.", e); for (const c of [...orig.children]) main.append(c); return; }
     main.append(ws, orig);
+    const files = main.querySelector(":scope > .rec-Stories"); if (files) main.append(files); // the register of all stories stands after the stories themselves
   }
   function decorate() {
     if (obs) obs.disconnect();

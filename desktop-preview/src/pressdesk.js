@@ -647,32 +647,8 @@ function pdNumG(n, t) { return [pdSvg(300, 116, `<path d="M12 10H288M12 106H288"
 // a figure printed in the report itself; nothing is drawn when the report does not give one
 function pdNumM(x, re, t, sign = "") { const m = x.b.match(re); return m ? pdNumG(sign + m[1], t) : null; }
 function pdMapG(P) { const id = pdStates()[P], M = typeof MAPD !== "undefined" && id && MAPD[id]; if (!M) return null; const n = (M.d.match(/-?\d+\.?\d*/g) || []).map(Number); if (/[a-z]/.test(M.d.replace(/z/g, "")) || n.length < 6) return null; const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), s = Math.min(240 / (x1 - x0), 128 / (y1 - y0));
-  return [pdSvg(300, 150, `<rect width="300" height="150" fill="#efe4c7"/><path d="M0 30H300M0 60H300M0 90H300M0 120H300M50 0V150M100 0V150M150 0V150M200 0V150M250 0V150" stroke="#d7c9a9"/><path d="M270 12l-8 28 8-6 8 6z" fill="#a95b3f"/><g transform="translate(${(150 - (x0 + x1) / 2 * s).toFixed(2)} ${(75 - (y0 + y1) / 2 * s).toFixed(2)}) scale(${s.toFixed(4)})"><path d="${M.d}" fill="#5e8d8a" fill-opacity=".91" stroke="${PDI.k}" stroke-width="${(1.8 / s).toFixed(3)}" stroke-linejoin="round"/></g>`, `Outline of ${P}`), P]; }
+  return [pdSvg(300, 150, `<g transform="translate(${(150 - (x0 + x1) / 2 * s).toFixed(2)} ${(75 - (y0 + y1) / 2 * s).toFixed(2)}) scale(${s.toFixed(4)})"><path d="${M.d}" fill="${PDI.s}" fill-opacity=".45" stroke="${PDI.k}" stroke-width="${(1.8 / s).toFixed(3)}" stroke-linejoin="round"/></g>`, `Outline of ${P}`), P]; }
 const PDSC = { "legislative-chamber": "On the floor", "judicial-chamber": "In court", "law-library": "In the records", "economic-office": "The economy", "power-grid": "The power grid", "situation-room": "The response", "campaign-hq": "On the trail", "justice-institution": "Crime and justice", "governor-office": "The governor’s office", "president-office": "The White House", "national-atlas": "The nation", "people-hall": "In the capitol", "drafting-room": "In drafting", "press-desk": "From our newsroom", "citizen-office": "Waiting for an answer" };
-// Two-colour newspaper cuts. These are illustrations, never a substitute for a vote or poll.
-function pdBlockPrint(health) {
-  const ink="#203e4c", teal="#4e8180", ivory="#f9edcf", brick="#ac523a";
-  const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-  const skyline=Array.from({length:18},(_,i)=>{
-    const top=42+(i*13%36);
-    return rect(i*17,top,16,90,teal)+rect(i*17+2,top+3,11,2,ivory);
-  }).join("");
-  const windows=(x,y,n,m)=>Array.from({length:n*m},(_,j)=>rect(x+13*(j%n),y+16*Math.floor(j/n),7,10,j%3===0?"#f3bf68":ivory)).join("");
-  const houses=[-9,66,141,216].map((x,i)=>{
-    const roof=i%2?29:44;
-    return rect(x+45,roof,8,24,ink)+rect(x+7,roof+27,62,96,i%2?brick:ink)+
-      `<path d="M${x} ${roof+29}l38-29 38 29z" fill="${ivory}" stroke="${ink}" stroke-width="4"/>`+
-      rect(x+33,roof+14,9,9,ink)+windows(x+15,roof+37,4,2)+rect(x+30,roof+72,16,37,ivory)+rect(x+34,roof+76,9,30,teal);
-  }).join("");
-  const hospital=rect(26,60,252,78,ink)+windows(34,69,18,3)+rect(90,22,120,116,ivory)+
-    rect(85,19,130,6,ink)+rect(141,32,18,46,brick)+rect(127,46,46,18,brick)+
-    rect(101,87,98,44,teal)+rect(124,98,52,37,ink)+rect(149,98,3,37,ivory)+rect(110,91,80,4,ivory);
-  const sky=rect(0,0,300,150,"#efdfbc")+`<circle cx="242" cy="35" r="26" fill="#e8a351"/>`+
-    Array.from({length:9},(_,i)=>rect(0,7+i*6,300,1,"#dbca9e")).join("");
-  const street=rect(0,128,300,5,ivory)+rect(0,133,300,17,ink)+rect(0,145,300,2,teal);
-  const title=health?"Public health":"Housing";
-  return [pdSvg(300,150,sky+skyline+(health?hospital:houses)+street,title),title];
-}
 function pdPicture(x, o) {
   const c = pdRead(x), R = c.R, e = c.e, L = R ? R.look : {}; let g = null;
   if (R) {
@@ -687,8 +663,6 @@ function pdPicture(x, o) {
   }
   const m = pdFace(x);
   if (m && !(g && L.num) && !(L.share && R.t !== "me") && (typeof pressPhoto !== "function" || pressPhoto(m))) return `<figure class="pd-fig pd-face">${portrait(m, 132, "priority")}<figcaption>${esc(m.nm)}${m.p ? " · " + esc(pdParty(m.aff === "I" ? "I" : m.p)) : ""}</figcaption></figure>`;
-  if (g && g[1]==="Housing") g=pdBlockPrint(false);
-  if (!g && /outbreak|epidemic|public health|virus/i.test([x.t,x.b,x.h].join(" "))) g=pdBlockPrint(true);
   if (g) return `<figure class="pd-fig pd-chart">${g[0]}${g[1] ? `<figcaption>${esc(g[1])}</figcaption>` : ""}</figure>`;
   const T = R && e.L && pdAngle(e.L, o), sc = T && T.sc || (R && R.t === "order" && e.o === "President" ? "president-office" : L.sc) || ({ econ: "economic-office", scandal: "law-library", disaster: "situation-room", politics: "legislative-chamber" })[nkind(x)] || "press-desk", art = typeof scenePaintH === "function" ? scenePaintH(sc, "pd-paint") : "";
   return art ? `<figure class="pd-fig pd-scene">${art}<figcaption>${esc(PDSC[sc] || "")}</figcaption></figure>` : "";
