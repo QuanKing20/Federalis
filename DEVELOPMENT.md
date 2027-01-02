@@ -5,6 +5,11 @@
 - Fresh reviewers gave the closing page 3.2, 3.0 and then 3.3 of 4; the faults the last one named were fixed afterward and not scored again.
 - **Open.** The closing page does not say who fills the seat after a resignation. Chances of illness before 75 are left out on purpose.
 
+## The two copies are one game (2027-01-02)
+- ChatGPT's line (`development/federalis` 20cc8e82) is joined into ours (`claude/casting-preview-next` c27f4858). What was kept, what was left out and why, and how to bring in later changes: [docs/JOINED-COPIES.md](docs/JOINED-COPIES.md). Guard: `tests/joined-copies.test.js`.
+- A merge without a clash can still lose work: the start screen picture, two newspaper pictures and the Settings columns were dropped silently and had to be put back. After the next join, read every changed file of ours, not only the clashing ones.
+- **Open.** Pages were looked at with four kinds of career; the joined pages have no fresh reviewer's score. Phone widths are not a target.
+
 ## Fewer repeated lines (2027-01-01)
 - In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
 - **Open.** The player's own legislature still reuses the same few bill titles (`BL`, politics.js), and "Passed the State House on third reading" is always the same sentence.
