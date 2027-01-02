@@ -315,11 +315,13 @@ function tfShell(a,rail,head,view,overlay){
  // Reuse only original connected elements, with exact structural counts. Never reuse the interactive view or modal.
  if(!TF_UI_PREV||TF_UI_PREV.shell!==shell||!oldRail||!oldHead||!oldView||shell.children.length!==2||main.children.length!==2){full()}
  else{
+   // Windows over the page go, and the page goes back to its top, while the old page still stands: done after the new one is in, each made the browser lay the page out
+   // before it was finished, and its buttons faded over from half-made colors.
+   if(tab!==LT)main.scrollTop=0;
+   while(shell.nextSibling)shell.nextSibling.remove();
    if(TF_UI_PREV.rail===rail&&TF_UI_PREV.railNode===oldRail&&TF_UI_PREV.railSnapshot===oldRail.outerHTML)TF_UI_STATS.railKept++;else oldRail.outerHTML=rail;
    if(TF_UI_PREV.head===head&&TF_UI_PREV.headNode===oldHead&&TF_UI_PREV.headSnapshot===oldHead.outerHTML)TF_UI_STATS.headerKept++;else oldHead.outerHTML=head;
    oldView.outerHTML=view;
-   if(tab!==LT)main.scrollTop=0;
-   while(shell.nextSibling)shell.nextSibling.remove();
    if(overlay)shell.insertAdjacentHTML("afterend",overlay);
    TF_UI_STATS.patch++;
  }
