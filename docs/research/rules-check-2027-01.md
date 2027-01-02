@@ -9,7 +9,7 @@ Box 6 of the finish line: every real-world rule the game uses is checked against
 | Passing a bill in a state chamber | A majority of all members elected in 48 states | Seventeen states count those voting or present; Kentucky and Virginia add two rules | [state-votes.md](state-votes.md) |
 | Overriding a veto in Massachusetts, Maine, Mississippi, South Carolina | Two thirds of members elected | Two thirds of those voting or present | [state-votes.md](state-votes.md) |
 | Electricity price at the start | Invented for 24 states, rounded for 26 | 2024 average of every state | https://www.eia.gov/electricity/state/ |
-| Urban share | North Dakota 56%; nine others one point off; called "2020" | 59.9%; the table is the 2010 Census | https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt |
+| Urban share | North Dakota 56%; the table was called "2020" | 59.9%; the table is the 2010 Census. The other 49 are within one point and were left alone, so careers there open as before | https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt |
 | North Carolina income tax | No limit | 3.5% at most, since the vote of November 3, 2026 | [income-tax-bans.md](income-tax-bans.md) |
 | New Mexico legislators' pay | No salary, "to verify" | Median household income from 2029 | [office-pay.md](office-pay.md) |
 

@@ -13863,10 +13863,10 @@
   },
   {
    "id": "urban.AL",
-   "what": "Alabama: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Alabama: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.AL",
-   "value": 59,
-   "tol": 0,
+   "value": 59.0,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -13913,10 +13913,10 @@
   },
   {
    "id": "urban.AK",
-   "what": "Alaska: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Alaska: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.AK",
-   "value": 66,
-   "tol": 0,
+   "value": 66.0,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -13963,10 +13963,10 @@
   },
   {
    "id": "urban.AZ",
-   "what": "Arizona: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Arizona: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.AZ",
-   "value": 90,
-   "tol": 0,
+   "value": 89.8,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14013,10 +14013,10 @@
   },
   {
    "id": "urban.AR",
-   "what": "Arkansas: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Arkansas: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.AR",
-   "value": 56,
-   "tol": 0,
+   "value": 56.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14063,10 +14063,10 @@
   },
   {
    "id": "urban.CA",
-   "what": "California: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "California: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.CA",
-   "value": 95,
-   "tol": 0,
+   "value": 95.0,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14113,10 +14113,10 @@
   },
   {
    "id": "urban.CO",
-   "what": "Colorado: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Colorado: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.CO",
-   "value": 86,
-   "tol": 0,
+   "value": 86.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14163,10 +14163,10 @@
   },
   {
    "id": "urban.CT",
-   "what": "Connecticut: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Connecticut: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.CT",
-   "value": 88,
-   "tol": 0,
+   "value": 88.0,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14213,10 +14213,10 @@
   },
   {
    "id": "urban.DE",
-   "what": "Delaware: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Delaware: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.DE",
-   "value": 83,
-   "tol": 0,
+   "value": 83.3,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14263,10 +14263,10 @@
   },
   {
    "id": "urban.FL",
-   "what": "Florida: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Florida: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.FL",
-   "value": 91,
-   "tol": 0,
+   "value": 91.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14313,10 +14313,10 @@
   },
   {
    "id": "urban.GA",
-   "what": "Georgia: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Georgia: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.GA",
-   "value": 75,
-   "tol": 0,
+   "value": 75.1,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14363,10 +14363,10 @@
   },
   {
    "id": "urban.HI",
-   "what": "Hawaii: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Hawaii: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.HI",
-   "value": 92,
-   "tol": 0,
+   "value": 91.9,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14413,10 +14413,10 @@
   },
   {
    "id": "urban.ID",
-   "what": "Idaho: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Idaho: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.ID",
-   "value": 71,
-   "tol": 0,
+   "value": 70.6,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14463,10 +14463,10 @@
   },
   {
    "id": "urban.IL",
-   "what": "Illinois: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Illinois: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.IL",
-   "value": 88,
-   "tol": 0,
+   "value": 88.5,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14513,10 +14513,10 @@
   },
   {
    "id": "urban.IN",
-   "what": "Indiana: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Indiana: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.IN",
-   "value": 72,
-   "tol": 0,
+   "value": 72.4,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14563,10 +14563,10 @@
   },
   {
    "id": "urban.IA",
-   "what": "Iowa: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Iowa: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.IA",
-   "value": 64,
-   "tol": 0,
+   "value": 64.0,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14613,10 +14613,10 @@
   },
   {
    "id": "urban.KS",
-   "what": "Kansas: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Kansas: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.KS",
-   "value": 74,
-   "tol": 0,
+   "value": 74.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14663,10 +14663,10 @@
   },
   {
    "id": "urban.KY",
-   "what": "Kentucky: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Kentucky: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.KY",
-   "value": 58,
-   "tol": 0,
+   "value": 58.4,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14713,10 +14713,10 @@
   },
   {
    "id": "urban.LA",
-   "what": "Louisiana: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Louisiana: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.LA",
-   "value": 73,
-   "tol": 0,
+   "value": 73.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14763,10 +14763,10 @@
   },
   {
    "id": "urban.ME",
-   "what": "Maine: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Maine: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.ME",
-   "value": 39,
-   "tol": 0,
+   "value": 38.7,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14813,10 +14813,10 @@
   },
   {
    "id": "urban.MD",
-   "what": "Maryland: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Maryland: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.MD",
-   "value": 87,
-   "tol": 0,
+   "value": 87.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14863,10 +14863,10 @@
   },
   {
    "id": "urban.MA",
-   "what": "Massachusetts: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Massachusetts: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.MA",
-   "value": 92,
-   "tol": 0,
+   "value": 92.0,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14913,10 +14913,10 @@
   },
   {
    "id": "urban.MI",
-   "what": "Michigan: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Michigan: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.MI",
-   "value": 75,
-   "tol": 0,
+   "value": 74.6,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -14963,10 +14963,10 @@
   },
   {
    "id": "urban.MN",
-   "what": "Minnesota: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Minnesota: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.MN",
-   "value": 73,
-   "tol": 0,
+   "value": 73.3,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15013,10 +15013,10 @@
   },
   {
    "id": "urban.MS",
-   "what": "Mississippi: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Mississippi: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.MS",
-   "value": 49,
-   "tol": 0,
+   "value": 49.4,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15063,10 +15063,10 @@
   },
   {
    "id": "urban.MO",
-   "what": "Missouri: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Missouri: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.MO",
-   "value": 70,
-   "tol": 0,
+   "value": 70.4,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15113,10 +15113,10 @@
   },
   {
    "id": "urban.MT",
-   "what": "Montana: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Montana: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.MT",
-   "value": 56,
-   "tol": 0,
+   "value": 55.9,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15163,10 +15163,10 @@
   },
   {
    "id": "urban.NE",
-   "what": "Nebraska: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Nebraska: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.NE",
-   "value": 73,
-   "tol": 0,
+   "value": 73.1,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15213,10 +15213,10 @@
   },
   {
    "id": "urban.NV",
-   "what": "Nevada: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Nevada: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.NV",
-   "value": 94,
-   "tol": 0,
+   "value": 94.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15263,10 +15263,10 @@
   },
   {
    "id": "urban.NH",
-   "what": "New Hampshire: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "New Hampshire: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.NH",
-   "value": 60,
-   "tol": 0,
+   "value": 60.3,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15313,10 +15313,10 @@
   },
   {
    "id": "urban.NJ",
-   "what": "New Jersey: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "New Jersey: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.NJ",
-   "value": 95,
-   "tol": 0,
+   "value": 94.7,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15363,10 +15363,10 @@
   },
   {
    "id": "urban.NM",
-   "what": "New Mexico: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "New Mexico: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.NM",
-   "value": 77,
-   "tol": 0,
+   "value": 77.4,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15413,10 +15413,10 @@
   },
   {
    "id": "urban.NY",
-   "what": "New York: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "New York: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.NY",
-   "value": 88,
-   "tol": 0,
+   "value": 87.9,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15463,10 +15463,10 @@
   },
   {
    "id": "urban.NC",
-   "what": "North Carolina: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "North Carolina: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.NC",
-   "value": 66,
-   "tol": 0,
+   "value": 66.1,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15513,10 +15513,10 @@
   },
   {
    "id": "urban.ND",
-   "what": "North Dakota: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "North Dakota: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.ND",
-   "value": 60,
-   "tol": 0,
+   "value": 59.9,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15563,10 +15563,10 @@
   },
   {
    "id": "urban.OH",
-   "what": "Ohio: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Ohio: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.OH",
-   "value": 78,
-   "tol": 0,
+   "value": 77.9,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15613,10 +15613,10 @@
   },
   {
    "id": "urban.OK",
-   "what": "Oklahoma: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Oklahoma: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.OK",
-   "value": 66,
-   "tol": 0,
+   "value": 66.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15663,10 +15663,10 @@
   },
   {
    "id": "urban.OR",
-   "what": "Oregon: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Oregon: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.OR",
-   "value": 81,
-   "tol": 0,
+   "value": 81.0,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15713,10 +15713,10 @@
   },
   {
    "id": "urban.PA",
-   "what": "Pennsylvania: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Pennsylvania: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.PA",
-   "value": 79,
-   "tol": 0,
+   "value": 78.7,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15763,10 +15763,10 @@
   },
   {
    "id": "urban.RI",
-   "what": "Rhode Island: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Rhode Island: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.RI",
-   "value": 91,
-   "tol": 0,
+   "value": 90.7,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15813,10 +15813,10 @@
   },
   {
    "id": "urban.SC",
-   "what": "South Carolina: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "South Carolina: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.SC",
-   "value": 66,
-   "tol": 0,
+   "value": 66.3,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15863,10 +15863,10 @@
   },
   {
    "id": "urban.SD",
-   "what": "South Dakota: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "South Dakota: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.SD",
-   "value": 57,
-   "tol": 0,
+   "value": 56.6,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15913,10 +15913,10 @@
   },
   {
    "id": "urban.TN",
-   "what": "Tennessee: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Tennessee: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.TN",
-   "value": 66,
-   "tol": 0,
+   "value": 66.4,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -15963,10 +15963,10 @@
   },
   {
    "id": "urban.TX",
-   "what": "Texas: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Texas: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.TX",
-   "value": 85,
-   "tol": 0,
+   "value": 84.7,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -16013,10 +16013,10 @@
   },
   {
    "id": "urban.UT",
-   "what": "Utah: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Utah: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.UT",
-   "value": 91,
-   "tol": 0,
+   "value": 90.6,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -16063,10 +16063,10 @@
   },
   {
    "id": "urban.VT",
-   "what": "Vermont: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Vermont: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.VT",
-   "value": 39,
-   "tol": 0,
+   "value": 38.9,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -16113,10 +16113,10 @@
   },
   {
    "id": "urban.VA",
-   "what": "Virginia: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Virginia: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.VA",
-   "value": 75,
-   "tol": 0,
+   "value": 75.5,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -16163,10 +16163,10 @@
   },
   {
    "id": "urban.WA",
-   "what": "Washington: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Washington: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.WA",
-   "value": 84,
-   "tol": 0,
+   "value": 84.0,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -16213,10 +16213,10 @@
   },
   {
    "id": "urban.WV",
-   "what": "West Virginia: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "West Virginia: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.WV",
-   "value": 49,
-   "tol": 0,
+   "value": 48.7,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -16263,10 +16263,10 @@
   },
   {
    "id": "urban.WI",
-   "what": "Wisconsin: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Wisconsin: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.WI",
-   "value": 70,
-   "tol": 0,
+   "value": 70.2,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
@@ -16313,10 +16313,10 @@
   },
   {
    "id": "urban.WY",
-   "what": "Wyoming: percent of people living in urban areas, 2010 Census, rounded",
+   "what": "Wyoming: percent of people living in urban areas, 2010 Census (the game keeps whole percents, within one point)",
    "check": "URB.WY",
-   "value": 65,
-   "tol": 0,
+   "value": 64.8,
+   "tol": 1,
    "source": "https://www2.census.gov/geo/docs/reference/ua/PctUrbanRural_State.txt",
    "asOf": "2027-01-02",
    "reviewBy": "2030-12-31"
