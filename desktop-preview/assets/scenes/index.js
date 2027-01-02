@@ -312,15 +312,15 @@ const SCENE_PAINT = {
     "file": "start-desk.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 68374,
-    "sha256": "5aff9f8f8c84150dde53901d1fce02617f0b3385fcb4ed87af106678d8a04c16"
+    "bytes": 68620,
+    "sha256": "41ae0490c1a172ac8380a7bdb5edc3038e8ce7d2d650977906604ce34918b54e"
   },
   "start-desk-new": {
     "file": "start-desk-new.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 76972,
-    "sha256": "46e2fcc04270199a8ddf49885fc37b5b9a3f8897c580669a3d645b1d62125d3a"
+    "bytes": 77230,
+    "sha256": "da0cd0bd887bc5a977841d4c0415f5ed25217c4643c27bb5d42ff6f274f6394a"
   },
   "start-office": {
     "file": "start-office.webp",

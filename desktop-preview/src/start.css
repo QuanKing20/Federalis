@@ -1707,3 +1707,17 @@ html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_
  .slot-open span:nth-child(2):is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):after{rotate:1deg}
  .slot-open span:is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>em{left:132px;top:40px!important}
 }
+/* ---- thirtieth round: one lettering on the folder buttons, air in the start cards, a fuller flyer head */
+html body .op-load:has(.pr-room) :is(.slotc .slot-imp,.load-none .load-go):is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) button{font-family:var(--serif);font-weight:400}
+@media(min-width:1201px) and (min-height:801px){
+ html body .op-load:has(.pr-room) :is(.slotc .slot-imp,.load-none .load-go):is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) button{font-size:1.16rem}
+ .slot-open span:is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>em{opacity:1;color:#33200e}
+ html body .op .pr #stp .pz .pz-place:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-right:5px}
+}
+@media(min-width:1600px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-starts .pz-start:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>.pa{width:104px!important}
+ html body .op .pr #stp .pz .pz-starts .pz-start:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>span{padding-inline:12px 8px}
+ html body .op .pr-new.st .st-cast:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-inline:-20px 20px}
+ html body .op .pr #stp .pz .pz-fly .pz-top:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) strong{font-size:3rem}
+ html body .op .pr #stp .pz .pz-fly .pz-top:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .wz-map svg{height:92px;width:auto}
+}

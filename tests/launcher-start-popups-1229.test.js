@@ -79,3 +79,10 @@ nodeTest("History's four first cards keep their words inside at every width of t
       assert.ok(gap.length >= 4 && Math.min(...gap) >= 0, w + ": " + gap.map(Math.round)); }
   } finally { await b.close(); await l.close?.(); }
 });
+test("load page: one import button, on the free folder from the title, and still there when every slot is full", () => game(async p => {
+  await career(p); await p.evaluate(() => { sv("1"); }); await p.waitForTimeout(900);
+  const look = () => p.evaluate(() => [...document.querySelectorAll("button")].filter(b => b.textContent.trim() === "Import save file").map(b => !!b.closest(".slotc.empty")));
+  await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), [true], "on the empty folder");
+  await career(p); await p.evaluate(() => { sv("2"); sv("3"); }); await p.waitForTimeout(900);
+  await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), [false], "no folder is free, so it stands by itself");
+}));
