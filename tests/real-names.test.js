@@ -55,6 +55,10 @@ test("nobody gets the full name of somebody who sat in Congress or was President
 test("no name is longer than the cards were drawn for", () => {
   const g = start("CA", 11), L = json(g, "[...G.leg,...G.sen,...G.USH,...G.USS].filter(m=>!m.P).map(m=>m.nm)"); assert.ok(L.length > 600); assert.deepEqual(L.filter(n => n.length > 19), []);
 });
+test("nobody has the same word as first name and surname", () => {
+  const g = load(), L = json(g, `(()=>{G={fnm:2,me:{nm:"Zebulon Quist"},leg:[]};const both=Object.values(NMS).join(" ").split(" ").filter(n=>nmLists().F.has(n)||nmLists().M.has(n));return[...new Set(both)].map(n=>freeName(n,n))})()`);
+  assert.ok(L.length > 10, String(L.length)); assert.deepEqual(L.filter(n => n.split(" ")[0] === n.split(" ").pop()), []);
+});
 test("the lists still match their sources", () => {
   const g = load(), top = k => g.run(`NMS.${k}.split(" ").slice(0,3).join(" ")`);
   assert.equal(top("W"), "Smith Johnson Miller"); assert.equal(top("B"), "Williams Johnson Smith"); assert.equal(top("H"), "Garcia Rodriguez Hernandez"); assert.equal(top("A"), "Nguyen Kim Patel");
