@@ -31,6 +31,6 @@ module.exports = ({ S, op, grad, rn, seed }) => {
   const face = `<style>@font-face{font-family:hand;src:url(data:font/woff2;base64,${require("fs").readFileSync(require("path").join(__dirname, "../../desktop-preview/assets/hand-font/HomemadeApple.woff2")).toString("base64")})}</style>`;
   const d = () => face + grad("wl", ["#4a2a19"], ["#2a180e"]) + `<radialGradient id="lp" gradientUnits="userSpaceOnUse" cx="1500" cy="40" r="1500"><stop offset="0" stop-color="#ffd48a" stop-opacity=".34"/><stop offset=".34" stop-color="#f0a455" stop-opacity=".17"/><stop offset=".62" stop-color="#1a0d06" stop-opacity=".16"/><stop offset="1" stop-color="#0c0603" stop-opacity=".62"/></radialGradient>`;
   const top = () => pad(1220, -34, -9, .95) + pen(1432, 158, -16, .8) + cup(1764, 128, .98) + pins(1486, 40, .6);
-  S["start-desk"] = { w: 1920, h: 1034, d, s: () => wood() + top() + R(0, 0, 1920, 1034, "url(#lp)") };
+  S["start-desk"] = { w: 1920, h: 1034, d, s: () => wood() + top() + map(1560, 1082, -7, .92) + specs(1010, 1000, 9, .8) + cards(560, 1040, -6, .9) + R(0, 0, 1920, 1034, "url(#lp)") };
   S["start-desk-new"] = { w: 1920, h: 1034, d, s: () => wood() + top() + map(1560, 1010, -7, .92) + specs(1010, 948, 9, .86) + cards(650, 985, -6, .9) + R(0, 0, 1920, 1034, "url(#lp)") };
 };

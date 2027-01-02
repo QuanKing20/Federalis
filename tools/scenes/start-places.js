@@ -84,12 +84,12 @@ module.exports = ({ S, op, grad, glow, U }) => {
     s: () => R(0, 0, 1920, 1034, U("wl")) + N(7, i => op(.06, P(`M${i * 300 - 40} 0h150l-260 1034H${i * 300 - 300}z`, "#ffd992")))
       + N(6, i => P(`M${i * 380 - 190} 0L${i * 380} 150 ${i * 380 + 190} 0h-22L${i * 380} 124 ${i * 380 - 168} 0z`, "#3a2117")) + R(0, 150, 1920, 12, "#3a2117")
       + [560, 820, 1420, 1680].map(x => P(`M${x} 330V216q0-40 50-40t50 40v114z`, "#efe0c0") + P(`M${x + 9} 322V218q0-32 41-32t41 32v104z`, "#16294a") + R(x + 47, 186, 6, 136, "#efe0c0") + R(x + 9, 250, 82, 5, "#efe0c0") + C(x + 30, 222, 2.4, "#fff4d9") + C(x + 74, 236, 1.9, "#fff4d9")).join("")
-      + R(1060, 196, 230, 204, "#efe0c0") + R(1072, 208, 100, 192, "#2f5a50") + R(1178, 208, 100, 192, "#264a42") + C(1166, 312, 5, "#e6b45a") + C(1184, 312, 5, "#e6b45a") + R(1126, 160, 98, 30, "#7c2821") + R(1130, 164, 90, 22, "#a8392f") + P("M1144 168h12v3h-8v2h6v3h-6v3h8v3h-12zM1162 168h4l4 5 4-5h4l-6 7 6 7h-4l-4-5-4 5h-4l6-7zM1184 168h4v14h-4zM1194 168h14v3h-5v11h-4v-11h-5z", "#fff0c4")
+      + R(1060, 196, 230, 204, "#efe0c0") + R(1072, 208, 100, 192, "#2f5a50") + R(1178, 208, 100, 192, "#264a42") + C(1166, 312, 5, "#e6b45a") + C(1184, 312, 5, "#e6b45a")
       + N(5, i => { const x = 480 + i * 330; return L(`M${x} 0V92`, "#241510", 4) + P(`M${x - 40} 116l18-26h44l18 26z`, "#2f5a50") + EL(x, 120, 30, 9, "#fff0c4") + EL(x, 150, 210, 170, U("lg")); })
       + R(0, 400, 1920, 634, U("fl")) + EL(1250, 560, 900, 360, U("lg"))
       // the lamps throw their light down the back wall; the crowd stands dark in front of it
       + `<linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".34"/><stop offset=".55" stop-color="#ffd48e" stop-opacity=".13"/><stop offset="1" stop-color="#ffd48e" stop-opacity="0"/></linearGradient>`
-      + N(5, i => P(`M${480 + i * 330 - 34} 124h68l150 480h-368z`, "url(#bm)"))
+      + N(5, i => P(`M${480 + i * 330 - 34} 124h68l150 480h-368z`, "url(#bm)")) + R(1126, 160, 98, 30, "#7c2821") + R(1130, 164, 90, 22, "#a8392f") + P("M1144 168h12v3h-8v2h6v3h-6v3h8v3h-12zM1162 168h4l4 5 4-5h4l-6 7 6 7h-4l-4-5-4 5h-4l6-7zM1184 168h4v14h-4zM1194 168h14v3h-5v11h-4v-11h-5z", "#fff0c4")
       + faces([[400, .74, 82, 25, .2, "#6a4331", "#b9804f", 1060, 0], [482, .96, 108, 19, .3, "#50342f", "#946344", 1085, 0], [590, 1.26, 146, 14, .6, "#38282f", "#6e4a3d", 1060, 0], [730, 1.66, 196, 11, 1, "#231d2b", "#4c3639", 1085, 0]], 29)
       + R(0, 0, 1920, 1034, U("lf")) };
   // The campaign's first room, a rented storefront after hours: the setup pages hang on its wall and stand on its desk. Kept dark and quiet, because it is always read over.
