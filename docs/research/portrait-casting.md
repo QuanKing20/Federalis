@@ -160,3 +160,16 @@ The 48 careers of `tools/casting/long-careers.js`, all with the new names:
 | this rule | 14 (the same ones) | 579 | 5,375 |
 
 The looser rules help more people but take the painting from leaders and chairs, who come first: with the third one, two chairs in Florida, seed 11, had none in quarters 87 to 90.
+
+## Holding back more for future leaders (measured 2027-01-02)
+In one tested career (Georgia, seed 10, Democrat) a woman who became a committee chair in quarter 63 had no portrait. Up to year 12 acquaintances may use the stock until `KEEP` (plus 2) of a kind are left. Seven new women chairs arrived in one election and six portraits were free; the next one ended its 15 years four quarters later. Adding 2, 4 or 8 portraits to the library did not help, because acquaintances used those as well. `KEEP` went from 6 to 12.
+
+The fixed set of 48 long careers (`tools/casting/long-careers.js`), to quarter 68:
+
+| | KEEP 6 | KEEP 12 |
+|---|---|---|
+| careers in which a leader or chair lacked a portrait | 16 | 14 |
+| quarters in which somebody did | 489 | 377 |
+| people dealt with who lacked one | 5,470 | 5,431 |
+
+Faces on day one and the 15-year rest are unchanged, because the rule only acts when 14 or fewer of a kind are free. Tried and dropped: when a chair is needed, preferring somebody equally senior who already has a portrait. In the career tested no two candidates were equally senior.
