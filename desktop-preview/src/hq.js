@@ -153,19 +153,20 @@ function presPoll(C){
    return {V,w,sh,margin,raw:race.sh};
   };
   const {V,w,sh,margin,raw}=project(dl),won=w===side;
-  const row=st[id]={V,w};
+  const row=st[id]={V,w},districts=[];
   total+=n;
   if(EVSPLIT[id]){
    if(Math.abs(margin)<5)tossups+=2;
    row.ev=stEV(id,dl,w,lean=>{
     const district=project(lean);
+    districts.push({mg:district.margin,w:district.w});
     if(Math.abs(district.margin)<5)tossups++;
     return district.w;
    });
   }else if(Math.abs(margin)<5)tossups+=n;
   evAdd(evByParty,row,id);
   if(!dc){
-   states[id]={id,sh,mg:margin,win:won,ev:n,split:row.ev};
+   states[id]={id,sh,mg:margin,win:won,ev:n,split:row.ev,districts};
    rows.push(C.ind?[id,sh,margin,won]:[id,raw]);
   }
  }

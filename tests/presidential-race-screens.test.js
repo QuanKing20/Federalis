@@ -2,7 +2,7 @@
 // Faults found by playing a presidential race by hand from filing to election night (2026-12-30).
 const test=require("node:test"),assert=require("node:assert/strict"),{newGame}=require("./desktop-hourly-harness.js");
 // A sitting governor files for president and, when asked, is carried to the general election.
-const start=(sd,pt="D")=>{const g=newGame("PA",pt,sd);g.run(`(()=>{const me=G.me,ix=G.leg.findIndex(m=>m.P);retire(G.gov,"left");seatIn(G.leg,ix,{w:freshFor("SH",me.dl,me.p)},G.leg[ix],"SH");setExec("gov",me,"left");me.tm=1;G.off=1;me.nid=40;tick(1);G.inbox=[]})()`);return g};
+const start=(sd,pt="D")=>{const g=newGame("PA",pt,sd);g.run(`(()=>{const me=G.me,ix=G.leg.findIndex(m=>m.P);retire(G.gov,"left");seatIn(G.leg,ix,{w:freshFor("SH",me.dl,me.p)},G.leg[ix],"SH");setExec("gov",me,"left");me.tm=1;G.off=1;syncSeat();me.nid=40;tick(1);G.inbox=[]})()`);return g};
 const general=g=>g.run(`(()=>{setRun("pres");for(let i=0;i<8&&G.camp&&G.camp.ph==="prim"&&!G.camp.dead;i++){const s=cs(G.camp,G.me);s.end=3;s.nid=95;s.gnd=90;G.inbox=[];G.mm=[];tick(1)}return !!(G.camp&&!G.camp.dead&&G.camp.ph!=="prim"&&!G.camp.res)})()`);
 
 test("one figure for how many voters nationwide know a governor, before and after filing",()=>{
@@ -112,4 +112,42 @@ test("a ruling against a rule on business goes to the department that runs it, a
  const g=start(23);g.run(`G.off=2;syncSeat();setExec("pres",G.me);G.sx.st.length=0;globalThis.L={id:99002,title:"[Federal] Fast-track permits",fed:1,q:1,st:"active",items:[{p:{t:"reg",d:-1,len:12},st:"void"}]};h0().laws.push(L);globalThis.RUL=STY.crt.mk(L);G.me.xr=[{q:1,t:"A",k:"s"},{q:1,t:"B",k:"s"}]`);
  assert.equal(g.run("RUL.cast.a.id"),"com");const a=JSON.parse(g.run("JSON.stringify(STY.crt.ask(RUL))"));assert.doesNotMatch(a.body,/\[Federal\]|enrolled/);assert.ok(!a.opts.find(o=>o.id==="fix").lock);
  assert.match(g.run(`STY[Object.keys(STY).find(k=>/The profile will cover/.test(String(STY[k].ask)))].ask({d:{j:G.sx.jr[0].id},cast:{}}).body`),/2 laws you signed/);
+});
+
+test("district projections and opponent spending survive a packed presidential reopen",()=>{
+  for(const pt of ["D","R"]){
+    const g=start(8,pt);
+    assert.ok(general(g));
+    const run=g.run;
+    run("globalThis.savedDistrictGame=saveText();globalThis.districtProjection=()=>JSON.stringify([presPoll(G.camp),adTargets(G.camp)(G.camp.nom[G.me.p])])");
+    const projection=run("districtProjection()");
+    assert.ok(run("saveText()===savedDistrictGame"));
+    const map=run("rkTiles(rkData())");
+    for(const id of ["ME","NE"]){
+      const r=JSON.parse(projection)[0].states[id],fraction=r.split[pt]+"/"+r.ev;
+      assert.ok(map.includes(id+"<small>"+fraction+"</small>"));
+      const panel=run(`RKS="${id}";rkStatePanel(rkData())`);
+      assert.ok(panel.includes(fraction+" electoral votes for you"));
+      r.districts.forEach((_,i)=>assert.ok(panel.includes(id+"-"+(i+1)+" ")));
+    }
+    run("G.inbox=[];tick(1);globalThis.afterDistrictTick=saveText()");
+    assert.ok(run("loadText(unpackText(packText(savedDistrictGame)))"));
+    assert.equal(run("districtProjection()"),projection);
+    assert.ok(run("G.inbox=[];tick(1);saveText()===afterDistrictTick"),pt);
+  }
+});
+
+test("a statewide buy can contest one elector without pricing it as the whole state",()=>{
+  const g=start(8);assert.ok(general(g));
+  const result=JSON.parse(g.run(`JSON.stringify((()=>{
+    const original=adOutlook;
+    try{
+      // Same one-point return in every market isolates the electoral weighting.
+      adOutlook=()=>({fin:1,now:1,prim:false});
+      const profile=(mg,margins)=>({ev:4,split:{D:3,R:1,I:0},mg,districts:margins.map(mg=>({mg}))});
+      const score=r=>bestBuys(G.camp,0,{states:{ME:r},close:[]}).find(x=>x.st==="ME")?.w||0;
+      return [score(profile(20,[30,0])),score(profile(0,[30,20])),score(profile(20,[30,20]))];
+    }finally{adOutlook=original}
+  })())`));
+  assert.deepEqual(result,[4/538,8/538,0]);
 });

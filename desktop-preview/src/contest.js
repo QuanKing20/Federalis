@@ -397,12 +397,30 @@ function campaignStanding(C,c,poll){
  return 50+(own-best)/2;
 }
 function donorFactor(C,c,gen,poll){if(C.depth!==1)return 1;let sd=0;if(gen&&poll)sd=(campaignStanding(C,c,poll)-50)/120;else {const L=C.hop[c.p]||[];if(L.length>1&&L.every(x=>C.cs[x.id])){const p=primShares(C,L,c.p);sd=(p[c.id]*L.length/100-1)*.18}}return cl(1+sd+.04*Math.min(3,C.cs[c.id].end),.75,1.25)}
-// Where a presidential campaign buys: the states closest for that candidate, measured by the lead over (or gap to) the strongest rival, so a three-way race counts all three.
-// One polling snapshot serves a whole spending round, with the sampling error of public polls: a later buyer cannot react to purchases made in the same round or see exact shares. `own` uses the player's own pollster.
-function adTargets(C,own){const rows=Object.keys(G.S).map(id=>{const x=pollOf(C,{st:id,dl:G.S[id].lean,...(own?{}:{pub:1})}),D=cl(x.sh/100,0,1);
-  // Apply the same asymmetric vote draw as the count, to the noisy poll.
-  return[id,C.ind?indV(cl(D,.005,.995),indT(C,x,x.D,x.R,id)):{D,R:1-D,I:0}]});
- return c=>{const k=C.ind===c?"I":c.p;return rows.map(([id,v])=>[id,Math.abs(v[k]-Math.max(...["D","R","I"].filter(z=>z!==k).map(z=>v[z])))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}}
+// The campaign advice curve uses half the margin in points. Apply it per
+// elector, so a tied district counts once and the statewide pair twice.
+const adCloseness=margin=>Math.exp(-margin*margin/32);
+function adTargets(C,own){
+ const rows=Object.keys(G.S).map(id=>{
+  const lean=G.S[id].lean;
+  // Take one snapshot before anyone spends. Districts share the state poll's
+  // sampling error, and a managed campaign can use its own pollster.
+  const read=dl=>{
+   const x=pollOf(C,{st:id,dl,...(own?{}:{pub:1})}),D=cl(x.sh/100,0,1);
+   return C.ind?indV(cl(D,.005,.995),indT(C,x,x.D,x.R,id)):{D,R:1-D,I:0};
+  };
+  const state=read(lean),offsets=EVSPLIT[id];
+  return [id,offsets?[state,state,...offsets.map(off=>read(lean+off))]:[state]];
+ });
+ return c=>{
+  const side=C.ind===c?"I":c.p,[a,b]=["D","R","I"].filter(k=>k!==side);
+  const score=v=>adCloseness(100*(v[side]-Math.max(v[a],v[b])));
+  // Rank by average competitiveness. Statewide-only races retain their
+  // original closest-first order. A district is never a separate purchase.
+  return rows.map(([id,votes])=>[id,votes.reduce((sum,v)=>sum+score(v),0)/votes.length])
+   .sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ };
+}
 // Rivals run campaigns too. In a race the player is in, the nominee they face practices for the debate (twice when behind), and a rival who is losing ground to the player answers the player's strongest suit
 // with a quarter of their own time: volunteers against a better organization, a press tour against a better-known name, otherwise a contrast on the player's record. In a primary only the strongest rival answers, and only once the player leads.
 // The same sizes as the player's own moves; no random draw, so no other seed changes. The answer is logged, and the panel tells the player (campNews).

@@ -78,3 +78,26 @@ test("presidential buyers use the noisy split and the side an independent draws 
   })()`);
   assert.deepEqual(JSON.parse(choices),["PA","PA","MI","OH",9]);
 });
+
+test("presidential buyers weigh a close district once and take a single polling snapshot",()=>{
+  const {run}=newGame("OH","D",311);
+  const r=JSON.parse(run(`JSON.stringify((()=>{
+    const states=G.S,original=pollOf,seen=[];
+    const C={nom:{D:{p:"D"},R:{p:"R"}}};
+    try{
+      G.S={ME:{lean:0},OH:{lean:0},MI:{lean:0}};
+      pollOf=(c,o)=>{
+        seen.push([o.st,o.dl,!!o.pub]);
+        return {sh:o.st==="OH"?52:o.st==="MI"?54:o.dl<0?50:70};
+      };
+      const plan=adTargets(C),managed=adTargets(C,1);
+      pollOf=()=>{throw Error("buyer read a new poll mid-round")};
+      return [plan(C.nom.D),plan(C.nom.R),managed(C.nom.D),seen];
+    }finally{G.S=states;pollOf=original}
+  })())`));
+  // Four points statewide beats one tied elector, which beats eight points statewide.
+  for(const list of r.slice(0,3))assert.deepEqual(list,["OH","ME","MI"]);
+  assert.deepEqual(r[3].slice(0,3),[["ME",0,true],["ME",14.66,true],["ME",-15.98,true]]);
+  assert.equal(r[3].length,10);
+  assert.ok(r[3].slice(5).every(row=>!row[2]));
+});
