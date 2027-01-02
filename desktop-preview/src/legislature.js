@@ -183,7 +183,7 @@ const LGX = (() => {
     return `<label class="lgx-filter"><span>Color seats by</span><select id="lgx-filter" aria-label="Color the chamber by" onchange="HM=this.value;render()">
       <option value="party"${mode === "party" ? " selected" : ""}>Party and wing</option>
       <option value="trust"${mode === "trust" ? " selected" : ""}>Trust in you</option>
-      ${list.map(b => `<option value="b${b.id}"${mode === "b" + b.id ? " selected" : ""}>Likely vote: ${E(b.t.slice(0, 40))}</option>`).join("")}
+      ${list.map(b => `<option value="b${b.id}"${mode === "b" + b.id ? " selected" : ""}>Vote: ${E(b.t.slice(0, 40))}</option>`).join("")}
     </select></label>`;
   }
 
