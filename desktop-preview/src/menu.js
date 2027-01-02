@@ -276,7 +276,7 @@ function slotMeta(k){if(typeof SB!=="undefined"&&SB.enabled)return SB.metas[Stri
  if(!m){const t=unpackText(raw);if(t==null)return{bad:1};m=saveMetaFrom(t,null);if(m.bad)return m}return m}
 function saveMetaFrom(raw,m){if(!m){try{const g=JSON.parse(raw).G,me=g.me||g.leg.find(x=>x.P),q=g.n.q;m={nm:me.nm,off:OFFN(g),home:g.home,when:"Q"+(q%4+1)+" "+(2027+Math.floor(q/4)),p:me.p,app:me.app||null,age:me.age0!=null?me.age0+Math.floor(q/4):null,ap:null}}catch(e){return{bad:1}}}return m}
 function metaOf(){
- const m=G.me,meta={nm:m.nm,off:OFF(),home:G.home,when:dt(),p:m.p,app:m.app||null,age:ageFor(m),ap:G.off>=0&&typeof pwJob=="function"&&pwJob()?appr():null,ts:Date.now()};
+ const m=G.me,meta={nm:m.nm,off:epLabel()||OFF(),home:G.home,when:dt(),p:m.p,app:m.app||null,age:ageFor(m),ap:G.off>=0&&typeof pwJob=="function"&&pwJob()?appr():null,ts:Date.now()};
   {const id=typeof careerIdOf==="function"?careerIdOf(G):null;if(id)meta.careerId=id}
  if(typeof SB!=="undefined"&&SB.enabled){
   // Reserve order before the worker runs. Only committed metadata is
@@ -396,7 +396,7 @@ function dwTrap(e){const dr=hasDom()&&document.querySelector(MODAL);if(!dr||e.ke
  const F=Array.from(dr.querySelectorAll('button,[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')).filter(x=>!x.disabled&&x.offsetParent!==null);if(!F.length)return false;
  const f=F[0],l=F[F.length-1],a=document.activeElement,out=!dr.contains(a);
  if(out||(e.shiftKey&&a===f)||(!e.shiftKey&&a===l)){e.preventDefault();(e.shiftKey&&!out?l:f).focus();return true}return false}
-function onKey(e){if(typeof SB!=="undefined"&&SB.enabled&&SB.busy){e.preventDefault();return}if(dwTrap(e))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tn=t&&t.tagName,typing=tn=="INPUT"&&!/^(range|checkbox|radio|button)$/.test(t.type)||tn=="TEXTAREA"||tn=="SELECT";
+function onKey(e){if(typeof SB!=="undefined"&&SB.enabled&&SB.busy){e.preventDefault();return}if(G&&epKey(e))return;if(dwTrap(e))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tn=t&&t.tagName,typing=tn=="INPUT"&&!/^(range|checkbox|radio|button)$/.test(t.type)||tn=="TEXTAREA"||tn=="SELECT";
  // CH98: dismiss the focused Poll Watch tooltip before the game menu.
  if(e.key=="Escape"&&typeof document!=="undefined"&&document.documentElement.dataset.ch98==="1"&&!MN.on&&PRO==null&&!HLP&&!MNU){const el=t?.closest?.('main.view[data-screen="News"] .pwc[data-t]'),tip=document.getElementById("tip");if(el&&tip?.getAttribute("aria-hidden")==="false"&&tip.textContent===el.getAttribute("data-t")){e.preventDefault();if(typeof tipHide==="function")tipHide();return}}
  if(e.key=="Escape"&&typeof document!=="undefined"&&document.documentElement.dataset.ch95&&t?.closest?.('main.view[data-screen="Office"] .hp')&&document.getElementById("tip")?.getAttribute("aria-hidden")==="false"){e.preventDefault();if(typeof tipHide==="function")tipHide();return}

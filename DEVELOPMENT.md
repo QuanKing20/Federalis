@@ -72,6 +72,14 @@ Fourth fresh scores: large window about 3.3, small window about 3.0, best Justic
 - Change (`desktop-preview/src/contest.js`): known rivals in Senate primaries (`senateRivals`), home-state and party backing for both sides (`homeBacking`, `partyUnites`), "Opponent's record" as a vote term (`rivalRecord`), rivals hold their own town halls (`RIVMEET`), momentum belongs to one race. The defeat card names what hurt most and what the player could do better (`lossWhy` in `career.js`).
 - Measured after: President in 26 of 48 careers; 27% of tries for President won; a sitting President won again 11 of 22 times. Rules, sources, simplifications and the full table: `docs/research/road-to-the-presidency.md`. Tests: `tests/road-to-presidency.test.js`.
 - Known limits: the sizes of these terms are set by measurement, not by a source; the slower script won in only 1 of 16 careers. One test is red on this change: `casting-careers.test.js`, Georgia seed 10, where a committee chair has no portrait from quarter 63. The elections fall differently there; over 36 long careers the gaps are no more frequent than before (353 quarters against 443). A larger hold-back was tried and only moved the gap to people met earlier, so it was taken out; the question goes to the owner.
+
+## A career has an ending (2027-01-02)
+- `src/ending.js` and `ending.css`: retire on any day (History, Your career, Retire), serve out a last term, or go on until health decides from age 75, with two warnings. Then one closing page, which an ended career always opens on. State: `G.epx` and `G.epi`, both optional, so older careers open unchanged and `SAVE_VER` stays 11. Rules, sources and simplifications: [docs/research/career-ending.md](docs/research/career-ending.md). Tests: `tests/career-ending.test.js`.
+- Only `nq()` can end a career. Scripts that call `tick()` never end one: call `epiAfter()` after each tick if they should.
+- `G.epx.rc` keeps every race of the player's as it was decided (opponent and shares), from now on.
+- Fresh reviewers gave the closing page 3.2, 3.0 and then 3.3 of 4; the faults the last one named were fixed afterward and not scored again.
+- **Open.** The closing page does not say who fills the seat after a resignation. Chances of illness before 75 are left out on purpose.
+
 ## The two copies are one game (2027-01-02)
 - ChatGPT's line (`development/federalis` 20cc8e82) is joined into ours (`claude/casting-preview-next` c27f4858). What was kept, what was left out and why, and how to bring in later changes: [docs/JOINED-COPIES.md](docs/JOINED-COPIES.md). Guard: `tests/joined-copies.test.js`.
 - A merge without a clash can still lose work: the start screen picture, two newspaper pictures and the Settings columns were dropped silently and had to be put back. After the next join, read every changed file of ours, not only the clashing ones.
