@@ -416,7 +416,7 @@ const careTop=l=>Object.keys(CATS).sort((a,b)=>voterCare(b,l)-voterCare(a,l));
 function issueNow(){const h=h0(),w={hou:.5+Math.max(0,h.h-4.5),wel:.5+Math.max(0,h.pov-9)*.5,edu:.7,hlt:.7,inf:.5+Math.max(0,h.u-5)*.6};for(const k in w)w[k]+=(G.sal[k]||0)*.5;let r=rnd()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){r-=w[k];if(r<=0)return k}return"edu"}
 function initOffice(){G.me=G.me||G.leg.find(m=>m.P)||G.leg[0];Object.assign(G,{pub:G.pub||[],rep:G.rep||{k:0,b:0},inbox:G.inbox||[],dl:G.dl||[],sto:G.sto||[],dig:G.dig||[],sal:G.sal||{},did:G.did||1,iid:G.iid||1,trk:G.trk||0,arch:G.arch||[],ms:G.ms||[],lov:G.lov||{},snap:G.snap||[],nlaws:G.nlaws||[]});
  G.grp=G.grp||Object.fromEntries(GROUPS.map(g=>[g[0],{rel:0}]));
- if(!G.con){G.con=[];for(let i=0;i<10;i++){const k=issueNow();G.con.push({id:i+1,nm:newName(),job:pick(JOBC[k]),town:TOWN(),iss:k,mood:0})}}
+ if(!G.con){G.con=[];for(let i=0;i<10;i++){const k=issueNow();G.con.push({id:i+1,nm:newName(i+1,G.home),job:pick(JOBC[k]),town:TOWN(),iss:k,mood:0})}}
  for(const c of CHALL)for(const m of members(c)){if(m.P)continue;if(!m.ties){const m0=m.mem;m.mem=[];dec(m);if(m0&&m0.length)m.mem=m0}
   m.mem=(m.mem||[]).map(e=>typeof e=="string"?{q:G.n.q,k:"old",w:0,t:e,b:0}:e);if(m.mem.length)relOf(m)}
  chairGoal();G.of=1}

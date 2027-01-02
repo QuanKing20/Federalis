@@ -37,13 +37,30 @@ let NMT=null;
 function oneNameList(fn){const prev=NMT;NMT={g:G,s:null};try{return fn()}finally{NMT=prev}}
 function namesNow(){if(!NMT||NMT.g!==G)return namesTaken();return NMT.s||(NMT.s=namesTaken())}
 function freeName(f,l,avoid){const n=freeName0(f,l,avoid);if(NMT&&NMT.g===G&&NMT.s)NMT.s.add(n.toLowerCase());return n}
-function freeName0(f,l,avoid){const T=namesNow(),ok=(n,first=f)=>!T.has((first+" "+n).toLowerCase())&&!(avoid&&avoid.has(n.toLowerCase()))&&notMine(n)===n;if(ok(l))return f+" "+l;const i=Math.max(0,LN.indexOf(l));for(let k=1;k<LN.length;k++){const n=LN[(i+k)%LN.length];if(ok(n))return f+" "+n}
+function freeName0(f,l,avoid){const T=namesNow(),ok=(n,first=f)=>!(nmNew()&&(n===first||NMREAL.has(first+" "+n)||first.length+n.length>18/* no longer than the old lists could make, so every card still fits */))&&!T.has((first+" "+n).toLowerCase())&&!(avoid&&avoid.has(n.toLowerCase()))&&notMine(n)===n;if(ok(l))return f+" "+l;if(nmNew()){const S=nmLists().s,L=Object.values(S).find(v=>v.includes(l))||S.W,j=Math.max(0,L.indexOf(l));for(let k=1;k<L.length;k++){const n=L[(j+k)%L.length];if(ok(n))return f+" "+n}return f+" "+l}
+ const i=Math.max(0,LN.indexOf(l));for(let k=1;k<LN.length;k++){const n=LN[(i+k)%LN.length];if(ok(n))return f+" "+n}
  // A first-name remap can fill every surname for its replacement. Try another first name of the same kind before reusing an occupied full name; keep legacy careers and the RNG stream unchanged.
  if(G&&G.fnm&&FN.includes(f)){const kind=n=>FEMN.has(n)?1:MALN.has(n)?2:0,L=FN.filter(n=>kind(n)===kind(f)),j=L.indexOf(f);for(let k=1;k<L.length;k++){const first=L[(j+k)%L.length];if(notMyFirst(first)!==first)continue;for(let q=0;q<LN.length;q++){const n=LN[(i+q)%LN.length];if(ok(n,first))return first+" "+n}}}
  return f+" "+l}
 // First names, in careers begun since 12-29 (G.fnm): nobody invented shares the player's first name either, so an opponent is never "Dana against Dana". The next name of the same kind is taken from the same single draw; older careers are untouched.
-function notMyFirst(f){if(!G||!G.fnm||!G.me||String(G.me.nm||"").trim().split(/\s+/)[0].toLowerCase()!==f.toLowerCase())return f;const kind=n=>FEMN.has(n)?1:MALN.has(n)?2:0,L=FN.filter(n=>kind(n)===kind(f));return L[(L.indexOf(f)+1)%L.length]}
-const newName=()=>{const f=notMyFirst(pick(FN));return freeName(f,pick(LN))};
+function notMyFirst(f,g){if(!G||!G.fnm||!G.me||String(G.me.nm||"").trim().split(/\s+/)[0].toLowerCase()!==f.toLowerCase())return f;if(nmNew()){const L=nmLists();for(const k of["f","m"])for(const h of g?[g,..."WBHA"]:"WBHA"){const A=L.f[k+h],i=A.indexOf(f);if(i>=0)return A[(i+1)%A.length]}}const kind=n=>FEMN.has(n)?1:MALN.has(n)?2:0,L=FN.filter(n=>kind(n)===kind(f));return L[(L.indexOf(f)+1)%L.length]}
+// Names in careers begun since 2027-01-01 (G.fnm 2): names.js holds about 3,800 surnames and 900 first names from Census and Social Security counts (docs/research/names.md).
+// The same two draws are used. The first still decides woman, man or a name for either, as the old list did, so nobody's face changes; what is left of it picks the first name.
+// The second picks the group that fits the skin the person is painted with (`lkRand`) and the state, then the surname; common names come up more often, as they do in life.
+const NMMIX=[[90,1,8,1],[88,1,9,2],[76,3,15,6],[55,8,26,11],[28,28,30,14],[6,76,13,5],[2,93,4,1],[1,96,2,1]],NMQ={s:400,f:60};
+let NML=null;
+const nmLists=()=>NML||(NML={s:Object.fromEntries(Object.entries(NMS).map(([k,v])=>[k,v.split(" ")])),f:Object.fromEntries(Object.entries(NMG).map(([k,v])=>[k,v.split(" ")])),
+ F:new Set(Object.keys(NMG).filter(k=>k[0]==="f").flatMap(k=>NMG[k].split(" "))),M:new Set(Object.keys(NMG).filter(k=>k[0]==="m").flatMap(k=>NMG[k].split(" ")))});
+const nmNew=()=>!!(G&&G.fnm>1),nmRank=(L,u,q)=>L[Math.min(L.length-1,Math.floor(q*(Math.pow((L.length+q)/q,u)-1)))];
+// u1, u2: two numbers from 0 to 1. id: whose face it is, when known. st: the state they come from, when known. Pure: returns [first name, surname].
+function nmFrom(u1,u2,id,st){const x=u1*FN.length,old=FN[Math.min(FN.length-1,Math.floor(x))];if(!nmNew())return[notMyFirst(old),LN[Math.min(LN.length-1,Math.floor(u2*LN.length))]];
+ let u=x-Math.floor(x),k=FEMN.has(old)?"f":MALN.has(old)?"m":"";if(!k&&id!=null&&u>.15){u=(u-.15)/.85;k=hs(id,99)<.5?"f":"m"}
+ return nmFit(k||old,u,u2,id,st)}
+function nmFit(k,u,u2,id,st,sk){const S=NMST[st]||NMST.US,t=sk!=null?sk:id!=null?lkRand(id*7+13,0).sk:null,w=t==null?S:NMMIX[t].map((v,i)=>v*Math.pow(S[i]/NMST.US[i],.8)),sum=w[0]+w[1]+w[2]+w[3];
+ let r=u2*sum,i=0;while(i<3&&r>=w[i])r-=w[i++];const g="WBHA"[i],L=nmLists();return[notMyFirst(k.length>1?k:nmRank(L.f[k+g],u,NMQ.f),g),nmRank(L.s[g],Math.min(.999999,r/w[i]),NMQ.s)]}
+// The governor and President of a new career are named before their faces exist. Once they have one, the name is fitted to it; still a woman, a man or a name for either, and no random number is drawn.
+function nmFace(nm,id,st){if(!nmNew())return nm;const f=nm.split(" ")[0],k=isF({id,nm})?"f":"m",[a,l]=nmFit(k,hs(id,141),hs(id,142),id,st),T=new Set([G.gov,G.prs].filter(Boolean).map(surOf));T.delete(surOf({nm}));return freeName(FEMN.has(f)||MALN.has(f)||nmLists().F.has(f)||nmLists().M.has(f)||hs(id,143)>.15?a:f,l,T)}
+const newName=(id,st)=>{const a=rnd(),b=rnd(),[f,l]=nmFrom(a,b,id,st);return freeName(f,l)};
 
 // a record never keeps a key whose value is undefined: it is not saved, so after a save and load the key would come back at the end of the object and the game would iterate it in a different order
 const noUndef=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o};

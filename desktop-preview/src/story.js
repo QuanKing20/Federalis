@@ -27,7 +27,7 @@ const sxs=()=>G.sx.st,sxOpen=()=>G.sx.st.filter(s=>s.open),sxLv=()=>[0,1,3].incl
  sxLock=(c,t)=>c?null:t,sxBiz=id=>G.sx.biz.find(b=>b.id==id),sxJr=id=>G.sx.jr.find(j=>j.id==id),sxGov=st=>st==G.home?G.gov:who(G.sx.gv[st]),sxHome=s=>s.sc==G.home;
 // the story world runs on its own seeded random stream so that adding people, firms and stories never reshuffles the rest of the simulation
 function sxRng(fn){const X=G.sx,keep=R;R=X.r!=null?X.r:(keep^0x5bd1e995)|0;try{return fn()}finally{X.r=R;R=keep}}
-function sxPerson(dl,p){const p0=G.pid,m=nmem(dl,p);G.pid=p0;m.id=G.sx.pid++;if(typeof bornAt==="function"){bornAt(m,26+hs(m.id,173)*38);lifeSet(m)}return m}
+function sxPerson(dl,p,st=G.home){const p0=G.pid,m=nmem(dl,p,undefined,st,G.sx.pid);G.pid=p0;m.id=G.sx.pid++;if(typeof bornAt==="function"){bornAt(m,26+hs(m.id,173)*38);lifeSet(m)}return m}
 function sxInit(){const X=G.sx=G.sx||{sid:1,st:[],cl:{},biz:[],jr:[],gv:{},pr:[],hist:[],halt:null,bid:1,seen:{},pid:50000};if(!X.pid)X.pid=50000;return sxRng(()=>sxInit0(X))}
 function sxInit0(X){
  if(!X.biz.length){const ids=Object.keys(G.S),W=ids.map(i=>G.S[i].pop);for(let i=0;i<26;i++){let r=rnd()*W.reduce((a,b)=>a+b,0),st=ids[0];for(let k=0;k<ids.length;k++){r-=W[k];if(r<=0){st=ids[k];break}}
@@ -35,7 +35,7 @@ function sxInit0(X){
  if(!X.jr.length){const outs=["led","her","dis","led","her","dis","led"],beats=["economy","labor","taxes","government","corruption","regulation","housing"];
   outs.forEach((o,i)=>X.jr.push({id:"J"+(i+1),nm:newName(),out:o,beat:beats[i],skep:+(.3+.6*rnd()).toFixed(2),mem:[],log:[],scoops:0,reg:i%3}))}
  for(const [i,j] of X.jr.entries())if(!Number.isInteger(j.birthYear))bornAt(j,24+hs(i+1,183)*34);
- for(const id in G.S){if(id==G.home||X.gv[id]&&who(X.gv[id]))continue;const s=G.S[id],p=rnd()<.5+s.lean/100?"D":"R",m=Object.assign(sxPerson(s.lean,p),{now:"Governor of "+id,st:id,ag:rnd(),hi:2,yrs:Math.floor(rnd()*6),gv:1,ap:50+gs()*8,gq:G.n.q+4*(1+Math.floor(rnd()*4)),cmp:.5});
+ for(const id in G.S){if(id==G.home||X.gv[id]&&who(X.gv[id]))continue;const s=G.S[id],p=rnd()<.5+s.lean/100?"D":"R",m=Object.assign(sxPerson(s.lean,p,id),{now:"Governor of "+id,st:id,ag:rnd(),hi:2,yrs:Math.floor(rnd()*6),gv:1,ap:50+gs()*8,gq:G.n.q+4*(1+Math.floor(rnd()*4)),cmp:.5});
   G.pool=G.pool||{};lifeSet(generationMember(m,"GOV"),lifeMin("GOV",id));G.pool[m.id]=m;X.gv[id]=m.id;chron(m,`Took office as governor of ${id}`)}
  return X}
 function sxNewBiz(st,ind){const X=G.sx,s=G.S[st],b={id:"B"+X.bid++,nm:pick(BN1)+" "+pick(BN2[ind]||["Group"]),st,ind,emp:Math.round(s.pop*1e6*s.ls*.0006*(.4+rnd()*1.6)/10)*10,mood:0,mem:[],log:[],ceo:newName(),since:G.n.q};X.biz.push(b);return b}

@@ -20,7 +20,7 @@ const FEDQ=c=>c[0]=="U",members=ch=>ch=="SH"?G.leg:ch=="SS"?G.sen:ch=="USH"?G.US
 const chs=f=>f?["USH","USS"]:(G.home=="NE"?["SH"]:["SH","SS"]),oth=ch=>chs(FEDQ(ch)).find(c=>c!=ch)||null;
 const who=id=>{if(id==0)return G.me;if(!IX){IX=new Map();for(const c of CHALL)for(const m of members(c))if(m.id)IX.set(m.id,m)}return IX.get(id)||(G.pool||{})[id]};
 const nmOf=id=>(who(id)||{nm:"unknown"}).nm,cmte=(ch,id)=>G.cm[ch].find(c=>c.id==id),cmName=(id,ch)=>COMN[ch]&&COMN[ch][id]||COMS.find(c=>c[0]==id)[1],h0=()=>G.S[G.home];
-function nmem(dl,p0,pf){const p=p0||((dl+gs()*4)>0?"D":"R");return dec({id:G.pid++,nm:newName(),p,ideo:pf?ideoFor(p,dl):cl((p=="D"?-.45:.45)+gs()*.27,-1,1),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pf?pick(DK.find(k=>k.k==pf.ar).pri):pick(Object.keys(CATS)),dl,sc:0,ar:pf?pf.ar:undefined})}
+function nmem(dl,p0,pf,st,as){const p=p0||((dl+gs()*4)>0?"D":"R");return dec({id:G.pid++,nm:newName(as??G.pid-1,st),p,ideo:pf?ideoFor(p,dl):cl((p=="D"?-.45:.45)+gs()*.27,-1,1),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pf?pick(DK.find(k=>k.k==pf.ar).pri):pick(Object.keys(CATS)),dl,sc:0,ar:pf?pf.ar:undefined})}
 // House seats by state under the 2020 census apportionment, in force for the 2022 to 2030 elections (electoral votes are these plus two). A game with the 50 states uses the official
 // table; if the state list ever differs, the same method (equal proportions, 2 U.S.C. 2a) runs on the game's populations. Source: Census Bureau, "Apportionment Data" (2020);
 // the electoral votes agree with the 2024 results table (Wikipedia "2024 United States presidential election"). docs/research/state-lean-2024.md
@@ -47,7 +47,7 @@ function reapp2030(){G.rb=1;if(!G.ap||!G.USH||!G.USH.length)return;const have={}
  const pfs={},used={};for(const g of gain)(pfs[g.id]=pfs[g.id]||distBuild(G.S[g.id].lean,gain.filter(x=>x.id==g.id).length,g.id));
  lose.forEach((x,i)=>{const g=gain[i],k=used[g.id]=(used[g.id]||0)+1,pf=pfs[g.id][k-1],at=G.USH.indexOf(x.m);if(at<0)return;
   retire(x.m,"redistricted",`District eliminated in the 2030 redistricting (${x.id} lost a seat)`);
-  G.USH[at]=seatNew(noUndef(Object.assign(nmem(pf.dl,null,pf),{st:g.id,dist:g.dist})),"USH");chron(G.USH[at],`Elected to a new House seat created by the 2030 census (${g.id})`)});
+  G.USH[at]=seatNew(noUndef(Object.assign(nmem(pf.dl,null,pf,g.id),{st:g.id,dist:g.dist})),"USH");chron(G.USH[at],`Elected to a new House seat created by the 2030 census (${g.id})`)});
  const d0=(G.USH.find(m=>m.P)||{}).dist;
  for(const id in G.ap){if(have[id]==G.ap[id])continue;ch.push(`${id} ${G.ap[id]>have[id]?"+":"\u2212"}${Math.abs(G.ap[id]-have[id])}`);G.USH.filter(m=>m.st==id).sort((a,b)=>a.dist-b.dist).forEach((m,i)=>{m.dist=i+1})}
  const pm=G.USH.find(m=>m.P);
@@ -83,9 +83,9 @@ function hdReal(pf,id,nD){const L=PVIH[id],n=pf.length;if(!L||L.length!==n)retur
 function fedReal(){return!!G.rl&&Object.keys(G.S).length==50&&Object.keys(G.S).every(i=>FEDH[i]&&FEDS[i]&&FEDH[i][0]+FEDH[i][1]==G.ap[i])}
 function initInst(){G.pid=G.pid||1000;G.ap=apportion();G.ev={};G.USH=[];G.USS=[];G.sen=[];G.bills=[];G.done=[];G.act={};G.ld={};G.cm={};G.floor=[];G.recon=-9;G.pcm=null;
  const ids=Object.keys(G.S),h=h0(),real=fedReal();if(real)G.hd=1;G.opn=1;ids.forEach((id,i)=>{const s=G.S[id];G.ev[id]=G.ap[id]+2;
-  {let pf=distBuild(s.lean,G.ap[id],id),pr=null;if(real){const hd=hdReal(pf,id,FEDH[id][0]);if(hd)({pf,pr}=hd);else{pf=legShift(pf,FEDH[id][0]);pr=legParties(pf,FEDH[id][0])}}for(let k=0;k<G.ap[id];k++){const{own,...f}=pf[k];G.USH.push(Object.assign(nmem(f.dl,pr?pr[k]:null,f),{st:id,dist:k+1},own?{own:[own,id+(k+1)]}:{}))}}
-  (SENCL[id]?SENCL[id].map(n=>[,1,2,0][n]):[i%3,(i+1)%3]).forEach((c,j)=>{const rp=real?(FEDS[id][j]=="R"?"R":"D"):null,m=Object.assign(nmem(s.lean+gs()*7,rp),{st:id,cls:c});if(rp&&(rp=="D")!=(m.dl>0))m.dl=rp=="D"?4:-4;G.USS.push(m)})});
- if(G.home!="NE"){const N=SIZES[G.home][1],LW=legReal(G.home,"S",N),pf0=distBuild(h.lean,N,G.home),pf=LW?legShift(pf0,LW.D):pf0,LP=LW?legParties(pf,LW.D):null;for(let i=0;i<N;i++)G.sen.push(Object.assign(nmem(pf[i].dl,LP?LP[i]:null,pf[i]),{dist:i+1}))}
+  {let pf=distBuild(s.lean,G.ap[id],id),pr=null;if(real){const hd=hdReal(pf,id,FEDH[id][0]);if(hd)({pf,pr}=hd);else{pf=legShift(pf,FEDH[id][0]);pr=legParties(pf,FEDH[id][0])}}for(let k=0;k<G.ap[id];k++){const{own,...f}=pf[k];G.USH.push(Object.assign(nmem(f.dl,pr?pr[k]:null,f,id),{st:id,dist:k+1},own?{own:[own,id+(k+1)]}:{}))}}
+  (SENCL[id]?SENCL[id].map(n=>[,1,2,0][n]):[i%3,(i+1)%3]).forEach((c,j)=>{const rp=real?(FEDS[id][j]=="R"?"R":"D"):null,m=Object.assign(nmem(s.lean+gs()*7,rp,undefined,id),{st:id,cls:c});if(rp&&(rp=="D")!=(m.dl>0))m.dl=rp=="D"?4:-4;G.USS.push(m)})});
+ if(G.home!="NE"){const N=SIZES[G.home][1],LW=legReal(G.home,"S",N),pf0=distBuild(h.lean,N,G.home),pf=LW?legShift(pf0,LW.D):pf0,LP=LW?legParties(pf,LW.D):null;for(let i=0;i<N;i++)G.sen.push(Object.assign(nmem(pf[i].dl,LP?LP[i]:null,pf[i],G.home),{dist:i+1}))}
  G.prs=G.prs||{nm:newName(),p:G.n.pp,ideo:(G.n.pp=="D"?-.4:.4)+gs()*.15,int:.5};
  if(G.lsn&&surOf(G.gov)===surOf(G.prs)){const w=G.prs.nm.split(" ");G.prs.nm=freeName(w[0],w[1],new Set([surOf(G.gov)]))}
  IX=null;CHALL.forEach(organize);G.inst=1}

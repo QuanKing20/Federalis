@@ -18,12 +18,12 @@ function seatNew(m,ch,why){if(!m||m.P)return m;if(m.fw==null)m.fw=careerYear()-M
 const firstNew=()=>1535+(G.sen||[]).length+35;
 function seatDates(){const lo=firstNew(),later=m=>m&&!m.P&&m.id>=lo&&m.id<50000,L=[...CHALL.flatMap(members),...Object.values(G.pool||{})].filter(m=>later(m)&&m.mv!=null&&/^(?:Elected to|Took the)/.test(((m.car||[])[0]||{}).t||""));
  for(const c of CHALL)for(const m of members(c))if(later(m)&&m.mv==null){m.mv=Math.min(Y0(),...L.filter(x=>x.id>m.id).map(x=>x.mv));if(m.fw==null)m.fw=careerYear()-Math.floor(m.yrs||0)}}
-function heir(o,ch){const ap=ch=='USS'&&o.st==G.home&&G.gov&&G.gov!==o&&!G.gov.P?G.gov.p:o.p,f=freshFor(ch,o.dl,ap);if(ap!=o.p)f.appt=1;if(o.st!==undefined)f.st=o.st;if(o.dist!==undefined)f.dist=o.dist;if(o.cls!==undefined)f.cls=o.cls;const sc=calSeatClass(o,ch);if(sc!==undefined)f.calClass=sc;return seatNew(f,ch,`Took the ${CHN[ch]} seat ${o.nm} left`)}
+function heir(o,ch){const ap=ch=='USS'&&o.st==G.home&&G.gov&&G.gov!==o&&!G.gov.P?G.gov.p:o.p,f=freshFor(ch,o.dl,ap,o.st);if(ap!=o.p)f.appt=1;if(o.st!==undefined)f.st=o.st;if(o.dist!==undefined)f.dist=o.dist;if(o.cls!==undefined)f.cls=o.cls;const sc=calSeatClass(o,ch);if(sc!==undefined)f.calClass=sc;return seatNew(f,ch,`Took the ${CHN[ch]} seat ${o.nm} left`)}
 // Strategic entry, for the unknown candidate used when nobody on the rung below wants the race: a seat that favors a
 // party draws that party's experienced figures, while a hopeless seat draws novices (Bond, Fleisher and Talbert 1997;
 // UC Davis 2010 Congressional Election Study). Quality therefore follows party-seat fit, not a flat random draw.
-function freshFor(ch,dl,p){const fit=cl((p=="D"?dl:-dl)/DSIG,-1,1),qual=cl(.32+.48*fit+rnd()*.25,0,1),yrs=Math.round(qual*qual*7),hi=fit>.45&&rnd()<.4?1:0;
- const entrant=ch=="SH"?Object.assign(mem(h0(),G.pid++,p,{...distBuild(h0().lean,1,G.home)[0],dl}),{dl,yrs,hi,q:.25+rnd()*.6}):Object.assign(nmem(dl,p),{yrs,hi,q:.25+rnd()*.6,ideo:ideoFor(p||(dl>0?"D":"R"),dl)});return typeof generationMember==="function"?generationMember(entrant,ch):entrant}
+function freshFor(ch,dl,p,st=ch=="SS"?G.home:undefined){const fit=cl((p=="D"?dl:-dl)/DSIG,-1,1),qual=cl(.32+.48*fit+rnd()*.25,0,1),yrs=Math.round(qual*qual*7),hi=fit>.45&&rnd()<.4?1:0;
+ const entrant=ch=="SH"?Object.assign(mem(h0(),G.pid++,p,{...distBuild(h0().lean,1,G.home)[0],dl}),{dl,yrs,hi,q:.25+rnd()*.6}):Object.assign(nmem(dl,p,undefined,st),{yrs,hi,q:.25+rnd()*.6,ideo:ideoFor(p||(dl>0?"D":"R"),dl)});return typeof generationMember==="function"?generationMember(entrant,ch):entrant}
 function enthrone(w,now){/* by identity first, then by id: a copy of the person (a story copy, a saved-game relink) must still leave the seat they held */let c=chOf(w);if(!c&&w.id)c=CHALL.find(x=>members(x).some(o=>o.id===w.id))||"";if(c){tlLeave(w,c);const L=members(c);let j=L.indexOf(w);if(j<0)j=L.findIndex(o=>o.id===w.id);if(j>=0)L[j]=heir(L[j],c)}if(w.fw==null&&c)w.fw=2027+Math.floor((G.n.q+1)/4)-(w.yrs||0);/* years in the chambers stop counting here, so the first win is kept */w.lv=c||w.lv;w.hi=Math.max(w.hi||0,now=="President"?3:2);w.now=now;delete w.out;pool()[w.id]=w;IX=null}
 function prunePool(){const p=pool(),keep=m=>(m.hi||0)>=2||m.now||(m.mem||[]).some(e=>Math.abs(e.w)>1)||m.rv;for(const id in p){const m=p[id];if(m.out&&m.out.q<G.n.q-28&&!keep(m)){m.mem=[];m.pz=1;if(m.car&&m.car.length>3)m.car=m.car.slice(-3)}} // people keep one id for life: long-retired ones are shrunk, never deleted
  IX=null;CHALL.forEach(c=>members(c).forEach(m=>{if(m.fd!=null&&!who(m.fd))delete m.fd}))}
@@ -45,7 +45,7 @@ function comebacks(p,ch,st){if(CBCQ!==G.n.q||(CBCM.g&&CBCM.g!==G)){CBCQ=G.n.q;CB
 // have actually built (laws passed, years served). A first-time candidate starts where they used to (0.3) and can grow it.
 const primScore=(m,p)=>Math.abs(m.ideo)*(m.ideo*sgn(p)<0?.9:.2)+(m.amb==null?.5:m.amb)*.5+(m.P?cl(.3+recLaws((G.me.acc||[]).length)*.67+(G.yrs||0)*.02,0,.8):(m.cash||30)/100)+(m.hi||0)*.2+hn(m.id,G.n.q)*.7;
 // ---- NPC chamber elections: incumbents retire, face named challengers (some are comebacks), open seats are decided in primaries
-function challenger(m,ch,dl){const p=m.p=="D"?"R":"D",ex=mdChallenger(ch,p,m);if(ex){ex.w.cq=Y0();return ex}const cb=comebacks(p,ch,m.st);if(cb.length&&rnd()<.22){const c=cb[0];c.q=.45+c.amb*.4;return{w:c,back:1}}return{w:freshFor(ch,dl,p)}}
+function challenger(m,ch,dl){const p=m.p=="D"?"R":"D",ex=mdChallenger(ch,p,m);if(ex){ex.w.cq=Y0();return ex}const cb=comebacks(p,ch,m.st);if(cb.length&&rnd()<.22){const c=cb[0];c.q=.45+c.amb*.4;return{w:c,back:1}}return{w:freshFor(ch,dl,p,m.st)}}
 // Reserve the incumbent and live candidates in the player's current election until the count. Eliminated primary contenders are released.
 const contested=m=>{const C=G.camp;if(!m||m.P||!C||C.dead||C.yr!=Y0())return false;
  const same=x=>!!(x&&!x.P&&(x===m||(m.id!=null&&x.id===m.id)));
@@ -65,7 +65,7 @@ function nominee(ch,p,s,out){const c=[],bad=x=>x.P||x.mv==Y0()||x==out||conteste
  const low=ch=="SS"?[["SH",G.leg]]:ch=="USH"&&home?[["SH",G.leg],["SS",G.sen]]:ch=="USS"&&home?[["USH",G.USH.filter(m=>m.st==G.home)],["SS",G.sen]]:[];
  for(const[lc,L]of low){const q=L.filter(m=>!bad(m)&&m.p==p&&m.yrs>=2&&mdWants(m,MDCH[ch])&&eligible(m,MDCH[ch])).sort((a,b)=>nomLine(b)-nomLine(a)||a.id-b.id)[0];if(q){q.q=q.q||.4+q.amb*.4;c.push({w:q,from:{ch:lc}})}}
  const cb=comebacks(p,ch,s.st);if(cb.length&&rnd()<.3){cb[0].q=.45+cb[0].amb*.4;c.push({w:cb[0],back:1})}
- c.push({w:freshFor(ch,s.dl,p)});if(rnd()<.5)c.push({w:freshFor(ch,s.dl,p)});
+ c.push({w:freshFor(ch,s.dl,p,s.st)});if(rnd()<.5)c.push({w:freshFor(ch,s.dl,p,s.st)});
  const w=c.map(x=>[x,primScore(x.w,p)+(x.w.rising && ageOf(x.w)<35 ? .12 : 0)+(enOf(x.w)?ENPRIM:0)]).sort((a,b)=>b[1]-a[1])[0][0];
  for(const x of c){const d=enOf(x.w);if(d&&d.ran!=="nov")d.ran=x===w?"nov":"prim"}return w}
 // A promotion creates a vacancy in the source chamber too. Refresh that chamber once after the move.
@@ -105,7 +105,7 @@ function chamberRace(ch,mood,ps,filt,coat=0){const M=members(ch),t={D:0,R:0},ev=
 const vpOf=()=>{const id=G.vp;return id!=null&&G.pool?G.pool[id]||null:null};
 const vpName=()=>{const v=vpOf();return v?`Vice President ${v.nm} (${v.p})`:"The Vice President"};
 function vpMake(pr,quiet){if(!pr||!G.sx||!G.sx.pid)return null;const old=vpOf();
- const m=sxRng(()=>{const x=Object.assign(sxPerson(0,pr.p),{now:"Vice President",hi:2,yrs:2+Math.floor(hs(G.sx.pid,7)*8),amb:.3,cmp:.55,vp:1});bornAt(x,45+Math.floor(hs(x.id,5)*18));lifeSet(x);x.ideo=cl(((pr.ideo||0)+x.ideo)/2,-1,1);return x});
+ const m=sxRng(()=>{const x=Object.assign(sxPerson(0,pr.p,"US"),{now:"Vice President",hi:2,yrs:2+Math.floor(hs(G.sx.pid,7)*8),amb:.3,cmp:.55,vp:1});bornAt(x,45+Math.floor(hs(x.id,5)*18));lifeSet(x);x.ideo=cl(((pr.ideo||0)+x.ideo)/2,-1,1);return x});
  G.pool[m.id]=m;G.vp=m.id;chron(m,"Chosen as Vice President");
  if(old&&old!==pr&&old.id!==m.id){old.out={q:G.n.q,how:"left"};delete old.now;chron(old,"Left the vice presidency")}
  if(!quiet)alog("exec",`${m.nm} (${m.p}) is chosen Vice President.`,{w:1,ids:[m.id],lv:"F"});return m}
@@ -139,7 +139,7 @@ function gvVacant(died){const st=G.home,g=died&&G.n.q%4===3&&govRest(st,Y0())?Y0
  return g?`will ${act?"act as":"serve as"} governor until voters choose someone in November ${g} for the rest of the term`:act?"will act as governor for the rest of the term":"will serve out the term"}
 const ltTitle=st=>LTNONE[st||G.home]||"Lieutenant Governor", ltOf=()=>{const id=G.lt;return id!=null&&G.pool?G.pool[id]||null:null};
 // The person is made on a stream of their own (G.lr) with ids from 80000 (G.ltn): the story stream and its id counter are left alone, so adding lieutenant governors does not change any other seed.
-function ltPerson(dl,p){const keep=R,p0=G.pid;R=(G.lr!=null?G.lr:0x2f6e2b1)|0;try{const m=nmem(dl,p);G.pid=p0;m.id=G.ltn=(G.ltn||79999)+1;G.lr=R;return m}finally{R=keep}}
+function ltPerson(dl,p){const keep=R,p0=G.pid;R=(G.lr!=null?G.lr:0x2f6e2b1)|0;try{const m=nmem(dl,p,undefined,undefined,(G.ltn||79999)+1);G.pid=p0;m.id=G.ltn=(G.ltn||79999)+1;G.lr=R;return m}finally{R=keep}}
 function ltMake(g,quiet){if(!g)return null;const old=ltOf(),T=ltTitle();
  const oth=ltOther(g),lp=oth?(g.p==='D'?'R':'D'):g.p;const m=(()=>{const x=Object.assign(ltPerson(0,lp),{now:T,hi:2,yrs:2+Math.floor(hs(g.id||1,11)*8),amb:.4,cmp:.5,lt:1,gv:g.id||0});bornAt(x,42+Math.floor(hs(x.id,5)*20));lifeSet(x);if(!oth)x.ideo=cl(((g.ideo||0)+x.ideo)/2,-1,1);return x})();
  G.pool[m.id]=m;G.lt=m.id;chron(m,"Became "+T);
@@ -278,7 +278,7 @@ function hopefuls(k,p,n,generate=true){const out=[],add=x=>{if(x&&!x.P&&x.p==p&&
   o.job=k=="pres"?pick(["governor of "+(o.st||"Texas"),"senator from "+(o.st||"Ohio"),"former cabinet secretary","billionaire businessperson","big-city mayor"]):pick(["mayor of "+pick([TOWN(),TOWN()]),"county executive","business owner","state attorney"]);pool()[o.id]=o;l.push(o)}
  return l}
 function campInit(){G.pool=G.pool||{};G.hq=G.hq||{mgr:0,pol:0,fld:0,com:0};G.cid=G.cid||0;cbcReset();
- for(const k of["gov","prs"]){const e=G[k];if(e&&!e.P&&!e.id){const n=Object.assign(nmem(0,e.p),{nm:e.nm,ideo:e.ideo,int:e.int,now:k=="gov"?"Governor":"President",yrs:2+Math.floor(rnd()*6),tm:1,amb:.55+rnd()*.4,hi:k=="gov"?2:3});G.pool[n.id]=n;G[k]=n}else if(e&&e.id&&!e.P){if(G.pool[e.id])G[k]=G.pool[e.id];else G.pool[e.id]=e}}
+ for(const k of["gov","prs"]){const e=G[k];if(e&&!e.P&&!e.id){const n=Object.assign(nmem(0,e.p),{nm:nmFace(e.nm,G.pid-1,k=="gov"?G.home:"US"),ideo:e.ideo,int:e.int,now:k=="gov"?"Governor":"President",yrs:2+Math.floor(rnd()*6),tm:1,amb:.55+rnd()*.4,hi:k=="gov"?2:3});G.pool[n.id]=n;G[k]=n}else if(e&&e.id&&!e.P){if(G.pool[e.id])G[k]=G.pool[e.id];else G.pool[e.id]=e}}
  G.me.eff=G.me.eff||{};G.me.acc=G.me.acc||[];IX=null;const f=x=>x?(x.id===0?G.me:who(x.id)||x):x,rb=C=>{C.seat=f(C.seat);for(const p of['D','R'])C.hop[p]=C.hop[p].map(f);C.nom.D=f(C.nom.D);C.nom.R=f(C.nom.R);C.ind=f(C.ind);if(C.ind&&C.cs&&!C.dead&&!C.res&&!C.cs[C.ind.id])restoreIndependentStock(C)};
  if(G.camp){
   const C=G.camp;rb(C);
