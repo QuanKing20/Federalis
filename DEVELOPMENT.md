@@ -86,6 +86,12 @@ Three older weak spots showed up once real names shuffled the careers, and are f
 - `AGENTS.md` sends Codex to CLAUDE.md and docs/OWNER-DIRECTIVE.md, which it does not load by itself. `main` has its own AGENTS.md: keep both texts when the lines meet.
 - Impeccable pass on seven pages: docs/screens/impeccable-0101.md.
 
+## The screens before the first day (2027-01-01)
+- Title, load page, six setup steps and a new arrival picture share one light and one desk: `startart.js`, `start.css`, notes at the end of docs/research/opening.md.
+- A test that starts a career through the setup pages must press `#st-go` after Begin.
+- Rooms and small prints are painted in the portraits' style by `handpaint.js`; a campaign storefront stands behind the setup pages; the hall and the street have real faces beside the player.
+- **Known.** Fifty rounds, each scored by two fresh reviewers who see only pictures: from 3.0 to about 3.9 (round 49: 3.93 and 3.95; round 50: 3.88 and 3.90). Ten to sixteen of 21 pictures get a full 4 from one reviewer or the other, but never all from both. Small windows about 3.5. Scores and reasons: docs/research/opening.md.
+
 ## Rounds one to four, election night and the pop-ups (2027-01-02)
 - Executive, People, Chamber, History, state races and the Drafting analysis now stand in drawn rooms like the first ten pages. Five more rooms: wide-corridor, wide-archive, wide-chamber, wide-campaign, wide-district (accuracy.json).
 - Election night is a whole window over the drawn campaign hall: square poster portraits, flat party colors, the result on paper, the President's electoral votes before the popular vote. The chart's scale runs from just under the lowest share to just over the highest, with 50% always in it. The quarter report and the big moments are solid paper sheets. All of it is written by `tools/scenes/back-css.py`; the older rules in night.css and ui4.css still stand under it.
