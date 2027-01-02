@@ -59,6 +59,11 @@ test("nobody has the same word as first name and surname", () => {
   const g = load(), L = json(g, `(()=>{G={fnm:2,me:{nm:"Zebulon Quist"},leg:[]};const both=Object.values(NMS).join(" ").split(" ").filter(n=>nmLists().F.has(n)||nmLists().M.has(n));return[...new Set(both)].map(n=>freeName(n,n))})()`);
   assert.ok(L.length > 10, String(L.length)); assert.deepEqual(L.filter(n => n.split(" ")[0] === n.split(" ").pop()), []);
 });
+test("somebody already called Kyle Kyle in a saved career keeps that name when it is opened and played on", () => {
+  const g = start("CA", 11), id = g.run(`(()=>{const m=G.leg.find(m=>!m.P);m.nm="Kyle Kyle";return m.id})()`), saved = g.run("saveText()");
+  const b = load(), name = () => b.run(`(G.leg.find(m=>m.id===${id})||G.pool[${id}]).nm`); assert.equal(b.run("loadText(__qaData)", saved), true);
+  assert.equal(name(), "Kyle Kyle"); b.run("G.mm=[];tick()"); assert.equal(name(), "Kyle Kyle");
+});
 test("the lists still match their sources", () => {
   const g = load(), top = k => g.run(`NMS.${k}.split(" ").slice(0,3).join(" ")`);
   assert.equal(top("W"), "Smith Johnson Miller"); assert.equal(top("B"), "Williams Johnson Smith"); assert.equal(top("H"), "Garcia Rodriguez Hernandez"); assert.equal(top("A"), "Nguyen Kim Patel");
