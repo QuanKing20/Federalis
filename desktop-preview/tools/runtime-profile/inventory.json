@@ -1969,7 +1969,7 @@
   "assets/scenes/economic-office.webp": "7d7e7a734f08c459b17248fdc0872908adb540d1261a36764dc22f8fb038f29b",
   "assets/scenes/governor-office.webp": "b13c966ca6072f9c27c81e7a3da97ad4e8ab5f4ce7770b9c6c4ebfee4d99670e",
   "assets/scenes/house-office.webp": "fcb4af79945825f9cdcb3e7440b16ff317bae46ec6fe8e6aaf4e13dd9a17d612",
-  "assets/scenes/index.js": "a8b2b7c89cd8884c7c030d0ae2806b6d224f7c32c4bfd78cf32594d97cc10bf9",
+  "assets/scenes/index.js": "254ac2e6cbbcc26d0f674a131d39bd78c17b99666444510582fb083b2b04c0b8",
   "assets/scenes/judicial-chamber.webp": "9c064224cc037d0ed983fd94a4d281135b97c0b74e7b64400c87bed6475bc449",
   "assets/scenes/justice-institution.webp": "19b06505517786a5d1cad6037ecd8eec54202575381bd6aacdfbb4e932ff8ea8",
   "assets/scenes/law-library.webp": "17687a7941c2a8b0b83c879e2765647cd49fed8263686a7c33da7396cc6ff6d7",
@@ -4215,15 +4215,15 @@
   "assets/scenes/wide-sea.webp": "314beb4f5a596fb8b2ad66163e19effb5f183f43cf0d3677a9424bc892dd2441",
   "assets/scenes/wide-street.webp": "a966f25d7c653802cb274f00207a1e8b1decb9836e4fbb98d7882ea2a7707b77",
   "src/handpaint.js": "788880b63de77dc85319b4ff2d1156d5e8354642c28351d8f8415bc0469a6ae7",
-  "src/start.css": "559c61d68480e2790af224b3c68781cbdd7977208910374dfadfece4b851d7f0",
+  "src/start.css": "994f6333568163862d12a60a2c82ffa19ce42803706e95d6fefb81eb1901c1bc",
   "src/startart.js": "590f6d63980decaceebaf4d45a7d8e0f9e3b366623a3d18b936d49c4e2080535",
   "assets/hand-font/HomemadeApple-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "assets/hand-font/HomemadeApple.woff2": "02fbd0f5f38f6c0bba82fd0c6cb04b23707ff6cff80f984e1b26e77965859600",
-  "assets/scenes/start-chamber.webp": "9aa2ec06bd33aa097c81149f6edb2d90fe85d5d4d9dbcf1307de059438050b25",
+  "assets/scenes/start-chamber.webp": "ba5a537fe9fcf81105838532c7def98c35754cb1424b327377c1e90788d5a4e4",
   "assets/scenes/start-dawn.webp": "c53538a743bdfa3e1c3644973a184b5b2f712f1103a06f08fa544671284bceaa",
   "assets/scenes/start-desk-new.webp": "da0cd0bd887bc5a977841d4c0415f5ed25217c4643c27bb5d42ff6f274f6394a",
   "assets/scenes/start-desk.webp": "41ae0490c1a172ac8380a7bdb5edc3038e8ce7d2d650977906604ce34918b54e",
   "assets/scenes/start-hall.webp": "b39cbd7fa2e4cae1371110eb37743d92034a50a64d10db373aa5da4fc049a69c",
   "assets/scenes/start-office.webp": "1bc8aa7ce20647272bf3a9af817324658d41035222f86da19dcadf23cf136de5",
-  "assets/scenes/start-street.webp": "d1ef0752d2f40797f3a267cf42444d705b53f6ca41ed112d1aed2723eb3eec49"
+  "assets/scenes/start-street.webp": "749a068186e349d22874528a420f194a22478c5f680a24b0e3742da5b8313031"
 }

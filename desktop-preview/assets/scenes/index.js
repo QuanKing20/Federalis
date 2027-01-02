@@ -298,8 +298,8 @@ const SCENE_PAINT = {
     "file": "start-chamber.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 71718,
-    "sha256": "9aa2ec06bd33aa097c81149f6edb2d90fe85d5d4d9dbcf1307de059438050b25"
+    "bytes": 70968,
+    "sha256": "ba5a537fe9fcf81105838532c7def98c35754cb1424b327377c1e90788d5a4e4"
   },
   "start-hall": {
     "file": "start-hall.webp",
@@ -333,8 +333,8 @@ const SCENE_PAINT = {
     "file": "start-street.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 64382,
-    "sha256": "d1ef0752d2f40797f3a267cf42444d705b53f6ca41ed112d1aed2723eb3eec49"
+    "bytes": 61504,
+    "sha256": "749a068186e349d22874528a420f194a22478c5f680a24b0e3742da5b8313031"
   },
   "wide-home": {
     "file": "wide-home.webp",
