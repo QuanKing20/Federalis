@@ -34,7 +34,9 @@ function bkStory(m) {
 const BK_PUT = [], BK_EDGE = {};
 // How far down the picture reaches. The last figure of the same page is used at once, because a change of it has the page laid out a second time.
 const bkEdge = (m, b, v) => { BK_EDGE[m.dataset.screen] = v; if (b.style.getPropertyValue("--edge") !== v + "px") b.style.setProperty("--edge", v + "px"); };
-const bkTop = (m, b, el, pad) => { const put = () => { if (b.isConnected) bkEdge(m, b, Math.round(el.getBoundingClientRect().bottom - m.getBoundingClientRect().top + pad)); }; BK_PUT.push(put); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(el); };
+// Something above it can also go away later (a note, the strip with an answer): then the page gets shorter, so the page is watched too.
+let BK_SEE = null;
+const bkTop = (m, b, el, pad) => { const put = () => { if (b.isConnected) bkEdge(m, b, Math.round(el.getBoundingClientRect().bottom - m.getBoundingClientRect().top + pad)); }; BK_PUT.push(put); if (BK_SEE) BK_SEE.disconnect(); BK_SEE = typeof ResizeObserver !== "undefined" ? new ResizeObserver(put) : null; if (BK_SEE) { BK_SEE.observe(el); BK_SEE.observe(m); } };
 function bkPlace(m, k, el, pad = 0, desk) {
   const b = document.createElement("div"); b.className = "bk " + (desk ? "bk-desk" : "bk-stage"); b.setAttribute("aria-hidden", "true"); b.dataset.room = k;
   b.innerHTML = desk ? `<i class="bk-wall" style='background-image:${BK_WIDE(k)}'></i><i class="bk-top" style='background-image:${BK_WIDE("desk")}'></i>` : `<i class="bk-pic" style='background-image:${BK_WIDE(k)}'></i>`;

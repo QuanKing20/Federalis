@@ -2588,6 +2588,28 @@ c+='@media (min-width:1000px) and (max-width:1399px) and (max-height:740px){'+R(
 .bk-report>ul>li {padding-top:1px;padding-bottom:1px}
 .bk-report h3 {line-height:23px}
 """,KP('State',88))+'}\n'
+# a clear desk: what comes next, then what happened, one under the other (two half columns left one word a line)
+c+='@media (min-width:861px){'+R("""
+.dk-list:has(+.dk-main .dk-clear) {grid-template-columns:minmax(0,1fr)}
+.dk-list:has(+.dk-main .dk-clear)>.office-recent {grid-column:1;grid-row:auto;margin:16px 0 0}
+""",KP('Office',88))+'}\n'
+# nothing drawn past the page's own right edge may make the page slide sideways
+c+='@media (min-width:600px){'+''.join(KP(s,88)+'.bk-on{overflow-x:clip!important}\n' for s in ['Justice','Economy'])+'}\n'
+# the Chamber beside a narrow rail: the line above the title runs over the buttons, a bill's title fits beside its face, and only the step it has reached is named
+c+='@media (min-width:721px) and (max-width:999px){'+R("""
+.cir-mast .cir-kicker {grid-column:1/-1;white-space:nowrap}
+.cir-mast .cir-mast-foot {grid-row:2}
+""",KP('Legislature',88))+'}\n'
+c+='@media (max-width:999px){'+R("""
+.lgx-own .bc>.row>.pf>b {font-size:21px;line-height:26px}
+.lgx-own .stg>span:not(.on), .lgx-own .stg>span.on:has(+.on) {font-size:0}
+.lgx-own .stg>span.on:not(:has(+.on)) {white-space:nowrap}
+.lgx-own .stg {min-height:38px}
+""",KP('Legislature',88))+'}\n'
+# while an answer is being worked out, its waiting line is ink on the paper
+c+='@media all{'+R("""
+.opts>.chx .chx-w {color:#3a3122;opacity:1}
+""",KP('Stories',88))+'}\n'
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}

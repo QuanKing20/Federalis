@@ -2479,3 +2479,6 @@ On the screen draft, Office puts background text under "More on this" on short d
 - Nation's list of six measures ends well above the bottom bar at 1138x613, also where a line wraps once more (it ended 0.2 pixels too low on the online machine).
 - Justice at 1138x613 says what each ready-made bill costs. Four new reviewers in a row named its absence.
 - A trial of Executive with one large department beside a short list is kept out of this branch: it needs DQuann's yes, because an older test wants four cards to a row.
+- From the other reviewer's look at e443eb28b: Justice and Economy no longer slide sideways (their heading's backdrop reached past the window); a clear desk in Office is one list instead of two half columns; the Chamber's line above the title runs over its buttons, your bill's title is smaller beside its face, and only the step it has reached is named when the window is narrow.
+- The picture behind a page is measured again when something above its heading goes away; in the Chamber its edge used to end up across the words.
+- Stories: the line shown while an answer is worked out was light on light paper (1.02 to 1). It is ink now. Found by the online run, where the machine is slow enough to show it.

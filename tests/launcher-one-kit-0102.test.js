@@ -75,4 +75,24 @@ test("one kit across the pages", { skip: !playwright && "Playwright is not insta
     const r = await p.evaluate(() => [...document.querySelectorAll(".cpj-do .bk-bill")].map(b => { const s = b.querySelector(".bk-does strong"), q = s && s.getBoundingClientRect(); return { cost: s ? s.textContent : "", h: q ? q.height : 0, fs: s ? parseFloat(getComputedStyle(s).fontSize) : 0, low: q ? q.bottom + 36 : 0, folder: document.querySelector(".cpj-row").getBoundingClientRect().top }; }));
     assert.ok(r.length >= 1, "bills shown"); for (const x of r) { assert.match(x.cost, /^(Costs \$|Needs no new money)/); assert.ok(x.h >= 12 && x.fs >= 13, JSON.stringify(x)); assert.ok(x.low <= x.folder + 2, JSON.stringify(x)); }
   });
+  await t.test("no page slides sideways, a clear desk is one readable list, and the Chamber's words keep clear of the edge of the picture", async () => {
+    for (const [w, h, T] of [[1138, 613, ["Justice", "Economy"]], [778, 745, ["Justice", "Economy"]]]) { await p.setViewportSize({ width: w, height: h });
+      for (const x of T) { await go(x); const r = await p.evaluate(() => { const m = document.querySelector(".main"); return [m.scrollWidth, m.clientWidth]; }); assert.ok(r[0] <= r[1], x + " at " + w + ": " + r); } }
+    await p.setViewportSize({ width: 1706, height: 919 });
+    await p.evaluate(() => { window.dkQ0 = dkQueue; dkQueue = () => []; }); await go("Office");
+    const d = await p.evaluate(() => { const r = [...document.querySelectorAll(".dk-list>.dk-ahead,.dk-list>.office-recent")].map(e => e.getBoundingClientRect()); dkQueue = window.dkQ0; return { clear: !!document.querySelector(".dk-clear"), w: Math.min(...r.map(q => q.width)), n: r.length }; });
+    assert.ok(d.clear && d.n >= 1); assert.ok(d.w >= 300, "a column of " + d.w);
+    await p.setViewportSize({ width: 778, height: 745 }); await go("Legislature");
+    const note = () => p.evaluate(() => { const k = document.querySelector(".cir-kicker"), m = document.querySelector(".cir-mast").getBoundingClientRect(); return { kick: k.getBoundingClientRect().height, off: Math.round(document.querySelector(".bk-wall").getBoundingClientRect().bottom - m.bottom) }; });
+    const a = await note(); assert.ok(a.kick <= 24, "the line above the title is " + a.kick + " tall"); assert.ok(Math.abs(a.off) <= 4, "picture ends " + a.off + " from the heading");
+    await p.evaluate(() => { const n = document.createElement("div"); n.id = "probe"; n.style.height = "70px"; document.querySelector(".cir-mast").before(n); }); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector("#probe").remove()); await p.waitForTimeout(200);
+    const b = await note(); assert.ok(Math.abs(b.off) <= 4, "after a note above it goes away: " + b.off);
+  });
+  await t.test("Stories: the line shown while an answer is worked out can be read", async () => {
+    await p.setViewportSize({ width: 1440, height: 900 }); await go("Stories");
+    const r = await p.evaluate(() => { const box = document.createElement("div"); box.className = "opts"; box.id = "probe"; box.innerHTML = '<div class="chx"><button type="button">Act</button><div class="chx-f chx-r"><span class="chx-w">Reading who this touches\u2026</span></div></div>'; (document.querySelector(".opts") || document.querySelector("#main-content")).after(box);
+      const L = c => { const f = c.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+      const w = box.querySelector(".chx-w"); let b = w, g = ""; while (b && /, 0\)$/.test(g = getComputedStyle(b).backgroundColor)) b = b.parentElement; const a = L(getComputedStyle(w).color), d = L(g); box.remove(); return { on: g, x: (Math.max(a, d) + .05) / (Math.min(a, d) + .05) }; });
+    assert.ok(r.x >= 4.5, "contrast " + r.x.toFixed(2) + " on " + r.on);
+  });
 });
