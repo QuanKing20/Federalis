@@ -5,10 +5,10 @@
 const PR_CAP=s=>s?String(s).charAt(0).toUpperCase()+String(s).slice(1):"";
 // ---- ready-made people. Invented names. `hard` describes the start truthfully: the seat setting and whether the person holds office.
 const PR_PEOPLE=[
- {k:"nora",pid:"c102_25",nm:"Nora Whitlock",age:56,pa:"R",idn:"modR",bg:"nurse",pri:["hlt","edu"],st:"PA",se:"safe",start:"office",hard:"Gentle start",hook:"Ran a hospital for years. Now holds a safe seat and wants something to show for it."},
- {k:"tessa",pid:"pilot3001",nm:"Tessa Monroe",age:38,pa:"D",idn:"mainD",bg:"teacher",pri:["edu","hlt"],st:"MI",se:"comp",start:"office",hard:"Balanced start",hook:"Left the classroom for the State House. Her district could go either way."},
- {k:"marcus",pid:"c102_10",nm:"Marcus Bell",age:49,pa:"R",idn:"fisc",bg:"owner",pri:["inf"],st:"VA",se:"up",start:"office",hard:"Hard start",hook:"A shop owner who won where his party usually loses. Holding on is the hard part."},
- {k:"owen",pid:"pilot3012",nm:"Owen Calloway",age:26,pa:"D",idn:"prog",bg:"advocate",pri:["hou","wel"],st:"AZ",se:"comp",start:"organizer",hard:"From the ground up",hook:"No office and little money, but tenants know his name. The seat belongs to someone else."}
+ {k:"nora",pid:"c102_25",nm:"Nora Whitlock",age:56,pa:"R",idn:"modR",bg:"nurse",pri:["hlt","edu"],st:"PA",se:"safe",start:"office",lv:1,hard:"Gentle start",hook:"Ran a hospital for years. Now holds a safe seat and wants something to show for it."},
+ {k:"tessa",pid:"pilot3001",nm:"Tessa Monroe",age:38,pa:"D",idn:"mainD",bg:"teacher",pri:["edu","hlt"],st:"MI",se:"comp",start:"office",lv:2,hard:"Balanced start",hook:"Left the classroom for the State House. Her district could go either way."},
+ {k:"marcus",pid:"c102_10",nm:"Marcus Bell",age:49,pa:"R",idn:"fisc",bg:"owner",pri:["inf"],st:"VA",se:"up",start:"office",lv:3,hard:"Hard start",hook:"A shop owner who won where his party usually loses. Holding on is the hard part."},
+ {k:"owen",pid:"pilot3012",nm:"Owen Calloway",age:26,pa:"D",idn:"prog",bg:"advocate",pri:["hou","wel"],st:"AZ",se:"comp",start:"organizer",lv:4,hard:"From scratch",hook:"No office and little money, but tenants know his name. The seat belongs to someone else."}
 ];
 function prStart(k){const x=PR_PEOPLE.find(y=>y.k===k);if(!x)return;if(typeof p102Ensure==="function")p102Ensure(true);
  const id=IDN[x.pa].find(y=>y[0]===x.idn)||IDN[x.pa][0];
@@ -18,7 +18,7 @@ const prChosen=()=>PR_PEOPLE.find(x=>x.k===NG.prm&&x.nm===NG.nm);
 // The four stand in front of the capitol, cut out of their plain backdrops by stCut (startart.js); where that cannot be done they keep their framed picture.
 function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>o.e);if(!pfOn()||!L.length)return"";
  return `<div class="pr-people st-cast" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" data-pa="${x.pa}" onclick="prStart('${x.k}')"><span class="st-fig">${pfThumb(e,x.age,420,x.pa).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager" data-cut')}</span>
-  <span class="pr-ppt"><small class="pr-hard">${x.hard}</small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em></span></button>`).join("")}</div>`}
+  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em></span></button>`).join("")}</div>`}
 // ---- the room behind the page
 const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${/^(start|wide)-/.test(k)?stScene(k):scenePaintH(k,"pr-paint")}</div>`;
 // ---- title
@@ -34,17 +34,17 @@ function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&t
    <div class="op-play">${prAct(G?"Resume career":"Continue",G?"mnClose()":typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":`mnLoad('${b[0]}')`)}${wip}${prAct("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${load}</div>${notes}</div></section>${foot}</main>`}
  const people=prPeopleH();
  return `<main class="pr-title pr-new st">${prRoomH("start-dawn")}${brand}
-  <section class="pr-pitch"><p class="pr-tag">Start with one seat. Go as far as the voters let you.</p><p class="pr-what">Write bills, count votes, make promises and face the election. Everyone remembers what you did.</p>
+  <section class="pr-pitch"><p class="pr-tag"><span class="nb">Start with one seat.</span> Go as far as the voters let you.</p><p class="pr-what">Write bills, count votes, make promises and face the election. Everyone remembers what you did.</p>
   <div class="op-play">${prAct("New career","mnNew()","Create your own politician")}${wip}${load}</div>${notes}</section>
-  ${people?`<section class="pr-ready"><h2>Or step straight into a life</h2>${people}</section>`:""}${foot}</main>`}
+  ${people?`<section class="pr-ready"><h2>Or play one of these four</h2>${people}</section>`:""}${foot}</main>`}
 // ---- New career, when there is a previous character to go back to
 // Who you could be: six of the faces from the first page, so the empty sheet shows what waits there. The same six every time.
 const stMany=()=>`<span class="st-many" aria-hidden="true">${["pilot3007","pilot3014","cast171","cast184","studio2009","pilot3003"].map(i=>pfIdx().get(i)).filter(Boolean).map((e,i)=>pfThumb(e,[41,52,36,29,47,63][i],200).replace('loading="lazy"','loading="eager"').replace(/alt="[^"]*"/,'alt=""')).join("")}</span>`;
 function prChoiceH(o){const c=lastCfg(),hint=typeof keptHint==="function"?keptHint():"",people=prPeopleH();
  const post=(fn,cls,pic,t,d)=>`<button type="button" class="op-act st-post ${cls}" onclick="${fn}"><span class="st-pic">${pic}</span><span class="st-cap"><b>${t}</b><small>${d}</small></span></button>`;
  return `<main class="pr-title pr-choice st"><div class="pr-room st-wall" aria-hidden="true"></div><header class="pr-brand"><button type="button" class="pr-back" onclick="mnGo('main')">← Menu</button>${hint?`<p class="pr-what">${esc(hint)}</p>`:""}${o.switcher}</header>
-  <section class="pr-pitch"><h2>Who will you be?</h2><div class="op-play">${post("startFresh()","st-new",stMany(),"Create a new character","A new face, a blank name and your own beliefs")}${c?post("startReuse()","pr-reuse",metaPort({app:c.app,age:c.age,nm:c.nm,p:c.cp||c.pa},420),`Play ${esc(c.nm||"your last character")} again`,"Your last setup, ready to change"):""}</div></section>
-  ${people?`<section class="pr-ready"><h2>Or step straight into a life</h2>${people.replace("st-cast","st-hang").replaceAll(" data-cut","")}</section>`:""}</main>`}
+  <section class="pr-pitch"><h2>Who will you be?</h2><div class="op-play">${post("startFresh()","st-new",stMany(),"Create a new character","A new face, a blank name, your own beliefs")}${c?post("startReuse()","pr-reuse",metaPort({app:c.app,age:c.age,nm:c.nm,p:c.cp||c.pa},420),`Play ${esc(c.nm||"your last character")} again`,`${[c.pa==="I"?"Independent":c.pa==="R"?"Republican":"Democrat",c.age,c.st&&typeof sn==="function"?esc(sn(c.st)):""].filter(Boolean).join(", ")}. Change anything you like.`):""}</div></section>
+  ${people?`<section class="pr-ready"><h2>Or play one of these four</h2>${people.replace("st-cast","st-hang").replaceAll(" data-cut","")}</section>`:""}</main>`}
 // ---- what a choice changes (the bar above the buttons). Goodwill is exactly what newGame() gives: the profession's ties plus the ties that follow from beliefs.
 function prGoodwill(){const g=grpOf(NG.pos),b=(BGS.find(x=>x.id===NG.bg)||BGS[0]).g,cl=x=>Math.max(-100,Math.min(100,x)),o={};for(const [k] of GROUPS)o[k]=cl((b[k]||0)+(g[k]||0));
  if(NG.start==="organizer"){const pk=NG.pri.map(x=>OOG[x]).filter(Boolean)[0]||"lab";o[pk]=cl(cl((b[pk]||0)+14)+(g[pk]||0))}
@@ -53,26 +53,28 @@ const prChip=(t,v)=>`<li>${t}${v==null?"":` <b class="${v<0?"neg":"pos"}">${v<0?
 // The campaign account on the first day, in dollars. A seat costs more in a state with larger districts, so the same start is worth more there; the career's own conversion is used.
 const prStartMoney=(k,st)=>mnyF(CITSTART[k].cash*1000*mfac("seat",st,{id:st,pop:+RAW.split(",").find(a=>a.split(":")[0]===st).split(":")[1]}));
 const prAt=(min)=>NG.age>=min?"now":"from "+(2027+min-NG.age);
-function wzJoin(pp,ix){return`${NG.pa==="I"?"You sit as an":"You would join the"} <b>${esc(wzFac(pp,ix,NG.pa))}</b>`}
+function wzJoin(pp,ix){return`${NG.pa==="I"?"You sit as an":"You join the"} <b>${esc(wzFac(pp,ix,NG.pa))}</b>`}
 // Who holds the lower house, in words that stay true where a second party or a coalition sits with the majority (docs/research/state-chamber-splits.md).
 const prHolds=(pw,n,L)=>{const of=`about <b>${n} of ${SIZES[NG.st][0]}</b>`;return NG.st==="NE"?`Nonpartisan, but ${of} are ${pw}`:NG.st==="AK"?`A bipartisan coalition holds ${of}`:`${pw}${L[3]>1?" and allies":""} hold ${of} seats`};
 // A state can vote one way for president and give its House to the other side: say so, or the two figures look like a mistake.
 const prSplit=L=>{const ln=+(RAW.split(",").map(a=>a.split(":")).find(a=>a[0]===NG.st)||[])[2];return L&&NG.st!=="NE"&&L[1]>L[2]&&Math.abs(ln)>=1&&(ln>0?"D":"R")!==L[0]?prChip(`The state votes ${ln>0?"Democratic":"Republican"} for president`):""};
 function prEffects(i){
- if(i===0)return["Your look",["Only your picture. It never changes a vote.","It ages with you for the whole career."].map(t=>prChip(t))];
+ if(i===0)return["Your look",[prChip("Only a picture: it never changes a vote, and it ages with you.")]];
+ if(i===1&&NG.age>=Math.max(MINAGE.ush,MINAGE.uss,MINAGE.pres,...ngSeatAges()))return["When you may run",[prChip(`At ${NG.age} you are old enough for <b>every office</b>, the White House included`)]];
  if(i===1)return["When you may run",[[loHouse(NG.st),...ngSeatAges()],["U.S. House",MINAGE.ush],["U.S. Senate",MINAGE.uss],["President",MINAGE.pres]].map(([n,a,z])=>prChip(z>a&&NG.age<z?`${n} <b>at ${a} to ${z}, by state</b>`:`${n} <b>${prAt(a)}</b>`))];
- if(i===2&&!ngPicked())return["What your party changes",["Who you sit with","Who opposes you","The color of your campaign signs"].map(t=>prChip(t))];
+ if(i===2&&!ngPicked())return["What your party changes",[prChip("Who you sit with, who opposes you, and the color of your signs.")]];
  if(i===2){const pp=effP(),sg=pp==="D"?-1:1,brk=NG.pa==="I"?[]:POL.map((a,k)=>[a[1],NG.pos[k]*sg]).filter(x=>x[1]<=-1.5).map(x=>x[0].toLowerCase());
-  return["What your beliefs change",[prChip(wzJoin(pp,ixOf(NG.pos))),...prGw(brk.length?0:3,grpOf(NG.pos)),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(pzPol(brk.slice(0,2).join(", ")))}</b>${brk.length>2?` and ${brk.length-2} more`:""}`):""]]}
+  return["Your beliefs",[prChip(wzJoin(pp,ixOf(NG.pos))),...prGw(brk.length?0:1,grpOf(NG.pos)),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(pzPol(brk.slice(0,2).join(", ")))}</b>${brk.length>2?` and ${brk.length-2} more`:""}`):""]]}
  if(i===3){const b=BGS.find(x=>x.id===NG.bg)||BGS[0],n=NG.pri.length;
-  return["What your past changes",[...prGw(3),prChip(`Your <b>${esc(CATS[b.x])}</b> bills start with more trust`)]]}
+  return["Your past",prGw(1)]}
  if(i===4){const st=NG.start,L=typeof LEGSPLIT!=="undefined"&&LEGSPLIT[NG.st]&&LEGSPLIT[NG.st].H,n0=L?L[1]+L[3]+L[4]:0,pw=L?(L[0]==="D"?"Democrats":"Republicans"):"",mine=L&&L[0]===effP();
   return["What you walk into",[L?prChip(n0===L[2]?"The chamber is tied, so every vote counts":Math.abs(n0-L[2])<4?"The chamber is split almost evenly":`${prHolds(pw,n0,L)}: ${st==="office"&&NG.pa!=="I"?`you are in the <b class="${mine?"pos":"neg"}">${mine?"majority":"minority"}</b>`:`${NG.pa==="I"?`your ${effP()==="D"?"Democratic":"Republican"} caucus`:"your party"} <b class="${mine?"pos":"neg"}">${mine?"leads":"trails"}</b>`}`):"",
    st==="office"?"":prChip(`You start with <b>${prStartMoney(st,NG.st)}</b>${st==="organizer"?", volunteers":""} and <b>${CITSTART[st].nid}%</b> name recognition`),prSplit(L)]]}
- return["Your first quarter",[prChip(NG.start==="office"?"Meet your colleagues and decide which issue to bring to the floor.":NG.start==="organizer"?"Turn your volunteers into a coalition for your first race.":"Build name recognition and raise money before seeking office.")]]}
+ return["Your first quarter",[prChip(`You ${NG.pa==="I"?"sit as an":"would join the"} <b>${esc(wzFac(effP(),ixOf(NG.pos),NG.pa))}</b>`),prChip(NG.start==="office"?"First, pick an issue to bring to the floor.":NG.start==="organizer"?"Turn your volunteers into a coalition for your first race.":"Build name recognition and raise money before seeking office.")]]}
 // The Politics step counts beliefs alone; the job is chosen on the next page and adds its own ties there.
 const prBeliefs=g=>GROUPS.map(([k,n])=>[n,Math.max(-100,Math.min(100,g[k]||0)),k]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
-const prGw=(n,g)=>(g?prBeliefs(g):prGoodwill()).slice(0,n).map((x,i)=>prChip((i?"":"Goodwill, out of 100: ")+x[0],x[1]));
+// Who starts out friendly and who does not, with the goodwill out of 100.
+const prGw=(n,g)=>{const A=g?prBeliefs(g):prGoodwill(),L=[...A.filter(x=>x[1]>0).slice(0,n),...A.filter(x=>x[1]<0).slice(0,n)],say=(t,S)=>S.length?prChip(`<em>${t}</em> `+S.map(x=>`${x[0]} <b class="${x[1]<0?"neg":"pos"}">${x[1]<0?"−":"+"}${Math.abs(x[1])}</b>`).join(", ")):"";return[say("Pleased",L.filter(x=>x[1]>0)),say("Annoyed",L.filter(x=>x[1]<0))].filter(Boolean)};
 function prFxH(){const [t,L]=prEffects(MN.step);return `<b class="pr-fxt">${t}</b><ul>${L.join("")}</ul>`}
 // The plate never grows, so a long name is printed smaller.
 const prNmK=nm=>nm.length<=14?1:nm.length<=20?.8:.66;

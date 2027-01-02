@@ -29,18 +29,18 @@ nodeTest("launcher: the arrival closes by button, click, Enter, Space and Escape
     assert.deepEqual(errs, []);
   } finally { await b.close(); await g.close(); }
 });
-nodeTest("the person at the nearest desk is the real leader of the chamber, and looking changes nothing", () => {
+nodeTest("the person at the nearest desk is a real member who works on the floor, by name and post, and looking changes nothing", () => {
   const run = runtime(ROOT, "?pid75=1&ch102=1&ch57cat=1"); run("render=()=>{}");
   for (const st of ["OH", "NE", "VA"]) {
     run(`G=null;startFresh();MN.on=1;ngPid('pilot3009');NG.nm='Dana Reyes';NG.age=40;ngParty('D');NG.st='${st}';NG.start='office';wzBegin()`);
-    const was = run("JSON.stringify(G)"), h = run("stMates('start-chamber')"), L = J(run, `(l=>[l.lead,l.min].map(i=>esc(who(i).nm)))(G.ld.SH)`);
-    assert.equal((h.match(/class="st-mate"/g) || []).length, 1, st + " has one"); assert.ok(L.includes(h.match(/<b>([^<]+)<\/b>/)[1]), st + ": " + h); assert.equal(run("JSON.stringify(G)"), was);
+    const was = run("JSON.stringify(G)"), h = run("stMates('start-chamber')"), me = run("effP()"), L = J(run, `(l=>[who(l.min),...G.cm.SH.map(c=>who(c.chair))].filter(Boolean).map(m=>[esc(m.nm),m.p,m.id===l.min,m.id===l.lead]))(G.ld.SH)`), said = h.match(/<b>([^<]+)<\/b>/)[1], m = L.find(x => said.endsWith(x[0]));
+    assert.equal((h.match(/class="st-mate"/g) || []).length, 1, st + " has one"); assert.ok(m && !m[3], st + ": not the Speaker, who stands at the front: " + said); assert.match(said, m[2] ? /^Minority Leader / : /^Chair /); if (L[0][1] === me) assert.ok(m[2], st + ": your own party leads the minority, so its leader sits by you"); assert.equal(run("JSON.stringify(G)"), was);
   }
   assert.equal(run("stMates('start-hall')"), ""); run("G=null"); assert.equal(run("stMates('start-chamber')"), "");
 });
 nodeTest("the newest save stands first on the load page, and a first visit shows three open slots", () => {
   const run = runtime(ROOT, "?pid75=1&ch102=1&ch57cat=1"); run("render=()=>{}");
-  assert.match(run("loadH()"), /No saved careers yet[^]*Slot 1<\/i>Empty[^]*Slot 3<\/i>Empty/);
+  assert.match(run("loadH()"), /No saved careers yet[^]*Slot 1 · empty<\/i>[^]*Slot 3 · empty<\/i>/);
   run("var M={1:{nm:'Old One',ts:1000,off:'Delegate',home:'VA',when:'Q1 2027'},2:{nm:'New One',ts:9000,off:'Delegate',home:'VA',when:'Q2 2027'}};slotMeta=k=>M[k]||null;bestSlot=()=>['2',M[2]]");
   const h = run("loadH()"); assert.equal((h.match(/class="slotc lead"/g) || []).length, 1); assert.match(h, /class="slotc lead" data-lab="Slot 2 · newest">(?:(?!class="slotc)[^])*New One/);
 });

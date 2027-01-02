@@ -30,7 +30,7 @@ test("the pages say what is true: years, ages, seats and the ballot's own rules"
 });
 test("the caucus on the page is the caucus the career gives, for every identity", () => {
   for (const pa of ["D", "R"]) for (const id of J(wiz(), `IDN.${pa}.map(x=>x[0])`)) {
-    const run = wiz(); run(`NG.nm="Dana Reyes";ngParty("${pa}");ngIdn("${id}")`); const said = run(`wzFac(effP(),ixOf(NG.pos),NG.pa)`); assert.ok(run("prEffects(2)[1][0]").includes(said)); assert.ok(run("pzReview()").includes("Caucus you would join: " + said));
+    const run = wiz(); run(`NG.nm="Dana Reyes";ngParty("${pa}");ngIdn("${id}")`); const said = run(`wzFac(effP(),ixOf(NG.pos),NG.pa)`); assert.ok(run("prEffects(2)[1][0]").includes(said)); assert.ok(run("prEffects(5)[1][0]").includes(said));
     run("wzBegin()"); assert.equal(said, run("FACS[facOf(G.me)][0]"), id);
   }
 });
@@ -46,8 +46,8 @@ test("what the player promised is theirs: another job never changes it, and a fo
 });
 test("the Politics page counts beliefs alone, and the parties' figures come from the game's chambers", () => {
   const run = wiz(); run("NG.st='TX';ngParty('D')"); const at = () => run("prEffects(2)[1].join('|')"), was = at(); run("NG.bg='broker'"); assert.equal(at(), was, "the job is not counted before it is chosen");
-  assert.match(at(), /Goodwill, out of 100/); const split = J(run, "Object.entries(LEGSPLIT).filter(x=>x[0]!=='NE').map(x=>x[1].H).filter(Boolean)");
-  for (const p of ["D", "R"]) assert.ok(run("pzPolitics()").includes(`Leads ${split.filter(h => h[0] === p && h[1] > h[2]).length} state houses.`));
+  assert.match(at(), /<em>Pleased<\/em> [^|]+ <b class="pos">\+\d+<\/b>/); assert.match(at(), /<em>Annoyed<\/em> [^|]+ <b class="neg">−\d+<\/b>/); const split = J(run, "Object.entries(LEGSPLIT).filter(x=>x[0]!=='NE').map(x=>x[1].H).filter(Boolean)");
+  for (const p of ["D", "R"]) assert.ok(run("pzPolitics()").match(new RegExp(`(leads|and) ${split.filter(h => h[0] === p && h[1] > h[2]).length} state houses\\.`)));
   assert.match(require("node:fs").readFileSync(path.join(ROOT, "src/sim.js"), "utf8"), /G=\{S,home:st,n:\{q:0,[^}]*pp:"R"/, "a career opens with a Republican president");
   assert.match(run("prEffects(4)[1].join()"), /The state votes Republican for president/, "a split state says so"); assert.doesNotMatch(run("NG.st='OH';prEffects(4)[1].join()"), /votes/); assert.match(run("NG.st='AK';pzHome()+prEffects(4)[1][0]"), /A bipartisan coalition holds about <b>25 of 40/); assert.match(run("NG.st='VT';prEffects(4)[1][0]"), /Democrats and allies hold about <b>112 of 150/); assert.match(run("NG.pa='I';NG.cp='R';const c=prEffects(4)[1][0];NG.pa='D';c"), /your Republican caucus <b class="neg">trails/); assert.match(run("NG.st='NE';prEffects(4)[1][0]"), /Nonpartisan, but about <b>31 of 49/); run("NG.st='TX'");
   assert.match(run("prEffects(4)[1][0]"), /Democrats hold about <b>83 of 150/, "Texas elected a Democratic House in 2026 (82, and a vacancy the game fills)"); assert.match(run("pzHome()"), /Leans for president: <b class="d">blue<\/b> Democratic, <b class="r">red<\/b> Republican/, "so the map says what its colors mean");
@@ -57,7 +57,7 @@ test("drawing the pages changes nothing: no seeded random draw, no change to an 
   assert.equal(run("JSON.stringify(G)===before&&JSON.stringify(NG)===ng"), true);
 });
 test("shares on the Home state page are the state's own largest, in order, in every state", () => {
-  const run = wiz(); for (const st of J(run, "Object.keys(LEGSPLIT)")) { run(`NG.st="${st}"`); const L = [...run("pzHome()").matchAll(/<p class="pz-say"><b>(Jobs|Districts)<\/b> ([^]*?)<\/p>/g)]; assert.deepEqual(L.map(m => m[1]), ["Jobs", "Districts"], st);
+  const run = wiz(); for (const st of J(run, "Object.keys(LEGSPLIT)")) { run(`NG.st="${st}"`); const L = [...run("pzHome()").matchAll(/<p class="pz-say"><b>(Most work in|Most live in)<\/b> ([^]*?)<\/p>/g)]; assert.deepEqual(L.map(m => m[1]), ["Most work in", "Most live in"], st);
     for (const m of L) { const v = [...m[2].matchAll(/<b>(\d+)%<\/b>/g)].map(x => +x[1]); assert.equal(v.length, 2, st + " " + m[2]); assert.ok(v[0] >= v[1] && v[1] > 0 && v[0] + v[1] <= 100, st + " " + m[2]); }
     assert.equal([...L[0][2].matchAll(/<b>(\d+)%/g)][0][1], run(`Math.round(ngEcon("${st}").ind[0][1]*100)`) + "", st); }
 });
@@ -87,7 +87,7 @@ test("launcher: the whole way by mouse and keyboard, readable and inside the win
       await p.locator('[data-k="pz-age4"]').click(); assert.equal(await p.evaluate(() => NG.age + $("ng-agev").textContent + $("ng-age").value + document.activeElement.dataset.k), "606060pz-age4");
       await p.locator("#wnext").click(); assert.deepEqual(await p.evaluate(() => [MN.step, $("wnext").disabled, document.querySelectorAll('[data-g="pa"].on').length, ppNew(), document.querySelector('[data-k="op-step5"]').disabled]), [2, true, 0, "U", true], at + ": no party is chosen for the player, and the poster stays gray"); assert.deepEqual(await look(), [], at + " before a party");
       await p.locator('[data-g="pa"][data-v="R"]').click(); assert.equal(await p.locator("#wnext").isEnabled(), true); assert.equal(await p.evaluate(() => NG.pa + document.activeElement.dataset.v), "RR", "the keyboard stays on the chosen party"); assert.deepEqual(await look(), [], at + " politics");
-      const was = await p.evaluate(() => $("pz-where").querySelector("i").style.left); if (!await p.locator('[data-k="pz-t1"]').isVisible()) await p.locator(".pz-tune>summary").click(); await p.locator('[data-k="pz-t1"]').click(); await p.locator('[data-g="pol3"][aria-checked="true"]').focus(); await p.keyboard.press("ArrowLeft"); await p.keyboard.press("ArrowLeft");
+      const was = await p.evaluate(() => $("pz-where").querySelector("i").style.left); if (!await p.locator('[data-k="pz-t1"]').isVisible()) await p.locator('[data-g="idn"][data-v="custom"]').click(); await p.locator('[data-k="pz-t1"]').click(); await p.locator('[data-g="pol3"][aria-checked="true"]').focus(); await p.keyboard.press("ArrowLeft"); await p.keyboard.press("ArrowLeft");
       assert.equal(await p.evaluate(() => NG.idn), "custom"); assert.notEqual(await p.evaluate(() => $("pz-where").querySelector("i").style.left), was, "the line moves with the answers"); assert.deepEqual(await look(), [], at + " answers");
       await p.locator('[data-g="pa"][data-v="I"]').click(); assert.deepEqual(await look(), [], at + " independent");
       await p.locator("#wnext").click(); assert.equal(await p.evaluate(() => $("stp").scrollTop), 0, "a new page opens at its top"); await p.locator('[data-g="bg"][data-v="nurse"]').click(); await p.locator('[data-g="pri"][data-v="hou"]').click(); assert.match(await p.locator("#pri-n").textContent(), /^\d of 3 chosen$/); assert.deepEqual(await look(), [], at + " past");

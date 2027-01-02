@@ -49,6 +49,10 @@ test("a career moved from PLAY-FEDERALIS by Export and Import shows the same 15 
       // a decision card fills in what each answer would do a moment after it is drawn (choices.js); compare the finished page
       // the other open cards are read ahead while the player is idle: let both pages finish that, then draw once more
       if (t === "Office" || t === "Stories") { await p.waitForFunction(() => chxAheadKeys().every(k => (CXC.get(k) || {}).out), null, { timeout: 60000 }); await p.evaluate(() => render()); await p.waitForTimeout(400); }
+      // the mouse rests where the last button was, which differs between the two pages: a card under it is lifted
+      await p.mouse.move(0, 0); await p.waitForTimeout(250);
+      // small drawn pictures are painted a moment after they are drawn (handpaint.js): compare the finished page
+      await p.waitForFunction(() => typeof hpBusy === "undefined" || !hpBusy, null, { timeout: 30000 });
       await p.waitForFunction(() => [...document.querySelectorAll("[data-chx]")].every(e => e.dataset.done || !e.offsetParent), null, { timeout: 30000 });
       return p.evaluate(() => {
         const v = document.querySelector("main.view");

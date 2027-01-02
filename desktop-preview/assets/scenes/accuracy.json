@@ -771,6 +771,32 @@
    ],
    "status": "simplified",
    "checked": "2027-01-01"
+  },
+  "start-desk": {
+   "real": "No particular place: a wooden desk top seen from above",
+   "status": "generic",
+   "links": [],
+   "matches": [
+    "Things of daily political work lie on it: a legal pad, a fountain pen, a cup of coffee and two campaign buttons"
+   ],
+   "gaps": [
+    "Nothing here copies a real desk, document or button; the notes are invented and the buttons name no one"
+   ],
+   "checked": "2027-01-01",
+   "reason": "The page lays the saved careers on it as folders, so it is a working surface and not a place the player visits."
+  },
+  "start-desk-new": {
+   "real": "No particular place: a wooden desk top seen from above",
+   "status": "generic",
+   "links": [],
+   "matches": [
+    "Things of daily political work lie on it: a legal pad, a fountain pen, a cup of coffee, two campaign buttons, reading glasses, note cards and a folded road map"
+   ],
+   "gaps": [
+    "Nothing here copies a real desk, document or button; the notes are invented, and the map shows no real county"
+   ],
+   "checked": "2027-01-01",
+   "reason": "The page lays the saved careers on it as folders, so it is a working surface and not a place the player visits."
   }
  }
 }

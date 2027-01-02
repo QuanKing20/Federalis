@@ -44,9 +44,9 @@ const career = (p, sd = 5) => p.evaluate(sd => { MN.on = 0; startFresh(); newGam
 const skip = chromium ? false : "playwright is not installed";
 test("music starts on the first click, can be muted, remembers it, and never changes the career", { skip, timeout: 120000 }, async () => play(31871, async p => {
   assert.equal(await p.evaluate(() => SND.state().ac), null, "silent until the player acts");
-  await p.mouse.click(900, 300); await playing(p, "title"); const off = () => p.evaluate(() => SND._().out.gain.value);
+  await p.mouse.click(3, 300); await playing(p, "title"); const off = () => p.evaluate(() => SND._().out.gain.value);
   await p.click("#snd-b"); await p.waitForFunction(() => SND._().out.gain.value === 0); assert.match(await p.innerText("#snd-b"), /off/);
-  await p.reload(); await p.waitForFunction(() => document.getElementById("snd-b")); await p.mouse.click(900, 300); await sleep(600); assert.equal(await off(), 0, "still off after a restart");
+  await p.reload(); await p.waitForFunction(() => document.getElementById("snd-b")); await p.mouse.click(3, 300); await sleep(600); assert.equal(await off(), 0, "still off after a restart");
   await p.click("#snd-b"); await p.waitForFunction(() => SND._().out.gain.value > .9); await career(p); await playing(p, "play-office");
   const same = await p.evaluate(() => { const a = JSON.stringify(G); SND.sync(); for (const n in SND.FX) SND.fx(n); SND.sync(); return a === JSON.stringify(G); }); assert.ok(same);
   await p.click('.nv[aria-label="Chamber"]'); await playing(p, "play-chamber"); assert.equal(await p.evaluate(() => SND.state().room), "room-chamber");
