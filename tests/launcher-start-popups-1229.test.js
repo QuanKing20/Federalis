@@ -79,10 +79,21 @@ nodeTest("History's four first cards keep their words inside at every width of t
       assert.ok(gap.length >= 4 && Math.min(...gap) >= 0, w + ": " + gap.map(Math.round)); }
   } finally { await b.close(); await l.close?.(); }
 });
-test("load page: one import button beside the sentence under the title, whether or not a slot is free", () => game(async p => {
+test("load page: one import button, in the first free slot, or beside the sentence when none is free", () => game(async p => {
   await career(p); await p.evaluate(() => { sv("1"); }); await p.waitForTimeout(900);
-  const look = () => p.evaluate(() => [...document.querySelectorAll("button")].filter(b => b.textContent.trim() === "Import save file").map(b => !!b.closest("p.m") && b.getBoundingClientRect().height > 0));
-  await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), [true]);
+  const look = () => p.evaluate(() => [...document.querySelectorAll("button")].filter(b => b.textContent.trim() === "Import save file").map(b => b.getBoundingClientRect().height > 0 && (b.closest("p.m") ? "sentence" : b.closest(".slotc.empty")?.dataset.lab)));
+  await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), ["Slot 2 · empty"]);
   await career(p); await p.evaluate(() => { sv("2"); sv("3"); }); await p.waitForTimeout(900);
-  await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), [true]);
+  await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), ["sentence"]);
 }));
+
+test("the home state map: a close state still shows which party it leans to", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/steps.js"), "utf8");
+  const ink = new Function(src.match(/^const pzInk=.*$/m)[0] + "return pzInk")(), rgb = l => ink(l).match(/[0-9a-f]{2}/g).map(h => parseInt(h, 16));
+  for (const l of [1, 3, 6, 9, 20]) {
+    const d = rgb(l), r = rgb(-l);
+    assert.ok(d[2] - d[0] >= 35, `D +${l} is not blue: ${d}`);
+    assert.ok(r[0] - r[2] >= 35, `R +${l} is not red: ${r}`);
+  }
+  assert.match(src, /class="pz-key">Leans for president[\s\S]{0,200}pzInk\(l\)/, "the color key is drawn with the map's own colors");
+});
