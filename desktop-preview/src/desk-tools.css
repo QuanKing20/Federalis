@@ -62,3 +62,5 @@ html body #main-content .bill-math :is(th,td):is(*,#_#_#_){letter-spacing:0!impo
 /* Closed, the comparison is a line in the head of its section and takes no room from the bill below. */
 html body #main-content .dfstart{position:relative}
 html body #main-content .dfstart>.bill-math:not([open]){position:absolute!important;top:6px;right:12px;margin:0!important;border:0!important;background:none!important}
+html body #main-content .bill-math :is(th,td,td *):is(*,#_#_#_){overflow-wrap:normal!important;word-break:normal!important}
+html body #main-content .bill-math :is(td,td *):is(*,#_#_#_){white-space:nowrap!important}
