@@ -780,7 +780,7 @@ html body .op .pr #wnav{text-shadow:0 1px 6px #140a05}
 @media(min-width:1500px) and (min-height:801px){
  html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_)>.pa{height:16.7vh}
  html body .op .pr #stp .pz .pz-parties.pz-nop .pz-pface:is(span,#_#_#_#_){height:47vh!important}
- html body .op .pr #stp .pz .pz-parties:not(.pz-nop) .pz-party:is(button,#_#_#_#_#_){height:10.6vh}
+ html body .op .pr #stp .pz .pz-parties:not(.pz-nop) .pz-party:is(button,#_#_#_#_#_){height:9.7vh}
  html body .op .pr #stp .pz .pz-parties:not(.pz-nop) .pz-pface:is(span,#_#_#_#_#_){width:9.4vw!important}
 }
 html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_),html body .op .pr #stp .pz .pz-pledge:is(div,#_#_#_#_#_){grid-row:auto}
@@ -834,3 +834,9 @@ html body .op .pr.op-step-5 #stp .wz-adv:is(details,#_#_#_)>summary{background:#
 @media(min-width:1001px){html body .op .pr #stp .pz .pz-state .stat3>div:is(div,#_#_#_#_){width:max-content}}
 /* two lines are kept for each fact, so the map stays put from state to state */
 @media(min-width:1001px){html body .op .pr #stp .pz .pz-map .pz-facts:is(div,#_#_#_#_#_)>.pz-say{line-height:1.4;min-height:2.8em}}
+@media(min-width:1500px) and (min-height:801px){
+ html body .op .pr.op-step-2 .pr-fx li:first-child:not(:only-child){display:none}
+ html body .op .pr.op-step-4 #stp .pz .pz-start:is(button,#_#_#_#_#_)>.pa{max-height:11vh}
+ html body .op .pr.op-step-4 #stp .pz .pz-you .pz-seats .pz-c:is(button,#_#_#_#_#_){padding-block:7px 8px}
+ html body .op .pr.op-step-4 #stp .pz:is(div,#_#_#_#_#_){padding-bottom:12px}
+}

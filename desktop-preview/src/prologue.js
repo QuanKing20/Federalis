@@ -27,7 +27,7 @@ function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&t
  const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')",G||m?"":typeof loadNone==="function"&&!loadNone()?"":"No saves yet. Open one from a file.");
  const foot=`<footer class="op-foot"><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button><span class="op-made-up">The people in this game are made up. Any likeness to a real person is a coincidence.</span></footer>`;
  const brand=`<header class="pr-brand"><h1>${fedWord()}</h1>${o.switcher}</header>`;
- if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null?m.ap+"% approval":""].filter(Boolean).join(" · ");
+ if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null&&m.ap!==50/* every career opens at 50: no news */?m.ap+"% approval":""].filter(Boolean).join(" · ");
   return `<main class="pr-title pr-has st">${prRoomH(/^President/.test(m.off||"")?"president-office":"start-dawn")}${brand}
   <section class="pr-hero" aria-label="Your career"><div class="pr-heroface st-fig">${metaPort(m,640).replace("<img ","<img data-cut ")}</div>
    <div class="pr-herotext"><small class="pr-kick">${esc(m.when||"Your career")}</small><h2>${esc(m.nm)}</h2><p class="pr-off">${esc(m.off||"")}</p><p class="pr-facts">${facts}</p>
