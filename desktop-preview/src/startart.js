@@ -24,13 +24,13 @@ function stCut(img){const W=img.naturalWidth,H=img.naturalHeight,c=document.crea
 // The same sun for everybody: cool shade on the side away from it, warm light on the side toward it, painted on the person only. An unknown person (st-ink) is the plain shape.
 function stLight(d,c,ink,at,far){const x=d.getContext("2d"),W=d.width,H=d.height,wash=(op,x0,y0,x1,y1,L)=>{const g=x.createLinearGradient(x0*W,y0*H,x1*W,y1*H);for(const [a,b] of L)g.addColorStop(a,b);x.globalCompositeOperation=op;x.fillStyle=g;x.fillRect(0,0,W,H)};
  x.drawImage(c,0,0);if(ink){x.globalCompositeOperation="source-in";x.fillStyle="#14233f";x.fillRect(0,0,W,H);x.globalCompositeOperation="source-atop";x.fillStyle="#22385c";x.beginPath();x.moveTo(W*.5,0);x.lineTo(W,0);x.lineTo(W,H);x.lineTo(W*.62,H);x.lineTo(W*.47,H*.72);x.lineTo(W*.56,H*.5);x.fill();return}
- // source-atop keeps the person's own edge; the two washes are drawn once more as light
- wash("source-atop",0,.3,.62,.5,[[0,at==="start-street"?"#2a160a66":"#0b1a3a8c"],[1,at==="start-street"?"#2a160a00":"#0b1a3a00"]]);wash("source-atop",1,.1,.52,.42,[[0,"#ffc46a66"],[1,"#ffc46a00"]]);wash("source-atop",0,.62,0,1,[[0,"#0a122200"],[1,"#0a122273"]]);
- // somebody further back takes the same lamp or window light, and no gray veil
- if(far){x.globalCompositeOperation="source-over";x.clearRect(0,0,W,H);x.drawImage(c,0,0);wash("source-atop",0,0,0,1,[[0,"#ffbe6a4d"],[.5,"#e08a3c2b"],[1,"#2a120699"]]);wash("source-atop",0,.3,.45,.42,[[0,"#1a0c0670"],[1,"#1a0c0600"]]);wash("source-atop",1,.15,.55,.4,[[0,"#ffd28a80"],[1,"#ffd28a00"]])}
- // a room or a street has its own light: lamps overhead, or lit windows on one side and the evening everywhere else
- if(at==="start-hall"&&!far)wash("source-atop",0,0,0,.8,[[0,"#ffb95a3d"],[.5,"#7a3a1a24"],[1,"#1a0c0666"]]);
- if(at==="start-street"){wash("source-atop",0,0,0,1,[[0,"#14244a1f"],[1,"#0c18345c"]]);wash("source-atop",0,.32,.5,.4,[[0,"#ffc87370"],[.5,"#ffb55a2b"],[1,"#ffb55a00"]])}
+ // Shade is multiplied and light is added as light, so black hair stays black and a face keeps its color; at the end everything outside the person is cleared again.
+ const L={"start-hall":["#8a6a58","#ffc070"],"start-street":["#8d86a6","#ffc26a"]}[at]||["#8b93b8","#ffcf82"];
+ wash("multiply",0,.3,.62,.5,[[0,L[0]],[1,"#ffffff"]]);wash("multiply",0,.58,0,1,[[0,"#ffffff"],[1,"#8a86a0"]]);
+ if(far)wash("multiply",0,0,0,1,[[0,"#fff0d8"],[.6,"#f0cfa8"],[1,"#a07a62"]]);
+ wash("soft-light",1,.08,.35,.5,[[0,L[1]+"d0"],[1,L[1]+"00"]]);if(at==="start-hall")wash("soft-light",0,0,0,.5,[[0,"#ffc070b0"],[1,"#ffc07000"]]);
+ if(at==="start-street")wash("soft-light",0,.3,.6,.42,[[0,"#ffc87be0"],[1,"#ffc87b00"]]);
+ x.globalCompositeOperation="destination-in";x.drawImage(c,0,0);
  // a thin edge of sun: the person, moved a little, taken away from the person
  const e=document.createElement("canvas");e.width=W;e.height=H;const y=e.getContext("2d");y.drawImage(c,0,0);y.globalCompositeOperation="destination-out";y.drawImage(c,-W*.004,H*.003);y.globalCompositeOperation="source-in";const g=y.createLinearGradient(W*.45,0,W,0);g.addColorStop(0,"#ffe2a400");g.addColorStop(1,"#ffe2a4");y.fillStyle=g;y.fillRect(0,0,W,H);const v=y.createLinearGradient(0,H*.3,0,H*.66);v.addColorStop(0,"#000");v.addColorStop(1,"#0000");y.globalCompositeOperation="destination-in";y.fillStyle=v;y.fillRect(0,0,W,H);x.globalCompositeOperation="source-atop";x.globalAlpha=.16;x.drawImage(e,0,0);x.globalAlpha=1;x.globalCompositeOperation="source-over"}
 // Every picture marked data-cut becomes a figure standing in the scene. Done one after another, so the page answers while it happens; each picture is cut once.

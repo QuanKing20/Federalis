@@ -95,7 +95,7 @@ const Opening = (() => {
       "Enter office now or earn your first seat. Then pick a state and district.",
       "This is who you will be on day one. Change anything before you begin."];
     if(pfOn()&&i===0){
-      return index+`<h2>${titles[0]}</h2><p class="lede">${C?`${pfList(PFF_DEF()).length} faces. Point at one to see it large.`:subtitles[0]}</p><div id="pfg">${pfGridH()}</div>`;
+      return index+`<h2>${titles[0]}</h2><p class="lede">${C?`${pfList(PFF_DEF()).length} faces. Point at one to see it large; a number counts its lookalikes.`:subtitles[0]}</p><div id="pfg">${pfGridH()}</div>`;
     }
     if(C)return pzStep(i); // steps 2 to 6 of the default opening: steps.js
     if(i===4)return index+conH()
