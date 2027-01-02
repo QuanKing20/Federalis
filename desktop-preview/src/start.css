@@ -416,7 +416,7 @@ html body .op-load:has(.pr-room) .pane:has(.slotc.lead)>.slotc:not(.lead) .t b{f
 html body .op-load:has(.pr-room) .pane:has(.slotc.lead)>.slotc.empty{min-height:clamp(58px,9vh,96px)}
 html body .op-load:has(.pr-room) .slotc:before{width:min(54%,230px)}
 /* nothing saved yet: a photograph of nobody */
-html body .op-load:has(.pr-room) .load-none:after{content:none}
+html body .op-load:has(.pr-room) .load-none:after{content:none!important}
 html body .op-load:has(.pr-room) .load-none>.st{position:absolute;left:clamp(22px,3vw,48px);top:50%;width:clamp(160px,17vw,270px);aspect-ratio:4/5;translate:0 -50%;rotate:-2.4deg;box-sizing:border-box;border:8px solid #f8f1e0;background:linear-gradient(128deg,#5d83a6 33%,transparent 33.2%),linear-gradient(118deg,#4f7396 62%,#45688a 62.2%);box-shadow:0 10px 20px #0007;overflow:hidden}
 html body .op-load:has(.pr-room) .load-none>.st .st-fig{position:absolute;inset:0;--arm:none}
 html body .op-load:has(.pr-room) .load-none>.st .st-fig.framed img{border:0!important}
@@ -1367,8 +1367,8 @@ html body .op .pr #stp .pz .pz-me{display:none}
 }
 html body .op .pr #wnav button:disabled:is(button,#_#_#_){opacity:.5}
 /* companions stand in front of the crowd, not on it */
-#st-arr .st-mate canvas:is(canvas,#_#_#_){filter:drop-shadow(-.6vh .8vh 1.6vh #0a060399)!important}
-#st-arr .st-fig canvas:is(canvas,#_#_#_#_){filter:drop-shadow(-1.2vh .6vh 2vh #0a0603a6)!important}
+#st-arr .st-mate canvas:is(canvas,#_#_#_){filter:drop-shadow(-.6vh .8vh 1.4vh #0a060359)!important}
+#st-arr .st-fig canvas:is(canvas,#_#_#_#_){filter:drop-shadow(-1.2vh .6vh 1.6vh #0a060359)!important}
 #st-arr:has([data-scene="start-street"]) .st-place:is(div,#_#_#_#_):after{background:linear-gradient(90deg,#0a1222f2 0,#0a1222ea 24%,#0a1222d0 32%,#0a122299 40%,#0a122255 48%,#0a122220 56%,#0a122200 66%)}
 html body .op .pr #pv .pr-kit small{display:none}
 @media(min-width:1001px) and (max-width:1499px) and (min-height:801px){html body .op .pr #stp .pz .pz-me.cut{--mh:calc(13.5vh + 9vh)}}
@@ -1465,3 +1465,36 @@ html body .op .pr-new.st .st-cast .pr-pp:not(:hover,:focus-visible) .pr-ppt{filt
  html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_){padding-inline:12px}
 }
 @media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_#_#_#_)>.pa{height:clamp(110px,16.8vh,176px)!important}}
+/* ---- twenty-first round: no stray scrollbars, shadows that run out, one margin on the map sheet */
+@media(min-width:1001px){html body .op-load:has(.pr-room) .mn>.pane:is(div,#_#_#_#_){margin:0!important;padding-inline:clamp(40px,5vw,90px)!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}html body .op-load:has(.pr-room) .mn:is(div,#_#_#_#_){padding-inline:0!important}}
+html body .op-load:has(.pr-room) .slotc:before{left:0!important}
+html body .op .pr #stp .pz:has(>.pz-fly):is(div,#_#_#_){padding-bottom:7px;box-sizing:border-box}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz:is(div,#_#_#_){margin-left:-5px}
+ html body .op .pr #stp .pz :is(.pz-h,.pz-l2r):is(h3,p,#_#_#_#_#_){margin-left:5px}
+ html body .op .pr #stp .pz .pz-parties:not(.pz-nop) .pz-party:is(button,#_#_#_#_#_#_){height:7.6vh}
+ html body .op .pr #stp .pz .pz-sty .pz-c>.pz-badge:is(span,i,svg,#_#_#_#_#_#_#_#_){display:none}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(button,#_#_#_#_#_#_#_#_){grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1600px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-state:is(div,#_#_#_#_#_){margin:0 20px;padding-inline:4px}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_#_){padding:8px 24px 14px;justify-content:flex-start}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_#_)>small:is(small,#_#_#_#_#_){order:-1;margin:4px 0 2px}
+ html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_#_#_#_#_)>.pa{height:clamp(120px,19.7vh,200px)!important}
+ html body .op .pr #stp .pz .pz-pledge>p b{font-size:1.5rem}
+}
+html body .op #stp .cw-k:is(span,#_#_#_#_){top:auto;right:auto;left:5px;bottom:5px;background:#0b1322cc;color:#f4ead3;box-shadow:none;font-weight:600;height:20px;line-height:20px;padding:0 7px}
+html body .op .pr #stp .pz .pz-edit:is(small,#_#_#_#_#_){color:#f4ead3!important;font-size:1rem}
+#st-arr:has([data-scene="start-hall"]) h2:is(h2,#_#_){font-size:clamp(2rem,4.1vw,4.7rem)}
+/* plates with room for their three lines and no arrow */
+@media(min-width:1500px) and (min-height:801px){
+ html body .op .pr-new.st .st-cast .pr-ppt:is(span,#_#_#_#_#_#_#_#_#_#_){padding-block:11px 12px;gap:3px}
+ html body .op .pr-new.st .st-cast .pr-ppt b:is(b,#_#_#_#_):after{content:none}
+}
+/* each ready-made person has the arrow the other two choices have */
+@media(min-width:1500px){html body .op .pr-choice.st .st-hang .pr-ppt:is(span,#_#_#_){position:relative}html body .op .pr-choice.st .st-hang .pr-ppt:is(span,#_#_#_):after{content:"\2192";position:absolute;right:12px;top:12px;font:400 1.1rem/1 var(--sans);color:#8c3a1d}
+html body .op .pr-choice.st .st-hang .pr-ppt em:is(em,#_#_){margin-bottom:8px}}
+@media(min-width:1001px) and (max-height:800px){html body .op .pr.op-step-1 #stp .pz:last-child:is(div,#_#_#_){margin-top:-4px}}
+@media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-lead:is(div,#_#_#_#_){height:clamp(70px,17.2vh,200px)}}
+html body .op-load:has(.pr-room) .mn>.back:is(button,#_#_#_#_){margin-left:clamp(40px,5vw,90px)!important}
+@media(min-width:1400px) and (min-height:801px){html body .op .pr #stp .pz .pz-hw>.pz-h:is(h3,#_#_#_#_#_#_){margin-left:5px!important}html body .op .pr #stp .pz .pz-you>.pz-h:is(h3,#_#_#_#_#_#_){margin-left:0!important}}
