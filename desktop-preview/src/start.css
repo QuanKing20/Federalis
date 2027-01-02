@@ -1778,3 +1778,26 @@ html body .op .pr #stp .pz .pz-go{display:none}
 }
 @media(max-width:1599px){html body .op .pr #stp .pz .pz-key i{display:none}}
 html body .op-load:has(.pr-room) .slotc>.slot-imp:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){padding:11px 16px 12px;border:0;border-radius:2px;background:#efe3c8;color:#5c2019;font:400 1.1rem/1.2 var(--serif);box-shadow:0 0 0 1px #5c201940,0 5px 10px -3px #0007;white-space:nowrap;justify-self:end;width:auto}
+
+/* ---- thirty-third round: three equal folders, your own mix with its badge, larger map letters, a line on the desk for the promises */
+.pr-said{display:none}
+@media(min-width:1600px) and (min-height:801px) and (max-height:1000px){
+ .pr-said{display:block;position:absolute;left:40.75vw;top:calc(87vh + 12px);margin:0;font:400 1.06rem/1.4 var(--sans);color:#eadfca;text-shadow:0 1px 6px #140a05;z-index:3}
+ .pr-said b{margin-right:14px;color:#f4cd85;font-weight:600}
+}
+@media(min-width:1600px) and (min-height:900px){
+ html body .op-load:has(.pr-room) .pane:has(.slotc.lead)>.slotc:not(.lead):is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){height:clamp(140px,15.9vh,190px);box-sizing:border-box;padding-block:10px;align-self:start}
+ html body .op-load:has(.pr-room) .pane:has(.slotc.lead):is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){row-gap:50px}
+ html body .op-load:has(.pr-room) .pane:has(.slotc.lead)>.slotc:not(.lead):is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>:is(img,svg){height:clamp(116px,13.1vh,160px)!important}
+ html body .op-load:has(.pr-room) .pane:has(.slotc.lead)>.slotc.empty:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):after{left:17px;top:13px;width:auto;height:calc(100% - 26px);aspect-ratio:.84;clip-path:none;background-size:88%;background-position:50% 100%}
+ html body .op-load:has(.pr-room) .pane:has(.slotc.lead)>.slotc.empty:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .t .m{translate:0 -34px}
+ html body .op-load:has(.pr-room) .load-none>b:is(b,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:2.6rem}html body .op-load:has(.pr-room) .load-none>p:is(p,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:1.3rem;line-height:1.55}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),.pr:has(.pz-party.on[data-v="I"]) #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){top:calc(100% + 14px);min-height:46px;display:flex;align-items:center;gap:12px;padding:5px 18px 5px 12px!important}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>.pz-badge{display:block;width:34px;flex:none}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b{font-size:1.25rem}
+ html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-top:59px}
+ html body .op .pr #stp .pz .pz-map svg .sl:is(text,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:19px}
+ html body .op .pr #stp .pz .pz-map text[style]:is(text,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:16.5px!important}
+ html body .op .pr #stp .pz .pz-coast text:is(text,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:19px}
+ html body .op .pr #stp .pz .pz-coast path:is(path,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){stroke:#3c3529;stroke-width:1.3}
+}

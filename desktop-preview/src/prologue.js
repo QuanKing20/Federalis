@@ -90,7 +90,7 @@ function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels()
  <nav class="op-route" aria-label="Character creation">${L.map((t,n)=>`<button onclick="wzSet(${n})" data-k="op-step${n}" ${n===i?'aria-current="step"':""} class="${n<i?"done":""}" ${wzAllowed(n)!==n?"disabled":""}><i aria-hidden="true"></i>${t}</button>`).join("")}${o.switcher}</nav>
  <section id="stp" tabindex="-1" aria-label="${L[i]}">${o.step()}</section>
  ${i?`<button type="button" id="pz-down" tabindex="-1" aria-hidden="true" hidden onclick="pzDown()">More<span> below</span> ↓</button>`:""}<div id="prfx" class="pr-fx" ${i===3?"":'role="status" aria-label="What this changes"'}>${prFxH()}</div>
- <footer id="wnav">${o.nav()}</footer>${i===5?`<div id="pz-seed">${pzSeed(1)}</div>`:""}</main>`}
+ ${i===3?`<p class="pr-said"><b class="pr-fxt">Why promise</b> Voters press you on what you promised, so have a bill or a result to show.</p>`:""}<footer id="wnav">${o.nav()}</footer>${i===5?`<div id="pz-seed">${pzSeed(1)}</div>`:""}</main>`}
 // Every small update of the wizard already calls pvUp(); the bar follows it.
 {const up=pvUp;window.pvUp=()=>{up();const e=$("prfx");if(e&&!(MN.step===3&&pzPledgeUp()))e.innerHTML=prFxH()}}
 // Pointing at a face (or reaching it with the arrow keys) shows it large before it is chosen, with that person's own ages, colors and similar faces.
