@@ -4213,5 +4213,17 @@
   "assets/scenes/wide-race.webp": "178e012382f062353f692aa6bc91be5f9e1cbf42cb1b21ba4b81473a88c6cd57",
   "assets/scenes/wide-river.webp": "162d09c28a4acf180b9cd7755edf29cf853d5638950fbbaf7a61c596eb894074",
   "assets/scenes/wide-sea.webp": "314beb4f5a596fb8b2ad66163e19effb5f183f43cf0d3677a9424bc892dd2441",
-  "assets/scenes/wide-street.webp": "a966f25d7c653802cb274f00207a1e8b1decb9836e4fbb98d7882ea2a7707b77"
+  "assets/scenes/wide-street.webp": "a966f25d7c653802cb274f00207a1e8b1decb9836e4fbb98d7882ea2a7707b77",
+  "src/handpaint.js": "788880b63de77dc85319b4ff2d1156d5e8354642c28351d8f8415bc0469a6ae7",
+  "src/start.css": "3a5826c079a0370ddfb18665251585bfcadedf014ff4e320d1f9e7cb46ec0b5c",
+  "src/startart.js": "78a2ea788ada0607eea3ac7eb82c21d2758cf8c99ea81a614a78f26341486032",
+  "assets/hand-font/HomemadeApple-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "assets/hand-font/HomemadeApple.woff2": "02fbd0f5f38f6c0bba82fd0c6cb04b23707ff6cff80f984e1b26e77965859600",
+  "assets/scenes/start-chamber.webp": "6e8806bd5ba84ef631b0dbb2a0b92c66ac479d1ef05440820f668b46671174ad",
+  "assets/scenes/start-dawn.webp": "148e472ac01f025f9214878a5341d02650edf3aed8c57b27a196afedd2e6a3ff",
+  "assets/scenes/start-desk-new.webp": "1df033e9d9f624a97db3fe45b5ef95ae43fcc6cc051a4eeac21e7f4776f59656",
+  "assets/scenes/start-desk.webp": "87d1a1f6e4d607d3a1cf596dadbf3794b3db838b719120a3560b7e466c690925",
+  "assets/scenes/start-hall.webp": "38a35298242e54d45de2074b2d1d1d88270bdebdad25462fbb509e28db28290b",
+  "assets/scenes/start-office.webp": "1bc8aa7ce20647272bf3a9af817324658d41035222f86da19dcadf23cf136de5",
+  "assets/scenes/start-street.webp": "ebb4a508ce630115910dff03395e25e72cb2478f62fd99f5d817e0765b73af7d"
 }
