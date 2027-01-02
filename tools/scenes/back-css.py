@@ -1130,6 +1130,190 @@ c+=A('Office')+' .office-desk :is(.it,.office-row):is(div,article,li,#_#_#_){bac
 # the party word keeps its own dark tag wherever a long name puts it, and a letter's title in a small window is never cut
 c+=A('Office')+' .dk-id h2>span:is(span,#_#_#_){background:#0c1219!important;color:#f3e8cf!important;padding:4px 10px 4px 6px!important;border-radius:3px!important;opacity:1!important}\n'+A('Office')+' .dk-triage>.dk-list .dk-q b:is(b,#_#_#_#_){display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}\n'
 c+='@media(max-width:1000px){'+A('Legislature')+'.bk-on .bk-wall.bk-wall::after{background:#0c1219cc!important}}\n'
+# wide windows: the words stand on a dark side of the street, never on its windows
+c+='@media(min-width:1400px){'+A('Stories')+'.bk-on.bk-on .bk-pic.bk-pic::after{background:linear-gradient(90deg,#0a1220f5 0,#0a1220f0 58%,#0a1220b8 68%,#0a122000 82%),linear-gradient(180deg,#0a122000 500px,#0c1420 655px)!important}'+A('Stories')+'.bk-on .bst-hero h2:is(h2,#_#_#_#_),'+A('Stories')+'.bk-on .bst h3:is(h3,#_#_#_#_){max-width:800px}\n'
+c+=A('Elections')+'.bk-on[data-bk=campaign][data-bk] .bk-pic.bk-pic::after{background:linear-gradient(90deg,#0a1220f5 0,#0a1220eb 40%,#0a12208c 48%,#0a122000 56%),linear-gradient(180deg,#0a122000 84%,#0c1420 100%)!important}'+A('Elections')+'.bk-on[data-bk=campaign] .rk-next p:is(p,#_#_#_){max-width:560px!important}}\n'
+c+='@media(min-width:1400px){'+A('Stories')+'.bk-on .bst-t>h3:is(h3,#_#_#_#_){font-size:43px!important;line-height:1.12!important;max-width:760px!important}'+A('Stories')+'.bk-on .bst-t>p:is(p,#_#_#_#_){max-width:620px!important}}\n'
+# ROUND FIVE. One kit for every page: the main button is gold, the second one dark (ink outline on paper), corners are square, a page's switches look the same everywhere
+def KP(s,n=46): return A(s,n)
+KITP=[['Energy','Justice','Courts','Economy','Executive','Elections','Laws','Draft','State','News','Office','Stories','People','Legislature','History']][0]
+def KT(pages,sel,body): return ','.join(KP(s)+' '+x for s in pages for x in (sel if isinstance(sel,list) else [sel]))+'{'+body+'}\n'
+GOLD='background:#efcf8a!important;color:#1c1508!important;border:0!important;border-radius:3px!important;box-shadow:inset 0 0 0 1px #a8843f,0 6px 10px -6px #000a!important;text-shadow:none!important;filter:none!important'
+DARK='background:#111b27!important;color:#f3ead6!important;border:0!important;border-radius:3px!important;box-shadow:inset 0 0 0 1px #8b99a8!important;text-shadow:none!important'
+INK='background:#0000!important;color:#1d2a3a!important;border:0!important;border-radius:3px!important;box-shadow:inset 0 0 0 1.5px #4a5564!important;text-shadow:none!important'
+MAIN=[('Energy','.ch76-act .en-fit'),('Energy','.en-natl .jgo'),('Economy','.cp-econ-go'),('State','.cpn-go'),('Laws','.bst-c>button:not(.s)'),('People','.bst-c>button:not(.s)'),('Draft','.dfstart-card button.s'),('Draft','.draft-actions>button:not(.s)'),('Legislature','.lgx-empty .lgx-btn'),('History','.cpf-card>button'),('Executive','.xg-from-b>button:not(.s)'),('Courts','.ct-open')]
+for s,x in MAIN: c+=KP(s)+' '+x+'{'+GOLD+'}\n'+KP(s)+' '+x+':is(:hover,:focus-visible){background:#f8dfa6!important}\n'
+for s,x in [('Energy','.ch76-act .en-all'),('Laws','.bst-c>button.s'),('People','.bst-c>button.s'),('People','.r80-next>button'),('Executive','.xg-from-b>button.s'),('History','.ch70-chip')]: c+=KP(s)+' '+x+'{'+DARK+'}\n'+KP(s)+' '+x+':is(:hover,:focus-visible){background:#22303f!important}\n'
+for s,x in [('Legislature','.lgx-biz-acts .lgx-btn.secondary'),('Justice','.jgo')]: c+=KP(s)+' '+x+'{'+INK+'}\n'+KP(s)+' '+x+':is(:hover,:focus-visible){background:#1d2a3a14!important}\n'
+c+=KP('Legislature')+' .lgx-biz-row.shown .lgx-biz-acts .lgx-btn:first-child{background:#1f6b3f!important;color:#fffaf0!important;box-shadow:none!important}\n'
+c+=KP('History')+' .ch70-chip.on{background:#2d2a20!important;color:#ffe6b0!important;box-shadow:inset 0 0 0 1px #b19359!important}\n'
+# one switch: dark, a gold top edge on the one in use
+for s in ['Justice','Energy','Economy','Courts','History']:
+  c+=KP(s)+' .subnav:not(.c107-metrics)>button{'+DARK+';min-height:38px!important;padding:8px 14px!important;transform:none!important;font:600 14px/20px var(--sans)!important}\n'+KP(s)+' .subnav:not(.c107-metrics)>button::after{content:none!important}\n'+KP(s)+' .subnav:not(.c107-metrics)>button.on{background:#2d2a20!important;color:#ffe6b0!important;box-shadow:inset 0 2px 0 #efcf8a,inset 0 0 0 1px #b19359!important}\n'
+# Sign and Veto: two plain buttons of the usual height, what each one does in ink beneath; three bills wait on one line
+for s in ['Office','Executive','Legislature']:
+  c+=KP(s)+""" .sgn{& .sgn-c{align-items:stretch!important;gap:12px!important;margin-top:auto!important} & .sgn-c>button{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;padding:0!important;min-height:0!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:3px!important;text-align:left!important;color:#2a2619!important}
+  & .sgn-c>button>b{display:block!important;padding:9px 12px!important;border-radius:3px!important;background:#1f6b3f!important;color:#fffaf0!important;font:600 20px/24px var(--serif)!important;text-align:center!important} & .sgn-c>button.s>b{background:#8c2529!important}
+  & .sgn-c>button>span{display:block!important;color:#3a3222!important;font:400 14px/20px var(--sans)!important;text-wrap:pretty} & .sgn-c>button:is(:hover,:focus-visible)>b{filter:brightness(1.15)}
+  & .sgn-f:has(.pf-plate){display:none!important} & header:has(.sgn-f .pf-plate){display:block!important}}
+"""
+c+=KP('Executive')+' .lgx-sheets:has(>.sgn:nth-child(2)),'+KP('Executive')+' .sgn-grid{align-items:stretch!important}\n'+KP('Executive')+""" .lgx-sheets>.sgn{display:flex!important;flex-direction:column!important;height:auto!important;& .sgn-r{flex:1 1 auto!important;display:flex!important;flex-direction:column!important} &:nth-child(n+2) .sgn-v>p{display:none!important}}
+"""
+c+=KP('Legislature')+' .bill-fold>summary>em{'+GOLD+';padding:9px 16px!important}\n'+KP('Legislature')+' .bill-fold>summary{align-items:center!important}\n'
+# the top bar: every figure on one line, and a long label stays on one
+c=c.replace('.dossier-metric:has(>.dossier-meter){& .dossier-label','.dossier-metric{& .dossier-label')
+c+="""html body .shell header.top.dossier-ribbon:is(header,#_#_#_#_) .dossier-metric .dossier-label{white-space:nowrap!important;margin-right:-10px!important;letter-spacing:0!important}
+html body #bar.cmd:is(#bar,#_#_#_#_):has(>.dec>b[data-n]:not([data-n="0"])) button.big:not(:disabled){background:#1a222c!important;color:#f4e3bd!important;box-shadow:inset 0 0 0 1.5px #c9a55f!important;border-color:#0000!important}
+html body #bar.cmd:is(#bar,#_#_#_#_):has(>.dec>b[data-n]:not([data-n="0"])) button.big:not(:disabled):is(:hover,:focus-visible){background:#efcf8a!important;color:#1c1508!important}
+"""
+# small windows: the page's own subject stands whole in the first view
+Z='@media(min-width:1000px) and (max-height:780px){'
+c+=Z+KP('Draft')+""".bk-on{& .scene{height:54px!important;min-height:0!important} & .scene .cap{height:54px!important;min-height:0!important} & section.dfstart{padding:10px 20px 14px!important;margin-bottom:12px!important} & .dfstart .dfctl{display:none!important} & .dfstart>p.m{margin:0 0 8px!important} & .dfstart>h3{margin:0 0 2px!important;padding:0!important;border:0!important}
+  & .dfstart-card{padding:9px 12px!important;gap:6px!important} & .dfstart-card>b{font-size:16px!important;line-height:20px!important} & .dfs-chair{display:none!important} & .dfs-vote>small{white-space:nowrap}}
+"""+KP('Courts')+""".bk-on{& .judicial-bench .jus .pt{height:118px!important;object-fit:cover!important;object-position:50% 0!important}}
+"""+KP('Legislature')+""".bk-on{& .lgx-visitor{display:none!important} & .lgx-seating .lgx-panel-head{flex-direction:row!important;flex-wrap:wrap;align-items:baseline!important;gap:4px 18px!important} & .lgx-legend-note{display:none!important} & .lgx-biz .lgx-sub{display:none!important}}
+"""+KP('Energy')+""".bk-on{& .en-natl .jfed{display:none!important} & .en-natl{margin-bottom:0!important} & .en-natl h3{font-size:30px!important;line-height:36px!important} & .c107-metrics{margin-top:-8px!important}}
+}
+"""
+c+=Z+KP('Courts')+""".bk-on{& .judicial-bench .jus>.pf{height:118px!important;min-height:0!important;aspect-ratio:auto!important;flex:0 0 118px!important;overflow:hidden!important} & .judicial-bench .jus h4{min-height:42px!important;margin:2px 0 0!important} & .judicial-bench .jus h4 .lnk{font-size:15px!important;line-height:19px!important;white-space:normal!important;padding:0 4px!important;text-align:center!important} & .judicial-profile-meta>small{min-height:0!important}}
+"""+','.join(KP(s)+' .sgn .sgn-v>div>span:not(.sgn-b)' for s in ['Office','Executive','Legislature'])+"""{white-space:nowrap!important}
+"""+KP('Executive')+""" .sgn .sgn-v>div{display:block!important} 
+"""+KP('Executive')+""" .sgn .sgn-v>div>:is(b,small,span:not(.sgn-b)){display:block!important}
+"""+KP('Draft')+""" .draft-actions{flex-wrap:nowrap!important;gap:10px!important;& select{width:120px!important;min-width:0!important} & button.s{white-space:nowrap!important;padding-inline:4px!important}}
+"""+KP('Office')+""" .dk-tone,"""+KP('Office')+""" .bk-wall+* small{text-transform:none!important}
+}
+"""
+c+=KP('Executive',60)+' .xg-sheets{align-items:stretch!important;grid-auto-rows:auto!important}\n'+KP('Executive')+""" .xg-sheets>li{display:flex!important;& >.sgn{flex:1 1 auto!important;height:auto!important;display:flex!important;flex-direction:column!important} & .sgn-l{flex:0 0 auto!important} & .sgn-r{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important} & .sgn-v{margin-top:auto!important} & .sgn-c{margin-top:0!important}}
+"""+KP('Executive')+""" .xg-sheets>li:nth-child(n+2) .sgn-v>p{display:none!important}
+"""
+c+=KP('Justice')+""" .jfed{margin:0 0 -14px!important;padding:14px 20px!important;border:0!important;border-radius:3px 3px 0 0!important;background:#dfcfa8!important;box-shadow:none!important;color:#2a2619!important}
+"""+KP('People')+""" .pc-who{"""+PAPER+"""}
+"""+KP('Office')+""" .office-work{background:none!important;border:0!important;box-shadow:none!important;padding:10px 0 0!important;border-radius:0!important;& .command-kicker{display:none!important} & .x{} & .office-exec-grid{gap:0!important;border-top:1px solid #ffffff26} & .office-exec-grid>div{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:12px 18px 4px 0!important} & .office-exec-grid>div+div{border-left:1px solid #ffffff26!important;padding-left:18px!important} & .office-exec-grid small{font-size:14px!important;text-transform:none!important;letter-spacing:0!important} & .office-exec-grid span{font-size:14px!important} & .office-work-foot{padding-top:8px!important;font-size:15px!important}}
+"""
+c+=KP('Office')+""" .ohf dt{text-transform:none!important;letter-spacing:0!important;font-size:14px!important} """+KP('Office')+""" .ohf dt::first-letter{text-transform:uppercase!important}
+"""
+# A person's file: one sheet of paper, the person, where you stand with them and what you can do first. No box inside a box.
+DN='html body .drawer[aria-label="Profile"]:not(.r80-doss *):not(#_#_#_#_#_#_)'
+PROF=R("""
+@self {background:#f0e6cf url("../assets/scenes/wide-paper.webp") 0 0/900px auto;color:#2a2619;border:0;border-radius:0;box-shadow:-18px 0 40px #000a;padding:30px 34px 40px;display:flex;flex-direction:column}
+>* {order:9;flex:none}
+>.x {position:absolute;right:16px;top:16px;order:0;background:#1d2a3a;color:#fffaf0;border:0;border-radius:3px;margin:0;box-shadow:none}
+>.profile-identity {order:0;display:flex;align-items:flex-end;gap:24px;background:none;border:0;border-radius:0;box-shadow:none;padding:0 50px 18px 0;margin:0;border-bottom:2px solid #1d2a3a}
+.profile-identity::before, .profile-identity::after {content:none}
+.profile-portrait {width:168px;height:206px;flex:none;padding:7px;background:#fffaf0;border:0;border-radius:0;box-shadow:0 8px 16px -6px #0009}
+.profile-portrait>.pt {width:154px;height:192px;border:0;border-radius:0;box-shadow:none;object-fit:cover}
+.profile-identity .command-kicker {display:none}
+.profile-identity .t {padding:0;align-self:flex-end;color:#2a2619;display:flex;flex-direction:column}
+.profile-identity h2 {font:500 36px/1.1 var(--serif);color:#1d2a3a;margin:0 0 6px;text-shadow:none;order:1}
+.profile-identity .t>div {order:3;font-size:15px;line-height:22px;color:#3a3222}
+.profile-identity .t>.tag {order:2;align-self:flex-start;background:none;border:0;padding:0;margin:0 0 4px;color:#7c2821;font:600 17px/1.3 var(--sans);letter-spacing:0;text-transform:none}
+.profile-identity .t :is(b,span.nw) {color:#3a3222;font-size:15px}
+>.memo {order:5;font:400 16.5px/1.55 var(--serif);color:#2a2619;background:none;border:0;box-shadow:none;margin:0;padding:18px 0;border-top:1px solid #1d2a3a40}
+>section {background:none;border:0;border-radius:0;box-shadow:none;padding:16px 0 18px;margin:0;border-top:1px solid #1d2a3a40}
+>section::before, >section::after {content:none}
+>.pro-stand {order:1;border-top:0}
+>.pro-act {order:2}
+>.pro-want {order:3}
+>.pro-style {order:4}
+>.pro-faces {order:6}
+>.pro-more {order:7;background:none;border:0;border-top:1px solid #1d2a3a40;border-radius:0;padding:14px 0;margin:0;box-shadow:none}
+.pro-more>summary {color:#1d2a3a;font:600 16px/1.4 var(--sans)}
+section>.command-kicker, h3.ch, .pro-more h3.ch {display:block;color:#1d2a3a;font:600 18px/1.3 var(--serif);letter-spacing:0;text-transform:none;margin:0 0 8px;border:0;padding:0;background:none}
+h3.ch::before, h3.ch::after, .command-kicker::before {content:none}
+>h3.ch {border-top:1px solid #1d2a3a40;padding:16px 0 0;margin:14px 0 8px}
+.chr-box {background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}
+*:is(p,li,small,span,b,em,i,q,dt,dd,summary,.m,.n,.tl>div):not(.pb,button *,.pt *,.pro-track *,.hb *,.up,.dn,.y,.nn) {color:#3a3222}
+section>p, .chr-box p, section p {font-size:16px;line-height:1.5}
+.pro-stand h3 {font:500 22px/1.25 var(--serif);color:#1d2a3a;margin:8px 0 4px}
+.pro-track {height:10px;border-radius:0;border:0;background:linear-gradient(90deg,#a8433c,#cdbf98 50%,#2f7a53)}
+.pro-track>i {background:#1d2a3a;border:2px solid #fffaf0;border-radius:0;box-shadow:0 1px 3px #0008;width:10px}
+.pro-scale span {font-size:13px}
+.pro-act>button, .pro-me>button, .pro-act .pro-talk {background:#efcf8a;color:#1c1508;border:0;border-radius:3px;box-shadow:inset 0 0 0 1px #a8843f,0 6px 10px -6px #000a;width:auto;justify-self:start;text-align:left;padding:11px 18px;font:600 16px/1.35 var(--sans);text-shadow:none;max-width:100%}
+.pro-act>button :is(b,small), .pro-me>button :is(b,small) {color:#1c1508;display:block}
+.pro-act>button small {font:400 14px/1.4 var(--sans);margin-top:3px}
+.pro-act>button.pro-lobby, .pro-act>button.s~button.s {background:#0000;box-shadow:inset 0 0 0 1.5px #4a5564}
+.pro-act>button:is(:hover,:focus-visible), .pro-me>button:is(:hover,:focus-visible) {background:#f8dfa6}
+.pro-faces>div {display:flex;gap:18px;flex-wrap:wrap}
+.pro-face {background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#2a2619}
+.pro-face :is(b,small) {color:#2a2619}
+.pro-me {gap:20px 28px;margin:0 0 6px}
+.pro-me section {background:none;border:0;padding:0}
+.pro-me li {border-color:#1d2a3a33;color:#2a2619;font-size:16px}
+.pro-me li small {font-size:14px}
+.vr {border-color:#1d2a3a33;background:none}
+.vr>b {font-size:13px;letter-spacing:0}
+.vr>b.y {color:#1f6b3f}
+.vr>b.nn {color:#8c2529}
+.n {background:none;border:0;border-bottom:1px solid #1d2a3a26;border-radius:0;box-shadow:none;padding:8px 0}
+.up {color:#1f6b3f}
+.dn {color:#8c2529}
+.profile-alignment {background:none;border:0;padding:0;box-shadow:none}
+.profile-alignment .command-kicker {text-transform:none;letter-spacing:0;font-size:14px}
+.profile-alignment-labels span {font-size:13px}
+.tl, .tl>div {border-color:#1d2a3a40;font-size:15px}
+input, select {background:#fffaf0;color:#1d2a3a;border:1px solid #a89a72}
+""",DN)
+c+=PROF+"""@media(max-height:780px){"""+R("""
+@self {padding:20px 30px 26px}
+.profile-portrait {width:124px;height:152px;padding:5px}
+.profile-portrait>.pt {width:114px;height:142px}
+.profile-identity h2 {font-size:30px}
+>.profile-identity {padding-bottom:14px}
+>section {padding:12px 0 13px}
+""",DN)+"}\n"
+# a short word from the game after a choice: a slip of paper at the top right
+c+="""html body .toasts .toast:not(.toast-q):not(#_#_#_#_){background:#f0e6cf!important;color:#1d2a3a!important;border:0!important;border-radius:3px!important;box-shadow:0 14px 26px -8px #000d,0 2px 6px #0008!important;padding:12px 18px 12px 12px!important;font:400 16px/1.45 var(--serif)!important;max-width:460px!important}
+html body .toasts .toast:not(.toast-q):not(#_#_#_#_) :is(span,b){color:#1d2a3a!important} html body .toasts .toast:not(.toast-q):not(#_#_#_#_) :is(img,svg){border-radius:0!important;border:3px solid #fffaf0!important}
+html body .toasts .toast:not(.toast-who,.toast-q):not(#_#_#_#_){padding-left:18px!important}
+"""
+c+=R(""".chr-box h3.ch {display:none}
+>.pro-me {order:4}
+""",DN)
+W='@media(min-width:1400px){'
+# three bills beside each other: what it does, the count and the two buttons come first and stand on one line; the small print follows
+c+='@media(min-width:1000px) and (min-height:781px){'+KP('Executive')+""" .xg-sheets:has(>li:nth-child(2))>li>.sgn{gap:12px!important;& :is(.sgn-l,.sgn-r){display:contents!important} & header{order:1;min-height:113px} & .sgn-p{order:2;min-height:56px;margin:0!important} & .sgn-v{order:3;margin:0!important} & .sgn-c{order:4;margin:0!important} & .sgn-c>button>span{min-height:80px} & .xg-ilv{order:5;margin:0!important} & .sgn-d{order:7;margin:0!important} & p.m{order:7;margin:0!important} & .sgn-u{order:6;margin:0!important;padding-top:10px!important;border-top:1px solid #1d2a3a33!important} & details{order:8} & .sgn-v>p{display:none!important}}}
+"""
+c+='@media(min-width:1000px) and (max-height:780px){'+KP('Office')+""" .sgn{& .sgn-v>p{display:none!important} & .sgn-c>button>span{font-size:14px!important;line-height:19px!important} & .sgn-l>header p{display:none!important}}
+"""+KP('Office')+""" .sgn:not(.x){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important}
+"""+KP('Stories')+""" .bst-story .bst-t>p{max-width:520px!important;margin:6px 0 0!important}
+"""+KP('Executive')+""".bk-on[data-bkx~=chief]{& .xhero .ht p{max-width:none!important;font-size:15px!important;margin:2px 0 0!important} & .xm-chief{height:78px!important;min-height:0!important} & .xhero-face{width:62px!important;height:74px!important} & .xg-from{margin:8px 0 4px!important} & .xg-from h3{font-size:25px!important;line-height:30px!important;max-width:none!important} & .xg-sec{margin-top:0!important;padding-top:4px!important} & .xg-sh{margin:0 0 8px!important} & .xm-card .xm-top{grid-template-columns:62px minmax(0,1fr)!important;min-height:0!important} & .xm-card :is(.xm-face,.xm-face>.pt){width:62px!important;height:76px!important}}
+"""+KP('Elections')+""" .camp-plan>button.s{"""+GOLD+"""}
+"""+KP('Economy')+""" .cp-econ>header{& h2{max-width:560px!important;font-size:30px!important;line-height:34px!important} & p{max-width:520px!important}}
+}
+"""
+# the race: words stand on a dark evening sky, never on the lit windows; the calendar has room for its names
+c+=W+KP('Elections')+""".bk-on[data-bk=district][data-bk]{& .vs-mid{position:relative;isolation:isolate} & .vs-mid::before{content:"";position:absolute;inset:-36px -40px -14px;z-index:-1;background:radial-gradient(closest-side,#0b1522f5 0,#0b1522f0 62%,#0b152200 100%)} & .vs-note,& .vs-sure>summary{color:#f4e9d0!important;font-size:16px!important} & .vs-sure{margin-top:2px!important}
+  & .rk-phase{position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr) 380px!important;background:#0b1522!important;padding:0 18px!important;border-radius:3px!important} & .rk-track{width:380px!important} & .rk-track li{flex:1 1 0!important;padding-right:10px!important} & .rk-track li>b{font-size:13px!important} & .rk-bar-head h2{font-size:18px!important;line-height:24px!important}
+  & .vs-name{font-size:21px!important;letter-spacing:-.01em} & .vs-kick{text-transform:none!important;letter-spacing:0!important;font-size:14.4px!important}
+  & .camp-plan .cp-fig dt{display:none!important}}
+}
+"""
+c+=W+KP('Economy')+""".bk-on .cp-econ>header{& p{max-width:640px!important} & .cp-econ-go{margin-top:14px!important} & h2{margin:6px 0 8px!important}}
+"""+KP('Economy')+""".bk-on .cp-econ{padding-top:0!important;margin-top:-18px!important}
+}
+"""
+# the record: its second sheet does not repeat the name
+c+=KP('History')+""" .ch70-sheet{& >h3{display:none!important} & .vrtile-v{font-size:30px!important;line-height:36px!important}}
+"""+KP('History')+""" .ch70-hist h3.ch79-readable{font:600 19px/1.3 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
+"""
+c+='@media(min-width:1000px) and (min-height:781px){'+KP('Energy')+""" .en-natl .jfed{justify-content:flex-start!important;gap:22px!important;& span{max-width:none!important;flex:0 1 auto!important} & .jgo{flex:none!important;width:auto!important;padding:10px 20px!important;min-width:0!important}}}
+"""
+# your own bill: its name, where it is on the road, and the next step as the sentence that leads; no boxes and no bars of color
+c+=','.join(KP('Legislature')+' '+x for x in ['.lgx-own .bc'])+"""{padding:20px 26px 24px!important;& >.row>.pf>b{font:500 28px/1.2 var(--serif)!important} & .bc-new{background:none!important;color:#1f6b3f!important;padding:0!important;margin:0!important;border:0!important;font:600 16px/1.4 var(--sans)!important;box-shadow:none!important}
+  & .stg{gap:0!important;margin:6px 0 2px!important;background:none!important;border:0!important} & .stg>span{position:relative;background:none!important;border:0!important;border-top:3px solid #c9b88c!important;color:#5a503a!important;padding:12px 0 0!important;height:auto!important;min-height:0!important;text-align:left!important;justify-content:flex-start!important;font:500 15px/20px var(--sans)!important} & .stg>span::before{content:"";position:absolute;left:0;top:-10px;width:16px;height:16px;border-radius:50%;background:#f0e6cf;border:3px solid #a8955f;box-sizing:border-box}
+  & .stg>span.on{color:#1d2a3a!important;font-weight:700!important} & .stg>span.on::before{background:#b3541e!important;border-color:#b3541e!important} & .stg>span:is(.done,.ok,.past){border-top-color:#1d2a3a!important} & .stg>span:is(.done,.ok,.past)::before{background:#1d2a3a!important;border-color:#1d2a3a!important}
+  & .path{background:none!important;border:0!important;padding:4px 0 0!important;& .pk{color:#7c2821!important;font:600 15px/20px var(--sans)!important} & .nx{font:500 21px/1.35 var(--serif)!important;color:#1d2a3a!important;text-wrap:pretty}}
+  & .bc-fold{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;color:#1d2a3a!important;text-decoration:underline!important;text-underline-offset:3px;font:600 15px/24px var(--sans)!important;justify-self:start!important}
+  & .cmp-p .lnk{padding:0!important;margin:0!important;min-height:0!important;height:auto!important;font-size:17px!important;line-height:24px!important} & .cmp-p button.s,& .cmp-p .s{"""+INK+""";font:600 15px/20px var(--sans)!important;padding:9px 14px!important;min-height:0!important} & .cmp-p button.s:is(:hover,:focus-visible){background:#1d2a3a14!important}
+  & .cmp-col{border-radius:0!important;background:none!important;border:0!important;box-shadow:none!important} & .cmp-col>.n{background:none!important;border:0!important}}
+"""
+c+=KP('Legislature')+' .lgx-own .lgx-btn.lgx-quiet{'+DARK+';font:600 15px/20px var(--sans)!important;padding:10px 16px!important;min-height:0!important}\n'
+c+='@media(min-width:1000px) and (max-height:780px){'+KP('Legislature')+""" .lgx-own{padding-top:10px!important;& .lgx-sub{display:none!important} & .lgx-panel-head{padding-bottom:6px!important;align-items:center!important} & .bc{padding:12px 20px 16px!important;gap:10px!important;row-gap:10px!important} & .bc>.row>.pf>b{font-size:23px!important} & .nx{font-size:18px!important}}}
+"""
+c+='@media(min-width:1000px){'+KP('Draft')+""" .draft-columns:has(.cpd-next button) .df-next{display:none!important}}
+"""+KP('Draft')+""" .draft-actions>button.an-done{"""+INK+""";transform:none!important;font:600 15px/20px var(--sans)!important;padding:11px 16px!important;outline:0!important} """+KP('Draft')+""" .draft-actions>button.an-done::before,"""+KP('Draft')+""" .draft-actions>button.an-done::after{content:none!important}
+"""+KP('Draft')+""" :is(.draft-editor,.draft-analysis){scroll-margin-top:14px!important}
+"""
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}

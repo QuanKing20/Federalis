@@ -83,8 +83,8 @@ function j109Cmp(){
  const selected=all.find(r=>r.id===J109SEL)||all.filter(r=>r.id!==home.id).sort((a,b)=>a.v-b.v)[0]||home;
  const k=j109Metrics.find(m=>m[0]===J109SORT)||j109Metrics[0],rank=all.slice().sort((a,b)=>(b[k[0]]??-Infinity)-(a[k[0]]??-Infinity)||sn(a.id).localeCompare(sn(b.id)));
  const opts=all.slice().sort((a,b)=>sn(a.id).localeCompare(sn(b.id))).map(r=>`<option value="${r.id}" ${r.id===selected.id?"selected":""}>${esc(sn(r.id))}</option>`).join("");
- const both=j109Metrics.map(([key,n,u,d])=>{const at=v=>Number.isFinite(v)?+v.toFixed(d):null,a=at(selected[key]),b=at(home[key]);return{key,n,u,d,a,b,diff:a!=null&&b!=null?a-b:null}}),same=both.filter(x=>x.diff===0);
- const drows=both.filter(x=>x.diff!==0).map(({key,n,u,d,a,b,diff})=>`<tr data-j109-key="${key}"><th scope="row">${n}<small>${u}</small></th><td>${j109Fmt(a,d)}</td><td>${j109Fmt(b,d)}</td><td>${diff>0?"+":""}${j109Fmt(diff,d)}</td></tr>`).join("");
+ const both=j109Metrics.map(([key,n,u,d])=>{const at=v=>Number.isFinite(v)?+v.toFixed(d):null,a=at(selected[key]),b=at(home[key]);return{key,n,u,d,a,b,diff:a!=null&&b!=null?a-b:null}}),same=[];/* every measure has its row: an equal figure is an answer too */
+ const drows=both.map(({key,n,u,d,a,b,diff})=>`<tr data-j109-key="${key}"><th scope="row">${n}<small>${u}</small></th><td>${j109Fmt(a,d)}</td><td>${j109Fmt(b,d)}</td><td>${diff>0?"+":""}${j109Fmt(diff,d)}</td></tr>`).join("");
  const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1],sameH=same.length&&selected!==home?`<p class="m">The same in both: ${esc(list(same.map(x=>x.n.toLowerCase()+" ("+j109Fmt(x.a,x.d)+(x.key==="oc"||x.key==="rr"||x.key==="dv"?"%":"")+")")))}.</p>`:"";
  const heat=rankHeat(all.map(r=>r[k[0]]).filter(Number.isFinite),k[0]==="po"),byId=Object.fromEntries(all.map(r=>[r.id,r]));
  const map=usMap({fill:id=>Number.isFinite(byId[id]?.[k[0]])?heat.of(byId[id][k[0]]):"#223140",sel:selected.id,home:home.id,click:"j109MapPick",tip:id=>sn(id)+(byId[id]?": "+j109Fmt(byId[id][k[0]],k[3])+" "+k[2]:"")});
