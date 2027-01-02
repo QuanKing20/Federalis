@@ -26,6 +26,12 @@ test("the first report of a kind keeps its own words, and the next one does not"
   const r = JSON.parse(g(`JSON.stringify((()=>{const R=[[/^It rained in (.+)\\.$/,["Rain fell on $1.","$1 got wet."]]];return[0,1,2,3].map(n=>wdSay("It rained in Ohio.",R,n))})())`));
   assert.deepEqual(r, ["It rained in Ohio.", "Rain fell on Ohio.", "Ohio got wet.", "It rained in Ohio."]);
 });
+test("one of a thing is never written as many", () => {
+  const all = t => JSON.parse(g(`JSON.stringify([...Array(12).keys()].map(n=>wdSay(${JSON.stringify(t)},WDL,n)))`)).join(" ");
+  const one = all("The general election is in Q4, 1 quarter after this one. You get 1 schedule slot a quarter, and the campaign fund holds $0.");
+  assert.match(one, /1 quarter from now/); assert.doesNotMatch(one, /\b1 (?:quarters|slots)\b/);
+  assert.match(all("The general election is in Q4, 3 quarters after this one."), /3 quarters from now/);
+});
 test("a name is never taken from the end of the sentence before", () => {
   const t = "Jon Parnell leaves the U.S. Supreme Court at 74. Eric Thornton (D) will name a successor.";
   for (let n = 0; n < 4; n++) assert.match(g(`wdSay(${JSON.stringify(t)},WDP,${n})`), /leaves the U\.S\. Supreme Court at 74\. /);

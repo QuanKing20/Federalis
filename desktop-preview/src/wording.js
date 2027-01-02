@@ -286,11 +286,13 @@ const WDPH = [
 const WDAB = /\b(?:Gov|Sen|Rep|Lt|Jr|Sr|St|Dr|Mt|Ft|v|No|[A-Z])$/;
 const wdClean = m => { const b = m.input.slice(0, m.index).trimEnd(); return !m.slice(1).some(g => g && g.split(". ").slice(0, -1).some(x => !WDAB.test(x))) && (!/^[A-Z]/.test(m[0]) || !b || /[!?:;”’“‘]$/.test(b) || b.endsWith(".") && !WDAB.test(b.slice(0, -1)) || /\n\s*$/.test(m.input.slice(0, m.index))); };
 // Use the next wording for every sentence here that has one.
+// "1 quarters" is "1 quarter".
+const wdOne = s => s.replace(/(?<![\d.,–-])1 (open )?(quarter|point|year|seat|job|worker|slot|state|break|signature|vote|member)s\b/g, "1 $1$2");
 function wdSay(t, R, n) {
   for (const [re, W] of R) { const m = re.exec(t); if (!m || !wdClean(m)) continue;
     const L = typeof W === "function" ? W(...m.slice(1)) : W, k = n % (L.length + 1); if (!k) continue;
     const s = typeof W === "function" ? L[k - 1] : L[k - 1].replace(/\$(\d)/g, (a, i) => m[i] === undefined ? "" : m[i]);
-    t = t.slice(0, m.index) + s + t.slice(m.index + m[0].length); }
+    t = t.slice(0, m.index) + wdOne(s) + t.slice(m.index + m[0].length); }
   return t.replace(/ {2,}/g, " ").replace(/ ?\n ?/g, "\n").trim();
 }
 // Figures of zero, model numbers and desk labels are not news.
