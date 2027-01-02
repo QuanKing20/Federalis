@@ -52,7 +52,7 @@ const LGX = (() => {
     if (ch === "USS") return "Cloture needs 60 of 100; fiscal bills may use budget reconciliation (51 votes) once a year; the Vice President’s party breaks ties.";
     if (fed(ch)) return "The Speaker controls the floor; the majority usually needs most of its own caucus.";
     const ov = typeof ovLab === "function" ? ovLab(ch) : "two-thirds of each chamber";
-    return "Simple majority; the governor may veto and an override needs " + ov + ".";
+    return "A bill needs " + passLab(ch) + ". The governor may veto; an override needs " + ov + ".";
   };
   const sponsor = b => {
     if (b.sp.id === 0 && !b.req) return "You";
@@ -212,7 +212,7 @@ const LGX = (() => {
   // The whole chamber, not the committee, because every seat on the plan is colored.
   function countLine(b, ch) {
     const p = projected(Object.assign({}, b, { st: "calendar" }), ch), gate = ch === "USS" && !b.clo, short = p.need - p.y;
-    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed</span><p>${short > p.u ? p.u ? `Even all ${p.u} undecided would not pass it.` : "" : short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody switches."}${gate ? " Most bills also need 60 Yeas to end debate." : ""}${short > 0 && short <= p.u || gate ? " An estimate, not a vote." : ""}</p></div>`;
+    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed${!fed(ch) && passRule(ch, b.ver && b.ver[ch] || b.p).b !== "e" ? " if everyone votes" : ""}</span><p>${short > p.u ? p.u ? `Even all ${p.u} undecided would not pass it.` : "" : short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody switches."}${gate ? " Most bills also need 60 Yeas to end debate." : ""}${short > 0 && short <= p.u || gate ? " An estimate, not a vote." : ""}</p></div>`;
   }
   // The question of the day in one line, from the same count as the seats.
   function headlineOf(b, ch) {
@@ -285,7 +285,7 @@ const LGX = (() => {
     return `<section class="lgx-panel lgx-division" aria-label="Last roll call">
       <header class="lgx-panel-head"><h2>Last roll call</h2><span class="lgx-stamp ${won ? "won" : "lost"}">${rclStamp(b, ch)} ${y.length} to ${n.length}</span></header>
       <h3 class="lgx-div-title">${E(b.t)}</h3>
-      <p class="lgx-sub">${E(st.records[0].date)} · ${E(r.kind || "Roll call")}${rule ? ` · ${E(rule)}` : won || fed(ch) ? "" : ` · ${need(ch)} Yeas were needed`}.${again ? " A new bill with the same name is before the chamber now." : ""}</p>
+      <p class="lgx-sub">${E(st.records[0].date)} · ${E(r.kind || "Roll call")}${rule ? ` · ${E(rule)}` : won || fed(ch) ? "" : ` · ${rcNeed(ch, r)} Yeas were needed`}.${again ? " A new bill with the same name is before the chamber now." : ""}</p>
       <div class="lgx-vote-totals">${groups.map(([k, label, ids]) => `<div class="lgx-vote-total v-${k}"><small>${label}</small><b>${ids.length}</b></div>`).join("")}</div>
       ${personalVote(groups)}${full ? voteDetails(b) : ""}
       ${prev.length ? `<div class="lgx-div-recent">

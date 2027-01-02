@@ -1,3 +1,9 @@
+## The rules are true (2027-01-02)
+- Every mark "to verify" in the notes and code was read (141) and settled, moved to a listed simplification, or named as open: [docs/research/rules-check-2027-01.md](docs/research/rules-check-2027-01.md).
+- A state chamber now passes a bill by the home state's own rule (`PASSP`, `passRule`, `carried(ch, r, provisions)`, `passLab` for the words). Seventeen states count those voting or present. The roll call keeps its rule (`pr`), so an older career's record does not change. Sources for all 50: docs/research/state-votes.md; test: tests/state-votes.test.js.
+- Veto overrides in MA, ME, MS and SC count those voting. Starting electricity prices are the 2024 state averages (`EPR`). North Carolina bars income tax rates above 3.5% (`INCCAP`).
+- **Open.** Tax increases still pass by the normal majority in the states that ask for more (listed simplification, a balance decision).
+
 ## Fewer repeated lines (2027-01-01)
 - In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
 - **Open.** The player's own legislature still reuses the same few bill titles (`BL`, politics.js), and "Passed the State House on third reading" is always the same sentence.
