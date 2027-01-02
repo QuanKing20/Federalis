@@ -91,6 +91,7 @@ test("an ended career survives saving and loading, byte for byte, on its closing
 test("every start can end on day one with a complete page", () => {
   for (const st of ["office", "citizen", "organizer"]) { const g = start({ start: st }); g.run("epDo('now')"); const h = g.run("epScreen()"); assert.doesNotMatch(h, /undefined|NaN|\bnull\b|\$\{/, st); assert.match(h, /<h1/); }
   const g = start({ start: "citizen" }); g.run("epDo('now')"); assert.match(g.run("epScreen()"), /You never ran for office/);
+  const m = start(); m.run("epDo('now')"); const h = m.run("epScreen()"); assert.match(h, /Less than one year in the State House/); assert.match(h, /you resigned as State Representative/); assert.doesNotMatch(h, /never ran|Citizen/); assert.match(m.run("epLabel()"), /once State Representative/);
 });
 
 test("the way in and the second warning: looking at retirement answers nothing", () => {
