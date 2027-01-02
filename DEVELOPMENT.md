@@ -4,6 +4,11 @@ New careers (`G.fnm` 2) draw surnames and first names from Census and Social Sec
 
 Left: no names with an apostrophe or a space (O'Brien, De La Cruz); American Indian names have no list of their own.
 
+Three older weak spots showed up once real names shuffled the careers, and are fixed rather than excused (the tests are as strict as before):
+- Somebody with an open matter on the player's desk may be painted from half of the stock kept for future chairs (`castDesk`, `G.cast.dk`, new careers only). Figures: docs/research/portrait-casting.md.
+- Small habits on the cards go round a chamber in seat order in new careers (`lvAt`, key 26), so all are used; by chance up to a sixth of them never were.
+- The plan "Win over the party" repeats only the surname, because a long full name pushed the plan buttons under the bottom bar at 1440x900.
+
 ## The AI-look check (2027-01-01)
 - `tools/ailook/` counts what gives AI work away on every page for four roles, in letters, news and history, in names and in code; `docs/AI-LOOK-REVIEW.md` is the reviewer's sheet; accuracy and sources: `docs/research/ai-look.md`. Nothing in the game changed.
 - First result: 8 of 60 page views have 4 or more habits (the President's, a legislator's and a citizen's Elections; the governor's and President's Office and Executive; the President's Chamber).

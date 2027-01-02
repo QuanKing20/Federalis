@@ -157,8 +157,8 @@ test("a face the player could have seen stays with its person: no changes and no
     assert.equal(J(run, `globalThis.__err||""`), "", st + ": a quarter threw");
     assert.deepEqual(bad, []);
     assert.equal(missing, 0, "everyone the player deals with still has a painting for thirteen years");
-    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Exactly the shortage measured on 2026-12-30: one ordinary state representative in the third career, in quarter 56. Since 2027-01-01 the other Ohio career has one too: with real surnames, fewer chairs are passed over for sharing one, so other people lead committees and the story drifts. The person is an ordinary U.S. House member in quarter 56 who leads nothing, so choosing leaders by portrait would not help. Over 24 long careers the shortage did not grow (7 careers run short, 9 before; 299 gaps, 363 before). Zero again when the new portraits arrive.
-    assert.ok(late.size <= (["OH4", "OH7"].includes(st + seed) ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
+    // Year 14 is where paintings can run out (docs/research/portrait-casting.md). Exactly the shortage measured on 2026-12-30: one ordinary state representative in the third career, in quarter 56. Zero again when the new portraits arrive.
+    assert.ok(late.size <= (st + seed === "OH7" ? 1 : 0), `${st}${seed}: ${late.size} people without a painting in year 14`);
     if (promoted > 0) promotedIn.push(st + seed);
   }
   assert.ok(promotedIn.length >= 2, "at least two of the four careers include a seat-only colleague who became important: " + promotedIn);
@@ -171,6 +171,15 @@ test("when the pool runs dry a new acquaintance waits behind a nameplate, and le
    remember(a,"help",3,"you helped them");const plain=C.f[a.id]==null&&portraitSvg(a,64,"").includes("pf-plate");b.rv=1;pid75Sync("t");
    return{kept:keep.length,plain,rival:C.f[b.id]!=null,still:C.f[a.id]==null}})()`);
   assert.deepEqual(r, { kept: 6, plain: true, rival: true, still: true });
+});
+test("somebody waiting for the player's answer is painted out of half of the stock set aside for chairs; other new contacts wait, and older careers keep their rule", () => {
+  const run = game(5, 0), r = J(run, `(()=>{const o={};for(const [k,left,dk,open] of [["open",17,1,1],["plain",17,1,0],["half",16,1,1],["older",17,0,1]]){
+   const was=JSON.stringify(G.cast),C=G.cast;if(!dk)delete C.dk;G.n.q=56;const held=new Set(Object.values(C.f)),free=PFL.filter(e=>!held.has(e.i)&&!PF_OUT.has(e.i));let n=0;
+   for(const e of free)if(e.g!==0||++n>left)C.rel[e.i]=[56,0,60,-1];
+   const a=members("USH").find(m=>!m.P&&C.f[m.id]==null&&!C.old[m.id]&&(lookOf(m).g||0)===0),S=G.sto;const f0=castFree(0,99);
+   if(open)G.sto=[{st:"open",mid:a.id}];else{G.sto=[];remember(a,"help",3,"you helped them")}const known=castKnown().get(a.id);castSync("t");o[k]=[f0,known,G.cast.f[a.id]!=null];
+   G.sto=S;a.mem=[];a.rel=0;G.cast=JSON.parse(was);G.n.q=0}return o})()`);
+  assert.deepEqual(r, { open: [17, "act", true], plain: [17, "act", false], half: [16, "act", false], older: [17, "act", false] });
 });
 test("the state's department heads have faces from the first quarter, although they are never met", () => {
   const run = game(2, 0), H = J(run, `G.ex.ag.S.map(a=>who(a.head)).filter(Boolean).map(m=>({id:m.id,f:(pfPick(m)||{}).i||null,html:portrait(m,96).includes("pf-plate")}))`);
