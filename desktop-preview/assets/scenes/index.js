@@ -305,8 +305,8 @@ const SCENE_PAINT = {
     "file": "start-hall.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 65570,
-    "sha256": "b39cbd7fa2e4cae1371110eb37743d92034a50a64d10db373aa5da4fc049a69c"
+    "bytes": 65384,
+    "sha256": "9f8870fdecc7558a74f5e6797d5951c8c66cc1ecc25b2e520add785aabae54f5"
   },
   "start-desk": {
     "file": "start-desk.webp",

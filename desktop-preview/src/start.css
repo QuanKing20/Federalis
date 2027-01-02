@@ -540,7 +540,6 @@ html body .op #stp:is(:focus,:focus-visible),html body #stp:is(:focus,:focus-vis
 @media(max-width:1000px){html body .op .st .op-play .op-act:not(:first-child),html body .op-play .op-act:not(:first-child){background:#0d1a30e8;border-radius:4px;border-bottom-color:transparent;text-shadow:none;padding-left:18px;padding-right:14px}}
 
 /* a painted small picture: the drawing lies behind, only its lettering is drawn live */
-svg.handp{background-repeat:no-repeat}svg.handp :not(text):not(g){visibility:hidden}svg.handp text{visibility:visible}
 /* the desk itself carries the light; only the corner behind the heading is kept quiet */
 html body .op-load:has(.pr-room) .pr-room:after{background:linear-gradient(90deg,#120a0688,transparent 46%)}
 html body .op-load:has(.pr-room) .pr-room img{object-position:100% 50%}
@@ -562,7 +561,6 @@ html body .op-load:has(.pr-room) .pane>p.m:is(p,#_#_#_#_){max-width:min(36em,46v
 @media(max-width:1000px) and (max-height:700px){html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>.slotc.lead:is(.slotc,#_#_#_#_){grid-template-columns:minmax(0,28%) minmax(0,1fr)}}
 @media(min-width:1001px) and (min-height:761px) and (max-height:940px) and (max-width:1499px){html body .op-load:has(.pr-room) .op-head:is(.op-head,#_#_#_#_){min-height:62px}}
 /* ---- seventh review: one decision at a time, and words that sound like people */
-@font-face{font-family:"Federalis Hand";src:url("../assets/hand-font/HomemadeApple.woff2") format("woff2");font-weight:400;font-display:block}
 /* the name is signed */
 html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_):not(:placeholder-shown){font:400 calc(clamp(1.4rem,calc(var(--u)*45),3.1rem)*var(--nm,1))/1.45 "Federalis Hand",var(--serif)!important;padding:10px 2px 0!important}
 html body .op .pr #stp .pz-sign{grid-template-rows:auto auto;row-gap:12px}
@@ -1639,7 +1637,7 @@ html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_
 }
 @media(min-width:1400px) and (min-height:801px){html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#1c2f52!important;border:1px solid #f4cd8577!important;padding:4px 12px 5px!important}html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b{text-decoration:none}}
 /* the flyer is a sheet of paper with a printed head, so its edge shows against the wall */
-@media(min-width:1201px) and (min-height:801px){html body .op .pr #stp .pz .pz-fly:is(article,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){box-shadow:0 18px 34px #0009}html body .op .pr #stp .pz .pz-fly .pz-top:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#1d4674;box-shadow:inset 0 7px 0 #efe5d2,inset 7px 0 0 #efe5d2,inset -7px 0 0 #efe5d2;padding-top:20px}
+@media(min-width:1201px) and (min-height:801px){html body .op .pr #stp .pz .pz-fly:is(article,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){box-shadow:0 18px 34px #0009}html body .op .pr #stp .pz .pz-fly .pz-top:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:color-mix(in srgb,var(--t1) 82%,#0b1426);box-shadow:inset 0 7px 0 #efe5d2,inset 7px 0 0 #efe5d2,inset -7px 0 0 #efe5d2;padding-top:20px}
  html body .op .pr #stp .pz .pz-s+.pz-s:is(section,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){border-left:1px solid #b9a98699}}
 html body .op .pr-choice.st .st-hang .pr-pp:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background-color:#efe5d2}
 html body .op .pr-choice.st .st-hang .pr-ppt em:is(em,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){text-wrap:pretty;font-size:clamp(.86rem,calc(var(--u,1px)*16),1.02rem)}
@@ -1865,3 +1863,46 @@ html body .op-load:has(.pr-room) .slotc>.slot-imp:is(button,#_#_#_#_#_#_#_#_#_#_
  html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),.pr:has(.pz-party.on[data-v="I"]) #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){top:calc(100% + 11px)}
  html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-top:53px}
 }
+
+/* ---- thirty-eighth round: the identities are one printed strip, the work styles are words; one import button; the two archive pages are laid out alike */
+@media(min-width:1600px) and (min-height:900px){
+ html body .op .pr #stp .pz .pz-row:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),html body .op .pr #stp .pz .pz-sty:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){gap:0!important;box-shadow:0 0 0 1px #5d7196,0 12px 22px #0007;border-radius:3px}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"],.on):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),html body .op .pr #stp .pz .pz-sty .pz-c:not([data-v="custom"],.on):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){box-shadow:none!important;border-radius:0!important}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"])>.pz-post:is(svg,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){height:118px}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:block;min-height:0;padding:11px 18px 12px!important;text-align:left}
+ html body .op .pr #stp .pz .pz-sty .pz-c>.pz-post:is(svg,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:none}
+ html body .op .pr #stp .pz .pz-sty .pz-c+.pz-c:not(.on):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){box-shadow:inset 1px 0 0 #5d719680!important}
+ html body .op .pr.op-step-3 #prfx .pz-pledge:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#f4dd95;background-image:repeating-linear-gradient(#0000 0 27px,#7fa0c03d 27px 28px)}
+ html body .op .pr #stp .pz .pz-map .pz-facts:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>.pz-say:is(p,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:none}
+ html body .op .pr #stp .pz .pz-fly:is(article,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){rotate:0deg}
+ html body .op-load:has(.pr-room) .pane:has(.slotc.lead)>p.m .load-imp:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){position:static;margin-left:14px;padding:7px 14px 8px}
+ #st-arr:has([data-scene="start-street"]) .st-place:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):after{background:linear-gradient(90deg,#0a1222a0 0,#0a1222a0 27%,#0a122294 33%,#0a122270 40%,#0a122240 48%,#0a12221a 56%,#0a122200 64%)}
+}
+@media(min-width:1600px) and (min-height:900px){
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){justify-content:space-evenly}
+ html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-top:55px}
+}
+html body .op-load:has(.pr-room) .pane:has(.load-none)>p.m:is(p,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:block}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op-load:has(.pr-room) .slot-open:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:grid;grid-template-rows:repeat(3,auto);align-content:space-between}
+ html body .op-load:has(.pr-room) .slot-open span:is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),html body .op-load:has(.pr-room) .slot-open span:nth-child(n):is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){position:relative;top:0;height:clamp(118px,15.9vh,190px);box-sizing:border-box;rotate:none}
+ html body .op-load:has(.pr-room) .slot-open span:nth-child(n) i:is(i,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){left:0}
+ html body .op-load:has(.pr-room) .slot-open span:nth-child(n):is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){width:100%;left:0}html body .op-load:has(.pr-room) .slot-open span>em:is(em,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){white-space:nowrap}
+ html body .op-load:has(.pr-room) .slot-open:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){grid-template-columns:100%}html body .op-load:has(.pr-room) .slot-open span:nth-child(n)>em:is(em,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){top:30px!important}
+ html body .op .pr #stp .pz .pz-state select:is(select,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){width:clamp(196px,13.6vw,290px);font-size:clamp(1.25rem,1.55vw,1.9rem);padding-right:32px!important;padding-left:10px!important}
+ html body .op .pr #stp .pz .pz-sesay:is(p,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:none}
+}
+@media(min-width:1001px) and (max-height:950px){html body .op .pr.op-step-4 #stp h2:is(h2,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-bottom:14px}}
+@media(max-width:1000px){html body .op-load:has(.pr-room) .mn>.back:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-left:0}}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op-load:has(.pr-room) .pane:has(.load-none)>.slot-open:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){align-self:stretch;height:auto;margin-top:0}
+ html body .op .pr #stp .pz .pz-state:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:grid;grid-template-columns:clamp(204px,13.6vw,290px) minmax(0,1fr);align-items:center}
+ html body .op .pr #stp .pz .pz-state select:is(select,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){width:100%}
+}
+@media(min-width:1201px) and (max-width:1499px){html body .op .pr #pv .pr-plate .pr-life:is(p,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){padding-right:76px}}
+@media(max-width:1000px){html body .op-load:has(.pr-room) .mn>.back:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-left:0!important}}
+@media(min-width:1500px) and (max-width:1599px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-state:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){grid-template-columns:180px minmax(0,1fr)}html body .op .pr #stp .pz .pz-state select:is(select,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:1.2rem;padding-right:28px!important}
+ html body .op .pr #stp .pz .pz-state .stat3:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){column-gap:4px}html body .op .pr #stp .pz .pz-state .stat3 small:is(small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){letter-spacing:-.01em}
+}
+@media(min-width:1600px) and (min-height:900px){html body .op .pr #stp .pz .pz-sty .pz-c>small:is(small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){text-wrap:balance}}

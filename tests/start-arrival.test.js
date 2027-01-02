@@ -56,3 +56,17 @@ nodeTest("launcher: age labels can be read in a small window, and a step that ta
     assert.deepEqual(await p.evaluate(() => { const c = getComputedStyle(document.activeElement); return [c.outlineStyle, c.boxShadow]; }), ["none", "none"]);
   } finally { await b.close(); await g.close(); }
 });
+
+nodeTest("the start pages' style sheet is on while they are shown and off once a career is open", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
+  const { openLauncher } = require("./helpers/launcher"), g = await openLauncher(), b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); await p.goto(g.url); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined");
+    const off = () => p.evaluate(() => document.querySelector('link[href*="start.css"]').sheet.disabled);
+    assert.equal(await off(), false, "title");
+    await p.waitForSelector(".pr-pp"); await p.evaluate(() => { prStart("nora"); }); assert.equal(await off(), false, "last step");
+    await p.evaluate(() => wzBegin()); await p.waitForFunction(() => !!G); await p.evaluate(() => { if (!document.querySelector("#st-arr")) { MN.on = 0; stArrive(); } }); await p.waitForSelector("#st-go"); assert.equal(await off(), false, "arrival");
+    await p.click("#st-go"); await p.waitForFunction(() => !document.getElementById("st-arr")); assert.equal(await off(), true, "career open");
+    await p.evaluate(() => mnGo("main")); assert.equal(await off(), false, "main menu from a career");
+    await p.evaluate(() => mnClose()); assert.equal(await off(), true, "back in the career");
+  } finally { await b.close(); await g.close(); }
+});

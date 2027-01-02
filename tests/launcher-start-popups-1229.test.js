@@ -79,10 +79,11 @@ nodeTest("History's four first cards keep their words inside at every width of t
       assert.ok(gap.length >= 4 && Math.min(...gap) >= 0, w + ": " + gap.map(Math.round)); }
   } finally { await b.close(); await l.close?.(); }
 });
-test("load page: one import button, in the first free slot, or beside the sentence when none is free", () => game(async p => {
-  await career(p); await p.evaluate(() => { sv("1"); }); await p.waitForTimeout(900);
+test("load page: one import button, always beside the sentence: with no careers, with free slots and with none free", () => game(async p => {
+  await p.evaluate(() => mnGo("load"));
   const look = () => p.evaluate(() => [...document.querySelectorAll("button")].filter(b => b.textContent.trim() === "Import save file").map(b => b.getBoundingClientRect().height > 0 && (b.closest("p.m") ? "sentence" : b.closest(".slotc.empty")?.dataset.lab)));
-  await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), ["Slot 2 · empty"]);
+  assert.deepEqual(await look(), ["sentence"]); await career(p); await p.evaluate(() => { sv("1"); }); await p.waitForTimeout(900);
+  await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), ["sentence"]);
   await career(p); await p.evaluate(() => { sv("2"); sv("3"); }); await p.waitForTimeout(900);
   await p.reload(); await p.waitForFunction(() => typeof newGame === "function" && SB.ready); await p.evaluate(() => mnGo("load")); assert.deepEqual(await look(), ["sentence"]);
 }));
