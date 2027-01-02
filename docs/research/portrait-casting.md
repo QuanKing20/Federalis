@@ -149,5 +149,14 @@ Twelve careers of 25 years: 653 quarters in which a leader or chair had no paint
 It happens only as a quarter passes, never when a career is opened or a page is looked at. The file of somebody who gave up a painting shows the nameplate (initials, party, state outline), as it does for every painting released before. The floor-leader judgement is the coordinating session's call of 2026-12-31, not the owner's words; to change it, add a line to `castNoted`.
 
 ## Somebody waiting for an answer comes before a chair who may never come, 2027-01-02
-With real names (docs/research/names.md) careers drift, and in Ohio, seed 4, a U.S. House member from Illinois with an open matter on the player's desk stood as initials in quarter 56, the first year 14 gap of that career. 17 paintings that suit the member were free, all held back for future chairs (`castSpare`). The test ("no changes and no reuse inside 15 years") is unchanged. Instead somebody with an open matter on the desk (`castDesk`) may now be painted while more than half of `CAST.CHAIRS` (16) is left of their kind. Only careers begun from now on (`G.cast.dk`); older ones keep their rule.
-The 48 careers of `tools/casting/long-careers.js`, before and after, both with the new names: 14 and 14 run short of a leader or chair before quarter 68, 5 and 5 before quarter 60; quarters in which a leader or chair had none 579 and 591; quarters in which somebody the player dealt with had none 5,421 and 4,645. Letting the stock go down to the last eight was tried and dropped: 4,333, but 16 careers ran short of a leader or chair (672 quarters).
+With real names (docs/research/names.md) careers drift, and in Ohio, seed 4, a U.S. House member from Illinois with an open matter on the player's desk stood as initials in quarter 56, the first year 14 gap of that career. 17 paintings that suit the member were free, all held back for future chairs (`castSpare`). The test ("no changes and no reuse inside 15 years") is unchanged. Instead somebody in an open private matter on the desk (`castDesk`) may be painted from that stock, but only before year 15, while more than half of `CAST.CHAIRS` (16) is left of their kind, and when what is free and what comes back within three years (`castSoon`) together cover 24, the chairs of the four chambers. Only careers begun from now on (`G.cast.dk`); older ones keep their rule.
+The 48 careers of `tools/casting/long-careers.js`, all with the new names:
+
+| rule | careers short of a leader or chair before quarter 68 | quarters a leader or chair had no painting | quarters somebody the player dealt with had none |
+| --- | --- | --- | --- |
+| before | 14 | 579 | 5,421 |
+| anybody on the desk, down to the last eight | 16 | 672 | 4,333 |
+| anybody on the desk, down to 16 | 14 | 591 | 4,645 |
+| this rule | 14 (the same ones) | 579 | 5,375 |
+
+The looser rules help more people but take the painting from leaders and chairs, who come first: with the third one, two chairs in Florida, seed 11, had none in quarters 87 to 90.

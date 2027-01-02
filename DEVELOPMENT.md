@@ -9,7 +9,7 @@ New careers (`G.fnm` 2) draw surnames and first names from Census and Social Sec
 Left: no names with an apostrophe or a space (O'Brien, De La Cruz); American Indian names have no list of their own.
 
 Three older weak spots showed up once real names shuffled the careers, and are fixed rather than excused (the tests are as strict as before):
-- Somebody with an open matter on the player's desk may be painted from half of the stock kept for future chairs (`castDesk`, `G.cast.dk`, new careers only). Figures: docs/research/portrait-casting.md.
+- Somebody with an open matter on the player's desk may be painted from the stock kept for future chairs when that costs no chair theirs (`castDesk`, `castSoon`, `G.cast.dk`, new careers only). Figures: docs/research/portrait-casting.md.
 - Small habits on the cards go round a chamber in seat order in new careers (`lvAt`, key 26), so all are used; by chance up to a sixth of them never were.
 - The plan "Win over the party" repeats only the surname, because a long full name pushed the plan buttons under the bottom bar at 1440x900.
 
