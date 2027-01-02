@@ -285,7 +285,7 @@ c+=A('Draft')+""".bk-on{
   & .draft-editor input#ttl{background:none!important;box-shadow:none!important;border:0!important;border-bottom:1.5px solid #1b2430!important;border-radius:0!important;text-align:left!important;padding-inline:0!important}
   & .draft-actions select{background:none!important;border:0!important;border-bottom:1.5px solid #1b2430!important;border-radius:0!important;font:500 18px var(--serif)!important;color:#1b2430!important}
   & .draft-actions>button:first-of-type{background:#9c2b26!important;color:#fff6e2!important;border:0!important;border-radius:3px!important;box-shadow:0 0 0 3px #f0e6cf,0 0 0 5px #9c2b26!important;font:600 20px var(--serif)!important;transform:rotate(-1deg);margin:5px 12px 5px 5px!important} & .draft-actions>button:not(:first-of-type){background:none!important;border:0!important;border-bottom:1.5px solid #8a7b5c!important;border-radius:0!important;color:#1b2430!important}
-  & .dfx-tray .dfx{padding-right:16px!important;background:#fffaf0!important;border:0!important;border-radius:2px!important;box-shadow:0 1px 3px #0005,0 7px 10px -7px #0009!important;margin-bottom:8px!important} & .dfx-tray .dfx>svg{visibility:hidden} & .dfx-tray .dfx:nth-of-type(odd){transform:rotate(-.35deg)} & .dfx-tray .dfx:nth-of-type(even){transform:rotate(.3deg)}
+  & .dfx-tray .dfx{background:#fffaf0!important;border:0!important;border-radius:2px!important;box-shadow:0 1px 3px #0005,0 7px 10px -7px #0009!important;margin-bottom:8px!important} & .dfx-tray .dfx>svg{visibility:hidden} & .dfx-tray .dfx:nth-of-type(odd){transform:rotate(-.35deg)} & .dfx-tray .dfx:nth-of-type(even){transform:rotate(.3deg)}
   & .draft-analysis.bk-desk-help{background:none!important;outline:0!important;box-shadow:none!important;padding:6px 10px!important;display:grid!important;gap:16px!important}
   & .bk-desk-help>.c{border:0!important;border-radius:2px!important;color:#1b2430!important;padding:20px 24px!important;box-shadow:0 16px 24px -10px #000d,0 2px 6px #0008!important} & .bk-desk-help>.c :is(p,h3,span){color:#1b2430!important;max-width:none!important} & .bk-desk-help h3{font:600 23px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;border:0!important;margin:0 0 6px!important} & .bk-desk-help h3 svg{display:none!important}
   & .bk-desk-help>.c:nth-child(1){background:#fffaf0!important;transform:rotate(.7deg);width:86%;justify-self:end;z-index:1} & .bk-desk-help>.c:nth-child(1) p{font:400 18px/1.35 var(--serif)!important;margin:0!important} & .bk-desk-help>.c:nth-child(1){padding:14px 22px!important}
@@ -464,7 +464,6 @@ c+='@media(min-width:1400px) and (max-width:1599px){'+A('Justice')+""".bk-on .cp
 # a story in a smaller window: its words reach further over the picture, so the dark does too
 c+="""@media(max-width:1299px){"""+A('Stories')+""".bk-on .bk-pic::after{background:linear-gradient(90deg,#0a1220f5 0,#0a1220ee 60%,#0a1220c4 72%,#0a122059 86%,#0a122014 100%),linear-gradient(180deg,#0a122000 66%,#0c1420 100%)!important}}
 """
-c+=P+'.bk-still:is(main,'+'#_'*60+') :is(*,*::before,*::after){transition:none!important}\n'
 c+='@media(max-width:1399px){'+A('Courts')+""".bk-on .judicial-bench .jus .jus-chief{padding:1px 2px!important;font-size:11px!important;letter-spacing:-.2px!important;max-width:100%}}
 """
 c+='@media(min-width:1400px) and (max-width:1599px){'+A('Office')+""".bk-on .dk-hero{& >.office-head-copy{max-width:500px!important} & >.office-head-figs{gap:14px!important} & .office-head-figs dd{font-size:20px!important;white-space:nowrap}}}
@@ -472,10 +471,31 @@ c+='@media(min-width:1400px) and (max-width:1599px){'+A('Office')+""".bk-on .dk-
 c+=A('Stories')+""".bk-on .pp-c{background:#0d1724f0!important}
 @media(max-height:780px){"""+A('Stories')+""".bk-on .bst-t:has(.pp-c){& .pp-wrap{margin-top:0!important;padding-top:0!important} & .pp{margin-top:0!important} & .dec{margin-top:10px!important;padding-top:0!important}}}
 """
-c+='@media(max-height:700px){'+A('Elections')+""".bk-on:has(.pc-ev){& .camp-plan>div:first-child{min-height:0!important} & .pc-arc>svg{width:min(206px,24vw)!important} & .camp-plan>div>small{line-height:18px!important} & .pc-ev{padding-top:0!important;padding-bottom:0!important}}}
+c+='@media(max-height:700px){'+A('Elections')+""".bk-on[data-bkx~=ev]{& .camp-plan>div:first-child{min-height:0!important} & .pc-arc>svg{width:min(206px,24vw)!important} & .camp-plan>div>small{line-height:18px!important} & .pc-ev{padding-top:0!important;padding-bottom:0!important}}}
 """
 c+=A('Draft')+""".bk-on .dfx-tray .dfx:is(*,:nth-of-type(odd),:nth-of-type(even)){transform:none!important}
-@media(min-width:1400px) and (max-height:910px){"""+A('Elections')+""".bk-on:has(.pc-ev) .rk-plans{margin-top:-8px!important}}
+@media(min-width:1400px) and (max-height:910px){"""+A('Elections')+""".bk-on[data-bkx~=ev] .rk-plans{margin-top:-8px!important}}
+"""
+# Press: the picture takes the first cell of the page's own grid instead of hanging from a positioned page. A positioned page that holds a size-measuring newspaper is laid out twice on every draw.
+c+=A('News')+""".bk-on{position:static!important;background:#24150c!important;& >header.scene{grid-area:1/1!important} & >.bk{position:relative!important;inset:auto!important;grid-area:1/1!important;align-self:start!important;width:auto!important;height:0!important;overflow:visible!important;margin:-22px -24px 0!important} & .bk-top{bottom:auto;height:1100px}}
+@media(min-width:1600px){"""+A('News')+""".bk-on>.bk{margin:-26px -34px 0!important}}
+"""
+# Words over a picture read at 4.5 to 1 or better at 1400 to 1599 too; nothing asked for reaches under the bottom bar
+def SH2(k,g): return A(k)+'.bk-on .bk-pic::after{background:linear-gradient(90deg,'+g+'),linear-gradient(180deg,#0a122000 72%,#0c1420 100%)!important}\n'
+c+='@media(min-width:1400px) and (max-width:1599px){'+SH2('Justice','#0a1220f0 0,#0a1220ec 44%,#0a1220dc 51%,#0a122040 60%,#0a122000 66%')+SH2('Economy','#0a1220f0 0,#0a1220ea 52%,#0a1220dc 60%,#0a122040 70%,#0a122000 78%')+SH2('Energy','#0a1220e6 0,#0a1220d6 42%,#0a1220c4 52%,#0a122026 64%,#0a122000 70%')+'}\n'
+c+='@media(min-width:1300px) and (max-width:1599px){'+SH2('Stories','#0a1220f2 0,#0a1220ea 58%,#0a1220d0 76%,#0a122070 88%,#0a12201a 100%')+'}\n'
+c+=A('Justice')+""".bk-on .cpj-row.bk-file>.cpj-s.cpj-warn:is(li,.cpj-s)>em:is(em,.cpj-s){transform:rotate(-1.6deg)!important;padding:8px 14px!important}
+@media(min-width:1400px) and (max-height:910px){"""+A('Justice')+""".bk-on .cp-justice{margin-top:-22px!important}}
+"""+A('Courts')+""".bk-on :is(.court-nav,header) time,"""+A('Office')+""".bk-on .dk-hero .office-head-copy :is(p,small,.office-head-line){color:#eef1f4!important}
+@media(min-width:1000px) and (max-width:1399px) and (max-height:780px){"""+A('State')+""".bk-on{& .cp-nation.bk-report .cpn-next{display:flex!important;align-items:center;justify-content:space-between;margin:2px 0 0!important} & .cp-nation.bk-report .cpn-go{min-height:34px!important;padding:6px 12px!important} & .bk-report>ul{margin-top:4px!important} & .bk-report li:nth-child(-n+2)>b{font-size:32px!important;line-height:36px!important} & .bk-report li:nth-child(-n+2)>small{line-height:16px!important} & .bk-report li:nth-child(n+3){padding-block:5px!important} & .bk-report li:nth-child(n+3)>small{padding-top:0!important}}}
+"""
+c+=A('Energy')+""".bk-on .bk-blue.bk-blue.bk-blue{padding:18px 22px!important;& :is(h3,p,li,span,small){color:#eaf3fb!important;opacity:1!important}}
+"""+A('Justice')+""".bk-on .cpj-row.bk-file>.cpj-s.cpj-warn:is(li,.cpj-s)>em:is(em,.cpj-s){margin:2px 0 0!important}
+@media(min-width:1400px){"""+A("Justice")+""".bk-on .cpj-row.bk-file>.cpj-s.cpj-warn:is(li,.cpj-s):is(li,.cpj-s)>em:is(em,.cpj-s){top:100%!important;bottom:auto!important}}
+"""
+c+='@media(min-width:1600px){'+A('News')+'.bk-on .mp-nav nav{gap:5px!important}}'
+c+=A('Office')+""".bk-on[data-bkx~="arr"]>.bk i{background-image:none!important}
+"""+A('News')+""".bk-on section.mp-A .mp-nav nav button[aria-pressed="false"]:hover{background-color:#e9dcb8!important}
 """
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
@@ -490,4 +510,50 @@ c+="""
 """+",".join(A(k)+".bk-on .bk-stage .bk-pic::after" for k in ['Justice','Economy','Energy','Courts','Laws'])+"""{background:linear-gradient(90deg,#0a1220e6 0,#0a1220cc 62%,#0a122066 100%),linear-gradient(180deg,#0a122000 62%,#0c1420 100%)!important}
 """+A('State')+""".bk-on{& .cp-nation.bk-report{grid-column:1/-1!important;grid-row:auto!important;margin-top:64px!important} & >header.scene{order:-4} & :is(.nation-map-panel,.c:has(>.atlas-map),.c:has(.nation-map-caption)){grid-column:1/-1!important;order:-3} & .cp-nation.bk-report{order:-2} & .nation-trend{grid-column:1/-1!important;grid-row:auto!important;width:auto!important} & .nation-atlas{grid-row:auto!important} & .cols>.stack{grid-column:1/-1!important;grid-row:auto!important;width:auto!important} & .bk-report li:nth-child(n+3)>small{white-space:normal!important}}}
 """
-open('/tmp/wk/desktop-preview/src/back.css','w').write(c)
+# One block to a page. back.js turns on only the block of the page in view, so a browser never tests Press rules on the Office (they made every draw slower).
+import re
+def rules(t):
+    o,i,n=[],0,len(t)
+    while i<n:
+        if t[i].isspace(): i+=1; continue
+        if t.startswith('/*',i): i=t.index('*/',i)+2; continue
+        j,d,q=i,0,None
+        while True:
+            ch=t[j]
+            if q: q=None if ch==q else q
+            elif ch in '"\'': q=ch
+            elif t.startswith('/*',j): j=t.index('*/',j)+1
+            elif ch=='{': d+=1; h=j if d==1 else h
+            elif ch=='}':
+                d-=1
+                if d==0: break
+            j+=1
+        o.append((t[i:h].strip(),t[h+1:j])); i=j+1
+    return o
+def commas(s):
+    o,d,a=[],0,0
+    for i,ch in enumerate(s):
+        if ch in '([': d+=1
+        elif ch in ')]': d-=1
+        elif ch==',' and d==0: o.append(s[a:i].strip()); a=i+1
+    return o+[s[a:].strip()]
+def split(t):
+    P={}
+    for sel,body in rules(t):
+        if sel.startswith('@media'):
+            for k,v in split(body).items(): P.setdefault(k,[]).append(sel+'{'+'\n'.join(v)+'}')
+        elif sel[0]=='@': P.setdefault('',[]).append(sel+'{'+body+'}')
+        else:
+            by={}
+            for x in commas(sel):
+                many=re.search(r':is\((\[data-screen="?\w+"?\],?)+\)',x)  # a rule for several pages is written out in the block of each
+                for k in re.findall(r'data-screen="?(\w+)',many[0]) if many else [None]:
+                    y=x.replace(many[0],f'[data-screen="{k}"]') if k else x; m=re.search(r'data-screen="(\w+)"',y); by.setdefault(m[1] if m else '',[]).append(y)
+            for k,v in by.items(): P.setdefault(k,[]).append(','.join(v)+'{'+body+'}')
+    return P
+def write(c):
+    P=split(c); out='/* The place a page stands in, across the whole window (back.js, tools/scenes/wide.js). Linked last. Written by tools/scenes/back-css.py: one block to a page, and back.js turns on only the one in view. */\n'
+    out+='\n'.join(P.pop('',[]))+'\n'
+    for k,v in P.items(): out+='@media all{/* '+k+' */\n'+'\n'.join(v)+'\n}\n'
+    return out
+open('/tmp/wk/desktop-preview/src/back.css','w').write(write(c))

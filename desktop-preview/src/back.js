@@ -3,14 +3,14 @@
 const BK_WIDE = k => `url("assets/scenes/wide-${k}.webp")`;
 const bkRoom = () => G.off === 2 ? "president" : G.off === 1 ? "governor" : G.off < 0 ? "home" : "legislator";
 function bkOffice(m) {
-  const head = m.querySelector(".dk-hero"), body = m.querySelector(".dk-triage"); if (!head || !body || !body.getClientRects().length) return;
+  const head = m.querySelector(".dk-hero"), body = m.querySelector(".dk-triage"); if (!head || !body) return;
   const b = document.createElement("div"); b.className = "bk bk-desk"; b.setAttribute("aria-hidden", "true"); b.dataset.room = bkRoom();
   b.innerHTML = `<i class="bk-wall" style='background-image:${BK_WIDE(bkRoom())}'></i><i class="bk-top" style='background-image:${BK_WIDE("desk")}'></i>`;
   m.prepend(b); m.classList.add("bk-on");
   // a vote or a signature is the act on this desk: green for yes, oxblood for no, as on the count above it
   for (const x of m.querySelectorAll(".dk-read .chx>button")) { const t = x.textContent.trim(); if (/^(Vote Yea|Sign\b)/.test(t)) x.parentElement.classList.add("bk-yes"); else if (/^(Vote Nay|Veto\b)/.test(t)) x.parentElement.classList.add("bk-no"); }
-  const put = () => { if (b.isConnected) b.style.setProperty("--edge", Math.round(body.getBoundingClientRect().top - m.getBoundingClientRect().top + 6) + "px"); };
-  put(); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(head);
+  const put = () => { if (b.isConnected) bkEdge(m, b, Math.round(body.getBoundingClientRect().top - m.getBoundingClientRect().top + 6)); };
+  BK_PUT.push(put); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(head);
 }
 // Stories: the place the open story happens in fills the page behind the question.
 const BK_STORY = [[/^(con|hou|bur)$/, "street"], [/^(site|clo|ind|plant)$/, "plant"], [/^inf$/, "river"], [/^(crt|frc|fed)$/, "court"], [/^(pcl|sec|pnf)$/, "sea"], [/^(grid|rate)$/, "power"], [/^(sig|out|spe|gr.|crw|prj|pro)$/, "hall"]];
@@ -20,13 +20,17 @@ function bkStory(m) {
   const pane = m.querySelector(".sty-pane"), card = pane && pane.querySelector("[data-sk]"); if (!card || !pane.getClientRects().length) return;
   const b = document.createElement("div"); b.className = "bk bk-stage"; b.setAttribute("aria-hidden", "true"); b.innerHTML = `<i class="bk-pic" style='background-image:${BK_WIDE(bkScene(card.dataset.sk))}'></i>`;
   m.prepend(b); m.classList.add("bk-on");
-  const put = () => { if (b.isConnected) b.style.setProperty("--edge", Math.round(pane.getBoundingClientRect().bottom - m.getBoundingClientRect().top + 8) + "px"); };
-  put(); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(pane);
+  const put = () => { if (b.isConnected) bkEdge(m, b, Math.round(pane.getBoundingClientRect().bottom - m.getBoundingClientRect().top + 8)); };
+  BK_PUT.push(put); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(pane);
   // a signature issue: every cause has its own drawing
   if (card.dataset.sk === "sig") for (const o of card.querySelectorAll(".opts>.chx,.opts>button")) { const t = o.matches("button") ? o : o.querySelector("button"), k = t && BK_CAUSE.find(x => x[0].test(t.textContent)); if (!k || o.querySelector(".bk-print")) continue; const i = document.createElement("i"); i.className = "bk-print"; i.setAttribute("aria-hidden", "true"); i.style.cssText = paVars(G.me && G.me.p); i.innerHTML = paArt(k[1]); o.prepend(i); o.classList.add("bk-has"); }
 }
 // Every other page that stands in a drawn place: k is the picture, to is the part of the page the picture reaches down to.
-const bkTop = (m, b, el, pad) => { const put = () => { if (b.isConnected) b.style.setProperty("--edge", Math.round(el.getBoundingClientRect().bottom - m.getBoundingClientRect().top + pad) + "px"); }; put(); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(el); };
+// Pages are measured once, after everything on them is in place (BK_PUT, emptied by bkGo): measuring in between made the browser work the whole page out again each time.
+const BK_PUT = [], BK_EDGE = {};
+// How far down the picture reaches. The last figure of the same page is used at once, because a change of it has the page laid out a second time.
+const bkEdge = (m, b, v) => { BK_EDGE[m.dataset.screen] = v; if (b.style.getPropertyValue("--edge") !== v + "px") b.style.setProperty("--edge", v + "px"); };
+const bkTop = (m, b, el, pad) => { const put = () => { if (b.isConnected) bkEdge(m, b, Math.round(el.getBoundingClientRect().bottom - m.getBoundingClientRect().top + pad)); }; BK_PUT.push(put); if (typeof ResizeObserver !== "undefined") new ResizeObserver(put).observe(el); };
 function bkPlace(m, k, el, pad = 0, desk) {
   const b = document.createElement("div"); b.className = "bk " + (desk ? "bk-desk" : "bk-stage"); b.setAttribute("aria-hidden", "true"); b.dataset.room = k;
   b.innerHTML = desk ? `<i class="bk-wall" style='background-image:${BK_WIDE(k)}'></i><i class="bk-top" style='background-image:${BK_WIDE("desk")}'></i>` : `<i class="bk-pic" style='background-image:${BK_WIDE(k)}'></i>`;
@@ -118,21 +122,26 @@ function bkRace(m) {
 // Nation: a sheet from an atlas. Rings of shallow water round the coast, a compass, the folds of the paper; and the report beside it carries the shape of the state it is about.
 // Mountains drawn by hand are never the same twice: some marks left out, the rest of uneven height, each with a shaded flank.
 const bkPeaks = (d, names) => { let line = "", dark = ""; [...d.matchAll(/M(\d+) (\d+)l5-8/g)].forEach((m, i) => { const r = n => { const x = Math.sin((i + 1) * n) * 43758.5; return x - Math.floor(x); }; if (r(3.1) < .34) return; const k = .55 + r(7.7) * .95, w = 6 * k, h = 9.5 * k, x = +m[1] + r(5.3) * 9 - 4, y = +m[2] + r(9.1) * 7 - 3, q = (r(2.3) - .5) * 2.4; if (names.some(([a, b]) => Math.abs(a - x) < 22 && y > b - 16 && y - h < b + 5)) return; const f = n => n.toFixed(1); line += `M${f(x - w)} ${f(y)}l${f(w * .5)} ${f(-h * .55)} ${f(w * .18)} ${f(h * .06)} ${f(w * .32 + q)} ${f(-h * .51)} ${f(w * .4 - q)} ${f(h * .42)} ${f(w * .16)} ${f(-h * .04)} ${f(w * .5)} ${f(h * .62)}`; dark += `M${f(x + q)} ${f(y - h)}l${f(w * .4 - q)} ${f(h * .42)} ${f(w * .16)} ${f(-h * .04)} ${f(w * .5)} ${f(h * .62)}-${f(w * .7)} 0 ${f(-w * .5)} ${f(-h * .5)}z`; }); return `<path class="bk-mt-d" d="${dark}"/><path class="bk-mt" d="${line}"/>`; };
+const BK_LAND = { box: {} };
 function bkNation(m) {
   bkPlace(m, "atlas", m.querySelector("header.scene"), 24, 1);
   const map = m.querySelector("svg.atlas-map"), land = map && map.querySelector(".atlas-states"); if (!land) return;
   const ns = h => { const t = document.createElementNS("http://www.w3.org/2000/svg", "g"); t.setAttribute("aria-hidden", "true"); t.setAttribute("pointer-events", "none"); t.innerHTML = h; return t; };
-  const all = Object.keys(MAPD).map(i => `<path d="${MAPD[i].d}"/>`).join("");
-  const sea = ns(`<defs><g id="bkCoast">${all}</g></defs>${[[34, "#b4cabf"], [27, "#c9d8cb"], [20, "#a9c2b8"], [13, "#c9d8cb"], [7, "#93b0a8"]].map(([w, c]) => `<use href="#bkCoast" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`).join("")}<g transform="translate(905 520)" class="bk-rose"><circle r="44" fill="none" stroke="#6d6242" stroke-width="1.500"/><circle r="38" fill="none" stroke="#6d6242" stroke-width=".8"/><path fill="#6d6242" d="M0-56L9-9 0 0zM0 56L-9 9 0 0zM56 0L9 9 0 0zM-56 0L-9-9 0 0z"/><path fill="#efe3c8" stroke="#6d6242" stroke-width=".8" d="M0-56L-9-9 0 0zM0 56L9 9 0 0zM56 0L9-9 0 0zM-56 0L-9 9 0 0z"/><text y="-62" text-anchor="middle">N</text></g>`);
-  sea.setAttribute("class", "bk-sea"); land.before(sea);
+  // The coast, rivers and ranges never change, so each is made into one picture the first time: as live shapes they were laid out again on every draw.
+  if (!BK_LAND.sea) {
+    const all = Object.keys(MAPD).map(i => `<path d="${MAPD[i].d}"/>`).join(""), pic = h => URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-60 -60 1095 730" width="1095" height="730">${h}</svg>`], { type: "image/svg+xml" }));
+    BK_LAND.sea = pic(`<defs><g id="c">${all}</g></defs>${[[34, "#b4cabf"], [27, "#c9d8cb"], [20, "#a9c2b8"], [13, "#c9d8cb"], [7, "#93b0a8"]].map(([w, c]) => `<use href="#c" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`).join("")}<g transform="translate(905 520)"><circle r="44" fill="none" stroke="#6d6242" stroke-width="1.500"/><circle r="38" fill="none" stroke="#6d6242" stroke-width=".8"/><path fill="#6d6242" d="M0-56L9-9 0 0zM0 56L-9 9 0 0zM56 0L9 9 0 0zM-56 0L-9-9 0 0z"/><path fill="#efe3c8" stroke="#6d6242" stroke-width=".8" d="M0-56L-9-9 0 0zM0 56L9 9 0 0zM56 0L9-9 0 0zM-56 0L-9 9 0 0z"/><path d="M-6-62v-13l12 13v-13" fill="none" stroke="#6d6242" stroke-width="2.400"/></g>`);
+    BK_LAND.relief = pic(`<style>.bk-mt{fill:none;stroke:#3a2f1a;stroke-width:1;opacity:.55;stroke-linejoin:round}.bk-mt-d{fill:#3a2f1a;opacity:.2}</style><defs><clipPath id="k">${all}</clipPath></defs><g clip-path="url(#k)">${bkPeaks(ATLAS_RELIEF.m, [...map.querySelectorAll("text")].map(t => [+t.getAttribute("x"), +t.getAttribute("y")]))}<path d="${ATLAS_RELIEF.r}" fill="none" stroke="#35647a" stroke-width="1.500" opacity=".75" stroke-linejoin="round"/><path d="${ATLAS_RELIEF.l}" fill="#c4d3c6" stroke="#35647a" stroke-width=".8"/></g>`);
+  }
+  const lay = k => ns(`<image href="${BK_LAND[k]}" x="-60" y="-60" width="1095" height="730"/>`), sea = lay("sea"); sea.setAttribute("class", "bk-sea"); land.before(sea);
   // the lie of the land under the colors (atlasrelief.js: real rivers, lakes and ranges)
-  const relief = ns(`<defs><clipPath id="bkClip">${all}</clipPath></defs><g clip-path="url(#bkClip)">${bkPeaks(ATLAS_RELIEF.m, [...map.querySelectorAll("text")].map(t => [+t.getAttribute("x"), +t.getAttribute("y")]))}<path d="${ATLAS_RELIEF.r}" class="bk-rv"/><path d="${ATLAS_RELIEF.l}" class="bk-lk"/></g>`), names = map.querySelector(".atlas-states text"); if (names && names.parentNode === land) land.insertBefore(relief, names); else land.after(relief);
+  const relief = lay("relief"), names = map.querySelector(".atlas-states text"); if (names && names.parentNode === land) land.insertBefore(relief, names); else land.after(relief);
   const fold = ns(`<rect x="323" width="30" height="610" fill="url(#bkFold)"/><rect x="633" width="30" height="610" fill="url(#bkFold)"/><defs><linearGradient id="bkFold"><stop offset="0" stop-color="#3b2c12" stop-opacity="0"/><stop offset=".47" stop-color="#3b2c12" stop-opacity=".15"/><stop offset=".53" stop-color="#fffdf2" stop-opacity=".2"/><stop offset="1" stop-color="#fffdf2" stop-opacity="0"/></linearGradient></defs>`);
   map.append(fold);
   const rep = m.querySelector(".cp-nation"), pick = m.querySelector("#c103-state"), st = MAPD[pick && pick.value] ? pick.value : G.home; if (!rep || !MAPD[st]) return;
   const e = document.createElement("i"); e.className = "bk-state"; e.setAttribute("aria-hidden", "true"); e.innerHTML = `<svg><path d="${MAPD[st].d}"/></svg>`; rep.prepend(e); rep.classList.add("bk-report");
   const clip = document.createElement("i"); clip.className = "bk-clamp"; clip.setAttribute("aria-hidden", "true"); clip.innerHTML = `<svg viewBox="0 0 170 62"><path fill="#4b575c" d="M12 30h146q8 0 8 8v14q0 8-8 8H12q-8 0-8-8V38q0-8 8-8z"/><path fill="#c9d0d0" d="M12 28h146q8 0 8 8v12q0 8-8 8H12q-8 0-8-8V36q0-8 8-8z"/><path fill="#eef1ef" d="M12 28h146q8 0 8 8H4q0-8 8-8z"/><path fill="#8d999c" d="M52 30q4-26 33-26t33 26z"/><path fill="#b4bfc0" d="M60 30q3-20 25-20t25 20z"/><path fill="#5d6a6f" d="M74 20a11 9 0 0 1 22 0z"/><circle cx="26" cy="42" r="4.500" fill="#7b878b"/><circle cx="144" cy="42" r="4.500" fill="#7b878b"/><path stroke="#7b878b" stroke-width="2" d="M44 42h82"/></svg>`; rep.append(clip);
-  const b = e.querySelector("path").getBBox(); e.firstChild.setAttribute("viewBox", `${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}`);
+  const b = BK_LAND.box[st] = BK_LAND.box[st] || e.querySelector("path").getBBox(); e.firstChild.setAttribute("viewBox", `${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}`);
 }
 // Drafting: with nothing analyzed yet, the help lies on the desk as a slip, a legal pad and a route slip.
 function bkDraft(m) {
@@ -174,13 +183,27 @@ const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]
   Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev", bkRace],
   Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now", bkExec],
   Draft: [".draft-workspace", bkDraft], State: [".nation-map-caption", bkNation], News: [".mp-spread,.mp-A", bkPress] };
+// back.css holds one block to a page; only the block of the page in view is on, so no draw tests the other pages' rules.
+let bkBlocks = null, bkOn = null;
+function bkSheet(k) {
+  if (k === bkOn && bkBlocks) return;
+  if (!bkBlocks) { const s = [...document.styleSheets].find(x => /\/back\.css/.test(x.href || "")); if (!s) return; let R = []; try { R = [...s.cssRules]; } catch (e) { /* opened as a loose file: every block stays on */ } bkBlocks = R.filter(r => r.media && r.cssRules.length).map(r => [(/data-screen="(\w+)"/.exec(r.cssRules[0].cssText) || [])[1], r]).filter(x => x[0]); }
+  bkOn = k; for (const [n, r] of bkBlocks) { const v = n === k ? "all" : "not all"; if (r.media.mediaText !== v) r.media.mediaText = v; }
+}
 let bkFor = null;
 function bkGo() {
   try {
-    const m = document.getElementById("main-content"), a = m && BK_AT[m.dataset.screen]; if (!a || typeof G === "undefined" || !G || !G.me) return;
+    const m = document.getElementById("main-content"); if (m) bkSheet(m.dataset.screen); const a = m && BK_AT[m.dataset.screen]; if (!a || typeof G === "undefined" || !G || !G.me) return;
     const e = m.querySelector(a[0]); if (!e) return; const has = m.querySelector(":scope>.bk"); if (has && bkFor === e) return;
-    // The page takes its place's colors at once: without this every button faded from its old color each time a page was drawn.
-    if (has) has.remove(); bkFor = e; m.classList.add("bk-still"); a[1](m); void m.offsetHeight; for (const x of m.querySelectorAll("button,a")) void getComputedStyle(x).color; m.classList.remove("bk-still");
+    // The page takes its place's colors before it is measured for the first time, so no button fades from its old color, and what a rule needs to know about the page
+    // is written on the page itself (data-bk, data-bkx): a :has() on the whole page makes the browser check every element again at each small change.
+    if (has) has.remove(); bkFor = e; BK_PUT.length = 0; m.classList.add("bk-on"); a[1](m);
+    const b = m.querySelector(":scope>.bk"); if (!b) { m.classList.remove("bk-on"); return; } if (BK_EDGE[m.dataset.screen] != null) b.style.setProperty("--edge", BK_EDGE[m.dataset.screen] + "px"); m.dataset.bk = b.dataset.room || "";
+    m.dataset.bkx = [[".pc-ev", "ev"], [".xm-chief", "chief"], [".bk-speech", "speech"], [".arrival", "arr"]].filter(x => m.querySelector(x[0])).map(x => x[1]).join(" ");
+    for (const f of BK_PUT) f();
   } catch (e) { console.error("back", e); }
 }
+// The place goes in before the page is first measured (restore puts the scroll back right after each draw), so the browser works the page out once, not twice.
+// What mounts later, or outside a full draw, is caught by the observer.
+if (typeof restore === "function") { const was = restore; restore = s => { bkGo(); return was(s); }; }
 { const go = () => new MutationObserver(bkGo).observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener("DOMContentLoaded", go); }
