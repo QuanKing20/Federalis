@@ -469,6 +469,14 @@ c+='@media(max-width:1399px){'+A('Courts')+""".bk-on .judicial-bench .jus .jus-c
 """
 c+='@media(min-width:1400px) and (max-width:1599px){'+A('Office')+""".bk-on .dk-hero{& >.office-head-copy{max-width:500px!important} & >.office-head-figs{gap:14px!important} & .office-head-figs dd{font-size:20px!important;white-space:nowrap}}}
 """
+c+=A('Stories')+""".bk-on .pp-c{background:#0d1724f0!important}
+@media(max-height:780px){"""+A('Stories')+""".bk-on .bst-t:has(.pp-c){& .pp-wrap{margin-top:0!important;padding-top:0!important} & .pp{margin-top:0!important} & .dec{margin-top:10px!important;padding-top:0!important}}}
+"""
+c+='@media(max-height:700px){'+A('Elections')+""".bk-on:has(.pc-ev){& .camp-plan>div:first-child{min-height:0!important} & .pc-arc>svg{width:min(206px,24vw)!important} & .camp-plan>div>small{line-height:18px!important} & .pc-ev{padding-top:0!important;padding-bottom:0!important}}}
+"""
+c+=A('Draft')+""".bk-on .dfx-tray .dfx:is(*,:nth-of-type(odd),:nth-of-type(even)){transform:none!important}
+@media(min-width:1400px) and (max-height:910px){"""+A('Elections')+""".bk-on:has(.pc-ev) .rk-plans{margin-top:-8px!important}}
+"""
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
