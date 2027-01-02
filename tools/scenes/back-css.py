@@ -2438,7 +2438,6 @@ c+=R("""
 .profile-identity h2 .pro-you {font:500 16px/22px var(--sans);color:#4c4230;white-space:nowrap}
 .pro-scale {display:grid;grid-template-columns:1fr auto 1fr}
 .pro-scale>span:last-child {text-align:right}
-.pro-me li>small::first-letter {text-transform:uppercase}
 """,DN)
 c+=R("""
 .qr-ev li {align-items:flex-start}
@@ -2481,10 +2480,10 @@ c+='@media (min-width:1000px) and (max-width:1239px){'+R("""
 c+=R("""
 .dfstart-fold:not([open]) {padding:26px 0 6px}
 """,KP('Draft',83))
-c+=R("""
+c+='@media (min-width:1000px){'+R("""
 .economic-mast {position:relative}
-.economic-mast:has(~.cp-justice>.cpj-weak)::before {content:"";position:absolute;z-index:-1;left:-34px;top:-30px;width:1060px;height:140px;background:radial-gradient(ellipse 62% 62% at 38% 52%,#101c2c 55%,#101c2c00);pointer-events:none}
-""",KP('Justice',83))
+.economic-mast:has(~.cp-justice>.cpj-weak)::before {content:"";position:absolute;z-index:-1;left:-34px;top:-26px;width:1000px;height:190px;background:linear-gradient(90deg,#101c2c 52%,#101c2c00);-webkit-mask-image:linear-gradient(#000 60%,#0000);mask-image:linear-gradient(#000 60%,#0000);pointer-events:none}
+""",KP('Justice',83))+'}\n'
 c+=R("""
 .pd-fig+p {margin-top:12px}
 """,KP('News',83))
@@ -2507,6 +2506,71 @@ c+='@media (min-width:1000px) and (max-height:760px){'+R("""
 .judicial-alignment {top:6px}
 .judicial-alignment-heading {margin:0}
 """,KP('Courts',84))+'}\n'
+# ---- Round fourteen: out of office, organizers, onlookers ----
+c+='@media (min-width:1240px){'+R("""
+.xm-chief+.xg-wrap {padding-top:13px}
+.xm-chief+.xg-wrap .graphics-cabinet>.xg-sh {margin-bottom:5px}
+""",KP('Executive',83))+'}\n'
+c+=R("""
+.xg-levers>.c>p.m {max-width:none;font-size:16px;line-height:24px;padding:12px 18px}
+""",KP('Executive',83))
+# Chamber: where a bill stands is said under its sponsor, so the words keep the card's whole width
+c+=R("""
+.lgx-biz-row {grid-template-columns:minmax(0,1fr);gap:4px}
+.lgx-biz-row>* {grid-column:1;grid-row:auto}
+.lgx-biz-row>.lgx-stage {justify-self:start;display:inline-block}
+.lgx-biz-row>.lgx-stage::first-letter {text-transform:uppercase}
+""",KP('Legislature',83))
+# Office out of office: the plans look like every other choice
+c+=R("""
+.ox-fit>.chx>button.s.av {background:#fffdf6;color:#1b2430;box-shadow:inset 0 0 0 1.5px #4a5564;text-shadow:none;height:auto;overflow:visible;white-space:normal}
+.ox-fit>.chx>button.s.av:hover {background:#f6ecd0}
+.ox-fit>.chx>button.s.av .opt-cost {display:block;margin:1px 0 0;color:#7a4b0a;white-space:nowrap}
+.decision-group-label {font-size:15px;line-height:20px;font-weight:600;color:#5b4410}
+""",KP('Office',83))
+# One gold button among the ways to collect names: the one that is suggested
+c+=R("""
+button:not(.best)>.fd-go {background:#0000;color:#1d2a3a;box-shadow:inset 0 0 0 1.5px #4a5564}
+""",KP('Elections',83))
+c+='@media (max-width:999px){'+R("""
+#c103-metric, #c103-state {width:190px;max-width:none}
+#c103-metric {margin-left:-2px}
+""",KP('State',83))+R("""
+.vs-note {text-shadow:0 0 6px #0a1420,0 0 12px #0a1420,0 1px 2px #0a1420}
+""",KP('Elections',83))+'}\n'
+# ---- Round fifteen: what a seventh set of reviewers named ----
+# Courts: where the court stands comes before the bench, with a case or without one
+c+='@media (min-width:1240px){'+R("""
+.ct-lead:has(>.ch63-docket-empty) {order:-2;margin:2px 0 14px;max-width:none}
+.ct-lead>.ch63-docket-empty ul, .ct-lead>ul.ch63-docket-empty {display:flex;flex-wrap:wrap;gap:0 30px}
+""",KP('Courts',85))+'}\n'
+# Elections out of a race: the calendar starts higher, so its rows are in the first view
+c+='@media (min-width:1240px){'+R("""
+.rk-next {min-height:350px}
+""",KP('Elections',86))+'}\n@media (min-width:1000px) and (max-height:760px){'+R("""
+.rk-next {min-height:0;padding-bottom:14px}
+.vs-verdict {margin:20px 0 16px}
+""",KP('Elections',86))+R("""
+.xg-from>.xg-sh>h3 {font-size:20px;line-height:26px;white-space:nowrap}
+""",KP('Executive',86))+R("""
+#cp-first-t {font-size:22px;line-height:28px}
+""",KP('History',86))+'}\n'
+# An organizer's Office: one right edge for the sheets
+c+=R("""
+.office-deskcol>.office-desk {width:100%;max-width:none;box-sizing:border-box}
+.office-deskcol {width:100%;max-width:none}
+""",KP('Office',86))
+# The ways to collect names: nothing smaller than 14
+c+=R("""
+button .fd-note, button .fd-after {font-size:14px;line-height:19px}
+button .fd-after::first-letter {text-transform:uppercase}
+""",KP('Elections',86))
+
+c+='@media (min-width:1240px){'+R("""
+.judicial-bench .jus>.judicial-profile-meta {flex:0 0 auto;min-height:0}
+.judicial-bench .jus>.jus-more {margin-top:auto;padding-top:0}
+.judicial-bench {padding-bottom:12px}
+""",KP('Courts',86))+'}\n'
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
