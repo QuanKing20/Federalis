@@ -37,7 +37,7 @@ Five new careers (Ohio, California, Georgia, Texas, New York): members sharing a
 
 ## Deliberate simplifications
 
-- **Skin tone to group is our own rule** (`NMMIX`). No source links a painted skin tone to a name. Real people of every look carry every name; the table only makes the common case common.
+- **Skin tone to group is our own rule** (`NMMIX`). No source links a painted skin tone to a name. Real people of every look carry every name; the table only makes the common case common. **The painting itself is not read.** The name follows the skin tone the person was given at the start, not the portrait they end up with, so some people painted as East Asian have names from the other lists.
 - **Weights follow rank, not the exact count.** Smith is less common in the game than in life, because the lists stop at 2,200, 900, 800 and 400 names and would otherwise repeat the top ones too often.
 - **Four groups.** American Indian and mixed names are not a separate list; the Census file's figures for them are small.
 - **Names with an apostrophe, a space or a hyphen are left out** (O'Brien, De La Cruz, double surnames), because older parts of the game split names at spaces. That makes Irish and Hispanic names slightly too plain.
