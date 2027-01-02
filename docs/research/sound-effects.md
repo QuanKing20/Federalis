@@ -7,7 +7,7 @@ Opened and run 2027-01-01 and 2027-01-02. A program measured these sounds. Nobod
 A sound starts at 4 and loses a point for each of these it misses. Taken for the wrong thing, it can get 2 at most.
 
 1. **Recognized.** Among real, labeled recordings of ten kinds (applause, crowd, clock, gavel, page, writing, click, typing, knock, steps), it is closest to the right kind. The campaign crowd claps, so "crowd" and "applause" are both right.
-2. **Real enough.** It is closer to its kind than the lowest quarter of the real recordings of that kind are to each other.
+2. **Real enough.** It is closer to its kind than the lowest quarter of the real recordings of that kind are to each other. A short sound is compared with the loudest 1.2 seconds of each recording, applause and rooms with the whole recording.
 3. **Clear.** Its quality score is at least that of the lowest quarter of real recordings of its kind. For a tune the bar is 7.75, the lowest quarter of 20 or so professional interface tones from Kenney's pack.
 4. **Clean edges.** Heard within 20 thousandths of a second of the press, no clipping, and it fades instead of being cut.
 5. **Its own.** No other cue is closer than .75 to it. The three ceremonies share the game's theme on purpose and are not compared with each other.
@@ -24,37 +24,42 @@ Checked separately, by playing: each sound plays at the right moment (`tests/lau
 | [Audiobox Aesthetics](https://huggingface.co/facebook/audiobox-aesthetics) | Quality | CC BY 4.0 |
 | [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k), CC0 clips only | About 18 real recordings of each kind | CC0 |
 
-- Shown a real recording it had not been given the answer to, the tool named the right kind 77% of the time. A guess gets 10%. Strong on writing 100%, applause, clock and typing 94%; fair on gavel and knock 71%, pages 67%, clicks 62%, steps 61%; weak on crowds, 50%. Our own source clips are left out of the comparison, or those sounds would be compared with themselves.
+- Shown a real recording it had not been given the answer to, the tool named the right kind 81% of the time for short cuts and 88% for whole recordings. A guess gets about 10%. Weakest on short clicks, 46%, steps, 55%, and gavels, 64%. Our own source clips are left out of the comparison, or those sounds would be compared with themselves.
+- The first comparison set was sloppy: 32 clips held something else (a tram, a race car, sandpaper, a walk). They were removed by title, and every score below uses the cleaned set.
+- **No real page turns to compare with.** The free labeled recordings of paper are mostly crumpling. A page turn is rightly heard as paper but is unlike crumpling, so the four paper sounds stay at 3.
 - The quality score dropped for every test sound when hiss was added.
 - **It cannot judge mood.** On 24 test cues written as happy or sad it was right 42 to 58% of the time, no better than a coin. That "good news" sounds good rests on ordinary musical practice: a bright rising major chord for a law, a slow line sinking in the low register for a defeat.
 - The bars were set from real recordings before the last round, but the sounds were changed until they passed. A 4 means "no measurable fault left", not "people love it".
 
 ## The second opinion
 
-A separate reviewer (the AI-look check) judged the files without seeing these scores. Round 1: no sound got a 4, average 2.4. It was right about things this tool had missed, and round 2 fixed them: rumble below 60 Hz and double hits in the clicks; one chime recipe under five different actions; good and bad news in the same notes; a signature with no audible pen; a locked button that sang; an office clock about 40 dB above its room. So passing here is necessary and not enough.
+A separate reviewer (the AI-look check, `docs/AI-LOOK-REVIEW.md`) judged the files without seeing these scores. It measures too, and says 3.5 is the most it can give: only people listening can give a 4.
 
-## Scores after round 2
+- Round 1, average 2.4. It was right about things this tool had missed, and round 2 fixed them: rumble below 60 Hz and double hits in the clicks; one chime recipe under five different actions; good and bad news in the same notes; a signature with no audible pen; a locked button that sang; an office clock about 40 dB above its room.
+- Round 2, average 3.1. No fault found in the clicks, applause, chamber and campaign crowd; the bell and the signature also got 3.5. Lowest, 2.5: the office clock and two page turns. Round 3 made the ticks uneven and softer against the room, moved the locked button up to where laptop speakers can play it, put a room around the gavel, and gave the switches a new recording.
+
+## Scores after round 3
 
 | Sound | First version | Now | What changed |
 |---|---|---|---|
-| Click | 4 | 4, 4, 4 | One sound for every click; now one real button at three slightly different pitches |
-| Page turns | 3, 2, 2 | 4, 4, 4 | One came 294 thousandths of a second late; two were taken for clicks |
-| Switch on, off | 4, 4 | 4, 4 | A single press, higher for on, lower for off |
+| Click | 1 | 4, 4, 4 | Rumble; now one real button at three slightly different pitches |
+| Page turns | 2, 2, 3 | 3, 3, 3 | One came 294 thousandths of a second late; another was taken for a click |
+| Switch on, off | 4, 1 | 4, 4 | A real switch, higher for on, lower for off |
 | Locked button | 2 | 4 | Cut off at the end; now a short dull thud |
 | Needs your answer | 3 | 4 | A tune too close to the bad-news one; now a real knock on a door |
 | Good news | 4 | 4 | Bright brass |
 | Bad news | 2 | 4 | A bassoon sinking by steps over a low note |
 | Vote | 4 | 4 | Two rings of a real bell |
-| New quarter | 4 | 4 | A leaf torn off a calendar |
+| New quarter | 4 | 3 | A leaf torn off a calendar instead of a tune |
 | Signing | 3 | 4 | Came 307 thousandths of a second late; now a real pen, then warm strings and horn |
-| Gavel | 3 | 4 | Computer-made; closer to a gavel than only 6% of real ones |
+| Gavel | 3 | 4 | Computer-made; now a real one |
 | Applause | 1 | 4 | Computer-made, unclear, late |
 | Sworn in, honor, farewell | 4, 4, 4 | 4, 4, 4 | The first two are quicker, with trumpets |
 | Chamber room | 3 | 4 | Computer voices, unclear |
 | Campaign crowd | 3 | 4 | Computer voices, unclear |
 | Office room | 2 | 4 | The clock resembled no real clock; computer voices |
-| **Average** | **3.1** (21 sounds) | **4.0** (23 sounds) | |
+| **Average** | **2.8** (21 sounds) | **3.8** (23 sounds) | |
 
-Narrow passes: the chamber room's quality (5.78 against 5.52), and the office clock (28%), gavel (29%) and locked button (29%), against 25%. Signing is a pen and then a chord, so only the pen is compared with real pens.
+In the first version the locked button, the warning, the new quarter and signing were tunes, so they are scored as tunes. Narrow passes: the office clock (28% against 25%) and the chamber room's quality (5.78 against 5.52). Signing is a pen and then a chord, so only the pen is compared with real pens.
 
 Run again: `python3 tools/sound/judge.py <folder> <file with the index effects.py printed>`.

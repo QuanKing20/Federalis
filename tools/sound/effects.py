@@ -29,7 +29,7 @@ REAL = {"332112": ("dev", "1baec1c310b23ae74cac5f4c80a5a96ce3254c2b811044e537f29
          "340928": ("dev", "87ccfe5c6b16d32581e9c83e29cac876e60348359b0fd34013ad5e8914361146"),
          "340931": ("dev", "685c89649ed01282f77c21f9df5616ff370d6f51d7c5801866e2ae0e1e4ab188"),
          "274349": ("dev", "1806cb5f791059bf8c605c65307f75067e6f550dada69b43b28d6bc8d5f20113"),
-         "414763": ("dev", "833ab5968fe3b80339e2579430202e6fbfe510737d7376204e36efc60ba05673"),
+         "340084": ("dev", "99109b6c5eeee22f85993fe0e5a0cb616e900cb6b5d737efde608eb9bddd4778"),
          "332668": ("dev", "7ef486b99d03913b64be1d1decbbfef1d8a84b0c3196c2cd1553b6cba6928a5a"),
          "149268": ("dev", "3f9f61e64e326a3c016c6d5bcfcb5f3c3af4d6ab27c3aae1f7dd95a7bad953e2"),
          "365610": ("eval", "aabb845da1d15f3f6141e8023373f5d4a3ee70ec1562e43f76abae200d00fe04"),
@@ -63,7 +63,7 @@ def gavel():
     g = real("173941"); x = np.zeros((sec(1.4), 2))
     for t, at, k in ((0, .2, 1.), (.46, 1.18, .85)):
         y = quick(g[sec(at):sec(at + .75)]); y *= np.minimum(1, np.arange(len(y))[::-1] / sec(.2)); place(x, y / np.abs(y).max(), t, 0, k)
-    return in_room(x, 1.5, .17, 1.)
+    return in_room(x, .7, .3, 1.)
 
 
 def notes(seconds, seq, depth=.3, dur=1.4, rel=.9):
@@ -126,9 +126,9 @@ def effects():
     return {  # name: (sound, loudest moment in LUFS). Small things stay small.
         "tap1": (tap(1), -35), "tap2": (tap(2), -35), "tap3": (tap(3), -35),
         "page1": (sheet(1), -32), "page2": (sheet(2), -32), "page3": (sheet(3), -32),
-        "on": (press("414763", 1.), -33),
-        "off": (press("414763", .93), -33),
-        "no": (press("332668", .9, .22, 900), -30),                                                    # a dull thud: nothing gives
+        "on": (press("340084", 1.12), -33),
+        "off": (press("340084", .88), -33),
+        "no": (press("332668", 1.5, .2, 2200), -30),                                                    # a dull thud: nothing gives
         "alert": (knock(), -26),                                                                                          # someone is at your office door
         "good": (notes(2.3, [("TrumpetStac", 69, 0, .6), ("TrumpetStac", 69, .13, .56), ("TrumpetSus", 74, .26, .6), ("FHornSus", 66, .26, .6), ("FHornSus", 62, .26, .56), ("Glockenspiel", 86, .26, .5), ("Glockenspiel", 90, .38, .5)], .35, .9, .5), -23),     # two short notes and a bright major chord, high
         "bad": (notes(2.7, [("BassoonVib", 53, 0, .56), ("BassoonVib", 52, .42, .54), ("BassoonVib", 50, .84, .56), ("ContrabassPizz", 38, .84, .6), ("UprightPiano", 38, .84, .4)], .3, .6, .4), -24),     # a bassoon sinking by steps
@@ -196,9 +196,10 @@ def crowd(seconds=72):
 def office(seconds=80):
     """The office with the door shut: a real wall clock, a page now and then, and people talking somewhere down the hall, too far to follow."""
     n = sec(seconds); x, pages = np.zeros((n, 2)), np.zeros((n, 2)); tick = real("339069")           # four ticks in four seconds, recorded as a loop
-    for s in range(0, seconds): k = s % 4; place(x, tick[sec(k):sec(k + 1)], s, -.5, .13 * rng.uniform(.8, 1.1))          # no echo added: its own room is already in the recording
-    for t, k in ((7, 1), (24, 3), (29, 2), (51, 1), (58, 3), (74, 2)): place(pages, page(k), t, .15, .05)
-    hallway = ring(talkers(seconds, 2, 1.5), n); hallway /= np.sqrt((hallway ** 2).mean()); x += pages + .002 * low(low(hallway, 1200), 1200)
+    for s in range(0, seconds):                                         # soft, and never the same tick twice: a little louder or lower each time
+        y = tick[sec(s % 4):sec(s % 4 + 1)]; y = np.interp(np.arange(0, len(y) - 1, rng.uniform(.96, 1.05)), np.arange(len(y)), y); f = sec(.05); y[-f:] *= np.linspace(1, 0, f); y[:sec(.002)] *= np.linspace(0, 1, sec(.002)); place(x, low(y, 5000), s, -.5, .09 * rng.uniform(.7, 1.15))          # no echo added: its own room is already in the recording
+    for t, k in ((7, 1), (24, 3), (29, 2), (51, 1), (58, 3), (74, 2)): place(pages, page(k), t, .15, .035)
+    hallway = ring(low(low(talkers(seconds, 2, 1.5), 1200), 1200), n); hallway /= np.sqrt((hallway ** 2).mean()); x += pages + .0012 * hallway
     return x * 10 ** ((-34 - k_loud(x)) / 20)
 
 

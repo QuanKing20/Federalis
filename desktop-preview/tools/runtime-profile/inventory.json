@@ -4163,8 +4163,8 @@
   "assets/portraits-new/unique05g.webp": "7b059d7a766ccf3bd277b3616e8aa21303760462151361a74c491eb241fb3c8f",
   "src/newart.js": "64d542e151d90c90ef392d9b8bf0f4baba2a9193a443aeccf8280a887fa3e097",
   "src/sound.css": "7feca5a6780d259dac75c20a4294bbbad877929ff0b4b1b24d5c9ce70dc13785",
-  "src/sound.js": "3fa406066b40df897f6c453b98aa9bac0167e880b4f7302eb0beb1c156e25588",
-  "assets/audio/effects.ogg": "3adf142ec157ea606aec1d855fb3809a5f5196c2ad6ff23bcffcb97650df3ac2",
+  "src/sound.js": "c326ebc50b6528e536c238fbe8152eced56a6804bc2770014036f60d050bb80f",
+  "assets/audio/effects.ogg": "32207c880c8df5175898edb21a2795990e278430746ff7a1e4fc67a320ac1c93",
   "assets/audio/election-count.ogg": "9a7998558b174574e355390ea3a8d0b5f7bf87a347561c5a6c664a907296f980",
   "assets/audio/election-tension.ogg": "cfb6fb95a6f2bc74b8fae9096614eca63a4a22b44958d6644624eb6bd68c6199",
   "assets/audio/night-loss.ogg": "6da723aec354a19de11ad8ccbab150b91e9877a783f229b4f85e129b026aec88",
@@ -4186,5 +4186,5 @@
   "assets/audio/room-chamber.ogg": "322fb301121d1a596d651eb2251a2005567d5b3c6aa1031bc4ea49ea2e3e7205",
   "assets/audio/title.ogg": "302c78ead866f7b2a43f8edcc07d6f4e4f70c77f3239bef2578b4d4a6b4e2660",
   "assets/audio/room-crowd.ogg": "a7cfea0f21dabc3b918ed01d4f133eaf8e3c6e0f97a5c160be3331dc40a14bfd",
-  "assets/audio/room-office.ogg": "aa813c7e273cb4e7a0201be2fe375cd5cb8e7e85ba4d27b40d4cb9446a415bd8"
+  "assets/audio/room-office.ogg": "d2791bf7b4a6150d1fe43ec039b32cac99a70d75d2cf24c626a84a1efb98a44d"
 }

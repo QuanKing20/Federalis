@@ -24,7 +24,7 @@ Everything you hear was made for this game or has a clear free license (CC0: fre
 | Crowds | [340928](https://freesound.org/s/340928/) "Generic Crowd Noise" | SoundsAreGr8 | `87ccfe5c6b16d32581e9c83e29cac876e60348359b0fd34013ad5e8914361146` |
 | Crowds | [340931](https://freesound.org/s/340931/) "Generic Crowd Noise" | SoundsAreGr8 | `685c89649ed01282f77c21f9df5616ff370d6f51d7c5801866e2ae0e1e4ab188` |
 | Crowds | [274349](https://freesound.org/s/274349/) "Crowd Noise 1.wav" | iamazerrad | `1806cb5f791059bf8c605c65307f75067e6f550dada69b43b28d6bc8d5f20113` |
-| Switch on and off | [414763](https://freesound.org/s/414763/) "Click" | michorvath | `833ab5968fe3b80339e2579430202e6fbfe510737d7376204e36efc60ba05673` |
+| Switch on and off | [340084](https://freesound.org/s/340084/) "Surround_Sound_Speaker_Turn_On.wav" | mickyman5000 | `99109b6c5eeee22f85993fe0e5a0cb616e900cb6b5d737efde608eb9bddd4778` |
 | Locked button | [332668](https://freesound.org/s/332668/) "big thud2.wav" | Reitanna | `7ef486b99d03913b64be1d1decbbfef1d8a84b0c3196c2cd1553b6cba6928a5a` |
 | Bell for a vote | [149268](https://freesound.org/s/149268/) "ding 3.wav" | organicmanpl | `3f9f61e64e326a3c016c6d5bcfcb5f3c3af4d6ab27c3aae1f7dd95a7bad953e2` |
 | Calendar page torn off | [365610](https://freesound.org/s/365610/) "Page Rips.aif" | dnowik | `aabb845da1d15f3f6141e8023373f5d4a3ee70ec1562e43f76abae200d00fe04` |
