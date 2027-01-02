@@ -2472,3 +2472,10 @@ On the screen draft, Office puts background text under "More on this" on short d
 - Start from the screen merge a72365bb6. The 32-per-group holdback is withdrawn. Keep the 12-year contact tests and the stricter Ohio and California checks. In later years a new contact can use a spare above 24 in one group and 48 overall. No existing portrait assignments are rewritten.
 - State legislators cannot call a distant governor. The regression checks the blocked call before making a lawful one. Indiana independent vacancies use the election path. See docs/research/legislative-vacancies.md and tests/vacant-seat-1231.test.js.
 - Tests now click through milestones to inspect the quarter report. The People layout test sets up a bill memory and still compares both headline and panel heights. Office omits a zero change in unemployment.
+
+### Round sixteen (2027-01-02): two faults the online run found, and the small Justice page
+
+- Drafting's help list is back under its length limit (`tests/text-cuts.test.js`); how a bill is paid for is said in the step right below it.
+- Nation's list of six measures ends well above the bottom bar at 1138x613, also where a line wraps once more (it ended 0.2 pixels too low on the online machine).
+- Justice at 1138x613 says what each ready-made bill costs. Four new reviewers in a row named its absence.
+- A trial of Executive with one large department beside a short list is kept out of this branch: it needs DQuann's yes, because an older test wants four cards to a row.

@@ -70,4 +70,9 @@ test("one kit across the pages", { skip: !playwright && "Playwright is not insta
     await go("Draft"); await p.evaluate(() => { const d = document.createElement("details"); d.className = "c dfstart dfstart-fold"; d.id = "probe"; d.innerHTML = "<summary>Start from a different bill</summary>"; document.querySelector("#main-content").prepend(d); });
     const s = await p.evaluate(() => { const d = document.querySelector("#probe"), o = [getComputedStyle(d).backgroundColor, getComputedStyle(d.firstChild).color]; d.remove(); return o; }); assert.deepEqual(s, ["rgba(0, 0, 0, 0)", "rgb(255, 244, 217)"]);
   });
+  await t.test("small window: every ready-made bill on Justice shows what it costs, and its words end above the folder", async () => {
+    await p.setViewportSize({ width: 1138, height: 613 }); await go("Justice");
+    const r = await p.evaluate(() => [...document.querySelectorAll(".cpj-do .bk-bill")].map(b => { const s = b.querySelector(".bk-does strong"), q = s && s.getBoundingClientRect(); return { cost: s ? s.textContent : "", h: q ? q.height : 0, fs: s ? parseFloat(getComputedStyle(s).fontSize) : 0, low: q ? q.bottom + 36 : 0, folder: document.querySelector(".cpj-row").getBoundingClientRect().top }; }));
+    assert.ok(r.length >= 1, "bills shown"); for (const x of r) { assert.match(x.cost, /^(Costs \$|Needs no new money)/); assert.ok(x.h >= 12 && x.fs >= 13, JSON.stringify(x)); assert.ok(x.low <= x.folder + 2, JSON.stringify(x)); }
+  });
 });

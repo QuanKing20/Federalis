@@ -2576,6 +2576,18 @@ c+='@media (min-width:1240px){'+R("""
 c+=R("""
 .vs-mid>.vs-note {background:#0d1726d9;border-radius:3px;padding:1px 10px;width:fit-content;max-width:100%;margin-inline:auto;justify-self:center;align-self:center}
 """,KP('Elections',87))
+# ---- Round sixteen: the small window keeps what a bill costs; Nation's list ends well above the bar ----
+c+='@media (min-width:1000px) and (max-height:740px){'+R("""
+.cpj-weak {margin-top:-13px}
+.cpj-do button.bk-bill .bk-does {display:block;font-size:0;line-height:0;padding:0;margin:2px 0 0}
+.cpj-do button.bk-bill .bk-does strong {display:block;font-size:13.5px;line-height:17px;margin:0;padding:0}
+""",KP('Justice',88))+'}\n'
+c+='@media (min-width:1000px) and (max-width:1399px) and (max-height:740px){'+R("""
+.cp-nation.bk-report {padding-top:10px}
+.bk-report>ul {margin-top:1px}
+.bk-report>ul>li {padding-top:1px;padding-bottom:1px}
+.bk-report h3 {line-height:23px}
+""",KP('State',88))+'}\n'
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
