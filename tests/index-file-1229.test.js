@@ -60,7 +60,7 @@ test("a career moved from PLAY-FEDERALIS by Export and Import shows the same 15 
         const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
         let was = null; for (let i = 0; i < 100; i++) { await frames(); const now = document.querySelector("main.view").innerHTML; if (now === was) break; was = now; if (i === 99) throw new Error("the page never came to rest"); }
         const v = document.querySelector("main.view");
-        return { html: v.innerHTML.replace(/ chx-r"/g, '"')/* room kept for an answer not read yet when drawn: a matter of time, not of build */.replace(/\b(id|for|aria-labelledby|aria-describedby)="[^"]*"/g, "").replace(/(http|file):\/\/[^"')]*?\/(assets|src)/g, "$2").replace(/url\([^)]*\)/g, ""),
+        return { html: v.innerHTML.replace(/ chx-r"/g, '"')/* room kept for an answer not read yet when drawn: a matter of time, not of build */.replace(/\b(id|for|aria-labelledby|aria-describedby)="[^"]*"/g, "").replace(/(http|file):\/\/[^"')]*?\/(assets|src)/g, "$2").replace(/blob:[^"]*/g, "blob")/* the coast is a picture made on the page: its address is new each time */.replace(/url\([^)]*\)/g, ""),
           data: Object.entries(document.documentElement.dataset).sort().join(" "), boxes: [...v.querySelectorAll("*")].slice(0, 80).map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }).join(" ") };
       });
     };

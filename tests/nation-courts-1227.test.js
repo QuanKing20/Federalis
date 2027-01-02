@@ -12,12 +12,14 @@ async function open(browser) {
 }
 
 async function go(tab){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
-test("Nation comparison is one list of six measures beside the map, whole in the first view, with large light values",async()=>{
+test("Nation comparison is one list of six measures beside the map, whole in the first view, with large values",async()=>{
  const [b,p]=await go("State");
  const r=await p.evaluate(()=>{const li=[...document.querySelectorAll(".cp-nation li")];
-  return {n:li.length,x:new Set(li.map(e=>Math.round(e.getBoundingClientRect().left))).size,fs:parseFloat(getComputedStyle(li[0].querySelector("b")).fontSize),h:li[0].getBoundingClientRect().height,c:getComputedStyle(li[0].querySelector("b")).color};});
+  return {n:li.length,x:new Set(li.map(e=>Math.round(e.getBoundingClientRect().left))).size,fs:parseFloat(getComputedStyle(li[0].querySelector("b")).fontSize),h:li[0].getBoundingClientRect().height,end:li[5].getBoundingClientRect().bottom,bar:document.querySelector("#bar").getBoundingClientRect().top,c:getComputedStyle(li[0].querySelector("b")).color};});
+ const small=[];for(const [w,h] of [[1138,613],[1280,720]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(400);small.push(await p.evaluate(()=>({w:innerWidth,end:document.querySelectorAll(".cp-nation li")[5].getBoundingClientRect().bottom,bar:document.querySelector("#bar").getBoundingClientRect().top})));}
  await b.close();
- assert.equal(r.n,6);assert.equal(r.x,1);assert.ok(r.fs>=21,"value size "+r.fs);assert.ok(r.h>=44&&r.h<=84,"row height "+r.h);assert.ok(Math.min(...r.c.match(/\d+/g).slice(0,3).map(Number))>=200,"light value on the dark page: "+r.c);});
+ for(const q of small)assert.ok(q.end<=q.bar,"all six above the bottom bar at "+q.w+" wide too: "+q.end+" of "+q.bar);
+ assert.equal(r.n,6);assert.equal(r.x,1);assert.ok(r.fs>=21,"value size "+r.fs);assert.ok(r.h>=44&&r.h<=84,"row height "+r.h);assert.ok(Math.max(...r.c.match(/\d+/g).slice(0,3).map(Number))<=80,"dark ink, since the sheet is light paper (2027-01-01): "+r.c);assert.ok(r.end<=r.bar,"all six above the bottom bar: "+r.end+" of "+r.bar);});
 test("Courts bench: one row of cards, a column for every judge, each with a poster painting",async()=>{
  const [b,p]=await go("Courts");
  const r=await p.evaluate(()=>{const j=[...document.querySelectorAll(".judicial-bench .jus")];

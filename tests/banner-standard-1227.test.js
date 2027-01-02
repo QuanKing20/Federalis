@@ -70,7 +70,7 @@ test("Elections, Chamber, Drafting, Laws and People use their scene painting at 
     const bad = [];
     for (const t of ["Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(700);
-      const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment, race: !!document.querySelector(".el-vs"), stage: [...document.querySelectorAll("#main-content .bst .bst-pic")].some(e => e.offsetWidth > 150 && e.offsetHeight > 150 && e.querySelector("img,svg")) }; });
+      const r = await p.evaluate(() => { const own = document.querySelector("main.view>.bk i"), cs = getComputedStyle(own || document.querySelector("main.view")); /* since 2027-01-01 a page's place is a layer of its own, back.js */ return { img: cs.backgroundImage, att: cs.backgroundAttachment, race: !!document.querySelector(".el-vs"), stage: [...document.querySelectorAll("#main-content .bst .bst-pic")].some(e => e.offsetWidth > 150 && e.offsetHeight > 150 && e.querySelector("img,svg")) }; });
       if (t === "Elections" && r.race) { if (r.img !== "none") bad.push("a race under way starts at the top, so no strip of a picture shows behind it"); continue; }
       if (["People", "Stories"].includes(t) && r.stage) { if (r.img !== "none") bad.push(t + ": a person stands large on the stage, so no strip of a picture shows behind"); continue; } // stage.js
       if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "scroll") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);

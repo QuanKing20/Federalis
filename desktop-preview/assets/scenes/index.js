@@ -235,8 +235,8 @@ const SCENE_PAINT = {
     "file": "wide-justice.webp",
     "width": 2700,
     "height": 1140,
-    "bytes": 207562,
-    "sha256": "b8963f763b9c0bff2f155f88cd7e4204dd89d86d727b683574f465997d05bc19"
+    "bytes": 204450,
+    "sha256": "b660bedd98e84716955fa882599e0a13fff108461cb4387e5016c5f490985a89"
   },
   "wide-address": {
     "file": "wide-address.webp",
@@ -335,5 +335,12 @@ const SCENE_PAINT = {
     "height": 1034,
     "bytes": 67756,
     "sha256": "154998bcde7d1ea79e36a52f1e32ae6ac56e22d3b6cec45324d8947d2230d950"
+  },
+  "wide-home": {
+    "file": "wide-home.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 46624,
+    "sha256": "342e71b1b00249f0e672be505a8402272cb49f4c451f3a45cb45fc11232880d5"
   }
 };

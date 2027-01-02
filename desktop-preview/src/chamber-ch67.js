@@ -273,7 +273,7 @@
   function controls(data) {
     const n = k => data.filter(l => l.cats.includes(k)).length, mixed = data.filter(l => l.cats.length > 1).length, w = el("div", "ch67-controls");
     const chips = [["all", data.length]].concat(KS.map(k => [k, n(k)])).concat([["mixed", mixed], ["court", data.filter(l => suing(l.L)).length]]).filter(([k, c]) => c || k === "all" || k === LF).filter(([k, c]) => c !== data.length || k === "all" || k === LF); // a status no law has is not offered
-    w.innerHTML = `<label class="ch67-search"><span>Search the lawbook</span><input id="ch67-q" type="search" data-k="ch67-q" autocomplete="off" placeholder="Title, provision, status, case no." value="${E(LQ)}"></label><div class="ch67-chips" role="group" aria-label="Filter laws by status">${chips.map(([k, c]) => `<button type="button" class="ch67-fc" data-f="${k}" aria-pressed="${LF === k}" ${c || k === "all" ? "" : "disabled"} data-t="${E(lab(k) + (DESC[k] ? ": " + DESC[k] : ""))}"><span>${E(lab(k))}</span><b>${c}</b></button>`).join("")}</div><p class="m ch67-count" role="status" aria-live="polite"></p>`;
+    w.innerHTML = `<label class="ch67-search"><span>Search the lawbook</span><input id="ch67-q" type="search" data-k="ch67-q" autocomplete="off" placeholder="Search by title, provision, status or case number" value="${E(LQ)}"></label><div class="ch67-chips" role="group" aria-label="Filter laws by status">${chips.map(([k, c]) => `<button type="button" class="ch67-fc" data-f="${k}" aria-pressed="${LF === k}" ${c || k === "all" ? "" : "disabled"} data-t="${E(lab(k) + (DESC[k] ? ": " + DESC[k] : ""))}"><span>${E(lab(k))}</span><b>${c}</b></button>`).join("")}</div><p class="m ch67-count" role="status" aria-live="polite"></p>`;
     return w;
   }
   const hay = (l, d) => (l.L.title + " " + l.badge + " " + Q(l.L.q) + " " + lvl(l.L) + " " + d.textContent).toLowerCase();
@@ -323,7 +323,7 @@
     }
     ws.querySelector("#ch67-q").addEventListener("input", e => { LQ = e.target.value; apply(); });
     for (const b of ws.querySelectorAll(".ch67-fc")) b.addEventListener("click", () => { LF = LF === b.dataset.f && b.dataset.f !== "all" ? "all" : b.dataset.f; apply(); });
-    for (const r of rows) if (r.matches("button")) r.addEventListener("click", () => { selL = ws.classList.contains("ch67-la") && String(selL) === r.dataset.law ? null : r.dataset.law; apply(); if (selL != null && typeof bringIn === "function" && ws.classList.contains("ch67-la") && r.getBoundingClientRect().bottom > innerHeight - 260) bringIn(r); /* a law low on the page opens where it can be read */ });
+    for (const r of rows) if (r.matches("button")) r.addEventListener("click", () => { selL = ws.classList.contains("ch67-la") && String(selL) === r.dataset.law ? null : r.dataset.law; const y0 = r.getBoundingClientRect().top; apply(); { const v = r.closest(".main"), dy = r.getBoundingClientRect().top - y0; if (v && Math.abs(dy) > 1) v.scrollTop += dy; } /* the law closed above this row must not pull the row away */ if (selL != null && typeof bringIn === "function" && ws.classList.contains("ch67-la") && r.getBoundingClientRect().bottom > innerHeight - 260) bringIn(r); /* a law low on the page opens where it can be read */ });
     for (const r of rows) if (r.matches("details")) r.addEventListener("toggle", () => { if (r.open) { selL = r.dataset.law; for (const x of rows) if (x !== r && x.matches("details") && x.open) x.open = false; } });
     apply();
   }
