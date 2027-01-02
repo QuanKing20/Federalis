@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "kind": "federalis-kaggle-collector",
-  "observedAt": "2027-01-01T22:56:33.755279+00:00",
+  "observedAt": "2027-01-02T03:30:47.443556+00:00",
   "source": "hosted",
   "jobs": {
     "office-art-v1": {
@@ -28,13 +28,13 @@
       "used": 0.0,
       "remaining": 30.0,
       "total": 30.0,
-      "refreshAt": "2027-01-02T00:00:00+00:00"
+      "refreshAt": "2027-01-09T00:00:00+00:00"
     },
     "tpu": {
       "used": 0.0,
       "remaining": 20.0,
       "total": 20.0,
-      "refreshAt": "2027-01-02T00:00:00+00:00"
+      "refreshAt": "2027-01-09T00:00:00+00:00"
     },
     "daily": {
       "used": 0.0,
@@ -46,7 +46,7 @@
       "used": 0.13,
       "remaining": 99.87,
       "total": 100.0,
-      "refreshAt": "2027-01-05T19:10:42.895000"
+      "refreshAt": "2027-01-05T19:10:42.896000"
     }
   },
   "discovery": {
@@ -81,7 +81,7 @@
     ]
   },
   "provenance": {
-    "runId": 53212539038,
+    "runId": 53242232941,
     "runAttempt": 1,
     "commitSha": "04f05190f6669e339b02c505e15d2d0cf26c3f5f",
     "event": "schedule"
