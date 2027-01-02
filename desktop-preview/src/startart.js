@@ -25,6 +25,7 @@ function stCut(img){const W=img.naturalWidth,H=img.naturalHeight,c=document.crea
 function stPad(c){const W=c.width,H=c.height,P=Math.round(W*.18),o=document.createElement("canvas");o.width=W+2*P;o.height=H;const x=o.getContext("2d"),d=c.getContext("2d",{willReadFrequently:true}),top=q=>{const a=d.getImageData(q,0,1,H).data;let y=H-3;while(y>0&&a[y*4+3]>120)y--;return y};
  x.drawImage(c,P,0);for(const r of [0,1]){const at=n=>top(r?W-1-n:n),y0=at(3);if(y0>H*.96)continue;const m=Math.max(.3,Math.min(1.1,(y0-at(40))/37)),X=n=>r?P+W-4+n:P+4-n;x.save();x.beginPath();x.moveTo(X(-2),H);x.lineTo(X(-2),y0+1);for(let n=0;n<=P;n+=4)x.lineTo(X(n),y0+m*n+n*n/(P*.62));x.lineTo(X(P),H);x.closePath();x.clip();
   x.translate(r?2*(P+W-4):2*(P+4),0);x.scale(-1,1);x.drawImage(c,P,0);x.restore()}
+ const k=document.createElement("canvas");k.width=o.width;k.height=H;k.getContext("2d").drawImage(o,0,0);x.globalCompositeOperation="destination-in";for(const [a,b] of [[1.5,0],[-1.5,0],[0,1.5]])x.drawImage(k,a,b);x.globalCompositeOperation="source-over";
  return o}
 // The same sun for everybody: cool shade on the side away from it, warm light on the side toward it, painted on the person only. An unknown person (st-ink) is the plain shape.
 function stLight(d,c,ink,at,far){const x=d.getContext("2d"),W=d.width,H=d.height,wash=(op,x0,y0,x1,y1,L)=>{const g=x.createLinearGradient(x0*W,y0*H,x1*W,y1*H);for(const [a,b] of L)g.addColorStop(a,b);x.globalCompositeOperation=op;x.fillStyle=g;x.fillRect(0,0,W,H)};

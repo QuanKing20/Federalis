@@ -1414,3 +1414,54 @@ html body .op .pr #pv .pr-kit svg:not(.pz-badge) path{fill:#f4ead3}
 }
 /* "Or play one of these four" stands level with the four name plates */
 @media(min-width:1400px) and (min-height:801px){html body .op .pr-new.st .pr-ready>h2{translate:0 -5.3vh}}
+/* ---- twentieth round */
+html body .op .pr #stp .pz .pz-seats .pz-c .pz-mar:is(i,#_#_#_){--sa:#8fb8de;--sb:#e59a8c;height:8px;border-radius:2px;background:linear-gradient(90deg,#3c4f6e 0 var(--a),var(--s) var(--a) var(--b),#3c4f6e var(--b))}
+html body .op .pr #stp .pz .pz-seats .pz-c.on .pz-mar:is(i,#_#_#_){--sa:#265482;--sb:#9e302a;background:linear-gradient(90deg,#cdbf9f 0 var(--a),var(--s) var(--a) var(--b),#cdbf9f var(--b))}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-hr:is(div,#_#_#_#_){margin-top:13px}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-top:7px}
+ html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_#_){margin-top:17px}
+ html body .op .pr #stp .pz :is(.pz-hr,.pz-hw):is(div,#_#_#_#_#_){padding-left:0}
+}
+/* the face count is spelled out */
+html body .op #stp .cw-k:is(span,#_#_#_){font-size:11.5px;padding:0 7px}
+/* a voter's card: the age in the middle */
+@media(min-width:1201px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-when .fld2:is(label,#_#_#_#_){display:flex;flex-direction:column-reverse;align-items:center;gap:0;text-align:center;width:100%;margin:0}
+ html body .op .pr #stp .pz .pz-when :is(.hint,small,p):is(.hint,small,p,#_#_#_){text-align:center}
+}
+html body .op .pr #stp .pz .pz-edit:is(small,#_#_#_#_){color:#f4ead3;opacity:1}
+/* the four ready-made people on quieter paper, so the new character leads */
+html body .op .pr-choice.st .st-hang .pr-pp:is(button,#_#_#_#_):not(:hover,:focus-visible){background:#dccfb3;border-color:#dccfb3}
+@media(min-width:1500px) and (min-height:801px){html body .op .pr-choice.st .st-hang .st-runs:is(q,#_#_#_#_#_#_#_){min-height:4.7em}}
+/* every open slot is the same manila as the others */
+html body .op-load:has(.pr-room) .pane:has(.slotc.lead) .slotc.empty:is(.slotc,#_#_#_#_#_){background:linear-gradient(160deg,#d6bb83,#c3a368)}
+html body .op-load:has(.pr-room) .pane:has(.slotc.lead) .slotc.empty:is(.slotc,#_#_#_#_#_):before{background:#dcc28b}
+@media(min-width:1500px) and (min-height:801px){
+ html body .op-load:has(.pr-room) .slotc.lead .t b:is(b,#_#_#_#_){font-size:3.1rem}
+ html body .op-load:has(.pr-room) .slotc.lead .t small:is(small,#_#_#_#_){font-size:1.34rem;margin-top:14px}
+ html body .op-load:has(.pr-room) .slotc.lead .t .slot-nx:is(small,#_#_#_#_#_){font-size:1.5rem;margin-top:18px}
+ html body .op-load:has(.pr-room) .mn .slotc.lead:is(div,#_#_#_#_#_#_){grid-template-rows:minmax(0,2.5fr) minmax(0,1fr)}
+}
+/* the title: faces over their plates, the line lower, older brass */
+@media(min-width:1500px) and (min-height:801px){
+ .pr-new.st:is(.st,#_){--band:clamp(140px,18.5vh,182px)}
+ html body .op .pr-new.st .st-cast .pr-ppt:is(span,#_#_#_#_#_#_#_#_#_#_){translate:0 -33px}
+ html body .op .pr-new.st .pr-ready>h2:is(h2,#_){translate:0 calc(-5.3vh + 27px)}
+ html body .op .pr-new.st .st-cast .pr-pp:nth-child(2) .st-fig canvas:is(canvas,#_){translate:-12px 0}
+ html body .op .pr-new.st .st-cast .pr-pp:nth-child(3) .st-fig canvas:is(canvas,#_){translate:-10px 0}
+ html body .op .pr-new.st .st-cast .pr-pp:nth-child(4) .st-fig canvas:is(canvas,#_){translate:2px 0}
+}
+html body .op .pr-new.st .st-cast .pr-pp:not(:hover,:focus-visible) .pr-ppt{filter:brightness(.93) saturate(.86)}
+/* the leader's plate leans like the player's */
+#st-arr .st-crew:not(.st-town) .st-mate b:is(b,#_#_#_){border:0;padding:.42em 1.5em .36em;background:linear-gradient(#a9793a 0 2px,#f0cd84 2px 4px,#dcb063 4px,#bd8a42 calc(100% - 5px),#7d5620 calc(100% - 5px));clip-path:polygon(3.5% 0,96.5% 0,100% 100%,0 100%)}
+@media(min-width:1001px) and (min-aspect-ratio:3/2){#st-arr:has([data-scene="start-hall"]) .st-town .st-mate:is(div,#_#_#_):nth-child(2){left:calc(100vw - 131vh)}}
+@media(min-width:1101px){#st-arr:has([data-scene="start-hall"]) .st-words p{max-width:min(23vw,420px)}}
+@media(min-width:1600px) and (min-height:801px){
+ html body .op .pr #stp .pz.pz-home:is(div,#_#_#_#_#_#_#_){grid-template-columns:minmax(0,32fr) minmax(0,68fr);gap:clamp(12px,1.1vw,20px)}
+ html body .op .pr #stp .pz .pz-starts .pz-start:is(button,#_#_#_)>.pa{width:88px!important;min-width:0}
+ html body .op .pr #stp .pz .pz-starts .pz-start:is(button,#_#_#_) b{font-size:1.16rem}
+ html body .op .pr #stp .pz .pz-starts .pz-start:is(button,#_#_#_)>span{padding-inline:10px 6px}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_){padding-inline:12px}
+}
+@media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_#_#_#_)>.pa{height:clamp(110px,16.8vh,176px)!important}}
