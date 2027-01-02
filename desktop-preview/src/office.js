@@ -558,7 +558,7 @@ const fileIn=yr=>filQ(G.home,yr)-(G.n.q-(yr-2027)*4),fileBase=(yr,on)=>`${on?"Yo
 // These cards can stay open for several quarters while signatures come in and filing gets closer, so their figures and answers are brought up to date; a card whose question is settled closes.
 function runFresh(){if(G.off>=0)return;for(const it of G.inbox){if(it.k!="run"||it.st!="open"||it.base==null)continue;const on=G.run=="seat",file=it.sub=="file";
   if(on&&!runPet()){it.st="done";it.end=G.n.q;it.res=file?"You have the signatures you need, and your name goes on the ballot when filing closes.":"You are running for your old seat.";continue}
-  if(file){it.base=fileBase(it.yr,on);it.t=fileT(it.yr)}if(on)it.opts=it.opts.filter(o=>o.id!="yes").map(o=>o.id=="no"?{...o,l:"Withdraw from the race"}:o);runDress(it)}}
+  if(file){it.base=fileBase(it.yr,on);it.t=fileT(it.yr);if(it.pl)delete it.pl.t}if(on)it.opts=it.opts.filter(o=>o.id!="yes").map(o=>o.id=="no"?{...o,l:"Withdraw from the race"}:o);runDress(it)}}
 function runAnswer(it,oid,done){
  if(G.off>=0){done("You hold office again.");return}
  if(oid=="pet"){const had=petHave("seat");balDrive("seat");if(petHave("seat")==had)return;runDress(it);if(!runPet()&&it.sub=="file"&&G.run=="seat")done(`You have the ${balOf(G.home,"seat").sig} signatures you need, and your name goes on the ballot when filing closes.`);return}
@@ -610,7 +610,7 @@ function expireInbox(){staleInbox();for(const it of G.inbox)if(it.st=="open"&&it
   else if(it.k=="carry"){it.res=b?`You did not take up carrying ${bt}; it stays with its sponsor.`:"You left the bill with its sponsor."}
   else if(it.k=="sign"){it.res=b?`You did not decide on ${bt} in time; it is signed or vetoed under the ordinary rule, and the record shows it as yours.`:"You did not decide in time; the ordinary rule decides."}
   else if(it.k=="sto")storyAct(it,"auto");else if(it.k=="exec"){it.st="open";exAct(it,"auto",1);if(it.st=="open"){it.st="expired";it.res="The deadline passed; the ordinary rule governs."}}else it.res="The deadline passed and the quarter moved on.";
-  if((it.opts||[]).length>1&&it.res&&!/^(Noted|Left unanswered)\.$/.test(it.res))/* the quarter report prints this line away from its card, so it has to name the matter itself */said.push(/^(The deadline passed|They |You (did not answer|never|gave no))/.test(it.res)?`No answer on “${inQ(it.t).replace(/[.?!\s]+$/,"")}”: ${it.res.replace(/^[A-Z]/,c=>c.toLowerCase())}`:it.res)}
+  if((it.opts||[]).length>1&&it.res&&!/^(Noted|Left unanswered)\.$/.test(wdPlain(it,"res")))/* the quarter report prints this line away from its card, so it has to name the matter itself */said.push(/^(The deadline passed|They |You (did not answer|never|gave no))/.test(wdPlain(it,"res"))?`No answer on “${inQ(it.t).replace(/[.?!\s]+$/,"")}”: ${it.res.replace(/^[A-Z]/,c=>c.toLowerCase())}`:it.res)}
  if(said.length)digest(said.slice(0,2).join(" "))}
 // ---- generators: each quarter a few things happen that are actually worth your attention
 function chambersMine(){const c=pch();return c?[c]:[]}

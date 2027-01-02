@@ -284,7 +284,7 @@ function wdPaper(t, c, o, head) {
 
 // ---- Letters on the desk
 // Explanations of how the game works. Each is worth reading once; after that it waits behind “Why it matters” on the card and the letter gets to the point.
-const WDT = [/^No plan wins a seat by itself/, /^Each one leaves you stronger/, /^It takes one slot every quarter/, /^Anything else you pick now is extra/, /^The people who show up will remember who spoke/, /^A Present vote counts like a Nay/, /^Your vote is about your record/, /^No sitting official is in the way/, /^Each schedule slot spent collecting/, /^Once you have started collecting/, /^If you win, your lawyers keep the same line/, /^Standing comes from neighbors/, /^Whatever you build this year/, /^What you do this year decides/, /^Door-knocking, the column and meetings/, /^An endorsement sends a signal/, /^Each can decide to endorse you/, /^(?:The )?[A-Z][\w ]+ writes for /, /^Send it the numbers you want/, /^The House needs a majority and the Senate/, /^Department heads have sent/, /^The legislature controls the money/, /^You can name one issue the priority/, /^Voters and members will hear more about it/, /^Each nominee needs confirmation/, /^The sessions that matter happen over dinner/, /^The next election is the next chance/, /^The people who count in your party remember/, /^The law also asks you to consult Congress/, /^Customers want /, /^A legislator becomes known for one issue/];
+const WDT = [/^Each step you take is remembered/, /^In about two years the record/, /^No plan wins a seat by itself/, /^Each one leaves you stronger/, /^It takes one slot every quarter/, /^Anything else you pick now is extra/, /^The people who show up will remember who spoke/, /^A Present vote counts like a Nay/, /^Your vote is about your record/, /^No sitting official is in the way/, /^Each schedule slot spent collecting/, /^Once you have started collecting/, /^If you win, your lawyers keep the same line/, /^Standing comes from neighbors/, /^Whatever you build this year/, /^What you do this year decides/, /^Door-knocking, the column and meetings/, /^An endorsement sends a signal/, /^(?:The )?[A-Z][\w ]+ writes for /, /^Send it the numbers you want/, /^The House needs a majority and the Senate/, /^Department heads have sent/, /^The legislature controls the money/, /^You can name one issue the priority/, /^Voters and members will hear more about it/, /^Each nominee needs confirmation/, /^The sessions that matter happen over dinner/, /^The next election is the next chance/, /^The people who count in your party remember/, /^The law also asks you to consult Congress/, /^Customers want /, /^A legislator becomes known for one issue/];
 const WDL = [
   [/^Your year out of office$/, ["Your year out of office: what is it for?", "Your year out of office: another start", "Your year out of office: where the time goes", "Your year out of office: who still calls", "Your year out of office: twelve more months"]],
   [/^Your plan for the year$/, ["What will you work on this year?", "Twelve months: where will you put your time?", "A new year, and the same few hours in it", "Choosing this year’s work"]],
@@ -321,7 +321,7 @@ const WDL = [
   [/The next election for your seat is (\d+)\./, ["Your old seat is next on the ballot in $1.", "The seat comes up again in $1."]],
   [/Your volunteers and staff gathered about ([\d,]+) valid signatures for your (.+?) petition this quarter \(([\d,]+) of ([\d,]+)\)\./, (n, o, h, g) => { const done = +h.replace(/,/g, "") >= +g.replace(/,/g, ""); return [done ? `You now have ${h} signatures. The ballot takes ${g}, and the extra ones cover any that are thrown out.` : `That is ${n} more, for ${h} of the ${g} you need.`, `Clipboards were out all quarter: about ${n} new signatures, ${h} of ${g} so far.`, done ? `The count is ${h}, past the ${g} the ballot asks for.` : `The count is ${h} of ${g}, with ${n} of them from this quarter.`]; }],
   [/([A-Z][\w .]+?): ([A-Z][^:]+?) \(([DR])\) will not run again\./, ["$1: $2 ($3) is leaving.", "$1: the seat of $2 ($3) comes open.", "$1: $2 ($3) is not seeking another term."]],
-  [/The election is in ([A-Z][a-z]+ \d+), and filing closes in about (\d+) quarters?: use them to raise money, get known and win over your party\./, ["Filing closes in about $2 quarters, for an election in $1. Money, name and party friends all take time.", "Voters decide in $1. The deadline to file is about $2 quarters away."]],
+  [/The election is in ([A-Z][a-z]+ \d+), and filing closes in (Q\d \d+): use the time to raise money, get known and win over your party\./, ["You have until $2 to file, for an election in $1. Money, name and party friends all take time.", "Voters decide in $1. The deadline to file falls in $2."]],
   [/Filing for (\d+): (.+?); your standing for it is ([a-z ]+)\./, ["For $1: $2. Your standing is $3.", "Looking at $1, your standing is $3; as for the paperwork, $2.", "The $1 race: standing $3, and $2."]],
   [/You chose “(.+?)[.]?”/, ["Your choice: “$1.”", "You went with “$1.”"]],
   [/Your plan for the year is under way\./, ["You have your plan, and the first weeks are spoken for.", "The year’s work has started.", "That is how you will spend the year."]],
@@ -340,7 +340,18 @@ const WDL = [
   [/You sat down with ([^.]+)\./, ["You had lunch with $1.", "$1 got the hour."]],
   [/You made a public pledge\./, ["Your pledge is on the record.", "You gave your word in public."]],
   [/It did not go well\./, ["You have had better days.", "It went badly."]],
-  [/This decision is no longer current\./, ["Events have moved past this one."]],
+  [/The count is close \((\d+) Yea, (\d+) Nay, (\d+) undecided; (\d+) needed\), so a few votes, yours included, may decide it\./, ["It takes $4. Today $1 would vote Yea and $2 Nay, and $3 have not said, so yours may be the one that counts.", "Nobody knows how this ends: $1 Yea, $2 Nay, $3 undecided, and $4 needed.", "At $1 Yea, $2 Nay and $3 undecided, a handful of members will settle it. It needs $4."]],
+  [/They passed the (.+?)\. (.+?)\. If that is the result, it is not enough, and if it is not, nobody has explained why\./, ["They passed the $1. $2. Is that it? Somebody owes us an explanation.", "We were told the $1 would help. $2. I am still waiting to see it.", "$2. That is after the $1. What was it for?"]],
+  [/^Case stalled: (.+?) of (.+)$/, ["$1 of $2 is still waiting", "No answer yet for $1 of $2", "The office has hit a wall on $1’s case"]],
+  [/^Leadership fight in the (.+)$/, ["A challenger comes for the leader in the $1", "Who leads in the $1?", "The $1 may be about to change leaders"]],
+  [/(\d+) members who put the party first are standing by ([^.]+?)\./, ["$2 has $1 party loyalists.", "$1 members who do not like a fight are with $2."]],
+  [/(\d+) are waiting to see who is ahead\./, ["Another $1 will go with the winner.", "$1 have not said, and will not until they must."]],
+  [/Nobody in that caucus counts you as a friend yet\./, ["You have no friends in that caucus to call.", ""]],
+  [/^Your cause: (.+)$/, ["What you have done about $1", "$1: your issue, and your move"]],
+  [/You made (.+?) your issue\./, ["People connect your name with $1.", "You asked to be judged on $1."]],
+  [/You stayed away\. The meeting on (.+?) went ahead without you\./, ["They held the meeting on $1, and your chair was empty.", "You skipped the meeting on $1."]],
+  [/The situation moved to a new stage\./, ["Things have moved on since.", "It has gone further than this letter."]],
+  [/This decision is no longer current\./, ["Events have moved past this one.", "Too late: this one is over."]],
   [/Neighbors and environmental groups oppose it; the utility says the region needs the power\./, ["The utility says the region needs the power. Neighbors and environmental groups say not here."]],
   [/Agencies must stop applying it mid-year, and /, ["It stops in the middle of the year, and ", "Agencies have to drop it at once, and "]],
   [/You have been out of office for about (\d+) years?\./, ["Years since you last held office: about $1."]],
@@ -401,13 +412,16 @@ function wdBody(it, body) {
   if (!B) return body; if (kept.length) it.past = [past, ...kept].filter(Boolean).join(" ");
   return wdLetter(B, own) || B;
 }
+// Other parts of the game recognize a letter or its outcome by the plain sentence, so that is kept beside the worded one. Ask for it with wdPlain, never by testing it.t or it.res.
+function wdKeep(it, k, s) { if (s === it[k]) return; it.pl = it.pl || {}; it.pl[k] = it[k]; it[k] = s; }
+const wdPlain = (it, k) => String(it.pl && it.pl[k] !== undefined ? it.pl[k] : it[k] === undefined ? "" : it[k]);
 // A new letter, before it goes on the desk (office.js, post).
 function wdPost(it) {
-  if (typeof it.t === "string") it.t = wdLetter(it.t);
+  if (typeof it.t === "string") wdKeep(it, "t", wdLetter(it.t));
   if (typeof it.body === "string") it.body = wdBody(it, it.body);
   if (it.why) { const [n, o] = wdRead(it.why); if (o) it.past = [it.past, o].filter(Boolean).join(" "); it.why = n; }
   if (it.wv && !Object.keys(it.wv).length) delete it.wv;
   return it;
 }
 // What became of the letters that were settled: each outcome is worded once.
-function wdSettle() { for (const i of G.inbox || []) if (i.st !== "open" && typeof i.res === "string" && !i.rz) { i.rz = 1; i.res = wdLetter(i.res); } }
+function wdSettle() { for (const i of G.inbox || []) if (i.st !== "open" && typeof i.res === "string" && !i.rz) { i.rz = 1; wdKeep(i, "res", wdLetter(i.res)); } }

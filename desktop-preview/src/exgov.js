@@ -209,7 +209,7 @@ function xgMatters(X) {
   const em = X.em ? `<p class="xm-em"><b>${xgE(X.em.k)}: emergency powers in force until ${qlab(X.em.q1)}.</b> Orders issued under them end then, unless the legislature extends the emergency.</p>` : "";
   const meta = r => {
     const it = r.it, m = it && it.mid ? who(it.mid) : null, ag = it ? it.ag : "", T = it ? null : officeExecTitle(r.kind);
-    const own = it ? it.tag || ({ bud: "Budget" })[it.sub] || (it.k === "exec" ? (ag ? "" : /^Lawsuit/.test(it.t) ? "Court case" : /^Clemency/.test(it.t) ? "Clemency" : /address/i.test(it.t) ? "Speech" : "Your office") : KIND[it.k]) || (ag ? "" : "Note") : T.tag;
+    const own = it ? it.tag || ({ bud: "Budget" })[it.sub] || (it.k === "exec" ? (ag ? "" : /^Lawsuit/.test(wdPlain(it, "t")) ? "Court case" : /^Clemency/.test(wdPlain(it, "t")) ? "Clemency" : /address/i.test(wdPlain(it, "t")) ? "Speech" : "Your office") : KIND[it.k]) || (ag ? "" : "Note") : T.tag;
     return { it, k: xgKey0(r), m, t: it ? it.t : T.t, tag: `${own}${ag ? (own ? " · " : "") + ((AGD.find(x => x[0] === ag) || [0, ""])[1]) : ""}`, hot: r.left <= 0, due: it ? xgDue(r.left) : "No deadline" };
   };
   // Every matter has a tab; one stands on the stage at a time (stage.js).

@@ -31,7 +31,7 @@ test("a name is never taken from the end of the sentence before", () => {
   for (let n = 0; n < 4; n++) assert.match(g(`wdSay(${JSON.stringify(t)},WDP,${n})`), /leaves the U\.S\. Supreme Court at 74\. /);
 });
 test("an explanation is read once and then waits behind a fold", () => {
-  start(); const say = `post("camp",{key:"k"+G.id,sub:"info",t:"Seats",body:"Two seats are open. No sitting official is in the way, so this is the best time to move up.",opts:[{id:"a",l:"A"}]})`;
+  start();
   const [a, b] = JSON.parse(g(`JSON.stringify([1,2].map(n=>{G.inbox=[];post("camp",{key:"k"+n,sub:"info",t:"Seats",body:"Two seats are open. No sitting official is in the way, so this is the best time to move up.",opts:[{id:"a",l:"A"}]});return G.inbox[0]}))`));
   assert.match(a.body, /No sitting official/); assert.ok(!a.past); assert.doesNotMatch(b.body, /No sitting official/); assert.match(b.past, /No sitting official/); assert.match(b.body, /Two seats are open/);
   assert.match(g(`whyPastH(${JSON.stringify(b)})`), /No sitting official/);
@@ -53,4 +53,15 @@ test("one player does not read the same line over and over", () => {
   // Five 10-year careers on 2027-01-02: 44% of lines were old lines with new names before this work, 13% to 17% after. Two careers here, with room for a world that changes; never raise these to get a change in.
   const { tot } = require("../tools/ailook/career.js").measure(40, [["OH", "D", 1, "office"], ["WI", "D", 3, "governor"]]), pc = k => 100 * tot[k].old / tot[k].n;
   for (const [k, most] of [["letters", 21], ["paper led", 18], ["paper her", 17], ["paper dis", 19]]) { assert.ok(tot[k].n > 400, k + " lines: " + tot[k].n); assert.ok(pc(k) < most, `${k}: ${pc(k).toFixed(1)}% already read`); }
+});
+test("the plain sentence stays on a letter whose words were changed, and the game asks for that one", () => {
+  start({ sd: 9 }); const R = JSON.parse(g(`JSON.stringify([1,2,3,4].map(n=>{const i={id:90000+n,k:"vote",st:"done",t:"x",res:"You decided to vote Yea.",opts:[]};G.inbox=[i];wdSettle();return[i.res,wdPlain(i,"res")]}))`));
+  assert.ok(new Set(R.map(r => r[0])).size > 2); for (const r of R) assert.equal(r[1], "You decided to vote Yea.");
+  const dir = path.join(root, "desktop-preview/src"), bad = [];
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "wording.js")) for (const m of fs.readFileSync(path.join(dir, f), "utf8").matchAll(/\/\.test\((?:it|i|x)\.res\b[^)]*\)/g)) bad.push(f + " " + m[0]);
+  assert.deepEqual(bad, [], "read an outcome with wdPlain: its words change");
+});
+test("the letter about open seats names the quarter filing closes, so it is still right when it is read later", () => {
+  start({ sd: 5, st: "PA" }); let it; for (let q = 0; q < 8 && !it; q++) { g('G.mm=[];tick(1);if(G.en)enClose()'); it = JSON.parse(g(`JSON.stringify(G.inbox.find(i=>/^open/.test(i.key||""))||null)`)); }
+  assert.ok(it, "a notice came"); const due = g("qlab((NEXTY()-2027)*4+filQ(G.home,NEXTY()))"); assert.ok(it.body.includes(due), it.body + " / " + due);
 });
