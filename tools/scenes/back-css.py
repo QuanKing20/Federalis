@@ -2363,7 +2363,7 @@ c+=R("""
 .office-task .office-sig {background:#dccdaa;border:1px solid #7d6c48;height:12px;box-sizing:border-box;border-radius:2px;overflow:hidden}
 .office-task .office-sig>i {background:#1f6b3f}
 .office-front section.c h4 {color:#7a3d14}
-.office-deskcol .office-desk>.office-row.office-story {background:none;border:0;border-top:1px solid #cdbd99;border-radius:0;box-shadow:none;padding:14px 0;margin:0}
+.office-deskcol .office-desk>.office-row.office-story {background:#fffaf0;border:0;border-top:1px solid #cdbd99;border-radius:0;box-shadow:none;padding:14px 0;margin:0}
 .office-deskcol .office-desk>.office-row.office-story>button {margin-right:0}
 .office-front .command-kicker::before, .office-head .command-kicker::before {content:none}
 """,KP('Office',66))
@@ -2539,10 +2539,12 @@ c+='@media (max-width:999px){'+R("""
 .vs-note {text-shadow:0 0 6px #0a1420,0 0 12px #0a1420,0 1px 2px #0a1420}
 """,KP('Elections',83))+'}\n'
 # ---- Round fifteen: what a seventh set of reviewers named ----
-# Courts: where the court stands comes before the bench, with a case or without one
+# Courts with nothing pending: the judges lead (an older rule), what the court is doing is one short band under them
 c+='@media (min-width:1240px){'+R("""
-.ct-lead:has(>.ch63-docket-empty) {order:-2;margin:2px 0 14px;max-width:none}
-.ct-lead>.ch63-docket-empty ul, .ct-lead>ul.ch63-docket-empty {display:flex;flex-wrap:wrap;gap:0 30px}
+.ct-lead:has(>.ch63-docket-empty) {margin:6px 0 14px;max-width:none}
+.ch63-docket-empty {display:flex;align-items:center;gap:30px;justify-content:space-between;margin-top:0}
+.ch63-docket-empty>ul {display:flex;flex-wrap:wrap;gap:0 30px;margin-top:0;margin-bottom:0}
+.ch63-docket-empty>.ch63-actions {flex:none;margin:-44px 0 0}
 """,KP('Courts',85))+'}\n'
 # Elections out of a race: the calendar starts higher, so its rows are in the first view
 c+='@media (min-width:1240px){'+R("""
@@ -2571,6 +2573,9 @@ c+='@media (min-width:1240px){'+R("""
 .judicial-bench .jus>.jus-more {margin-top:auto;padding-top:0}
 .judicial-bench {padding-bottom:12px}
 """,KP('Courts',86))+'}\n'
+c+=R("""
+.vs-mid>.vs-note {background:#0d1726d9;border-radius:3px;padding:1px 10px;width:fit-content;max-width:100%;margin-inline:auto;justify-self:center;align-self:center}
+""",KP('Elections',87))
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}

@@ -2,7 +2,7 @@
 Graphics only; no rule, number or odds changed. Scores of the seventh set: 2.5 to 3.3; no page is a 4.
 - Out of office: the plans on the desk look like every other choice and all five are in the first view ("More on this" starts closed); the election calendar starts higher; an organizer's sheets share one right edge; one gold button among the ways to collect names.
 - Chamber: where a bill stands is said under its words, not beside them. Executive for an onlooker: the heading stands clear of the desk's edge, "no orders" is a proper note.
-- Courts: what the court is doing comes before the bench, with a case or without one.
+- Courts: what the court is doing is one short band: above the bench with a case, under it without one (an older test holds that).
 - Narrow window: Nation's two pickers are one width.
 - Left: equal cards on Executive and Elections (older tests hold four to a row), the newest law shown twice on Laws (held by a test), small figures in a small window.
 
