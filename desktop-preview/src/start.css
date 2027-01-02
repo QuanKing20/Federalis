@@ -1721,3 +1721,21 @@ html body .op-load:has(.pr-room) :is(.slotc .slot-imp,.load-none .load-go):is(sp
  html body .op .pr #stp .pz .pz-fly .pz-top:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) strong{font-size:3rem}
  html body .op .pr #stp .pz .pz-fly .pz-top:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .wz-map svg{height:92px;width:auto}
 }
+/* ---- thirty-first round: the import button follows its sentence, the sixth identity is a card too, room for the seats */
+html body .op-load:has(.pr-room) .load-imp:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-left:12px;padding:7px 14px;border:0;border-radius:2px;background:#efe5d2;color:#5c1f1a;font:400 1.08rem/1.2 var(--serif);box-shadow:0 3px 8px #0007;vertical-align:middle}
+html body .op-load:has(.pr-room) .load-imp:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):hover{background:#fff6e2}
+@media(min-width:1201px) and (min-height:801px){
+ html body .op .pr.op-step-0 #stp .cw-wall:is(*,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-left:-3px}
+ html body .op-load:has(.pr-room) .pane:has(.slotc.lead)>p.m:is(p,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){white-space:nowrap;max-width:none}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#efe5d2!important;border:0!important;box-shadow:0 6px 14px #0007!important;border-radius:3px}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b{color:#1d1a14}html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>small{color:#3c3529!important}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"].on:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:var(--t1)!important;box-shadow:0 0 0 3px var(--accent),0 6px 14px #0007!important}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"].on:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) :is(b,small){color:#fff8ea!important}
+ #st-arr .st-crew:not(.st-town) .st-mate b:is(b,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){filter:brightness(1.22)}
+}
+@media(min-width:1600px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-facts:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){display:flex;gap:0 26px;flex-wrap:wrap}
+ html body .op .pr #stp .pz .pz-facts:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .pz-say{font-size:.95rem;margin-top:0!important}
+ html body .op .pr #stp .pz .pz-you .pz-start:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){height:104px!important;min-height:0}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){min-height:38px}
+}

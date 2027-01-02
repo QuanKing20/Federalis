@@ -17,6 +17,9 @@ module.exports = ({ S, op, grad, glow, U }) => {
   const cloud = (x, y, s, a, b) => G(x, y, s, P("M0 34L26 10 64 14 88-14 138-20 170 6 216 2 250 26 236 40H14z", a) + P("M88-14L138-20 170 6 150 20 110 12zM216 2l34 24-14 14h-60l18-22z", b));
   const tree = (x, y, s, a, b) => G(x, y, s, P("M-6 90h12v60h-12z", "#20202c") + P("M-62 96L-70 40-44-6-10-36 34-28 62 4 74 54 58 96z", a) + P("M-10-36L34-28 62 4 74 54 58 96 30 80 42 40 14 10z", b));
 
+  // A full-grown tree at first light: a forked trunk and clumps of leaves, dark below and lit on the side of the sun.
+  const oak = (x, y, s) => G(x, y, s, P("M-8 160l4-66-26-30 6-5 24 22 3-34h8l2 36 22-26 7 5-25 34 6 64z", "#2b2530") + [[-48, 44, 40], [44, 50, 42], [-6, 62, 38], [-36, -2, 40], [38, -4, 42], [0, -36, 40], [2, 14, 44]].map(([cx, cy, r], i) => { const q = (k, o = 0) => Array.from({ length: 11 }, (_, n) => { const a = n * Math.PI * 2 / 11 + i, w = r * k * (n % 2 ? .88 : 1.06); return `${f(cx + o + w * Math.cos(a))} ${f(cy - o * .9 + w * Math.sin(a))}`; }).join("L"); return P(`M${q(1)}z`, ["#2e4640", "#34504a", "#29403c"][i % 3]) + P(`M${q(.68, r * .2)}z`, ["#4b6a50", "#5b7650", "#456351"][i % 3]) + P(`M${q(.34, r * .42)}z`, ["#8f9657", "#b3a35c", "#7d8b55"][i % 3]); }).join(""));
+
   // A state capitol at first light, seen from its lawn
   S["start-dawn"] = { w: 1920, h: 1034, d: () => `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14233f"/><stop offset=".3" stop-color="#34547f"/><stop offset=".5" stop-color="#8d87a0"/><stop offset=".64" stop-color="#e9a873"/><stop offset=".74" stop-color="#ffd596"/></linearGradient>` + glow("sun", "#ffe2a4", 1) + grad("lawn", ["#3c4a5e"], ["#121b2c"]) + `<linearGradient id="lf"><stop offset="0" stop-color="#0c1526"/><stop offset=".32" stop-color="#0c1526" stop-opacity=".55"/><stop offset=".56" stop-color="#0c1526" stop-opacity="0"/></linearGradient>`,
     s: () => { const cx = 1275, hy = 660; return R(0, 0, 1920, 1034, U("sky"))
@@ -39,7 +42,7 @@ module.exports = ({ S, op, grad, glow, U }) => {
       + R(cx - 168, 478, 336, 22, tone(.7)) + P(`M${cx - 176} 478L${cx} 410L${cx + 176} 478z`, tone(.86)) + P(`M${cx - 132} 470L${cx} 420L${cx + 132} 470z`, tone(.36)) + P(`M${cx} 420L${cx + 132} 470H${cx}z`, tone(.52)) + C(cx, 452, 11, "#e6b45a") + "</g>"
       + N(7, i => R(cx - 173 - i * 24, 660 + i * 15, 346 + i * 48, 16, i % 2 ? "#b88e78" : "#e2b891") + R(cx - 173 - i * 24, 660 + i * 15, 190 + i * 22, 16, i % 2 ? "#73677a" : "#a08a88"))
       + P(`M0 ${hy}H${cx - 173}L${cx - 330} 765H0z`, "#3d5060") + P(`M1920 ${hy}H${cx + 173}L${cx + 330} 765H1920z`, "#7d6f62")
-      + tree(1800, 590, 1.15, "#59504f", "#a77b56") + tree(1900, 600, 1.35, "#4a4549", "#93694b")
+      + oak(1800, 600, 1.05) + oak(1900, 606, 1.3)
       + R(0, 760, 1920, 274, U("lawn")) + P(`M${cx - 330} 760h660l420 274H${cx - 760}z`, "#5d5a68") + P(`M${cx} 760h330l420 274H${cx}z`, "#8a7468")
       + R(0, 0, 1920, 1034, U("lf")); } };
 
@@ -59,11 +62,11 @@ module.exports = ({ S, op, grad, glow, U }) => {
     SKULL + "M-18-3Q-24-38 4-38 26-36 17-2L15-14Q4-22-10-19z", // swept up
     SKULL + "M-26 44Q-20 20-22-6-22-37 0-37T22-6Q20 20 26 44L12 48V10H-12V48z", // long and straight
     SKULL + "M-19-1Q-21-35 0-35T18-8q16 2 13 24l-8 8q2-18-8-22z"]; // a ponytail
-  const BUILD = [[58, 0], [50, 4], [66, -2], [54, 2]];
+  const BUILD = [[56, -5], [47, -2], [64, -7], [52, -3]];
   let bag = []; const nextLook = () => { if (!bag.length) { const last = nextLook.last; bag = LOOK.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = rn() * (i + 1) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; } if (bag[0] === last) bag.push(bag.shift()); } return nextLook.last = bag.shift(); };
   const person = (x, y, k, tone, rim, low) => { const v = nextLook(), [w, d] = BUILD[rn() * BUILD.length | 0], lean = f((rn() - .5) * 9), flip = rn() < .5 ? -1 : 1, body = `M-9 12H9V${26 + d}Q11 ${35 + d} 26 ${39 + d}L${w - 14} ${46 + d}Q${w - 2} ${51 + d} ${w} ${72 + d}L${w + 5} ${low ? 104 : 620}H-${w + 5}L-${w} ${72 + d}Q-${w - 2} ${51 + d}-${w - 14} ${46 + d}L-26 ${39 + d}Q-11 ${35 + d}-9 ${26 + d}z`;
-    const all = c => `<g fill="${c}"><path d="${body}"/><path transform="rotate(${lean} 0 24)" d="${LOOK[v]}"/></g>`;
-    return G(f(x), f(y), f(k), `<g transform="scale(${flip} 1)"><g transform="translate(0 -2.4)">${all(rim)}</g>${all(tone)}</g>`); };
+    const all = c => `<g fill="${c}"><path d="${body}"/><path transform="rotate(${lean} 0 24) scale(1.1 1)" d="${LOOK[v]}"/></g>`;
+    return G(f(x), f(y), f(k), `<g transform="scale(${flip} 1)"><g transform="translate(0 -2.4)">${all(rim)}</g>${all(tone)}<path d="M${w - 13} ${84 + d}q5 34 3 ${low ? 18 : 92}M-${w - 13} ${84 + d}q-5 34-3 ${low ? 18 : 92}" fill="none" stroke="${mix(tone, rim, .5)}" stroke-width="1.6"/></g>`); };
   const faces = (rows, seed) => { rn(seed); bag = []; return rows.map(([y, k, step, n, bow, tone, rim, cx, front]) => N(n, i => { const u = i - (n - 1) / 2; return Math.abs(u) < .6 && front === "aisle" ? "" : person(cx + u * step + (rn() - .5) * 10, y - bow * u * u + (rn() - .5) * 6, k * (.95 + rn() * .1), tone, rim, front); }) + (front ? N(n, i => { const u = i - (n - 1) / 2; if (Math.abs(u) < .6 && front === "aisle") return ""; const x = cx + u * step, yy = y - bow * u * u + 78 * k, w = step * .47; return op(.4, EL(x, yy + 118 * k, w * 1.25, 11 * k, "#0b0f1c")) + P(`M${f(x - w * .84)} ${f(yy + 78 * k)}h${f(w * 1.68)}v${f(38 * k)}H${f(x - w * .84)}z`, "#4a2a1b") + P(`M${f(x + w * .2)} ${f(yy + 78 * k)}h${f(w * .64)}v${f(38 * k)}h${f(-w * .64)}z`, "#331c13") + P(`M${f(x - w)} ${f(yy)}h${f(w * 2)}v${f(13 * k)}H${f(x - w)}z`, "#c98a55") + P(`M${f(x - w * .94)} ${f(yy + 13 * k)}h${f(w * 1.88)}v${f(66 * k)}H${f(x - w * .94)}z`, "#7c4a2e") + P(`M${f(x + w * .2)} ${f(yy + 13 * k)}h${f(w * .74)}v${f(66 * k)}h${f(-w * .74)}z`, "#5c3421") + P(`M${f(x - w * .5)} ${f(yy)}l${f(6 * k)}-${f(9 * k)}h${f(30 * k)}l${f(5 * k)} ${f(9 * k)}z`, "#efe5cf"); }) : "")).join(""); };
   const darkLeft = `<linearGradient id="lf"><stop offset="0" stop-color="#0c1526" stop-opacity=".8"/><stop offset=".26" stop-color="#0c1526" stop-opacity=".62"/><stop offset=".52" stop-color="#0c1526" stop-opacity="0"/></linearGradient>`;
 
