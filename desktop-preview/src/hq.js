@@ -139,33 +139,40 @@ function vE(){const C=G.camp,me=G.me,nx=NEXTY(),o=runOpts(nx),ap=(G.apH||[]).sli
  </div><div>${ladderH()}${recordH()}${ap.length>1?`<div class="c"><h3>${ic("chart",14)} Your approval ${hp("appr")}</h3>${lineChart([{n:"Approval",c:"var(--br)",d:ap}],{min:0,max:100,area:1,labels:ap.map((_,i)=>qlab(G.n.q-ap.length+1+i)),title:"Approval over time"})}</div>`:``}${lastH()}</div></div>`}
 function presPoll(C){
  const side=C.ind===G.me?"I":G.me.p,rows=[],st={},states={};
- let votes=0,tossups=0,total=0;
+ const evByParty={D:0,R:0,I:0};
+ let tossups=0,total=0;
  for(const id of [...Object.keys(G.S).filter(id=>id!=="DC"),"DC"]){
   const dc=id==="DC",dl=dc?78:G.S[id].lean,n=dc?3:ev(G.S[id]);
-  const race=C.ind?shareOf(C,{st:id,dl,poll:1}):pollOf(C,{st:id,dl});
-  const V=race.V;
-  st[id]={V};
+  // Forecast each district with the same state polling error. No final-count
+  // shocks. Only ballot shares belong in a margin, never transfer metadata.
+  const project=lean=>{
+   const race=C.ind?shareOf(C,{st:id,dl:lean,poll:1}):pollOf(C,{st:id,dl:lean});
+   const V=race.V,w=C.ind?winP(V):race.sh>50?"D":"R";
+   const sh=C.ind?V[side]*100:side==="D"?race.sh:100-race.sh;
+   const margin=C.ind?sh-100*Math.max(...["D","R","I"].filter(k=>k!==side).map(k=>V[k])):2*sh-100;
+   return {V,w,sh,margin,raw:race.sh};
+  };
+  const {V,w,sh,margin,raw}=project(dl),won=w===side;
+  const row=st[id]={V,w};
   total+=n;
-  if(C.ind){
-   const sh=V[side]*100,margin=sh-100*Math.max(...Object.entries(V).filter(([key])=>key!==side).map(([,v])=>v));
-   const won=winP(V)===side;
-   if(won)votes+=n;
-   if(Math.abs(margin)<5)tossups+=n;
-   if(!dc){states[id]={id,sh,mg:margin,win:won,ev:n};rows.push([id,sh,margin,won])}
-  }else{
-   if((race.sh>50)===(side==="D"))votes+=n;
-   if(Math.abs(race.sh-50)<2.5)tossups+=n;
-   if(!dc){
-    const sh=side==="D"?race.sh:100-race.sh;
-    states[id]={id,sh,mg:2*sh-100,win:(race.sh>50)===(side==="D"),ev:n};
-    rows.push([id,race.sh])
-   }
+  if(EVSPLIT[id]){
+   if(Math.abs(margin)<5)tossups+=2;
+   row.ev=stEV(id,dl,w,lean=>{
+    const district=project(lean);
+    if(Math.abs(district.margin)<5)tossups++;
+    return district.w;
+   });
+  }else if(Math.abs(margin)<5)tossups+=n;
+  evAdd(evByParty,row,id);
+  if(!dc){
+   states[id]={id,sh,mg:margin,win:won,ev:n,split:row.ev};
+   rows.push(C.ind?[id,sh,margin,won]:[id,raw]);
   }
  }
  // The national share uses decided voters and population weights, as on Poll Watch.
  const nat=100*contestPopularShares(C,{st})[side];
  const gap=x=>Math.abs(C.ind?x[2]:x[1]-50);
- return {ev:votes,total,majority:ecMaj(total),tossups,nat,states,close:rows.sort((a,b)=>gap(a)-gap(b)).slice(0,8)};
+ return {ev:evByParty[side],evByParty,total,majority:ecMaj(total),tossups,nat,states,close:rows.sort((a,b)=>gap(a)-gap(b)).slice(0,8)};
 }
 function campaignLock(why){
  return why?` disabled title="${esc(why)}"`:"";
