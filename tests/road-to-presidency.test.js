@@ -64,7 +64,7 @@ test("meeting the party's checklist is expected of a nominee and is not a bonus 
 test("a lost November race says what hurt most and what to do better, and never lists a hidden term", () => {
   const g = setup(5), f = P => J(g, `lossWhy({},{P:${JSON.stringify(P)}},false)`);
   const a = f([["Partisan lean", -4], ["Opponent’s record", -1.8], ["Advertising", -.9], ["Endorsements", 1], ["Local factors", -9], ["Late deciders", -8], ["Turnout", -7]]);
-  assert.match(a[0][1], /^Voters who lean to the other party and your opponent’s own record and allies\.$/);
+  assert.match(a[0][1], /^Voters who lean to the other party and the opponent’s own record and allies\.$/);
   assert.match(a[1][1], /^Raise more money early/);
   assert.deepEqual(J(g, `CAMP_TERMS.concat("Local presence").filter(k=>!LOSS_WORD[k]||!LOSS_FIX[k])`), [], "every part a campaign controls has its own advice");
   const b = f([["Economic mood", -3], ["Debate", .5]]);
