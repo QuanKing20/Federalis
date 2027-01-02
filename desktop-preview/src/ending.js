@@ -99,11 +99,11 @@ const epNum=n=>epWord(n).toLowerCase();
 // Where the papers go. A member's papers are private property and are often given to an archive in the home state; a President's belong to the public and pass to the National Archives.
 const epPapers=()=>epHeld().some(z=>z.o==2)?"The papers of your presidency belong to the public, and the National Archives keeps them.":`Your papers went to an archive in ${sn(G.home)}, in numbered boxes, with your notes still in the margins.`;
 function epRaces(){const k=msTrue(G.ms||[]).map(m=>String(m.k||"")),n=re=>k.filter(s=>re.test(s)).length;return{won:n(/^won|^spe\d/),lost:n(/^lost|^primlose/)}}
-// Years in each office, highest office first.
-function epHeld(){const hy=(G.me&&G.me.hy)||{};return EPTOP.filter(o=>hy[o]>0).map(o=>({o,y:hy[o]}))}
+// Years in each office, highest office first. The office left behind counts even when it was left before a quarter was played.
+function epHeld(){const hy=(G.me&&G.me.hy)||{},last=G.epi&&G.epi.off>=0?G.epi.off:-1;return EPTOP.filter(o=>hy[o]>0||o===last).map(o=>({o,y:hy[o]||0}))}
 // The offices in the order they were held: dated for careers that kept the list, otherwise only how long each lasted.
 function epPath(){const x=epPeek(),end=G.epi?G.epi.q:G.n.q,jan=q=>q%4==3?q+1:q;if(Array.isArray(x.op)&&x.op.length&&x.op[0][0]===0){const L=x.op.map((a,i)=>({o:a[1],a:jan(a[0]),b:x.op[i+1]?(x.op[i+1][0]===end&&G.epi?end:jan(x.op[i+1][0])):Math.max(end,jan(a[0]))})).filter((s,i,A)=>s.b>s.a&&(s.o>=0||i<A.length-1||end-s.a>=4));return{dated:1,L}}
- return{dated:0,L:epHeld().slice().reverse().map(z=>({o:z.o,a:0,b:Math.round(z.y*4)}))}}
+ return{dated:0,L:epHeld().filter(z=>z.y>0).reverse().map(z=>({o:z.o,a:0,b:Math.round(z.y*4)}))}}
 const epShort=o=>({0:G.home=="NE"?"Legislature":CHN.SH,3:CHN.SS,4:"U.S. House",5:"U.S. Senate",1:"Governor",2:"President"})[o]||"Out of office";
 const epSpan=(a,b)=>a==b?String(a):`${a} to ${b}`;
 function epRoadH(){const P=epPath(),L=P.L;if(!L.length||!L.some(s=>s.o>=0))return"";const many=L.length>6,T=L.reduce((a,s)=>a+s.b-s.a,0)||1,yrs=s=>{const n=Math.max(1,Math.round((s.b-s.a)/4));return`${n} year${n==1?"":"s"}`},when=s=>P.dated?epSpan(epYr(s.a),epYr(s.b)):yrs(s);
