@@ -93,6 +93,14 @@ test("every start can end on day one with a complete page", () => {
   const g = start({ start: "citizen" }); g.run("epDo('now')"); assert.match(g.run("epScreen()"), /You never ran for office/);
 });
 
+test("the way in and the second warning: looking at retirement answers nothing", () => {
+  const g = start({ age: 76 }); assert.match(g.run("HSUB='me';vHist()"), /class="ep-link"/); assert.doesNotMatch(g.run("HSUB='world';vHist()"), /ep-link/);
+  g.run("G.epx={hp:{e:4,s:1}};epiAfter()"); const id = g.run("G.inbox.find(i=>i.sub=='eplast').id");
+  g.run(`inboxAct(${id},'epask')`); assert.match(g.run("epScreen()"), /Leave public life/); assert.equal(g.run(`G.inbox.find(i=>i.id==${id}).st`), "open");
+  g.run(`epClose();inboxAct(${id},'epterm')`); assert.ok(g.run("!!G.epx.rt")); assert.ok(g.run("G.epx.hp.e>=(seatYr()-2027)*4+5"), "the doctor lets the term be finished");
+  g.run("epOpen()"); assert.match(g.run("epScreen()"), /This is your last term/); g.run("epOpen('back');epGo()"); assert.equal(g.run("!!G.epx.rt"), false);
+});
+
 test("names typed by the player are escaped on both pages", () => {
   const g = start({ nm: "<img src=x onerror=1>" }); g.run("G.me.acc=[{q:0,t:'<b id=evil>',iss:['jobs'],ch:'SH'}]");
   for (const s of ["epOpen('now')", "epDo('now')"]) { g.run(s); const h = g.run("epScreen()"); assert.doesNotMatch(h, /<img src=x|<b id=evil/); }

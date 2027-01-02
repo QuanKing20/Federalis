@@ -467,7 +467,7 @@ function inboxAct(id,oid,actor,quote){const it=G.inbox.find(i=>i.id==id);if(!it|
  if(typeof mcAct=="function"&&it.sub=="mccarry"&&MCOPS.has(oid)){done(mcAct(it,oid));msg=it.res;return render()}
  if(typeof mfAct=="function"&&it.sub=="mfold"&&MCOPS.has(oid)){done(mfAct(it,oid));msg=it.res;return render()}
  if(typeof mhAct=="function"&&it.sub=="mhear"&&MCOPS.has(oid)){done(mhAct(it,oid));msg=it.res;return render()}
- if(EPOPS.has(oid)&&/^ep/.test(it.sub||"")){done(epiAct(it,oid));msg=it.res;if(oid=="epask")return epOpen();return render()}
+ if(EPOPS.has(oid)&&/^ep/.test(it.sub||"")){if(oid=="epask")return epOpen();/* looking decides nothing: the card stays */done(epiAct(it,oid));msg=it.res;return render()}
  if(typeof ltAct=="function"&&/^lt/.test(it.sub||"")&&(LTOPS.has(oid)||/^ltb\d+$/.test(oid))){done(ltAct(it,oid));msg=it.res;return render()}
  if(typeof fbAct=="function"&&/^fb/.test(it.sub||"")&&FBOPS.has(oid)){done(fbAct(it,oid));msg=it.res;return render()}
  if(it.sub=="fbd"&&/^[ts]\d+$/.test(oid)){const bb=G.bills.find(x=>x.id==+oid.slice(1));if(!bb||!FBL[bb.id]){done("That bill is no longer in the other chamber.");msg=it.res;return render()}

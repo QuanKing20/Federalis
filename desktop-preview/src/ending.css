@@ -82,9 +82,8 @@ html body .op .ep .ep-people figure>:is(img,svg){width:96px!important;height:116
 .ep-people q{display:block;margin-top:6px;font:italic 400 1.16rem/1.45 var(--serif);color:#f2e8d6;max-width:62ch}
 .ep-after{padding-bottom:12px}
 html body .op .ep .ep-after p{font:400 1.2rem/1.55 var(--serif);color:#f2e8d6}
-/* the line on the History page */
-.ep-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:16px 0 4px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
-.ep-row p{flex:1 1 300px;margin:0}
+/* the way in, beside the tabs of the History page */
+html body .subnav .ep-link,html body .nv-tabs .ep-link{background:none!important;border-color:transparent!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(max-width:860px){
  html body .op .ep{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,26%) minmax(0,1fr) auto;grid-template-areas:"poster" "page" "bar"}
  .ep .pr-room{left:0}
@@ -96,3 +95,7 @@ html body .op .ep .ep-after p{font:400 1.2rem/1.55 var(--serif);color:#f2e8d6}
 @media(max-width:620px){.ep-bar{flex-wrap:wrap}html body .op .ep .ep-go{width:100%;margin:0;order:-1}html body .op .ep .ep-opt{grid-template-columns:96px minmax(0,1fr)}.ep-road ol{flex-wrap:wrap;gap:10px 3px}}
 @media(max-height:640px){.ep-road,.ep-opts{margin-top:18px}.ep-two{margin-top:24px}}
 .ep-msg{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:5;max-width:70ch;padding:12px 18px;border-radius:4px;background:#efe3c8;color:#2a2114;font:500 1rem/1.4 var(--sans);box-shadow:0 14px 30px #000a}
+.ep-road.many li{min-width:5px}.ep-road.many ol li:not(:first-child) i{border-radius:0}
+.ep-road ul{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;margin:6px 0 0;padding:0}
+.ep-road ul li{display:block;flex:0 1 auto}.ep-road ul i{display:inline-block;width:12px;height:12px;margin:0 7px 0 0;border-radius:0}
+.ep-road ul b{display:inline}.ep-road ul small{display:block;padding-left:19px}
