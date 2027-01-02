@@ -1687,6 +1687,13 @@ html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_
  html body .op .pr-choice.st .st-new:is(*,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){box-shadow:0 22px 44px #000a!important;outline:4px solid var(--accent);outline-offset:-4px}
  .slot-open span:is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>em{font-size:2.6rem}
  html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead):is(.pane,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){position:relative}
- html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>div:last-child:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){grid-column:1/2!important;position:absolute;margin:0!important;top:60px;left:auto;right:4px}
+ html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>div:last-child:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){grid-column:1/2!important;position:absolute;margin:0!important;top:60px;left:auto;right:58px}
 }
-@media(min-width:1700px) and (min-height:801px){html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b{font-size:1rem;letter-spacing:-.02em;white-space:nowrap}}
+/* ---- twenty-eighth round: names lead on the cards, people stand clear of their plates */
+.pz-hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:1201px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b{font-size:1.25rem;letter-spacing:-.012em}
+ .slot-open span:is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>em{font-size:2.1rem;opacity:.72}
+ #st-arr .st-crew:not(.st-town) .st-mate:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) canvas{translate:0 -4.5vh}
+ .pr-has.st:is(.pr-has,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .pr-room:after{background:linear-gradient(90deg,#0c1526f7,#0c1526ec 26%,#0c1526c0 38%,transparent 56%),linear-gradient(0deg,#0a1222e6,transparent 22%)}
+}
