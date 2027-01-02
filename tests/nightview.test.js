@@ -334,7 +334,7 @@ test("desktop preview uses only reported votes to scale election night", () => {
   g.run("G.en.t=3;render=function(){}");
   const mid = g.run("nightH()");
   const chart = mid.match(/<svg class="nva-chart-svg"[^>]*>([\s\S]*?)<\/svg>/)[1];
-  const ticks = Array.from(chart.matchAll(/class="nva-axis">(\d+)<\/text>/g), m => +m[1]);
+  const ticks = Array.from(chart.matchAll(/text-anchor="end" class="nva-axis">(\d+)%<\/text>/g), m => +m[1]);
   assert.equal(ticks.length, 3);
   assert.equal(ticks[1], 50);
   assert.equal(ticks[0] + ticks[2], 100);

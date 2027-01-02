@@ -291,7 +291,7 @@
     const ariaPts = series.map(function(s){ return (PARTY[s.p] || s.p) + " from " + f1H(s.pts[0][2]) + "% to " + f1H(s.pts[s.pts.length - 1][2]) + "%"; }).join(", ");
     const svg = '<svg class="nva-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Vote-share trend by reporting progress: ' + escH(ariaPts) + '">' +
       '<line x1="' + L + '" y1="' + py(50) + '" x2="' + (W - R) + '" y2="' + py(50) + '" class="nva-chart-mid"/>' +
-      [50 + radius, 50, 50 - radius].map(v => '<text x="' + (L - 4) + '" y="' + (py(v) + 3) + '" text-anchor="end" class="nva-axis">' + v + '</text>').join("") +
+      [50 + radius, 50, 50 - radius].map(v => '<text x="' + (L - 4) + '" y="' + (py(v) + 3) + '" text-anchor="end" class="nva-axis">' + v + '%</text>').join("") +
       '<line x1="' + L + '" y1="' + TOP + '" x2="' + L + '" y2="' + (H - BOT) + '" class="nva-axis-line"/>' +
       '<line x1="' + L + '" y1="' + (H - BOT) + '" x2="' + (W - R) + '" y2="' + (H - BOT) + '" class="nva-axis-line"/>' +
       '<text x="' + L + '" y="' + (H - 7) + '" class="nva-axis">0%</text><text x="' + (W - R) + '" y="' + (H - 7) + '" text-anchor="end" class="nva-axis">100% reported</text>' +
@@ -553,10 +553,10 @@
     return '<div class="night nv-a" data-night-variant="A" role="dialog" aria-modal="true" aria-label="Election night" aria-describedby="broadcast-race">' +
       '<div class="nbox nva-desk' + (pres ? ' nva-pres' : '') + '">' +
       '<header class="nva-mast"><div class="nva-brand"><span class="nva-live ' + live + '"><i aria-hidden="true"></i>' + (env.fin ? "FINAL" : called ? "DECIDED" : "LIVE") + '</span>' +
-      '<span class="nva-brandname">' + fedWord() + ' <small>Election Desk</small></span></div><span class="nva-edition">' + escH(String(en.yr == null ? "" : en.yr)) + (en.yr != null ? " · " : "") + 'Election night</span></header>' +
+      '<span class="nva-brandname">' + (typeof fedWord==='function' ? fedWord() : 'Federalis') + ' <small>Election Desk</small></span></div><span class="nva-edition">' + escH(String(en.yr == null ? "" : en.yr)) + (en.yr != null ? " · " : "") + 'Election night</span></header>' +
       '<div class="nva-race"><div><span class="nva-kicker">' + escH(raceKicker) + '</span>' +
       '<h2 id="broadcast-race">' + escH(titleOf(en)) + '</h2>' + placeA(en) + '</div><div class="nva-batch"><span>' + (env.fin ? "Count complete" : "Counting in progress") + '</span><b>' + escH(batchText(env)) + '</b></div>' + acts + '</div>' +
-      reportingA(env) + countStrip(env) + body + '<div class="nv-sr" role="status" aria-live="polite">' + escH(statusText(env)) + '</div></div></div>';
+      reportingA(env) + body + countStrip(env) + '<div class="nv-sr" role="status" aria-live="polite">' + escH(statusText(env)) + '</div></div></div>';
   }
 
   // ---------- B: political results dossier ----------
