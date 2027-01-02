@@ -149,7 +149,7 @@ function bkNation(m) {
 }
 // Drafting: with nothing analyzed yet, the help lies on the desk as a slip, a legal pad and a route slip.
 function bkDraft(m) {
-  const cols = m.querySelector(".draft-columns"); if (cols) { const e = document.createElement("i"); e.className = "bk-deskpen"; e.setAttribute("aria-hidden", "true"); e.innerHTML = `<svg viewBox="0 0 60 190"><path fill="#0006" d="M16 16l20-6 20 120-9 46-14-43z"/><path fill="#1c3a5c" d="M10 12q0-9 10-11t13 6l14 84-21 4z"/><path fill="#3a6490" d="M10 12q0-9 7-10l15 92-6 1z"/><path fill="#c99a47" d="M25 90l22-4 1 7-22 4z"/><path fill="#14202e" d="M26 97l22-4 3 28-15 3z"/><path fill="#c99a47" d="M36 124l15-3 0 20-7 30-8-28z"/><path fill="#8a6528" d="M44 123l7-2 0 20-7 30z"/><path fill="#c99a47" d="M30 6l5-1 9 48-4 1z"/></svg>`; cols.append(e); }
+  const cols = m.querySelectorAll(".draft-analysis .step").length === 4 && m.querySelector(".draft-columns"); /* the pen lies between the sheets; an analysis fills that place */ if (cols) { const e = document.createElement("i"); e.className = "bk-deskpen"; e.setAttribute("aria-hidden", "true"); e.innerHTML = `<svg viewBox="0 0 60 190"><path fill="#0006" d="M16 16l20-6 20 120-9 46-14-43z"/><path fill="#1c3a5c" d="M10 12q0-9 10-11t13 6l14 84-21 4z"/><path fill="#3a6490" d="M10 12q0-9 7-10l15 92-6 1z"/><path fill="#c99a47" d="M25 90l22-4 1 7-22 4z"/><path fill="#14202e" d="M26 97l22-4 3 28-15 3z"/><path fill="#c99a47" d="M36 124l15-3 0 20-7 30-8-28z"/><path fill="#8a6528" d="M44 123l7-2 0 20-7 30z"/><path fill="#c99a47" d="M30 6l5-1 9 48-4 1z"/></svg>`; cols.append(e); }
   bkPlace(m, "draft", m.querySelector("header.scene"), 24, 1);
   const a = m.querySelector(".draft-analysis"); if (a && a.children.length === 3 && a.querySelectorAll(".step").length === 4) a.classList.add("bk-desk-help");
 }
@@ -222,7 +222,7 @@ const BK_AT = { Office: [".dk-triage,.office-front", m => m.querySelector(".dk-t
   Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev,.el-vs,.rk-next,.el-hero", bkElect],
   Legislature: [".cir-mast", m => bkPlace(m, "chamber", m.querySelector(".cir-mast"), 2, 1)],
   Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now,.xm-chief", m => m.querySelector(".xm-chief") && !m.querySelector(".xg-wrap .xg-tl,.xg-wrap .xg-now") ? bkCab(m) : bkExec(m)],
-  People: [".bst-people", m => bkPlace(m, "corridor", m.querySelector(".bst-people"), 6)],
+  People: ["html[data-ch80] .bst-people", m => bkPlace(m, "corridor", m.querySelector(".bst-people"), 6)],
   Draft: [".draft-workspace", bkDraft], History: [".history-report", bkPast], State: [".nation-map-caption", bkNation], News: [".mp-spread,.mp-A", bkPress] };
 // back.css holds one block to a page; only the block of the page in view is on, so no draw tests the other pages' rules.
 let bkBlocks = null, bkOn = null;
@@ -240,7 +240,7 @@ function bkGo() {
     // is written on the page itself (data-bk, data-bkx): a :has() on the whole page makes the browser check every element again at each small change.
     if (has) has.remove(); bkFor = e; BK_PUT.length = 0; m.classList.add("bk-on"); a[1](m);
     const b = m.querySelector(":scope>.bk"); if (!b) { m.classList.remove("bk-on"); return; } if (BK_EDGE[m.dataset.screen] != null) b.style.setProperty("--edge", BK_EDGE[m.dataset.screen] + "px"); m.dataset.bk = b.dataset.room || "";
-    m.dataset.bkx = [[".pc-ev", "ev"], [".xm-chief", "chief"], [".bk-speech", "speech"], [".arrival", "arr"]].filter(x => m.querySelector(x[0])).map(x => x[1]).join(" ");
+    m.dataset.bkx = [[".pc-ev", "ev"], [".xm-chief", "chief"], [".bk-speech", "speech"], [".arrival", "arr"], [":scope>.c[role]", "note"]].filter(x => m.querySelector(x[0])).map(x => x[1]).join(" ");
     for (const f of BK_PUT) f();
   } catch (e) { console.error("back", e); }
 }

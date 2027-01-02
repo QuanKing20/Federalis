@@ -224,9 +224,9 @@ function xgMatters(X) {
   };
   const n = bills.filter(r => !sigDone(r.b)).length;
   const sheets = `<ol class="xg-list xg-sheets" data-n="${bills.length}">${bills.map(r => xgRowH(X, r, false)).join("")}</ol>`, said = n ? `${n} ${n === 1 ? "bill waits" : "bills wait"} for your signature` : "You have decided these bills";
-  // With other work on this page the bills wait as one folded line: the Office opens each of them in full, and this page leads with the government itself.
-  const sign = !bills.length ? "" : rest.length ? `<details class="xg-sec xg-sign bill-fold"${XGV.sg ? " open" : ""} ontoggle="XGV.sg=this.open"><summary><b id="xga-b">${said}</b><span>${bills.map(r => xgE(r.b.t)).join(" · ")}</span><em>Read and decide</em></summary>${sheets}</details>`
-    : `<section class="xg-sec xg-sign" aria-labelledby="xga-b"><div class="xg-sh"><h3 id="xga-b">${n ? `Waiting for your signature <b>${n}</b>` : said}</h3>${link}</div>${sheets}</section>`;
+  // A bill is decided this quarter or goes its own way, so undecided bills stand open and first; once decided they fold to one line and the other matters lead.
+  const sign = !bills.length ? "" : rest.length && !n ? `<details class="xg-sec xg-sign bill-fold"${XGV.sg ? " open" : ""} ontoggle="XGV.sg=this.open"><summary><b id="xga-b">${said}</b><span>${bills.map(r => xgE(r.b.t)).join(" · ")}</span><em>Read again</em></summary>${sheets}</details>`
+    : `<section class="xg-sec xg-sign" aria-labelledby="xga-b"><div class="xg-sh"><h3 id="xga-b">${n ? `Waiting for your signature <b>${n}</b>` : said}</h3>${rest.length ? "" : link}</div>${sheets}</section>`;
   return em + sign
     + (rest.length ? `<section class="xg-sec xg-rows xg-desk" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Needs your decision <b>${rest.length}</b></h3>${link}</div>${rest.length > 1 ? `<div class="xg-tl" role="tablist" aria-labelledby="xga-q">${rest.map(tabOf).join("")}</div>` : ""}<div class="xg-now" data-k="${xgKey0(now)}"${rest.length > 1 ? ` role="tabpanel" aria-label="${xgE(meta(now).t)}"` : ""}>${xgSafe("This matter", () => stage(now))}</div></section>` : bills.length ? "" : `<section class="xg-sec xg-rows xg-quiet" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Nothing here needs an answer</h3>${link}</div><p class="xg-none">Department heads come to you when they need a decision. Until then you can ask for a law, plan the budget or sign an order below.</p></section>`);
 }
