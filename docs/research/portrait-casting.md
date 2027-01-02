@@ -160,3 +160,8 @@ The 48 careers of `tools/casting/long-careers.js`, all with the new names:
 | this rule | 14 (the same ones) | 579 | 5,375 |
 
 The looser rules help more people but take the painting from leaders and chairs, who come first: with the third one, two chairs in Florida, seed 11, had none in quarters 87 to 90.
+
+## After the two copies were joined, 2027-01-02
+The joined game (docs/JOINED-COPIES.md) plays other careers than either copy did. `tools/casting/long-careers.js`, 48 careers: 14 short of a leader or chair before quarter 68, as before; 637 quarters a leader or chair had no painting (579 before); 5,760 quarters somebody the player dealt with had none (5,375 before). Eighteen careers of 24 years in Florida (seeds 10 to 27): 7 short, 4 before the join. A small rise is possible and not shown.
+
+Tried, and not kept: a new acquaintance gets a painting only while more than N of their own kind are free. From quarter 48 with N 32: the 48 careers stay at 14 and 637, and 400 more acquaintances go without. From quarter 28 or 36 with N 44: the Florida careers fall from 110 missing quarters to 2 and 15, but in 10 of the 21 careers of `tests/casting-careers.test.js` somebody the player deals with in the first 12 years has no painting, which is the stricter promise. Only more paintings close it.
