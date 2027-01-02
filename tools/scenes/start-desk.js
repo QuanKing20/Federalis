@@ -9,8 +9,8 @@ module.exports = ({ S, op, grad, rn, seed }) => {
   const shade = (d, o = .42) => op(o, P(d, "#0c0603"));
   // handwriting: the same hand that signs the ballot (Homemade Apple, Apache License 2.0, kept with the game)
   const pen2 = (x, y, s, z = 19) => `<text x="${x}" y="${y}" font-family="hand" font-size="${z}" fill="#1d3a5c">${s}</text>`;
-  const wood = () => { seed(77); return R(0, 0, 1920, 1034, "#4a2a19") + N(6, i => R(0, i * 176, 1920, 176, ["#55311d", "#47281a", "#5b3520", "#4a2b1a", "#53301d", "#44271a"][i]) + R(0, i * 176 + 172, 1920, 5, "#1b0e08") + R(0, i * 176 + 177, 1920, 2, "#7a4a2c"))
-    + N(6, r => N(4, i => { const x = i * 520 - 160 + rn() * 260, y = r * 176 + 30 + rn() * 90, w = 420 + rn() * 520, h = 10 + rn() * 22; return op(.5, P(`M${x} ${y}q${w * .3} ${-h} ${w * .55} ${-h * .3}t${w * .45} ${h * .5}q${-w * .3} ${h * .9} ${-w * .52} ${h * .5}t${-w * .48} ${-h * .7}z`, i % 2 ? "#6b4128" : "#371e11")); }))
+  const wood = () => { seed(77); return R(0, 0, 1920, 1034, "#4a2a19") + N(7, i => R(0, i * 176 - 64, 1920, 176, ["#55311d", "#47281a", "#5b3520", "#4a2b1a", "#53301d", "#44271a", "#55311d"][i]) + R(0, i * 176 + 108, 1920, 5, "#1b0e08") + R(0, i * 176 + 113, 1920, 2, "#7a4a2c"))
+    + N(6, r => N(4, i => { const x = i * 520 - 160 + rn() * 260, y = r * 176 - 34 + rn() * 90, w = 420 + rn() * 520, h = 10 + rn() * 22; return op(.5, P(`M${x} ${y}q${w * .3} ${-h} ${w * .55} ${-h * .3}t${w * .45} ${h * .5}q${-w * .3} ${h * .9} ${-w * .52} ${h * .5}t${-w * .48} ${-h * .7}z`, i % 2 ? "#6b4128" : "#371e11")); }))
     + N(90, i => { const x = rn() * 1900 - 100, y = rn() * 1034, w = 160 + rn() * 620; return op(.28, L(`M${x} ${y}q${w / 2} ${rn() * 14 - 7} ${w} 0`, i % 3 ? "#2a160c" : "#8a5836", 1.5 + rn() * 2)); }); };
   const ring = (r, c) => `<circle cx="0" cy="0" r="${r}" fill="none" stroke="${c[0]}" stroke-width="${c[1]}"/>`;
   const cup = (x, y, s) => G(x, y, s, shade("M-126 40q16 110 136 106t104-96l-50-110z") + C(0, 0, 124, "#cdbf9f") + P("M-88 88A124 124 0 0 1 88-88z", "#dccfb1") + ring(118, ["#efe3c6", 3]) + ring(84, ["#b5a684", 4]) + shade("M-70 20q10 92 92 88l20-70z", .26)

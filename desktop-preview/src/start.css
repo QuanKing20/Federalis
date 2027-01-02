@@ -1652,3 +1652,24 @@ html body .op .pr-choice.st .st-hang .pr-ppt em:is(em,#_#_#_#_#_#_#_#_#_#_#_#_#_
  html body .op-load:has(.pr-room) .slotc.lead .t .slot-nx:is(small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-top:auto;font-size:1.13rem!important}
  .slot-open span:is(span,#_#_#_#_#_#_)>em{font-size:2.1rem;left:30px;top:20px!important;line-height:1.4}
 }
+/* ---- twenty-sixth round: the line lies under the signature, the flyer has one frame, plates stand under their people */
+html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){border:0!important;background:repeating-linear-gradient(90deg,#6b6250 0 9px,#0000 9px 15px) 0 calc(100% - 15px)/100% 2px no-repeat!important;padding-block:8px 17px!important;margin-bottom:-14px;translate:0 0}
+html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:placeholder-shown){line-height:1.62!important}
+html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):focus-visible{background:linear-gradient(#a8392f,#a8392f) 0 calc(100% - 15px)/100% 3px no-repeat!important}
+@media(min-width:1201px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-fly:is(article,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){outline:6px solid #efe5d2;outline-offset:-1px;margin-inline:11px;box-shadow:0 18px 34px 4px #0009}
+ html body .op .pr #stp .pz .pz-fly .pz-top:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){box-shadow:none;padding-top:14px}
+ html body .op .pr.op-step-0 #stp:is(section,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){-webkit-mask:linear-gradient(#000 calc(100% - 52px),transparent calc(100% - 16px));mask:linear-gradient(#000 calc(100% - 52px),transparent calc(100% - 16px))}
+ .pr-has.st:is(.pr-has,#_#_#_) .pr-room:after{background:linear-gradient(90deg,#0c1526f5,#0c1526e0 24%,#0c15268c 36%,transparent 58%),linear-gradient(0deg,#0a1222e6,transparent 22%)}
+ html body .op .pr-has.st .op-play:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>button:first-child{margin-bottom:8px}
+ #st-arr .st-crew:not(.st-town) .st-mate b:is(b,#_#_#_#_#_){left:55%;translate:-50% -62%}
+}
+@media(min-width:1600px) and (min-height:900px){html body .op .pr #stp .pz .pz-scale:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-top:-7px}html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){bottom:calc(100% + 30px)}.pr:has(.pz-party.on[data-v="I"]) #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){bottom:auto}}
+@media(min-width:1500px){
+ html body .op .pr-choice.st .st-hang .pr-ppt em:is(em,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){min-height:5.4em}
+ html body .op .pr-choice.st .st-hang .st-runs:is(q,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){min-height:4.5em}
+}
+@media(min-width:1500px) and (min-height:801px){html body .op-load:has(.pr-room) .slotc.lead .t .slot-nx:is(small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:1.85rem!important;white-space:normal;line-height:1.45;text-wrap:balance}}
+#st-arr:has([data-scene]) .st-place:is(div,#_) img:is(img,#_#_){filter:brightness(.88) saturate(.95)}
+#st-arr:has([data-scene="start-chamber"]) .st-mate span:is(span,#_#_):before{background:linear-gradient(90deg,#0c1424f0,#0c1424b0 45%,#0c142400 96%),linear-gradient(90deg,#0000 7%,#9a5d36 7% 93%,#0000 93%) 100% 24%/46vh 3px repeat-x,linear-gradient(90deg,#0000 7%,#74432a 7% 93%,#0000 93%) 100% 100%/46vh 77% repeat-x,linear-gradient(#e0a466 0 3px,#b9783f 3px 9%,#3d2011 9% 13%,#6a3b22 13%)}
+.pr-new .st-padl:is(canvas,#_){margin-left:-1%!important}
