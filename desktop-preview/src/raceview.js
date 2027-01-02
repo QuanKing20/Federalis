@@ -234,25 +234,26 @@ function precinctMatch(d){
  const candidate=(c,side,label,value)=>`<div class="pc-person ${side}">${c?rkFace(c,82):""}<div><small>${label}</small>${c?`<button class="lnk" onclick="openPro(${c.id})">${esc(c.nm)}</button>`:""}<strong>${value}</strong></div></div>`;
  const electoral=d.pres&&!d.primary;
  const mine=d.primary?d.pst[d.me.id]:electoral?100*d.gp.ev/d.gp.total:d.pub?d.pub.you:d.sh;
- let rival=null,other=0;
+ let rival=null,other=0,rivalEV=0;
  if(d.primary){
   rival=d.riv.slice().sort((a,b)=>d.pst[b.id]-d.pst[a.id])[0];
   if(rival)other=d.pst[rival.id]
  }else if(d.pres){
-  // The strongest opponent and every electoral vote the player does not lead for (the few an independent leads for are counted there too).
-  rival=mainOpp(d.C)||null;if(rival)other=100-mine
+  const count=c=>d.gp.evByParty[c===d.C.ind?"I":c.p];
+  rival=[d.C.nom.D,d.C.nom.R,d.C.ind].filter(c=>c&&c!==d.me).sort((a,b)=>count(b)-count(a))[0]||mainOpp(d.C)||null;
+  if(rival){rivalEV=count(rival);other=100*rivalEV/d.gp.total}
  }else if(!d.pr){
   const value=c=>d.pub?rkPub(d,c):d.C.ind?100*(d.p.V[c===d.C.ind?"I":c.p]||0):100-mine;
   rival=d.riv.slice().sort((a,b)=>value(b)-value(a))[0];
   if(rival)other=value(rival)
  }
  const label=d.primary?"Primary standing":d.pres?`${d.gp.majority} needed to win${d.gp.ev<d.gp.majority?`; you are ${d.gp.majority-d.gp.ev} short`:""}`:d.pub?"Last published poll":d.C.ind?"Three-way estimate":"Polling estimate";
- const gap=mine-other,evd=electoral?2*d.gp.ev-d.gp.total:0,verdict=electoral?evd===0?"A tie today":`You ${evd>0?"lead":"trail"} by ${Math.abs(evd)} electoral vote${Math.abs(evd)===1?"":"s"}`:!rival?d.primary?"Unopposed":"Projected share":Math.abs(gap)<.05?"Level":f1(Math.abs(gap))+" points "+(gap>0?"ahead":"behind");
+ const gap=mine-other,evd=electoral?d.gp.ev-rivalEV:0,verdict=electoral?evd===0?"A tie today":`You ${evd>0?"lead":"trail"} by ${Math.abs(evd)} electoral vote${Math.abs(evd)===1?"":"s"}`:!rival?d.primary?"Unopposed":"Projected share":Math.abs(gap)<.05?"Level":f1(Math.abs(gap))+" points "+(gap>0?"ahead":"behind");
  const fallback=d.primary?"No challenger":d.pres?"Winning threshold":"Other candidates";
  return `<section class="pc-match${electoral?" pc-ev":""}" aria-label="Race standings">
  ${candidate(d.me,"pc-home",electoral?"You, projected":"Your campaign",electoral?d.gp.ev:rkPct(mine))}
  <div class="pc-arc">${precinctGauge(mine,other)}<div><small>${label}</small><strong>${verdict}</strong></div></div>
- ${candidate(rival,"pc-away",rival?(d.riv.length>1?"Top rival":"Opponent"):fallback,rival?electoral?d.gp.total-d.gp.ev:rkPct(other):d.primary?"—":d.pres?d.gp.majority+" EV":rkPct(100-mine))}
+ ${candidate(rival,"pc-away",rival?(d.riv.length>1?"Top rival":"Opponent"):fallback,rival?electoral?rivalEV:rkPct(other):d.primary?"—":d.pres?d.gp.majority+" EV":rkPct(100-mine))}
  </section>`
 }
 // Plans first, because a plan spends half a quarter; the single moves sit below, closed until the player asks for them, starts spending the quarter move by move, or has no plan left to choose.
