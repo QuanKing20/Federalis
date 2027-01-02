@@ -1647,8 +1647,8 @@ c+=R("""
 # Energy, small window: the headline on dark ground
 c+='@media (max-height:760px){'+KP('Energy',60)+' .bk-pic::after{background:linear-gradient(90deg,#0a1220f2 0,#0a1220e0 62%,#0a122090 74%,#0a122000 90%),linear-gradient(180deg,#0c142000 220px,#0c1420 340px)!important}}\n'
 # ROUND NINE. One sans-serif face in every window, notice, drawer and bar
-c+='html body :is(.drawer,#bar,.night,.mm,.qr-back,#toast,.toast){--serif:"Republic Serif",Georgia,serif;--sans:"Republic Sans","Segoe UI",Arial,sans-serif;font-family:"Republic Sans","Segoe UI",Arial,sans-serif}\n'
-c+='html body :is(.drawer,#bar,.night,.mm,.qr-back):not(#_#_#_#_#_) :is(button,input,select){font-family:"Republic Sans","Segoe UI",Arial,sans-serif!important}\n'
+c+='html body :is(.drawer,#bar,.night,.mm,.qr-back,#toast,.toast){--serif:"Federalis Serif",Georgia,serif;--sans:"Federalis Sans","Segoe UI",Arial,sans-serif;font-family:"Federalis Sans","Segoe UI",Arial,sans-serif}\n'
+c+='html body :is(.drawer,#bar,.night,.mm,.qr-back):not(#_#_#_#_#_) :is(button,input,select){font-family:"Federalis Sans","Segoe UI",Arial,sans-serif!important}\n'
 # The top bar: a figure stands clear of its label
 c+='html body .shell header.top.dossier-ribbon:is(header,#_#_#_#_#_#_) .dossier-resources .dossier-metric{& .dossier-label{transform:translateY(-3px)!important} & .dossier-value{transform:translateY(-2px)!important}}\n'
 # Elections: the quieter choices are light lines on the navy foot, dark lines on paper; the tag lies on the picture
@@ -1739,7 +1739,7 @@ c+=R("""
 .mmh>.mmh-seal::before {content:"";position:absolute;z-index:-1;left:18px;top:62px;width:48px;height:52px;background:#a23b34;clip-path:polygon(0 0,44% 0,44% 100%,22% 80%,0 100%,0 0,56% 0,100% 0,100% 100%,78% 80%,56% 100%,56% 0);transform:none}
 .mmh>.mmh-seal::after {content:none}
 .mmh:has(>.mmh-seal) .mmh-t {padding-right:104px}
-@self[data-mood="veto"] .mmh>.mmh-seal {width:auto;height:auto;border-radius:4px;background:none;border:4px solid #a23b34;color:#a23b34;font:700 30px/1 "Republic Sans",sans-serif;padding:8px 12px;transform:rotate(-7deg);top:40px}
+@self[data-mood="veto"] .mmh>.mmh-seal {width:auto;height:auto;border-radius:4px;background:none;border:4px solid #a23b34;color:#a23b34;font:700 30px/1 "Federalis Sans",sans-serif;padding:8px 12px;transform:rotate(-7deg);top:40px}
 @self[data-mood="veto"] .mmh>.mmh-seal::before {content:none}
 .mmh-t h2 {text-wrap:balance}
 @media (max-height:760px){
