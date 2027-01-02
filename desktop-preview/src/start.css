@@ -1817,3 +1817,15 @@ html body .op-load:has(.pr-room) .slotc>.slot-imp:is(button,#_#_#_#_#_#_#_#_#_#_
  html body .op .pr #stp .pz .pz-state .stat3 small:is(small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:.98rem}
  html body .op .pr #stp .pz .pz-job .pz-ties:is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>span{line-height:1.5}
 }
+
+/* ---- thirty-fifth round: the name sits on its line, a small pencil says the flyer can be changed */
+@media(min-width:1600px) and (min-height:900px){
+ html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:placeholder-shown){background-position:0 calc(100% - 36px)!important}
+ html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>.pa{height:clamp(116px,18.6vh,190px)!important}
+ html body .op .pr #stp .pz .pz-row.pz-sty .pz-c.on:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>.pz-post,html body .op .pr #stp .pz .pz-sty .pz-c.on:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>svg{box-shadow:3px 0 0 #efe5d2}
+}
+@media(min-width:1201px) and (min-height:801px) and (hover:hover){
+ html body .op .pr #stp .pz .pz-fly .pz-s>header>h3:is(h3,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):after,html body .op .pr #stp .pz .pz-fly .pz-top strong:is(strong,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):after{content:"";display:inline-block;width:.62em;height:.62em;margin-left:.5em;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14l1-4L11 2l3 3-8 8zM10 3l3 3' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14l1-4L11 2l3 3-8 8zM10 3l3 3' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/contain no-repeat}
+ html body .op .pr #stp .pz .pz-fly .pz-top strong:is(strong,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):after{width:.4em;height:.4em}
+ html body .op .pr #stp .pz .pz-fly :is(.pz-s:hover>header>h3,.pz-top:hover strong):is(h3,strong,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):after{opacity:0}
+}
