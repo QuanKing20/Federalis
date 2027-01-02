@@ -20,7 +20,7 @@ test("every page has music, and the sources are written down", () => {
   const S = load().SND, tabs = [...fs.readFileSync(path.join(root, "src/ui.js"), "utf8").match(/TABS=\[(.*?)\]\]/s)[1].matchAll(/\["(\w+)"/g)].map(m => m[1]); assert.ok(tabs.length > 10);
   for (const t of tabs) assert.ok(S.PAGE[t], t + " has no music");
   const d = fs.readFileSync(path.join(__dirname, "../docs/SOUND.md"), "utf8"), tools = ["orchestra", "effects"].map(f => fs.readFileSync(path.join(__dirname, "../tools/sound", f + ".py"), "utf8")).join("");
-  const sums = [...new Set(tools.match(/[0-9a-f]{64}/g))]; assert.equal(sums.length, 16); for (const s of sums) assert.ok(d.includes(s), "docs/SOUND.md must name download " + s);
+  const sums = [...new Set(tools.match(/[0-9a-f]{64}/g))]; assert.equal(sums.length, 19); for (const s of sums) assert.ok(d.includes(s), "docs/SOUND.md must name download " + s);
 });
 test("tension follows only the reports on screen", () => {
   const S = load().SND, fr = [{ D: 50, R: 50 }, { D: 51, R: 49 }, { D: 50, R: 50 }, { D: 60, R: 40 }], a = { fr, t: 2 }, b = { fr: [fr[0], fr[1], { D: 90, R: 10 }, { D: 1, R: 99 }], t: 2 };

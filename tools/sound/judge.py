@@ -25,8 +25,9 @@ OURS = set(re.findall(r'^\s*(?:REAL = \{)?"(\d{5,6})": \(', open(os.path.join(os
 KINDS = {k: [i for i in v if i not in OURS] for k, v in KINDS.items()}
 # what each sound must be taken for. The rest are tunes, whose meaning a program cannot judge.
 WANT = {"tap1": "click", "tap2": "click", "tap3": "click", "on": "click", "off": "click", "page1": "page", "page2": "page", "page3": "page", "alert": "knock",
-        "gavel": "gavel", "applause": "applause", "room-chamber": "crowd", "room-crowd": "crowd", "room-office": "clock"}
-ALSO = {"room-crowd": "applause"}                       # the campaign crowd claps, so both answers are right
+        "gavel": "gavel", "no": "knock", "quarter": "page", "sign": "writing", "applause": "applause", "room-chamber": "crowd", "room-crowd": "crowd", "room-office": "clock"}
+ALSO = {"room-crowd": "applause", "no": "gavel"}                       # the campaign crowd claps, and a locked button is a dull thud: either answer is right
+PART = {"sign": .8}                                      # the pen comes first and the chord after it: only the pen is compared with real pens
 TUNE = 7.75                                             # lowest quarter of 20 professional interface tones (Kenney, Interface Sounds)
 FAMILY = {"sworn", "honor", "farewell"}                 # three ceremonies that share the game's theme on purpose
 ear, cut = ASTForAudioClassification.from_pretrained(AST).eval(), AutoFeatureExtractor.from_pretrained(AST)
@@ -75,7 +76,7 @@ if __name__ == "__main__":
     for n, p in parts.items():
         k, miss, said = WANT.get(n), [], ""; q = float(np.mean([quality(*x) for x in p])); cap = 4
         if k:
-            r = {a: near(X @ V[n], a) for a in KINDS}; top = max(r, key=r.get); share = 100 * (own[k] < r[k]).mean(); said = f"heard as {top}, more real than {share:.0f}% of real ones"
+            heard = sounds_like(p[0][0], p[0][1], PART[n]) if n in PART else V[n]; r = {a: near(X @ heard, a) for a in KINDS}; top = max(r, key=r.get); share = 100 * (own[k] < r[k]).mean(); said = f"heard as {top}, more real than {share:.0f}% of real ones"
             if top not in (k, ALSO.get(n)): miss.append("taken for " + top); cap = 2
             if share < 25: miss.append("not real enough")
         if q < (bar[k] if k else TUNE): miss.append(f"quality under {bar[k] if k else TUNE:.2f}")

@@ -3,7 +3,7 @@
 const SND=(()=>{
 const DIR="assets/audio/";
 // name: [start, length] in seconds inside effects.ogg (printed by tools/sound/effects.py)
-const FX={tap1:[0,0.3288],tap2:[0.3888,0.2742],tap3:[0.723,0.1512],page1:[0.9341,0.7388],page2:[1.7329,0.9401],page3:[2.733,0.848],on:[3.6409,0.2861],off:[3.987,0.2793],no:[4.3264,1.2],alert:[5.5864,1.0595],good:[6.7059,2.4],bad:[9.1659,2.5999],vote:[11.8258,2.16],quarter:[14.0458,2.5998],sign:[16.7056,3.3396],gavel:[20.1052,1.4276],applause:[21.5928,6.5126],sworn:[28.1655,11.1916],honor:[39.417,7.3359],farewell:[46.8129,14.0575]};
+const FX={tap1:[0,0.2346],tap2:[0.2946,0.2387],tap3:[0.5934,0.2311],page1:[0.8844,0.744],page2:[1.6884,0.9401],page3:[2.6885,0.8439],on:[3.5924,0.1938],off:[3.8462,0.1972],no:[4.1034,0.3275],alert:[4.4909,1.0499],good:[5.6007,2.274],bad:[7.9347,2.5584],vote:[10.5531,1.5979],quarter:[12.211,1.3401],sign:[13.6111,3.2],gavel:[16.8711,1.5348],applause:[18.4659,6.5126],sworn:[25.0385,9.3199],honor:[34.4183,6.2549],farewell:[40.7332,14.0575]};
 // sounds that carry news: the music steps back for them, and one at a time is enough
 const NEWS={sworn:10,farewell:10,honor:6,gavel:9,sign:8,bad:7,good:6,vote:5,alert:4,quarter:3,applause:9};
 // which piece belongs to which screen
