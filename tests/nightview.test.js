@@ -58,7 +58,7 @@ test("A is a live broadcast with real candidates, reporting, controls and a resu
   noBad(html, "A counting");
   controlsOk(html, "A");
   assert.match(html, /data-night-variant="A"/);
-  assert.match(html, /Republic Election Desk/);
+  assert.match(html, /Federalis Election Desk/);
   assert.match(html, /Precincts reporting/);
   assert.match(html, /LIVE/);
   const en = g.run("JSON.parse(JSON.stringify(G.en))");
@@ -103,7 +103,7 @@ test("B is a results dossier with victory, performance, consequences and career 
   assert.match(html, /Political Results Dossier/);
   assert.match(html, /Reporting ledger/);
   assert.match(html, /Count at this stage/);
-  assert.doesNotMatch(html, /usmap|scene-paint|Republic Election Desk/, "dossier uses no map, scene or broadcast masthead");
+  assert.doesNotMatch(html, /usmap|scene-paint|Federalis Election Desk/, "dossier uses no map, scene or broadcast masthead");
   const en = g.run("JSON.parse(JSON.stringify(G.en))");
   assert.ok(html.includes("Jerome Thatcher"));
   g.run("G.en.t=2;render=function(){}");
@@ -326,3 +326,18 @@ test("nightview is registered in the test harness at the game's load position", 
   assert.notEqual(g.run("nightH()"), a, "default delegates to the shipped renderer");
 });
 
+
+test("desktop preview uses only reported votes to scale election night", () => {
+  const {g} = runToNight(1, "OH", "D", "ush", "strong");
+  setVariant(g, "A");
+  g.run(fs.readFileSync(path.join(__dirname, "../desktop-preview/src/nightview.js"), "utf8"));
+  g.run("G.en.t=3;render=function(){}");
+  const mid = g.run("nightH()");
+  const chart = mid.match(/<svg class="nva-chart-svg"[^>]*>([\s\S]*?)<\/svg>/)[1];
+  const ticks = Array.from(chart.matchAll(/class="nva-axis">(\d+)<\/text>/g), m => +m[1]);
+  assert.equal(ticks.length, 3);
+  assert.equal(ticks[1], 50);
+  assert.equal(ticks[0] + ticks[2], 100);
+  const later = g.run("(()=>{const f=G.en.fr.slice();try{G.en.fr=f.map((r,i)=>i<3?r:{...r,D:100,R:0,I:0});return nightH()}finally{G.en.fr=f}})()");
+  assert.ok(later.includes(chart), "unreported frames cannot affect the trend scale");
+});

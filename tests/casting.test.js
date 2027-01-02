@@ -421,8 +421,9 @@ test("a missing painted frame retries with the replacement crop",()=>{
 });
 
 // Seven to nine minor figures of one presentation, gone 70 quarters, each with a painting; `mark` makes some of them people who keep theirs.
-const minorFigures = `G.n.q=80;const C=G.cast,K0=castKnown(),L=[...members("SS"),...members("SH")].filter(m=>!m.P&&!C.pin[m.id]&&!K0.has(m.id)&&C.f[m.id]==null&&(lookOf(m).g||0)===2).slice(0,9),F=PFL.filter(e=>e.g===2&&!castHold().has(e.i)&&!PF_OUT.has(e.i)&&e.i!==castPlayerFace()).slice(0,9);
-   L.forEach((m,i)=>{for(const k of["SS","SH"]){const A=members(k),j=A.indexOf(m);if(j>=0)A.splice(j,1)}m.mem=[];m.rel=0;m.nk=null;m.now=null;m.car=[{q:1,t:"Retired from the State Senate"}];m.out={q:10,how:"retired"};G.pool[m.id]=m;C.f[m.id]=F[i].i;C.pin[m.id]=1;C.seen[m.id]=10});IX=null;`;
+// Give synthetic retirees separate identities and keep all active legislators in their seats.
+const minorFigures = `G.n.q=80;const C=G.cast,K0=castKnown(),L=[...members("SS"),...members("SH")].filter(m=>!m.P&&!C.pin[m.id]&&!K0.has(m.id)&&C.f[m.id]==null&&(lookOf(m).g||0)===2).slice(0,9).map(m=>({...m,id:G.pid++})),F=PFL.filter(e=>e.g===2&&!castHold().has(e.i)&&!PF_OUT.has(e.i)&&e.i!==castPlayerFace()).slice(0,9);
+   L.forEach((m,i)=>{m.mem=[];m.rel=0;m.nk=null;m.now=null;m.car=[{q:1,t:"Retired from the State Senate"}];m.out={q:10,how:"retired"};G.pool[m.id]=m;C.f[m.id]=F[i].i;C.pin[m.id]=1;C.seen[m.id]=10});IX=null;`;
 test("the last resort for a new chair is the painting of a minor figure gone 15 years; significant people and everybody the player dealt with keep theirs", () => {
   const run = game(2, 2);
   // 60 quarters is 15 years. The first eight keep their painting, each for its own reason; the ninth gives it up.
