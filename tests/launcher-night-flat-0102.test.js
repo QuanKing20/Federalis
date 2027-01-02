@@ -15,7 +15,7 @@ const good = (r, at) => { assert.ok(r.wide <= 1, `${at}: ${r.wide} px wider than
 test("election night fills the window with flat colors and poster portraits, for a legislator and a President", { skip, timeout: 240000 }, async t => {
   const L = require("../tools/qa/screens/lib.js"), l = await openLauncher(), b = await chromium.launch(); t.after(async () => { await b.close(); l.close(); });
   for (const role of ["legislator", "president"]) {
-    const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errs = []; p.on("pageerror", e => errs.push(e.message)); await p.goto(l.url); await p.waitForTimeout(1200); await L.career(p, role); await L.toNight(p, 9);
+    const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errs = []; p.on("pageerror", e => errs.push(e.message)); await p.goto(l.url); await p.waitForTimeout(1200); await p.emulateMedia({ reducedMotion: "reduce" }); /* the count waits for the button, so a slow machine cannot run past the middle */ await L.career(p, role); await L.toNight(p, 9);
     await p.evaluate(() => { window.enTimer = () => {}; G.en.t = Math.ceil(G.en.fr.length / 2); render(); });
     for (const [w, h] of SIZES) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500); const r = await look(p); good(r, `${role} live ${w}x${h}`); assert.ok(r.faces >= 2, "both candidates are shown"); }
     if (role === "legislator") { // the lines use the height of the chart: on a scale of 0 to 100 every race looked like two flat lines

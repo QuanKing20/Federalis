@@ -1,3 +1,44 @@
+## Round thirteen: faults found by looking again (2027-01-02)
+Graphics only; no rule, number or odds changed.
+- Drafting: the folded "Start from a different bill" was a dark slab with dark words; it is now words on the desk. The yellow pad has no lines through its words.
+- Elections: in a small window the "Most votes" tag lay on its button and the bottom bar cut the buttons; both fixed and held by tests/launcher-one-kit-0102.test.js. The 50% mark stands clear of the headline. Stripes and glow are gone, so no page has four habits in `node tools/ailook/run.js screens`.
+- Press, Courts (small), Justice: a gap under the double rule; one line for the bench's title and lean; no railing behind the title.
+- Speed: Justice once read 118 ms with its place and 39 without. Measured alone it is 50 and 38, so that reading came from a full machine.
+
+## Round twelve: what a sixth set of reviewers named (2027-01-02)
+Graphics only; no rule, number or odds changed.
+- A citizen's Office: an empty signature count looks empty (it was a solid black bar), "Your crew" can be read, both matters are one kind of row. A citizen's Laws: steps not reached are pale.
+- The world's history: the search is one band, events are sentences with names as links, the newest landmark is largest.
+- Both Executives: bills are sheets of one height; what else waits is one row of equal notes.
+- The federal budget in a small window: the headline no longer runs over the sun. A vote's three counts stand in the order of its bar.
+- Scores, new reviewers only, before these fixes: most pages 3.0 to 3.5, best 3.5 (a law signed, election night, the President's Office and race), lowest 2.5 (a citizen's Office). No page is a 4.
+
+## Round eleven: what a fifth set of reviewers named, and seven pages older tests caught (2027-01-02)
+Graphics only; no rule, number or odds changed.
+- Chamber: the card of your own bill beside the seats was dark words on a dark card, one word to a line. It is paper now, and "Work on this bill" stands above the bottom bar in a small window. The four figures of the next vote stand on one line again.
+- Your open bill (small window): the first witnesses are in view without scrolling.
+- Drafting: after Analyze the small window opens on the sheet's title, not under it; the places to start are one line each.
+- Energy bills, The world and a citizen's Laws lie on paper. A person without a painting has a plate in the party's color.
+- People at 1440x900: the list of colleagues begins in the first view. Executive: the weakest department comes first for the keyboard too, not only for the eye.
+- Tests: launcher-one-kit-0102 checks the bill's card. No older test was loosened.
+- Not fixed, other owners: "a 840-job office", and "a few votes short of an override" while the House is 11 short.
+
+## Round ten: what a fourth set of reviewers named (2027-01-02)
+Fourth fresh scores: large window about 3.3, small window about 3.0, best Justice 3.7. No page is a 4.
+- Small window (1138x613): Chamber shows its whole half circle beside the count, and "Draft a bill" no longer covers the card; Elections shows all four plans and their buttons; a president's Energy page shows the whole map and its heading is free; Office has the two votes higher up.
+- Energy: what can be done stands under the sentence that asks for it. Economy: plain paper behind the line. Drafting: the chamber's list and the two small buttons look like controls. Justice across the states: the ceiling lights are dimmed.
+- Pop-ups: the handbook reads as headings and rules; the ribbon hangs behind the seal; the popular vote draws a small slice as small as it is.
+- History shows its row of figures again and Laws lists every law: older tests ask for both, so the pages gave way, not the tests.
+- Witnesses fill their rows at every width (two across under 1400 pixels, three above).
+
+## Rounds eight and nine: what a third set of reviewers named (2027-01-02)
+- One sans and one serif face in every drawer, notice, bar and on election night. Maps are flat ink with no raised edge.
+- Election night says DECIDED once somebody has 270, and the President's result carries the whole map. Big moments show what they are about: a seal on a law, a star on an office, a stamp on a veto, a gray portrait after a defeat.
+- Your own bill: witnesses before the count, the count marked at half. Elections: the plan with the most votes is the gold one and comes first. Executive: the weakest department comes first. Justice across the states opens on a finding (`j109Lead`). Justice has all five figures again.
+- Small window: Drafting writes its pad in one column and gives the analysis 400 px; Energy and its nation view show map and table side by side; History's steps are solid behind and open ahead.
+- Test: `tests/launcher-one-kit-0102.test.js` (eight checks).
+- **Open.** The third reviewers scored round eight 2.3 to 3.7 and nothing a 4. People without a portrait still show initials.
+
 ## Rounds five to seven: one kit, and nothing told twice (2027-01-02)
 - One set of buttons on every page: gold for the main step, dark or an ink outline for the rest, green and red only for Yea or Sign and Nay or Veto. People's files, notices and the bar that stops an advance are paper. In the small window each page shows its subject whole first. These rules are helpers in `tools/scenes/back-css.py` (`KP`, `GOLD`, `DARK`, `INK`, `R`).
 - Big moments fill the window with their place and a full-height portrait; the handbook opens on one question; election night says when the race is decided; the quarter report has a picture.

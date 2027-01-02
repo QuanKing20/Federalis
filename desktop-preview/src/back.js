@@ -189,7 +189,10 @@ function bkPress(m) {
 function bkElect(m) {
   if (m.querySelector(".pc-ev")) return bkRace(m);
   const vs = m.querySelector(".el-vs"), nx = m.querySelector(".rk-next");
-  if (vs) { bkPlace(m, "district", vs, 0); m.querySelector(":scope>.bk").classList.add("bk-vs"); return; }
+  if (vs) { bkPlace(m, "district", vs, 0); m.querySelector(":scope>.bk").classList.add("bk-vs");
+    // one plan leads: the one that adds most to the vote this quarter
+    const L = [...m.querySelectorAll(".camp-plan")].map(c => [c, parseFloat(((c.querySelector(".cp-fig") || {}).textContent || "").replace("\u2212", "-").replace(/^[^+\-\d$]*/, "")), /^\D*\+[\d.]+\s*point/.test((c.querySelector(".cp-fig") || {}).textContent || "")]).filter(x => x[2] && x[1] > 0).sort((a, b) => b[1] - a[1]);
+    if (L.length > 1 && L[0][1] > L[1][1]) { L[0][0].classList.add("bk-best"); L[0][0].parentElement.classList.add("bk-led"); } return; }
   if (!nx) return bkPet(m);
   bkPlace(m, "campaign", nx, 40);
   const figs = m.querySelector(".el-hero .elh-figs"), to = nx.querySelector(".rk-next-go");
@@ -217,7 +220,7 @@ function bkCab(m) {
   bkPlace(m, "cabinet", m.querySelector(".xhero"), 12, 1);
   const L = [...m.querySelectorAll(".xm-card")].map(c => [c, parseFloat((c.querySelector(".xg-perf b") || {}).textContent)]).filter(x => Number.isFinite(x[1])); if (L.length < 2) return;
   for (const [c] of L) if (/^strong$/i.test(((c.querySelector(".xm-perf em") || {}).textContent || "").trim())) c.classList.add("bk-high");
-  const lo = Math.min(...L.map(x => x[1])), low = L.filter(x => x[1] === lo); if (low.length === 1) low[0][0].classList.add("bk-low");
+  const lo = Math.min(...L.map(x => x[1])), low = L.filter(x => x[1] === lo); if (low.length === 1) { const c = low[0][0], u = c.parentElement; c.classList.add("bk-low"); if (u && u.firstElementChild !== c) u.prepend(c); /* first to the eye, so first for the keyboard too */ }
 }
 const bkRep = (k, pad) => m => bkPlace(m, k, m.querySelector(".economic-report .subnav"), pad);
 // Pages mount their parts after the first drawing, so the place is put in when they stand, and again when the open story changes. What it needs is there before the window is painted.
@@ -243,7 +246,7 @@ function bkGo() {
     // is written on the page itself (data-bk, data-bkx): a :has() on the whole page makes the browser check every element again at each small change.
     if (has) has.remove(); bkFor = e; BK_PUT.length = 0; m.classList.add("bk-on"); a[1](m);
     const b = m.querySelector(":scope>.bk"); if (!b) { m.classList.remove("bk-on"); return; } if (BK_EDGE[m.dataset.screen] != null) b.style.setProperty("--edge", BK_EDGE[m.dataset.screen] + "px"); m.dataset.bk = b.dataset.room || "";
-    m.dataset.bkx = [[".pc-ev", "ev"], [".xm-chief", "chief"], [".bk-speech", "speech"], [".arrival", "arr"], [":scope>.c[role]", "note"]].filter(x => m.querySelector(x[0])).map(x => x[1]).join(" ");
+    m.dataset.bkx = [[".pc-ev", "ev"], [".xm-chief", "chief"], [".bk-speech", "speech"], [".arrival", "arr"], [":scope>.c[role]", "note"], [".j109-pair", "pair"]].filter(x => m.querySelector(x[0])).map(x => x[1]).join(" ");
     for (const f of BK_PUT) f();
   } catch (e) { console.error("back", e); }
 }
