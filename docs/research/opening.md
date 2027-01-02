@@ -63,3 +63,14 @@ The owner asked for Identity, Politics, Background, Home state and Review "the s
 - `start.css` only works on the pages before the first day and on the arrival (`stSheet`); left on, it slowed every later page by about a sixth. Cutting a portrait out looks closely only near the backdrop, about twice as fast.
 - `tests/launcher-stage-1230.test.js` is now two files with every test kept: it took 370 to 581 seconds online, where one file may take 600.
 
+### Rounds 42 to 46 (2027-01-02)
+
+- **The flyer's town follows the state.** `pzTownKind` reads how urban a state is from `URB` (data.js): 82 or more puts a city behind the town, under 70 fields, a barn and a silo, and anything between keeps the hills. Two letters of the name only turn the street round, so neighbors on the list do not open on the same picture. It is a mood, not a portrait of a place.
+- **A state stands straight on its flyer.** The national map is Albers, turned on 96 degrees west and centered on 38.7 north with parallels 29.5 and 45.5 (read 2027-01-02, https://raw.githubusercontent.com/d3/d3-geo/main/src/projection/albers.js), so Pennsylvania leans about 11 degrees there. `pzTilt` takes that lean away. Alaska and Hawaii have maps of their own and are left alone.
+- **Three kinds of yard sign** (`pzBand`): stars for Democrats, stripes and one star for Republicans, painted boards for an independent, whose picture is a fork in the road with "Party line" one way and "Open road" the other. Invented, no real campaign's sign.
+- **One name for the hospital job** on the card, the plate and the flyer (`pzJobN`).
+- **The letter box is drawn after the evening light** (`ST_BOX`), because the edge of that light ran across it.
+- **The street is saved at one and a half times the size**: at 1920 wide it was enlarged on most screens and the door frame looked smeared next to a sharp portrait. The hall and the chamber keep 1920 by 1034, the size `tests/scene-pictures.test.js` holds them to.
+- **The Identity page had 2 pixels to spare at 1280 by 720**, so another machine's rounding could bring up a scroll bar; it did in the online check. It now has 10.
+- Scores by reviewers new to the pictures (21 pictures, two reviewers, then the AI-look check): round 42 3.92 and 3.89, 21 of 21; round 43 3.89 and 3.86, 20 of 21; round 44 3.87 and 3.87, 21 of 21; round 45 3.89 and 3.91. Small windows: 3.66, 3.5, 3.71. An honest 4 on every screen is not reached.
+
