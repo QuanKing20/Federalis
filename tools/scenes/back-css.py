@@ -1127,6 +1127,9 @@ c+=A('Legislature')+""" .lgx>.lgx-own:is(section,#_#_#_){background:#16363e!impo
 c+='@media(min-width:1400px) and (max-width:1699px){'+A('Executive')+'.bk-on[data-bk=cabinet][data-bk] .bk-wall.bk-wall::after{background:linear-gradient(90deg,#0c1614f2 0,#0c1614e6 46%,#0c1614d1 56%,#0c161400 72%)!important}}\n'
 # the first row on a citizen's desk lies on its own light sheet
 c+=A('Office')+' .office-desk :is(.it,.office-row):is(div,article,li,#_#_#_){background:#fffaf0!important}\n'
+# the party word keeps its own dark tag wherever a long name puts it, and a letter's title in a small window is never cut
+c+=A('Office')+' .dk-id h2>span:is(span,#_#_#_){background:#0c1219!important;color:#f3e8cf!important;padding:4px 10px 4px 6px!important;border-radius:3px!important;opacity:1!important}\n'+A('Office')+' .dk-triage>.dk-list .dk-q b:is(b,#_#_#_#_){display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}\n'
+c+='@media(max-width:1000px){'+A('Legislature')+'.bk-on .bk-wall.bk-wall::after{background:#0c1219cc!important}}\n'
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
