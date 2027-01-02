@@ -698,6 +698,7 @@ function applyContest(C,out){const held=G[contestOffice(C)=="gov"?"gov":"prs"]/*
  const losers=[C.nom.D,C.nom.R,C.ind].filter(c=>c&&c!==w&&!c.P);
  for(const c of[...C.hop.D,...C.hop.R,C.ind].filter(Boolean)){if(c.P)continue;const x=pool()[c.id];if(x&&x.out&&x.out.how=="candidate"&&c!==w)x.out={q:G.n.q,how:"defeated"};if(c===C.nom.D||c===C.nom.R||c===C.ind){if(c!==w)chron(c,`Lost the race for ${kl(k)}`)}}
  if(pl)endSettle(C,w);
+ if(pl)epiRace(C,w,won); // for the page that closes the career (ending.js)
  if(pl&&w&&!w.P&&!won){G.me.nem={id:w.id,q:G.n.q,k,h:C.seat&&C.seat.P?1:0,pr:C.out==="primary"?1:0};if(G.me.oo){G.me.oo.rv=0;delete G.me.oo.rvTruce}}else if(pl&&won&&G.me.nem){delete G.me.nem;if(G.me.oo){G.me.oo.rv=0;delete G.me.oo.rvTruce}} // the winner stays a character for the comeback (stories.js nemOf)
  if(pl)for(const c of losers.concat(C.seat&&!C.seat.P&&C.seat!==w?[C.seat]:[]).concat(w&&!w.P&&!won?[w]:[]))if(c&&!c.P){remember(c,"rival",won?-7:-2,`you ${won?"defeated them":"ran against them"} for ${k=="gov"||k=="pres"?"":"the "}${kn(k)}`,0);c.rv=1;c.rvq=G.n.q}
  if(["seat","ss","ush","uss"].includes(k)){seatNow(C);const M=members(C.ch),i=C.seat&&C.seat.P?M.findIndex(m=>m.P):M.indexOf(C.seat),sc=i>=0&&M[i]?M[i]:C.seat,s={st:sc&&sc.st,dist:sc&&sc.dist,cls:sc&&sc.cls,dl:sc&&sc.dl}; // the seat's own record (the player's contest seat is G.me, which carries no state or district)

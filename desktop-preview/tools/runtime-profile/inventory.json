@@ -1992,7 +1992,7 @@
   "src/campaign.js": "a93d0c333e58e6e5cf8d341dfdb33b04be7bd3d6a528fadb5e28d002ecd50b22",
   "src/candidacy.js": "87a0dfb593ed813eb8b68752396190c99bb349707d7ac55912d5b8c7015633c1",
   "src/capture.js": "ae2ab7c8684f29c14f4a464863b9e8da56e9402393c75e5bbd37d6455404df5c",
-  "src/career.js": "dbafa9ca40507bc77f221fa1c8f58bc7d5d7f49d7c25fad485dadb0c1658a5c8",
+  "src/career.js": "1a9a72e4c9b4d595562c3806fadb8e0056020eb5e0c9216eba7bd2397166ad1c",
   "src/casting.css": "a99b2cfa482ec550da99debdbb6f5be19ca564f3495512dd4b3e0eddf91f40e2",
   "src/casting.js": "098b88a082ff6a73a0afd28ca53a4b36e5ba390aca5ac26c14f13e35dbff40f3",
   "src/castwall.css": "a7be554f3b77159bc4a077d7c91430805fd061e3bd8c9261a04ce47952ea1180",
@@ -4233,6 +4233,6 @@
   "START-FEDERALIS.cmd": "45df90767bd8a652466418ca6ab6804984f9267a34023f6f76e36430c734874d",
   "STOP-FEDERALIS.cmd": "f9b7b5a1159e8622e91bfe7f3b3e08134658f6d63756383482b61faf1c33d36f",
   "PLAY-FEDERALIS.cmd": "62728793a78dbd56b8af8f3c4770d936f2a951af6a6c430357c4e9b026e8ea9f",
-  "src/ending.js": "6a0c2b16848abe3966787c7d6de47ddd76a119ac2821c91e5df4352378463b8e",
-  "src/ending.css": "d1afcb63f9ce788be39ee6f9a01cf3bac2a33648db99404a4a23c60397e09153"
+  "src/ending.js": "6a401d2edf5a4e011738d7d8bc256d4a7d69ba00b718b8ab3d7bb9eefe743cbf",
+  "src/ending.css": "8e2fd7cc1e5872d027a314bb0156de22cc2d0e490ffd6c5272132486510be6e5"
 }

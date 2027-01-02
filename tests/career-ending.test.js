@@ -101,12 +101,18 @@ test("the way in and the second warning: looking at retirement answers nothing",
   g.run("epOpen()"); assert.match(g.run("epScreen()"), /This is your last term/); g.run("epOpen('back');epGo()"); assert.equal(g.run("!!G.epx.rt"), false);
 });
 
+test("a race is kept as it was decided: who, and by how much", () => {
+  const g = start({ sd: 21 }); play(g, 12, "!!(G.epx&&G.epx.rc&&G.epx.rc.length)"); const r = JSON.parse(g.run("JSON.stringify(G.epx.rc[0])"));
+  assert.equal(r.y, 2028); assert.equal(r.k, "seat"); assert.ok(r.n && r.a > 0 && r.b > 0 && r.a + r.b <= 100.2, JSON.stringify(r)); assert.equal(r.w === 1, r.a > r.b);
+  assert.equal(r.w, g.run("G.ms.some(m=>m.k=='wonseat2028')?1:0"));
+});
+
 test("names typed by the player are escaped on both pages", () => {
   const g = start({ nm: "<img src=x onerror=1>" }); g.run("G.me.acc=[{q:0,t:'<b id=evil>',iss:['jobs'],ch:'SH'}]");
   for (const s of ["epOpen('now')", "epDo('now')"]) { g.run(s); const h = g.run("epScreen()"); assert.doesNotMatch(h, /<img src=x|<b id=evil/); }
 });
 
 test("worlds run by tick() alone never end, and drawing the pages changes nothing", () => {
-  const g = start({ age: 90 }); g.run("for(let i=0;i<60;i++)tick(1)"); assert.equal(g.run("epOver()"), false); assert.equal(g.run("!!G.epx"), false);
+  const g = start({ age: 90 }); g.run("for(let i=0;i<60;i++)tick(1)"); assert.equal(g.run("epOver()"), false); assert.equal(g.run("!!(G.epx&&G.epx.hp)"), false);
   g.run("epDo('now')"); const a = g.run("JSON.stringify(G)"); g.run("epScreen();epScreen()"); assert.equal(g.run("JSON.stringify(G)"), a);
 });

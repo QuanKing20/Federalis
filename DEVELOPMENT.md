@@ -1,3 +1,10 @@
+## A career has an ending (2027-01-02)
+- `src/ending.js` and `ending.css`: retire on any day (History, Your career, Retire), serve out a last term, or go on until health decides from age 75, with two warnings. Then one closing page, which an ended career always opens on. State: `G.epx` and `G.epi`, both optional, so older careers open unchanged and `SAVE_VER` stays 11. Rules, sources and simplifications: [docs/research/career-ending.md](docs/research/career-ending.md). Tests: `tests/career-ending.test.js`.
+- Only `nq()` can end a career. Scripts that call `tick()` never end one: call `epiAfter()` after each tick if they should.
+- `G.epx.rc` keeps every race of the player's as it was decided (opponent and shares), from now on.
+- Fresh reviewers gave the closing page 3.2, 3.0 and then 3.3 of 4; the faults the last one named were fixed afterward and not scored again.
+- **Open.** The closing page does not say who fills the seat after a resignation. Chances of illness before 75 are left out on purpose.
+
 ## Fewer repeated lines (2027-01-01)
 - In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
 - **Open.** The player's own legislature still reuses the same few bill titles (`BL`, politics.js), and "Passed the State House on third reading" is always the same sentence.
