@@ -52,7 +52,7 @@ Measured 2027-01-02 on the joined copy of the game: whole careers of 40 years, s
 | Tries for the U.S. Senate, elected | 37 of 58 | 50 of 57 | 87 of 115 (76%) |
 | Sitting President re-elected | 4 of 10 | 7 of 12 | 11 of 22 |
 
-Before the change the same script became President in every career measured (12 of 12 here, 15 of 15 in the finish-line check).
+Before the change, on the same joined copy and the first 16 of the same careers, the script became President in 15 of 16: 16 of 28 tries for President won (57%), 26 of 28 tries for the U.S. Senate, and 13 of 15 sitting terms defended. Our own copy before joining gave 12 of 12, and the finish-line check 15 of 15.
 
 A slower script (starts as a citizen, waits for good openings) became President in 1 of 16 careers. It was 2 of 8 before. It seldom tries: 8 tries for President in 16 careers.
 
