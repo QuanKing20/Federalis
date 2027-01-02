@@ -172,6 +172,15 @@ test("when the pool runs dry a new acquaintance waits behind a nameplate, and le
    return{kept:keep.length,plain,rival:C.f[b.id]!=null,still:C.f[a.id]==null}})()`);
   assert.deepEqual(r, { kept: 6, plain: true, rival: true, still: true });
 });
+test("somebody waiting for the player's answer is painted out of half of the stock set aside for chairs; other new contacts wait, and older careers keep their rule", () => {
+  const run = game(5, 0), r = J(run, `(()=>{const o={};for(const [k,left,dk,open] of [["open",17,1,1],["plain",17,1,0],["half",16,1,1],["older",17,0,1]]){
+   const was=JSON.stringify(G.cast),C=G.cast;if(!dk)delete C.dk;G.n.q=56;const held=new Set(Object.values(C.f)),free=PFL.filter(e=>!held.has(e.i)&&!PF_OUT.has(e.i));let n=0;
+   for(const e of free)if(e.g!==0||++n>left)C.rel[e.i]=[56,0,60,-1];
+   const a=members("USH").find(m=>!m.P&&C.f[m.id]==null&&!C.old[m.id]&&(lookOf(m).g||0)===0),S=G.sto;const f0=castFree(0,99);
+   if(open)G.sto=[{st:"open",mid:a.id}];else{G.sto=[];remember(a,"help",3,"you helped them")}const known=castKnown().get(a.id);castSync("t");o[k]=[f0,known,G.cast.f[a.id]!=null];
+   G.sto=S;a.mem=[];a.rel=0;G.cast=JSON.parse(was);G.n.q=0}return o})()`);
+  assert.deepEqual(r, { open: [17, "act", true], plain: [17, "act", false], half: [16, "act", false], older: [17, "act", false] });
+});
 test("the state's department heads have faces from the first quarter, although they are never met", () => {
   const run = game(2, 0), H = J(run, `G.ex.ag.S.map(a=>who(a.head)).filter(Boolean).map(m=>({id:m.id,f:(pfPick(m)||{}).i||null,html:portrait(m,96).includes("pf-plate")}))`);
   assert.ok(H.length >= 6, "a new state government is staffed");

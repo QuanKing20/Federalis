@@ -36,7 +36,7 @@ function code(){const d=path.join(R,"desktop-preview/src");return fs.readdirSync
 const PHRASES=2; // one or two can be honest ("He serves as a deacon"): they are reported, and three or more new ones fail
 function compare(r,b){const bad=[];if(r.screens)for(const p of r.screens){const o=b.screens[p.page]||0;if(p.score>o&&(p.score>=S.FLAG||p.score>=o+2))bad.push(`${p.page} went from ${o} to ${p.score} AI habits: ${p.hits.map(h=>S.SCREEN[h].say).join("; ")}`)}
   if(r.writing)for(const w of r.writing){const o=b.writing[w.part];if(!o)continue;if(w.habitCount>o.habitCount+PHRASES)bad.push(`${w.part}: worn phrases went from ${o.habitCount} to ${w.habitCount}. ${JSON.stringify(w.habits)}`);if(w.sameOpening>o.sameOpening+5)bad.push(`${w.part}: ${w.sameOpening}% of sentences share an opening (limit ${o.sameOpening+5}%)`);if(w.sameMold>o.sameMold+5)bad.push(`${w.part}: ${w.sameMold}% of sentences are the same line with names changed (limit ${o.sameMold+5}%)`)}
-  if(r.names)for(const n of r.names){const o=b.names[n.chamber];if(n.last.share>o+.05)bad.push(`${n.chamber}: ${pct(n.last.share)}% share a surname (limit ${pct(o+.05)}%)`)}return bad}
+  if(r.names)for(const n of r.names){const o=b.names[n.chamber];const lim=Math.max(o+.05,.15);/* real chambers reach 14% */if(n.last.share>lim)bad.push(`${n.chamber}: ${pct(n.last.share)}% share a surname (limit ${pct(lim)}%)`)}return bad}
 
 function report(r,bad){const o=["# What looks AI-made","","A habit is a reason to look again, not proof. How often each check is right: docs/research/ai-look.md.",""];
   if(bad)o.push(bad.length?"**Worse than the recorded limit:**\n- "+bad.join("\n- "):"Nothing is worse than the recorded limit.","");

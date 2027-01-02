@@ -36,7 +36,8 @@ Checked separately, by playing: each sound plays at the right moment (`tests/lau
 A separate reviewer (the AI-look check, `docs/AI-LOOK-REVIEW.md`) judged the files without seeing these scores. It measures too, and says 3.5 is the most it can give: only people listening can give a 4.
 
 - Round 1, average 2.4. It was right about things this tool had missed, and round 2 fixed them: rumble below 60 Hz and double hits in the clicks; one chime recipe under five different actions; good and bad news in the same notes; a signature with no audible pen; a locked button that sang; an office clock about 40 dB above its room.
-- Round 2, average 3.1. No fault found in the clicks, applause, chamber and campaign crowd; the bell and the signature also got 3.5. Lowest, 2.5: the office clock and two page turns. Round 3 made the ticks uneven and softer against the room, moved the locked button up to where laptop speakers can play it, put a room around the gavel, and gave the switches a new recording.
+- Round 2, average 3.1. No fault found in the clicks, applause, chamber and campaign crowd; the bell and the signature also got 3.5. Lowest, 2.5: the office clock and two page turns. Round 3 varied the pitch of the ticks, moved the locked button up to where laptop speakers can play it, put a room around the gavel, and gave the switches a new recording.
+- Round 3, average 3.2. The office clock went to 3, and the locked button, gavel and switches to 3.5. Weakest left: the page turns (2.5 to 3), and the office ticks, still 25 dB above the room.
 
 ## Scores after round 3
 

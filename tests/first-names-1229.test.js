@@ -11,8 +11,8 @@ test("nobody shares the player's first name, at the start and eight years on", (
   }
 });
 test("a player whose first name nobody has changes no name, and the replacement keeps the kind of name", () => {
-  const a = start("Zebulon Whitfield"), b = start("Dana Whitfield"), A = JSON.parse(a.run("JSON.stringify(G.leg.concat(G.sen).map(m=>m.nm))")), B = JSON.parse(b.run("JSON.stringify(G.leg.concat(G.sen).map(m=>m.nm))"));
-  let changed = 0; for (let i = 1; i < A.length; i++) if (A[i].split(" ")[0] !== B[i].split(" ")[0]) { assert.equal(A[i].split(" ")[0], "Dana"); changed++; } assert.ok(changed > 0, "the seed has a Dana to replace");
-  assert.ok(b.run(`FEMN.has(notMyFirst("Dana"))`)); assert.equal(b.run(`notMyFirst("Marcus")`), "Marcus");
+  const a = start("Zebulon Whitfield"), b = start("Jennifer Whitfield"), A = JSON.parse(a.run("JSON.stringify(G.leg.concat(G.sen).map(m=>m.nm))")), B = JSON.parse(b.run("JSON.stringify(G.leg.concat(G.sen).map(m=>m.nm))"));
+  let changed = 0; for (let i = 1; i < A.length; i++) if (A[i].split(" ")[0] !== B[i].split(" ")[0]) { assert.equal(A[i].split(" ")[0], "Jennifer"); changed++; } assert.ok(changed > 0, "the seed has a Jennifer to replace");
+  assert.ok(b.run(`nmLists().F.has(notMyFirst("Jennifer"))&&notMyFirst("Jennifer")!=="Jennifer"`)); assert.equal(b.run(`notMyFirst("Marcus")`), "Marcus");
 });
 test("a career from before keeps drawing as it did", () => { const g = start("Dana Whitfield"); g.run("delete G.fnm"); assert.equal(g.run(`notMyFirst("Dana")`), "Dana"); });

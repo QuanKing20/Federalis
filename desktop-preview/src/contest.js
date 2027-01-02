@@ -161,16 +161,16 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   if(!o.npc&&me.p==p&&me.aff!="I"&&!L.includes(me))L.push(me);
   const need=(k=="gov"||k=="pres")?(L.length?0:2):(L.length?0:1);
   if(k=="gov"||k=="pres"){const most=k=="pres"&&!o.npc&&p===me.p&&L.includes(me)?5:3;for(const x of hopefuls(k,p,most+(!runs&&hd&&hd.p===p?1:0))){if(L.length>=most)break;if(!L.includes(x)&&!(hd&&hd.P&&x===hd)&&!(!runs&&hd&&x.id===hd.id))L.push(x)}hoField(C,p,L,hd)}
-  else{for(let i=0;i<need;i++){const ex=p!=(hd&&hd.p)||!hd?mdChallenger(C.ch,p,hd&&hd.P?me:hd):null;if(ex){ex.w.cq=Y0();L.push(ex.w);continue}const cb=comebacks(p,C.ch,C.st);const c=cb.length&&rnd()<.3?(cb[0].q=.45+cb[0].amb*.4,cb[0]):freshFor(C.ch,C.dl,p);L.push(c)}
-   if(L.length==1&&hd&&L[0]===hd&&hn(hd.id,yr+9)<(.1+(hd.sc?.3:0)+Math.abs(hd.ideo)*.1))L.push(freshFor(C.ch,C.dl,p))}
+  else{for(let i=0;i<need;i++){const ex=p!=(hd&&hd.p)||!hd?mdChallenger(C.ch,p,hd&&hd.P?me:hd):null;if(ex){ex.w.cq=Y0();L.push(ex.w);continue}const cb=comebacks(p,C.ch,C.st);const c=cb.length&&rnd()<.3?(cb[0].q=.45+cb[0].amb*.4,cb[0]):freshFor(C.ch,C.dl,p,C.st);L.push(c)}
+   if(L.length==1&&hd&&L[0]===hd&&hn(hd.id,yr+9)<(.1+(hd.sc?.3:0)+Math.abs(hd.ideo)*.1))L.push(freshFor(C.ch,C.dl,p,C.st))}
   // An open seat draws a field: a first-time candidate is not simply handed the party's nomination because the seat is
   // vacant. One credible rival joins the player's own primary (and only that: a sitting incumbent is not given a primary
   // opponent just to make the race look busy).
   // A Senate nomination is not handed to a first-time statewide candidate either: the party that does not hold the seat draws a credible rival in its primary, as governor races already do.
-  if(!o.npc&&k=="uss"&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;L.push(rv)}
-  if(!o.npc&&k=="seat"&&!runs&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;L.push(rv)}
+  if(!o.npc&&k=="uss"&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p,C.st);rv.q=.35+rnd()*.4;L.push(rv)}
+  if(!o.npc&&k=="seat"&&!runs&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p,C.st);rv.q=.35+rnd()*.4;L.push(rv)}
   // An open House seat is the one ambitious people wait for, so two credible rivals join the player's primary, one of them well known and well funded.
-  if(!o.npc&&k=="ush"&&!runs&&p===me.p&&L.includes(me))while(L.length<3){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;if(L.length===1){rv.amb=.9;rv.cash=80;rv.hi=1}L.push(rv)}
+  if(!o.npc&&k=="ush"&&!runs&&p===me.p&&L.includes(me))while(L.length<3){const rv=freshFor(C.ch,C.dl,p,C.st);rv.q=.35+rnd()*.4;if(L.length===1){rv.amb=.9;rv.cash=80;rv.hi=1}L.push(rv)}
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
  if(hd&&runs&&hd.aff=="I"&&!hd.P){C.ind=hd;C.indN=hd.pl||"Independent";regCand(C,hd)}
