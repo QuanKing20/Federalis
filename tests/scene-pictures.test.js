@@ -6,9 +6,9 @@ const R = path.join(__dirname, ".."), dir = path.join(R, "desktop-preview/assets
 const man = vm.runInNewContext(fs.readFileSync(path.join(dir, "index.js"), "utf8") + ";SCENE_PAINT"), acc = J(path.join(dir, "accuracy.json")).scenes, src = J(path.join(R, "tools/scenes/photos.json")).scenes;
 nodeTest("every background picture names its photograph, its page and its rights, and the file is the one that was checked", () => {
   // The wide pictures (back.js) are drawn by wide.js and wide-places.js and compared in accuracy.json, several with a written source instead of a photograph: the next test.
-  const old = Object.keys(man).filter(k => !k.startsWith("wide-") && !k.startsWith("start-desk")).sort(); // the desks show no place (accuracy.json says why)
+  const old = Object.keys(man).filter(k => !k.startsWith("wide-") && !/^start-(desk|office)/.test(k)).sort(); // the desks show no place (accuracy.json says why)
   assert.deepEqual(Object.keys(src).sort(), old);
-  assert.deepEqual([...Object.keys(require("../tools/scenes/draw.js").S), ...Object.keys(require("../tools/scenes/wide.js").S).filter(k => k.startsWith("start-") && !k.startsWith("start-desk"))].sort(), old, "every picture can be drawn again from code");
+  assert.deepEqual([...Object.keys(require("../tools/scenes/draw.js").S), ...Object.keys(require("../tools/scenes/wide.js").S).filter(k => k.startsWith("start-") && !/^start-(desk|office)/.test(k))].sort(), old, "every picture can be drawn again from code");
   assert.equal(new Set(Object.values(src).map(p => p.id)).size, Object.keys(src).length, "no photograph is used twice");
   for (const [k, p] of Object.entries(src)) {
     assert.match(p.page, new RegExp("^https://www\\.loc\\.gov/item/" + p.id + "/$"), k); assert.ok(p.title.length > 8, k + " title");

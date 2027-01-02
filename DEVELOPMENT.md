@@ -7,7 +7,8 @@
 ## The screens before the first day (2027-01-01)
 - Title, load page, six setup steps and a new arrival picture share one light and one desk: `startart.js`, `start.css`, notes at the end of docs/research/opening.md.
 - A test that starts a career through the setup pages must press `#st-go` after Begin.
-- **Known.** Reviewers give about 3 of 4. Next: day-one people with gestures and faces, and scenes in the portraits' own drawing style.
+- Rooms and small prints are painted in the portraits' style by `handpaint.js`; a campaign storefront stands behind the setup pages; the hall and the street have real faces beside the player.
+- **Known.** Fresh reviewers give 3.3 to 3.4 of 4 on average, no page a 4.
 
 ## Sound (2027-01-01)
 - Second round, same day: seven new pieces (pages heard most have two that take turns; courts, a private meeting and an emergency have their own), short music for taking office, a goal and a farewell, a rewritten win ending, stronger election drums. Scores: docs/research/music-ratings.md. Room sounds: Chamber, Elections, Office. Open: real listeners' ratings have not come in.

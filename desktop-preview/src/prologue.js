@@ -18,7 +18,7 @@ const prChosen=()=>PR_PEOPLE.find(x=>x.k===NG.prm&&x.nm===NG.nm);
 // The four stand in front of the capitol, cut out of their plain backdrops by stCut (startart.js); where that cannot be done they keep their framed picture.
 function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>o.e);if(!pfOn()||!L.length)return"";
  return `<div class="pr-people st-cast" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" data-pa="${x.pa}" onclick="prStart('${x.k}')"><span class="st-fig">${pfThumb(e,x.age,420,x.pa).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager" data-cut')}</span>
-  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em></span></button>`).join("")}</div>`}
+  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em><q class="st-runs">First: ${esc(x.pri.map(k=>CATS[k]).join(" and "))}.</q></span></button>`).join("")}</div>`}
 // ---- the room behind the page
 const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${/^(start|wide)-/.test(k)?stScene(k):scenePaintH(k,"pr-paint")}</div>`;
 // ---- title
@@ -42,7 +42,7 @@ function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&t
 const stMany=()=>`<span class="st-many" aria-hidden="true">${["pilot3007","pilot3014","cast171","cast184","studio2009","pilot3003"].map(i=>pfIdx().get(i)).filter(Boolean).map((e,i)=>pfThumb(e,[41,52,36,29,47,63][i],200).replace('loading="lazy"','loading="eager"').replace(/alt="[^"]*"/,'alt=""')).join("")}</span>`;
 function prChoiceH(o){const c=lastCfg(),hint=typeof keptHint==="function"?keptHint():"",people=prPeopleH();
  const post=(fn,cls,pic,t,d)=>`<button type="button" class="op-act st-post ${cls}" onclick="${fn}"><span class="st-pic">${pic}</span><span class="st-cap"><b>${t}</b><small>${d}</small></span></button>`;
- return `<main class="pr-title pr-choice st"><div class="pr-room st-wall" aria-hidden="true"></div><header class="pr-brand"><button type="button" class="pr-back" onclick="mnGo('main')">← Menu</button>${hint?`<p class="pr-what">${esc(hint)}</p>`:""}${o.switcher}</header>
+ return `<main class="pr-title pr-choice st"><div class="pr-room st-wall" aria-hidden="true">${stScene("start-office")}</div><header class="pr-brand"><button type="button" class="pr-back" onclick="mnGo('main')">← Menu</button>${hint?`<p class="pr-what">${esc(hint)}</p>`:""}${o.switcher}</header>
   <section class="pr-pitch"><h2>Who will you be?</h2><div class="op-play">${post("startFresh()","st-new",stMany(),"Create a new character","A new face, a blank name, your own beliefs")}${c?post("startReuse()","pr-reuse",metaPort({app:c.app,age:c.age,nm:c.nm,p:c.cp||c.pa},420),`Play ${esc(c.nm||"your last character")} again`,`${[c.pa==="I"?"Independent":c.pa==="R"?"Republican":"Democrat",c.age,c.st&&typeof sn==="function"?esc(sn(c.st)):""].filter(Boolean).join(", ")}. Change anything you like.`):""}</div></section>
   ${people?`<section class="pr-ready"><h2>Or play one of these four</h2>${people.replace("st-cast","st-hang").replaceAll(" data-cut","")}</section>`:""}</main>`}
 // ---- what a choice changes (the bar above the buttons). Goodwill is exactly what newGame() gives: the profession's ties plus the ties that follow from beliefs.
@@ -84,7 +84,7 @@ function prPersonH(){const bg=careerBackground(BGS.find(b=>b.id===NG.bg)||BGS[0]
  <div class="pr-plate" ${ppPlate(ppPal(ngMe()))}><h2${nm?"":' class="un"'} style="--k:${prNmK(nm)}">${esc(nm||"Your name here")}</h2><p>${i>=2&&ngPicked()?partyLab()+" · ":""}Age ${NG.age}${i>=4?" · "+esc(sn(NG.st)):""}</p>${i>=3?`<p class="pr-life">${esc(PR_CAP(bg.job))}${i===5?" · "+(NG.start==="office"?"State legislator":NG.start==="organizer"?"Community organizer":"Private citizen"):""}</p>`:""}</div>`}
 let PR_AT=null; // the step last drawn, so a page fades in when it opens and never while it is being edited
 function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels();
- return `<main class="pr pr-wiz op-step-${i}${moved?" pr-in":""}"><div class="pr-room st-wall" aria-hidden="true"></div>
+ return `<main class="pr pr-wiz op-step-${i}${moved?" pr-in":""}"><div class="pr-room st-wall" aria-hidden="true">${stScene("start-office")}</div>
  <aside id="pv" aria-label="Your character">${o.profile()}</aside>
  <nav class="op-route" aria-label="Character creation">${L.map((t,n)=>`<button onclick="wzSet(${n})" data-k="op-step${n}" ${n===i?'aria-current="step"':""} class="${n<i?"done":""}" ${wzAllowed(n)!==n?"disabled":""}><i aria-hidden="true"></i>${t}</button>`).join("")}${o.switcher}</nav>
  <section id="stp" tabindex="-1" aria-label="${L[i]}">${o.step()}</section>

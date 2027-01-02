@@ -96,7 +96,7 @@ html body .op .pr #stp .pz .pz-more summary{cursor:pointer;color:#d6cdbd;font:60
 html body .op .pr #stp .pz .pz-more small.m{margin-left:10px}
 /* 4: life before politics */
 html body .op .pr #stp .pz .pz-jobs{flex:1;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;align-content:space-between;gap:clamp(10px,1.1vw,18px);padding:4px 5px 0;margin:0}
-html body .op .pr #stp .pz .pz-job{grid-column:auto!important;grid-row:span 2;display:grid!important;grid-template-rows:subgrid;row-gap:0}
+html body .op .pr #stp .pz .pz-job{grid-column:auto!important;display:flex!important;flex-direction:column}
 html body .op .pr #stp .pz .pz-job>.pa{height:auto;aspect-ratio:3/2}
 html body .op .pr #stp .pz .pz-jt{display:flex;flex-direction:column;gap:3px;padding:9px 12px 11px}
 html body .op .pr #stp .pz .pz-job .pz-give{font:500 .92rem/1.38 var(--sans);color:#d6cdbd}

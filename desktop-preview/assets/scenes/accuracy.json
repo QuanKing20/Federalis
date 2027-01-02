@@ -797,6 +797,19 @@
    ],
    "checked": "2027-01-01",
    "reason": "The page lays the saved careers on it as folders, so it is a working surface and not a place the player visits."
+  },
+  "start-office": {
+   "real": "No particular place: a rented storefront used as a first campaign office, after hours",
+   "status": "generic",
+   "links": [],
+   "matches": [
+    "A desk, paneled walls and a window over a small state capital at night"
+   ],
+   "gaps": [
+    "Invented room and town; the lit dome outside is no real capitol"
+   ],
+   "checked": "2027-01-02",
+   "reason": "The setup pages are read over it, so it is kept dark and plain and shows no place the player can visit."
   }
  }
 }

@@ -84,4 +84,20 @@ module.exports = ({ S, op, grad, glow, U }) => {
       + R(0, 400, 1920, 634, U("fl")) + EL(1250, 560, 900, 360, U("lg"))
       + faces([[404, .66, 64, 32, .2, .56, 1060, 0, HA], [462, .82, 80, 26, .3, .46, 1075, 0, HA], [540, 1.02, 100, 21, .5, .3, 1060, 0, HA], [640, 1.28, 128, 17, .7, .24, 1080, 0, HA], [770, 1.6, 164, 13, 1, .16, 1060, 0, HA]], 29)
       + R(0, 0, 1920, 1034, U("lf")) };
+  // The campaign's first room, a rented storefront after hours: the setup pages hang on its wall and stand on its desk. Kept dark and quiet, because it is always read over.
+  S["start-office"] = { w: 1920, h: 1034, d: () => `<linearGradient id="wl" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#14223c"/><stop offset=".55" stop-color="#1d3354"/><stop offset="1" stop-color="#28405f"/></linearGradient>` + grad("nt", ["#1b3a62"], ["#8a6a76"]) + grad("dk", ["#4c2e1f"], ["#1c110c"]) + glow("lg", "#ffcf86", .85) + `<linearGradient id="up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1426" stop-opacity=".94"/><stop offset=".05" stop-color="#0b1426" stop-opacity=".8"/><stop offset=".2" stop-color="#0b1426" stop-opacity=".1"/></linearGradient>`,
+    s: () => { const wx = 1450, wy = -40, ww = 400, wh = 630; return R(0, 0, 1920, 1034, U("wl"))
+      + P("M0 0H900L380 900H0z", "#101c33").replace("<path", '<path opacity=".5"') + op(.34, P("M1000 0h260L900 900H640z", "#2a466b")) + op(.24, P("M1420 0h120l-420 900h-120z", "#35557d"))
+      // boards to shoulder height
+      + R(0, 600, 1920, 300, "#15233c") + op(.5, R(900, 600, 1020, 300, "#1c2f4d")) + R(0, 590, 1920, 12, "#3b5474") + R(0, 602, 1920, 5, "#0c1628") + N(17, i => R(i * 120 + 14, 626, 92, 236, i > 8 ? "#213758" : "#182844") + R(i * 120 + 14, 626, 92, 4, "#0c1628") + R(i * 120 + 14, 858, 92, 4, i > 8 ? "#3b5474" : "#26395a"))
+      // the window, and the town that will vote
+      + EL(wx + 200, 250, 560, 420, U("lg")).replace("<ellipse", '<ellipse opacity=".34"') + R(wx - 26, wy - 26, ww + 52, wh + 44, "#4b3a35") + R(wx - 26, wy - 26, ww + 52, 9, "#a5805c") + R(wx - 12, wy - 12, ww + 24, wh + 24, "#2c2428") + R(wx, wy, ww, wh, U("nt"))
+      + N(5, i => op(.1, P(`M${wx + i * 90} ${wy}h40l-60 ${wh}h-40z`, "#ffe2a4")))
+      + P(`M${wx} 236l46-18 40 10 54-26 60 22 58-10 62 20 80-16v400h-${ww}z`, "#4d5573")
+      + G(wx + 262, 164, .46, P("M-64 0q0-92 64-92t64 92z", "#e5b265") + P("M8-92q56 4 56 92H30Q28-52 8-92z", "#ffe0a0") + R(-10, -120, 20, 30, "#e5b265") + R(-2, -146, 4, 28, "#ffe0a0") + R(-72, 0, 144, 12, "#cfa06a") + N(7, i => R(-64 + i * 20, 12, 9, 46, i > 3 ? "#ffd89a" : "#b98b62")) + R(-84, 58, 168, 120, "#8a6a66") + R(0, 58, 84, 120, "#b08366"))
+      + N(9, i => { const x = wx + i * 46 - 6, h = [92, 130, 74, 58, 48, 84, 120, 96, 140][i], y = 372 - h * .9; return R(x, y, 44, 260, i % 2 ? "#26344f" : "#1e2b45") + R(x + 26, y, 18, 260, i % 2 ? "#1b2740" : "#162138") + N(6, j => (i * 7 + j * 5) % 3 ? "" : R(x + 7 + (j % 2) * 18, y + 14 + (j >> 1) * 26, 9, 13, j % 2 ? "#ffcf7e" : "#ffe3a8")); })
+      + R(wx, 430, ww, 200, "#141f35") + R(wx + ww / 2 - 5, wy, 10, wh, "#4b3a35") + R(wx + ww / 2 + 1, wy, 4, wh, "#8d6a4e") + R(wx, 300, ww, 9, "#4b3a35") + op(.14, P(`M${wx + 20} ${wy}h120l-120 300v-180z`, "#ffffff"))
+      // the desk everything stands on
+      + R(0, 888, 1920, 146, U("dk")) + P("M0 888h1920v7H0z", "#b57a4a") + P("M0 895h1920v9H0z", "#6d432b") + op(.35, L("M60 938q600-14 1200 0t620-6M0 984q500 12 1000-4t920 8M300 1014q400-10 800 2", "#7c4d31", 2)) + op(.3, P("M1500 888h420v146h-700z", "#c98b52"))
+      + R(0, 0, 1920, 1034, U("up")); } };
 };
