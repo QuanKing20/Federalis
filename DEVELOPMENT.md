@@ -8,7 +8,7 @@
 - Title, load page, six setup steps and a new arrival picture share one light and one desk: `startart.js`, `start.css`, notes at the end of docs/research/opening.md.
 - A test that starts a career through the setup pages must press `#st-go` after Begin.
 - Rooms and small prints are painted in the portraits' style by `handpaint.js`; a campaign storefront stands behind the setup pages; the hall and the street have real faces beside the player.
-- **Known.** Fresh reviewers give 3.3 to 3.4 of 4 on average, no page a 4.
+- **Known.** Eleven rounds, each scored by two fresh reviewers who see only pictures: the average rose from 3.0 to about 3.55 and has been flat since round six (round ten: 3.55 and 3.57). Best pages 3.8 (returning title, name), lowest 3.3 to 3.4 (Politics, jobs, home state). **No page is a 4.**
 
 ## Ten pages redrawn (2027-01-01)
 - `src/back.js` lays a drawn room behind a page and `src/back.css` dresses it. back.css is written by `tools/scenes/back-css.py`: change that, not the sheet. Rooms are drawn by `tools/scenes/wide.js` and `wide-places.js`; each has its entry in accuracy.json. After any change run `node tools/qa/repin.js`.

@@ -39,7 +39,7 @@ function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&t
   ${people?`<section class="pr-ready"><h2>Or play one of these four</h2>${people}</section>`:""}${foot}</main>`}
 // ---- New career, when there is a previous character to go back to
 // Who you could be: six of the faces from the first page, so the empty sheet shows what waits there. The same six every time.
-const stMany=()=>`<span class="st-many" aria-hidden="true">${["pilot3007","pilot3014","cast171","cast184","studio2009","pilot3003"].map(i=>pfIdx().get(i)).filter(Boolean).map((e,i)=>pfThumb(e,[41,52,36,29,47,63][i],200).replace('loading="lazy"','loading="eager"').replace(/alt="[^"]*"/,'alt=""')).join("")}</span>`;
+const stMany=()=>`<span class="st-many" aria-hidden="true">${["pilot3007","pilot3014","cast171","cast184","cast198","pilot3003"].map(i=>pfIdx().get(i)).filter(Boolean).map((e,i)=>pfThumb(e,[41,52,36,29,47,63][i],200).replace('loading="lazy"','loading="eager"').replace(/alt="[^"]*"/,'alt=""')).join("")}</span>`;
 function prChoiceH(o){const c=lastCfg(),hint=typeof keptHint==="function"?keptHint():"",people=prPeopleH();
  const post=(fn,cls,pic,t,d)=>`<button type="button" class="op-act st-post ${cls}" onclick="${fn}"><span class="st-pic">${pic}</span><span class="st-cap"><b>${t}</b><small>${d}</small></span></button>`;
  return `<main class="pr-title pr-choice st"><div class="pr-room st-wall" aria-hidden="true">${stScene("start-office")}</div><header class="pr-brand"><button type="button" class="pr-back" onclick="mnGo('main')">← Menu</button>${hint?`<p class="pr-what">${esc(hint)}</p>`:""}${o.switcher}</header>

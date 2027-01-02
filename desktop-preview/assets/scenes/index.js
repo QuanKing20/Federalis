@@ -333,8 +333,8 @@ const SCENE_PAINT = {
     "file": "start-street.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 70266,
-    "sha256": "f60bbe8c3bfa6f90a84f84d89330a2101f5de360a653491b9e6e4e9f936910ff"
+    "bytes": 66022,
+    "sha256": "0dbd0aec7d281e61917146dbede99e76103ab5dd76ea0890b98ecef375499633"
   },
   "wide-home": {
     "file": "wide-home.webp",
