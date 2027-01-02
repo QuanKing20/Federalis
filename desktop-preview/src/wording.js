@@ -137,7 +137,7 @@ const WDP = [
   [/Judge ([^.]+?) suspends the measure pending trial\./, ["Judge $1 has put the measure on hold until there is a trial.", "Nothing happens until the trial: Judge $1 has frozen the measure."]],
   [/The vote on the lead provision was (\d+–\d+) for the ruling\./, ["On the main point the judges divided $1.", "The judges split $1 on the part that matters most.", "It was $1 on the lead provision."]],
   [/the plaintiff argues that it ([^.]+)\./, ["the claim is that it $1.", "according to the plaintiff, it $1.", "the lawsuit says that it $1."]],
-  [/(The [^.]+?) upholds (.+?) in full\./, ["$1 leaves all of $2 standing.", "$2 survives whole, by decision of $1."]],
+  [/(The [^.]+?) upholds (.+?) in full\./, (j, t) => [`${j} leaves all of ${t} standing.`, `${wdUp(t)} survives whole, by decision of ${j.replace(/^The /, "the ")}.`]],
   [/Court watchers place (.+?) as (an? .+?)\./, ["By reputation, $1 is $2.", "People who follow the courts call $1 $2."]],
   [/Tenants Union argues that it/, ["the Tenants Union says it"]],
   // -- executives, budgets

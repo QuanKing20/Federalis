@@ -90,3 +90,11 @@ test("a story that only repeats its headline gets the next fact from the same re
   assert.equal(M("Expect the power bill to rise about 1.1%.", "The commission approved 78% of the 0.17¢ per kWh requested; bills rise about 1.1%."), "Expect the power bill to rise about 1.1%. The company got 78% of what it asked for.");
   const full = "Tennessee trims state programs. The Spending Discipline Act passed 88–44. Gov. Rose Osborne signed it."; assert.equal(M(full, raw), full);
 });
+
+test("the names on bills change no career: groups and court stories remember a bill by its subject", () => {
+  const play = (o, plain) => { g(`globalThis.__bn=globalThis.__bn||blName;blName=${plain ? "b=>b" : "__bn"}`); start(o); const out = [];
+    for (let q = 0; q < 18; q++) out.push(g(`G.mm=[];G.run="seat";tick(1);if(G.en)enClose();[rnd().toFixed(9),G.bid,G.iid,G.inbox.filter(i=>i.k==="grp").length,Object.values(G.S).map(s=>s.u.toFixed(6)+s.laws.length).join()].join("|")`));
+    const names = g('JSON.stringify(G.bills.concat(G.done).filter(b=>BLB[b.t]).length)'); g("blName=__bn"); return { out, names: +names }; };
+  for (const o of [{ st: "GA", pt: "D", sd: 23 }, { st: "TX", pt: "R", sd: 9 }, { st: "WI", pt: "R", sd: 31 }]) { const a = play(o), b = play(o, 1);
+    assert.ok(a.names > 0, "set-up: some bills got a new name"); assert.equal(b.names, 0, "set-up: the comparison has none"); assert.deepEqual(a.out, b.out, `${o.st} ${o.sd}`); }
+});

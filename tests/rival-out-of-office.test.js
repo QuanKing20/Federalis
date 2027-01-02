@@ -47,7 +47,7 @@ test("reaching out spends a slot and either cools the rivalry or is rebuffed", (
   const truce = J(g, "!!(G.me.oo&&G.me.oo.rvTruce)");
   assert.ok(truce ? J(g, "who(G.me.nem.id).rel") > rel0 : true);
 });
-test("when the rival has left the seat, the desk says it is open and offers no rival actions", () => {
+test("when the rival has left the seat, the desk says so and offers no rival actions", () => {
   const g = lostGame();
   g.run("who(G.me.nem.id).out={q:G.n.q,how:'retired'}");
   const a = ask(g);

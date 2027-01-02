@@ -137,6 +137,8 @@ const BLNM={"Minimum Wage Act":["Fair Wage Act","Paycheck Security Act","Better 
  "Legal Immigration Act":["Visa Reform Act","Immigration Modernization Act","Work Visas Act"]};
 const BLB=Object.fromEntries(Object.entries(BLNM).flatMap(([b,L])=>L.map(t=>[t,b])));
 const blBase=t=>BLB[t]||t;
+// What a law is remembered by when the game asks "was there one like this lately?": its subject, not the name it happened to get.
+const lawBase=L=>{const f=/^\[Federal\]\s*/;return(f.test(L.title)?"[Federal] ":"")+blBase(L.title.replace(f,""))};
 // called once, as a politician's bill is filed: never while a bill is only being weighed
 function blName(b,fed){const L=BLNM[b.t];if(!L||!nmNew())return b;const A=[b.t,...L],W=G.wd=G.wd||{},k="b:"+(fed?"F":"S")+b.t,used=new Set([...G.bills||[],...(h0().laws||[]).filter(l=>l.st!="repealed").map(l=>({t:l.title.replace(/^\[Federal\] /,"")}))].map(x=>x.t));
  let n=W[k]===undefined?Math.floor(hn(b.t.length*7+(fed?3:0),11)*A.length):W[k]+1;for(let i=0;i<A.length&&used.has(A[n%A.length]);i++)n++;W[k]=n%A.length;b.t=A[W[k]];return b}
