@@ -54,6 +54,9 @@ test("a career moved from PLAY-FEDERALIS by Export and Import shows the same 15 
       // small drawn pictures are painted a moment after they are drawn (handpaint.js): compare the finished page
       await p.waitForFunction(() => typeof hpBusy === "undefined" || !hpBusy, null, { timeout: 30000 });
       await p.waitForFunction(() => [...document.querySelectorAll("[data-chx]")].every(e => e.dataset.done || !e.offsetParent), null, { timeout: 30000 });
+      // an answer filled in within half a second of the mouse moving keeps its old height until the mouse has been still for a moment (chxKeep, choices.js).
+      // That hold must end by itself once the mouse rests away from the cards; the finished page is what is compared, in full
+      await p.waitForFunction(() => !document.querySelector("main.view [data-held]"), null, { timeout: 30000 });
       return p.evaluate(async () => {
         // the game can draw the page again by itself (the automatic save does), and several pages are then rebuilt just before the next frame:
         // read after two frames, and only once two readings in a row agree, so that half-built page is never compared
