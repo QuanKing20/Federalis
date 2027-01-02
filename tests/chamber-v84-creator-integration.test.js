@@ -1,7 +1,8 @@
 "use strict";
+const comparisonRoot = require("../tools/qa/historical-chamber.cjs").historicalRoot();
 // CH47 — V8.4 creator and information overlay integration contract tests (comparison overlay only; production source untouched).
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const root = path.join(__dirname, "..");
+const root = comparisonRoot;
 const dir83 = path.join(root, "tools/qa/comparison-v8_3"), dir84 = path.join(root, "tools/qa/comparison-v8_4");
 const read = p => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 const sha = p => crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
@@ -13,7 +14,7 @@ const GUIDANCE = "Work the legislation you have introduced, or draft a new propo
 
 test("CH47 V8.4 is a separate package that preserves V8.3 and wires CH40/CH42 overlays last, default off", () => {
   assert.match(build84, /root = Path\('dist\/ChamberV84'\)/);
-  assert.match(build84, /'schema': 'federalis-graphics-comparison-v8_4'/);
+  assert.match(build84, /'schema': 'republic-graphics-comparison-v8_4'/);
   assert.match(build84, /'name': 'Chamber Consolidated V8\.4'/);
   assert.match(build84, /'ch47base': 'a123fd90a5824280687cce33259e7b43e8d21651'/);
   assert.match(build84, /'ch40': '5b492b051a0186652116c2f6241fb549647ca990'/);
@@ -28,9 +29,9 @@ test("CH47 V8.4 is a separate package that preserves V8.3 and wires CH40/CH42 ov
   assert.equal(sha(path.join(dir84, "chamber-v83-charts.js")), "aff6429e007b13d2ab3fe349bd63a07881d79c6fecc46f4b4f3f8305f873353d", "CH43 JS carried unchanged");
   assert.equal(sha(path.join(root, "src/natview.js")), "3adbc395d2e1bfdd83367965a157e687bbc6de088a0c32400515f0743ef9929e", "production natview.js unchanged");
   assert.equal(sha(path.join(root, "src/natview.css")), "9014e9a974a393613249600deef0ce8db9a9f1b679155e0e03e0eff27a498a21", "production natview.css unchanged");
-  assert.match(bundle84, /'federalis-graphics-comparison-v8_4'/);
-  assert.match(bundle84, /Federalis \| Chamber consolidated V8\.4/);
-  assert.match(verify84, /federalis-graphics-comparison-v8_4/);
+  assert.match(bundle84, /'republic-graphics-comparison-v8_4'/);
+  assert.match(bundle84, /Republic \| Chamber consolidated V8\.4/);
+  assert.match(verify84, /republic-graphics-comparison-v8_4/);
   assert.match(start84, /CH47 · Creator and information overlays/);
   assert.match(start84, /Chamber consolidated V8\.4/);
   assert.match(js42, /default off/);

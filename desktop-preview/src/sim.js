@@ -107,7 +107,11 @@ const saveText=()=>JSON.stringify(saveSnap());
 // A save file is data from outside the game. Beyond the right fields it must have the right SHAPE: every loop over the states, the quarter counter and the office are
 // read as trusted by the rest of the game, so a map with an extra key, a negative or fractional quarter or an array in place of the player is refused here, before it can replace a running career.
 const plainObj=o=>!!o&&typeof o=="object"&&!Array.isArray(o);
-function saveShape(g){if(!plainObj(g.S)||!plainObj(g.me)||!plainObj(g.n))return false;const ks=Object.keys(g.S);if(!ks.length||ks.length>50)return false;for(const k of ks)if(!/^[A-Z]{2}$/.test(k)||!plainObj(g.S[k]))return false;
+function saveShape(g){if(!plainObj(g.S)||!plainObj(g.me)||!plainObj(g.n))return false;
+ // Check the full map after migration. A missing non-home state can silently
+ // remove its presidential electors even when the home chamber still loads.
+ const ids=Object.keys(SIZES);
+ if(Object.keys(g.S).length!==ids.length||!ids.every(id=>Object.hasOwn(g.S,id)&&plainObj(g.S[id])&&g.S[id].id===id))return false;
  return Number.isInteger(g.n.q)&&g.n.q>=0&&g.n.q<=40000&&Number.isInteger(g.off)&&g.off>=-1&&g.off<=5&&g.cap>=0}
 function saveCore(g){return!!(g&&typeof g=="object"&&g.S&&g.home&&g.S[g.home]&&g.me&&typeof g.me=="object"&&g.n&&Number.isFinite(g.n.q)&&Array.isArray(g.leg)&&Number.isFinite(g.cap)&&saveShape(g))}
 // JSON.parse makes "__proto__" an ordinary own key, which every `for (id in map)` loop then treats as a person, a state or a bill. A game never writes one, so a file that has one is hostile or damaged: the key is dropped (values that merely contain the word are kept).
@@ -132,7 +136,28 @@ function validObligations(g){
 // News, laws, conversations and the rest of the office desk have been in every save since the office arrived (version 5), and migration or initOffice adds them to older ones,
 // so a save without them here is damaged. It used to load, replace the career in progress and stop with an error on the next quarter.
 const saveDesk=g=>["news","laws","sto","arch","ms","con"].every(k=>Array.isArray(g[k]))&&plainObj(g.sal);
-function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&saveDesk(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
+// ID 0 belongs only to the player. A legislative office has one marked seat,
+// while citizens, former officials and executives have none.
+function validSeatRosters(g){
+ const sizes=SIZES[g.home],seen=new Set(),office=OFFCH[g.off];
+ if(!sizes||g.me.id!==0||!g.me.P)return false;
+ function valid(members,size,ch){
+  if(!Array.isArray(members))return false;
+  // Before fbc6565e8 Wyoming had 30 senators. Keep these careers playable.
+  const legacy=g.home==="WY"&&ch==="SS"&&members.length===30;
+  if(members.length!==size&&!legacy)return false;
+  let seated=false;
+  for(const m of members){
+   if(!plainObj(m)||!Number.isSafeInteger(m.id)||m.id<0||seen.has(m.id))return false;
+   if((m.id===0)!==!!m.P)return false;
+   if(m.P){if(m.nm!==g.me.nm)return false;seated=true}
+   seen.add(m.id);
+  }
+  return seated===(ch===office);
+ }
+ return valid(g.leg,sizes[0],"SH")&&valid(g.sen,sizes[1],"SS")&&valid(g.USH,435,"USH")&&valid(g.USS,100,"USS");
+}
+function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&saveDesk(g)&&validSeatRosters(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
 // JSON writes the player once per place they appear (chamber seat, candidate list, executive office...). After loading, every copy must be the one live object again,
 // otherwise votes, campaigns and the chamber read a stale player that no longer changes (this was the source of saved games drifting from the same game played straight through).
 function relinkMe(){const me=G.me,seen=new Set(),walk=o=>{if(!o||typeof o!="object"||seen.has(o))return;seen.add(o);for(const k in o){const v=o[k];if(v&&typeof v=="object"){if(v!==me&&v.P&&v.id===0&&v.nm===me.nm&&v.st==null&&v.cls==null&&v.dist==null)o[k]=me;else walk(v)/* a federal or state-senate seat is its own record (it carries st, dist and cls: a state senator has no st but has cls and dist); only plain duplicates of the player are re-linked */}}};walk(G)}

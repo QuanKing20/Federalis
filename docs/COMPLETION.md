@@ -1,5 +1,20 @@
 # Completion tracker
 
+- 2027-01-01 — #1201 offline recovery passed locally in Edge and Chromium using the two verified ZIPs. Awaiting hosted acceptance.
+
+- 2027-01-01 — #1201 follow-up fixes the Windows runtime checkout and the governor storyline fixture. Hosted verification pending. No game files changed in this revision.
+
+- 2027-01-01 — #1201 now uses eight regression shards with four concurrent jobs. Local verification found all 708 files exactly once. Desktop files unchanged since 300a6e42c. Hold pending hosted results and review.
+
+- 2027-01-01 — #1201 state checks and Windows receipt repair verified locally. The January 1 election rules check used Mississippi runoff careers 126 and 21. Hosted verification is still required.
+
+- 2027-01-01 — #1201 remains on hold for hosted checks and review. The local package gate passed with rebuilt archives. Four shards cover 708 test files exactly once. No public build issued.
+
+Save continuity (2027-01-01, in progress) - damaged chamber roster rejection verified in the assembled desktop game. See DEVELOPMENT.md and tests/save-roster-continuity.test.js. Historical save coverage remains open.
+- 2027-01-01 — Independent review found that a missing player seat could replace a live career. The current guard supersedes the two-seat allowance below. Require complete chambers except the former Wyoming Senate, one ID-zero player in the correct legislative chamber and none in executive or out-of-office careers. Roster, envelope and shared-record suites passed 21 tests. Assembled inventory 9d23088927b43eae0b02f91e803d48d12d9521885fa503e9be8cd36f9939cf46. Full integration remains on hold.
+- 2027-01-01 — On f117c5cc1 with the revised #1201 guard, reject negative and unsafe IDs and overfilled rosters. Keep the prior two-seat allowance for older saves, including the Wyoming Senate before fbc6565e8. The 30-seat case is synthetic. Seven focused tests passed, including 11 invalid Ohio imports and one invalid Nebraska import. The parallel save suite passed 41 and skipped 17. Inventory 437ec1d2543b51f2ce076794d161a65362da141bddf3be645815ecd89fcdf444. In-memory upgrade checks passed. Awaiting full CI and independent review.
+- 2027-01-01 — Rechecked #1201 on f117c5cc1. The pre-casting Ohio Q40 and Texas Q80 fixtures preserve all four chamber ID lists and replay two quarters identically after packed reopen. Eight rejected imports leave the next quarter identical to a clean control. Chromium 161 passed baseline manual slot, Continue, autosave recovery and file import on assembly 7531fb11. Older fixtures were exercised in the Node harness only. Full integration remains on hold.
+
 A system is **Complete** only when every criterion in the Definition of Completion is met and the evidence is recorded here. Otherwise it is **In progress** or **Not started**; never mark it complete to look finished.
 
 ## Definition of completion

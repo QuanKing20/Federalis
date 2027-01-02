@@ -442,14 +442,14 @@ const quartersToElection=C=>Math.max(0,((C.yr-2027)*4+(contestedPrimary(C)?1:3))
 // The race model counts the Democratic share, so a Republican's is the rest; with an independent on the ballot each has a share of three. A presidential buy in one state is measured in that state, a national one in the home state.
 // It works on a copy of the race, creates nobody, draws no random numbers and never touches G.
 // `left` overrides how many quarters are left, to ask what the same buy would be worth later.
-function campaignOutlook(C,buy,scope,left=quartersToElection(C),cost=0){
+function campaignOutlook(C,buy,scope,left=quartersToElection(C),cost=0,repeat=false){
  try{const me=G.me,opp=mainOpp(C),ids=[me.id,opp&&opp.id].filter(x=>x!=null);
   if(ids.some(id=>!C.cs[id]))return null;
   if(contestedPrimary(C)&&C.hop[me.p].some(c=>!C.cs[c.id]))return null;
   const mk=()=>{const X={...C,cs:Object.fromEntries(Object.entries(C.cs).map(([k,s])=>[k,{...s}])),sa:C.sa?structuredClone(C.sa):C.sa};for(const id of ids)X.cs[id]=structuredClone(C.cs[id]);return X};
   const at=scope&&scope!=="nat"?scope:G.home,o=C.k=="pres"?{st:at,dl:G.S[at].lean,poll:1}:{poll:1},A=mk(),B=mk(),prim=contestedPrimary(C),sh=prim?(X=>primShares(X,X.hop[me.p],me.p)[me.id]):(X=>{const x=shareOf(X,o);return C.ind?100*x.V[C.ind===me?"I":me.p]:me.p==="D"?x.sh:100-x.sh});
   const b0=sh(A);if(cost>0)B.forecastCash=Math.max(0,G.cash-cost);buy(B);const now=sh(B)-b0;
-  const gk=gndKeep(C);for(let i=0;i<left;i++)for(const X of[A,B]){decayStock(X);for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=gk;c.fav*=.85;if(c.met)c.met*=.5}}
+  const gk=gndKeep(C);for(let i=0;i<left;i++){for(const X of[A,B]){decayStock(X);for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=gk;c.fav*=.85;if(c.met)c.met*=.5}}if(repeat)buy(B)}
   return{now,fin:sh(B)-sh(A),prim}}catch(e){return null}}
 function adOutlook(C,kind,t,scope,target,left){const q=campaignAdQuote(C,kind,t,scope,target);if(q.reason&&!/fundraise first/i.test(q.reason))return null;
  return campaignOutlook(C,X=>adEffect(X,kind,(t===3?q.cost*SMALLEFF:q.cost)*adEffK(C,scope),scope,target),scope,left,q.cost)}
@@ -555,7 +555,7 @@ function nidGain(C,kind,t,scope,target){try{const q=campaignAdQuote(C,kind,t,sco
 function driveOn(C,s,g=driveGain()){campaignContact(s,Math.min(1,g/14));s.gnd=cl(s.gnd+g,0,100);if(doorRace(C))s.met=(s.met||0)+Math.min(DOORN,doorVoters(C)*DOORMAX)}
 const doorRound=C=>(Math.round(doorVoters(C)/100)*100).toLocaleString("en-US");
 // What a move adds up to if it is made now and in every quarter left before the vote. A forecast on copies of the race, so it changes nothing.
-function campKeep(C,f){let t=0;for(let l=quartersToElection(C);l>=0;l--){const o=campaignOutlook(C,f,null,l);if(!o||!Number.isFinite(o.fin))return null;t+=o.fin}return t}
+function campKeep(C,f){const o=campaignOutlook(C,f,null,quartersToElection(C),0,true);return o&&Number.isFinite(o.fin)?o.fin:null}
 function volunteerDrive(){const C=inC();if(!C)return;const s=cs(C,G.me);if(s.gv===G.n.q){msg="Your volunteers already turned out this quarter; a second drive would only tire them.";return render()}if(!campSlot(C))return;
  const g=driveGain(),b=s.gnd,m0=s.met||0;driveOn(C,s,g);s.gv=G.n.q;const met=Math.round((s.met||0)-m0);C.log.unshift({q:G.n.q,t:met?`you and your volunteers knock on doors; you meet about ${met} voters`:"volunteers knock on doors for you"});
  msg=`${met?`You met about ${met} voters at their doors, out of about ${doorRound(C)} who vote in this district. Half of what a visit wins fades each quarter. `:"A volunteer weekend: "}${met?"Ground":"ground"} organization +${f1(s.gnd-b)} (now ${f1(s.gnd)} of 100). ${primPm(C,"nat")?"Volunteers stay on until the primary, so early drives keep working.":"Door-knocking fades by about a third each quarter, so late drives count most."}`;render()}

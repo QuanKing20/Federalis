@@ -1,13 +1,14 @@
 "use strict";
+const comparisonRoot = require("../tools/qa/historical-chamber.cjs").historicalRoot();
 // CHAMBER 15/18 (V7/V8) integration guards: pinned branch sources, unified shell controls, review fixes and V6/V5 preservation.
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
-const root = path.join(__dirname, "..");
+const root = comparisonRoot;
 const read = p => fs.readFileSync(path.join(root, p), "utf8");
-const integrity = require("../tools/qa/source-integrity");
+const integrity = require(path.join(root,"tools/qa/source-integrity"));
 
 test("V7/V8 integrates the exact qualified shell, career-navigation and CH19 national-screen sources without touching V6/V5 tooling", () => {
   for (const f of ["tools/qa/comparison-v5/build.py", "tools/qa/comparison-v6/build.py", "tools/qa/comparison-v7/build.py"]) assert.ok(fs.existsSync(path.join(root, f)), f + " present");
-  assert.equal(integrity.manifest.schema, "federalis.source-integrity/1");
+  assert.equal(integrity.manifest.schema, "republic.source-integrity/1");
   assert.equal(integrity.manifest.base, "e1c3474e8ccd2aa9b0cd01934afe8762ad8e9f5b");
   const pinned = ["src/lg-paper.css", "src/ui.js", "src/screens.js", "src/ui3.css", "src/ui4.css", "src/menu.js", "index.html", "src/natview.js", "src/natview.css"];
   assert.deepEqual(Object.keys(integrity.manifest.files).sort(), [...pinned].sort(), "every V7 pinned source has exactly one manifest entry");
@@ -44,15 +45,15 @@ test("Foundation button overrides exclude the Executive .xg workspace so selecti
 
 test("V7 Designs Navigation and Settings share ST.shell while legacy proto shells stay explicit", () => {
   const preview = read("tools/qa/comparison-v7/preview.js");
-  assert.ok(preview.includes('const COMPARE_PREFIX = "federalis.compare11.";'));
-  assert.ok(preview.includes('"federalis.compare10."') && preview.includes('"federalis.compare05."'));
+  assert.ok(preview.includes('const COMPARE_PREFIX = "republic.compare11.";'));
+  assert.ok(preview.includes('"republic.compare10."') && preview.includes('"republic.compare05."'));
   assert.ok(preview.includes('shell: ["original", "A", "B", "proto-a", "proto-b"]'));
   const install = read("tools/qa/comparison-v7/install.js");
   assert.ok(install.includes('const shellWant = () => Preview.shell === "A" ? 1 : Preview.shell === "B" ? 2 : 0;'));
   assert.ok(install.includes('stSet("shell", wantedShell, 1)'));
   assert.ok(install.includes('const legacyShell = ["proto-a", "proto-b"].includes(Preview.shell);'));
   assert.ok(install.includes('A · Ledger (shared shell)') && install.includes('Earlier A · Slate prototype'));
-  assert.ok(install.includes('federalis.compare11'));
+  assert.ok(install.includes('republic.compare11'));
   assert.ok(!install.includes("lastTabName"), "V6 scroll workaround removed so #293 menu scroll reset is exercised");
   for (const entry of ["shell", "theme", "art", "peopleCourts", "storiesLaws", "institutional"]) assert.ok(preview.includes(entry), "lane fallback " + entry);
 });
