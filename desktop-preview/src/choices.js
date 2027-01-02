@@ -250,7 +250,7 @@ function chxSettle(){const p=CXPRE;if(!p||p.g!==G||!CXW)return;let res="",ok=fal
  if(!ok)return;CXR={...p,res,facts:chxFacts(p.snap,CXW,p.sid),msg};delete CXR.snap}
 inboxAct=function(id,oid,...rest){/* rest: the helper an option names (projects.js) */if(CXDRY||CXPRE||CXNAV.has(oid))return _chxInbox(id,oid,...rest);const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return _chxInbox(id,oid,...rest);
  const o=(it.opts||[]).find(x=>x.id==oid);if(it.k=="sx"){const s=G.sx.st.find(x=>x.id==it.sid);if(!s)return _chxInbox(id,oid,...rest);chxOpen("s",s.id,oid,o?o.l:"",s.t||it.t,s.id,it);CXPRE.n=s.act.length}else chxOpen("i",id,oid,o?optL(it,o):"",it.t,null,it);
- try{return _chxInbox(id,oid,...rest)}finally{chxDone()}};
+ try{return _chxInbox(id,oid,...rest)}finally{if(typeof wdSettle=="function")wdSettle();chxDone()}};
 sxDo=function(sid,oid){if(CXDRY||CXPRE)return _chxSx.apply(this,arguments);const s=G.sx.st.find(x=>x.id==sid);if(!s)return _chxSx.apply(this,arguments);const a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
  chxOpen("s",sid,oid,o?o.l:"",s.t||"",sid,null);CXPRE.n=s.act.length;try{return _chxSx.apply(this,arguments)}finally{chxDone()}};
 render=function(){if(CXPRE&&!CXDRY)chxSettle();const live=!CXDRY&&chxLive();if(live&&CXHD.size&&!chxKeep())CXHD.clear();const fr=live&&document.activeElement&&document.activeElement.closest&&!!document.activeElement.closest(".chr h3");const r=_chxRender.apply(this,arguments);if(fr&&document.activeElement===document.body){/* the automatic save draws the page again: whoever was reading the receipt stays on it */const h=[...document.querySelectorAll(".chr h3")].find(e=>e.offsetParent);if(h)try{h.focus({preventScroll:true})}catch(e){}}if(!CXDRY&&G&&G.me){if(live)chxRehold();chxFirst();chxSoon()}return r};
