@@ -249,14 +249,18 @@ const PFLAW = {
 };
 for (const T of PDL) { const X = PFLAW[T.k]; if (X) { T.h = [T.h, ...X.h]; T.d = [T.d, ...X.d]; } }
 
+// What a measure does, for a story about its day in court. Regulation is scored in points, which mean nothing to a reader, so the figure is left out;
+// an order about schools or clinics is not described as a rule on business at all.
+const pfDoes = (d, T, w) => { if (!d) return ""; const biz = /business regulation/.test(d); if (biz && !/;/.test(d) && !/business|lender|landlord|consumer|licens|market|trade|regulat/i.test(T)) return "";
+  const t = d.replace(/(business regulation) by [\d.]+ points?(?: \(for (\d+) years?\))?/, (a, b, y) => b + (y ? ` for ${y} years` : "")); return `${T} ${w === "is meant to" && /(?:standards|rules|limits|overhauls)$/.test(T) ? "are meant to" : w} ${pdWill(t)}. `; };
 // ---- Reports whose record is one or two bare facts: the case, the law or the people behind it fill the other papers.
 Object.assign(PFT, {
   suit: (e, y, f) => { const T = /^the order/.test(e.T) ? e.T : "the " + e.T; return f.pl && f.cls ? {
-    her: `${f.does ? `${pdUp(T)} would ${pdWill(f.does)}. ` : ""}${f.pl} wants a judge to stop it.`,
+    her: `${pfDoes(f.does, pdUp(T), "would")}${f.pl} wants a judge to stop it.`,
     dis: `The case turns on ${f.cls}. ${pdUp(T)} stays in force at least until the first hearing, next quarter.` } : null; },
   ruling: (e, y, f) => { const T = pdUp(/^the order/.test(e.T) ? e.T : "the " + e.T), go = { up: "It stays in force.", down: "It no longer applies.", hold: "It is on hold until the case is decided.", go: "It applies while the case goes on.", part: "Only part of it still applies." }[e.k], V = (y.b.match(/The vote on the lead provision was (\d+–\d+)/) || [])[1]; return {
-    her: `${f.does ? `${T} ${e.k === "up" || e.k === "go" ? "is meant to" : "would"} ${pdWill(f.does)}. ` : ""}${go}`, dis: `${f.pl && f.cl ? `${f.pl} argues that it involves ${f.cl}. ` : ""}${e.k === "down" || e.k === "hold" ? "The judges sided with the challenge" : e.k === "part" ? "The judges agreed in part" : "The judges were not persuaded"}${V ? `, ${V}` : ""}.` }; },
-  steer: (e, y, f) => ({ her: `The contracts were padded, invoices show${f.ag ? `, under the ${f.ag}` : ""}. ${f.by ? `${f.by} broke the story.` : ""}`.trim(), dis: `${f.p ? `${pdLast(e.nm)} is a ${pdParty(f.p)}. ` : ""}The bill for the overcharging, ${e.m}, falls on taxpayers.` })
+    her: `${pfDoes(f.does, T, e.k === "up" || e.k === "go" ? "is meant to" : "would")}${go}${f.pl && !f.cl ? ` ${f.pl} had asked the court to stop it.` : ""}`, dis: `${f.pl && f.cl ? `${f.pl} argues that it involves ${f.cl}. ` : ""}${e.k === "down" || e.k === "hold" ? "The judges sided with the challenge" : e.k === "part" ? "The judges agreed in part" : "The judges were not persuaded"}${V ? `, ${V}` : ""}.` }; },
+  steer: (e, y, f) => ({ her: `The contracts were padded, invoices show${f.ag ? `, under the ${f.ag}` : ""}. ${f.by ? `${f.by} broke the story.` : ""}`.trim(), dis: `${f.p ? `${e.nm} is a ${pdParty(f.p)}. ` : ""}The bill for the overcharging, ${e.m}, falls on taxpayers.` })
 });
 Object.assign(PFR, { steer: (e, x) => { const m = x.b.match(/^(.+?) obtained invoices showing overbilling (?:at|under) (?:the )?(.+?)\./), a = m && actorOf(x), f = {}; if (m) { f.by = m[1]; f.ag = m[2]; } if (a && a.nm === e.nm && /[DR]/.test(a.p)) f.p = a.p; return f; } });
 Object.assign(PFB, {

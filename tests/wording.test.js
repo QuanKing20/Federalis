@@ -65,3 +65,18 @@ test("the letter about open seats names the quarter filing closes, so it is stil
   start({ sd: 5, st: "PA" }); let it; for (let q = 0; q < 8 && !it; q++) { g('G.mm=[];tick(1);if(G.en)enClose()'); it = JSON.parse(g(`JSON.stringify(G.inbox.find(i=>/^open/.test(i.key||""))||null)`)); }
   assert.ok(it, "a notice came"); const due = g("qlab((NEXTY()-2027)*4+filQ(G.home,NEXTY()))"); assert.ok(it.body.includes(due), it.body + " / " + due);
 });
+
+test("the record’s shorthand never reaches the finished newspaper line", () => {
+  start(); const N = t => g(`wdNews(${JSON.stringify(t)})`);
+  assert.equal(N("Judge Alicia Castro strikes down Rent Stabilization Act."), "Judge Alicia Castro strikes down the Rent Stabilization Act.");
+  assert.equal(N("Michigan Supreme Court upholds the lender rule in full."), "The Michigan Supreme Court upholds the lender rule in full.");
+  assert.equal(N("The Michigan Supreme Court upholds it."), "The Michigan Supreme Court upholds it.");
+  assert.equal(N("Rita Collins leaves at 72. The justice was appointed by a D president."), "Rita Collins leaves at 72. The justice was appointed by a Democratic president.");
+  assert.equal(N("0.6 GW of natural gas."), "It can supply up to 0.6 GW from natural gas.");
+  assert.match(N("The caucus voted 172–55 to keep the leader. Colleagues pointed to the caucus has lost seats on their watch."), /gave the reason: the caucus has lost seats/);
+});
+test("a court story never prices a school rule in points of business regulation", () => {
+  start(); const D = (d, T) => g(`pfDoes(${JSON.stringify(d)},${JSON.stringify(T)},"is meant to")`);
+  assert.equal(D("tighten business regulation by 0.1 points (for 4 years)", "The revised class-size and testing standards"), "");
+  assert.equal(D("tighten business regulation by 0.6 points (for 4 years)", "The consumer-disclosure rule"), "The consumer-disclosure rule is meant to tighten business regulation for 4 years. ");
+});
