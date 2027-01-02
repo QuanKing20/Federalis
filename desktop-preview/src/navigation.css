@@ -32,3 +32,5 @@ dialog#screen-finder{
 #screen-finder .finder-list [aria-current]::after{content:"Current";margin-left:auto;color:var(--group-ink);font:12px var(--sans)}
 #screen-finder button:hover,#screen-finder button:focus-visible{background:#253b51}
 #screen-finder .finder-count{padding:12px 22px;margin:8px 0 0;border-top:1px solid #394959;color:#bbc9d9;font:13px/1.45 var(--sans)}
+/* The older menu, folded to icons in a low window, has no room for one more icon. Ctrl+K still opens the finder. */
+@media(max-height:720px){html body[data-shell="b"][data-rail="shut"] .rail .foot .nv-find{display:none!important}}
