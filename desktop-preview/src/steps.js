@@ -117,10 +117,10 @@ function pzPledgeUp(){const n=$("pri-n");if(!n)return false;if(!n.classList.cont
 const PZ_ST={office:["office","A desk, a staff and a vote from day one."],organizer:["stump","Volunteers, but no office yet."],citizen:["porch","Nobody knows your name. Change that."]};
 const PZ_SE=[["safe",20,"Safe seat","The work is in the chamber."],["comp",0,"Competitive","Every promise matters."],["up",-10,"Uphill","A win here means something."]];
 // The small states of the Northeast are named beside the coast, and the name can be pressed too.
-const PZ_COAST=[["VT",852,92,870,128],["NH",972,118,897,142],["MA",972,147,905,172],["RI",972,176,905,184],["CT",972,205,888,193],["NJ",972,234,864,232],["DE",972,263,855,260],["MD",972,292,836,261]];
+const PZ_COAST=[["VT",852,92,870,128],["NH",978,118,897,142],["MA",978,147,905,172],["RI",978,176,905,184],["CT",978,205,888,193],["NJ",978,234,864,232],["DE",978,263,855,260],["MD",978,292,836,261]];
 // The same left and right as on the Politics page: Democratic points run to the left and are blue, Republican points run to the right and are red.
 const pzMar=v=>{const p=NG.pa==="I"?0:(v>0)===(NG.pa==="D")?-1:1,w=(p||1)*(p?Math.abs(v):v)*1.7;return`--a:${50+Math.min(0,w)}%;--b:${50+Math.max(0,w)}%;--s:var(--s${p<0?"d":p?"r":"i"})`};
-const pzCoast=()=>`<g class="pz-coast" aria-hidden="true">${PZ_COAST.map(([k,x,y,a,b])=>`<g onclick="ngState('${k}')"${k===NG.st?' class="on"':""}><path d="M${k==="VT"?x:x-13} ${k==="VT"?y+5:y-4}L${a} ${b}"/><rect x="${x-15}" y="${y-15}" width="30" height="20"/><text x="${x}" y="${y}" text-anchor="middle">${k}</text></g>`).join("")}</g>`;
+const pzCoast=()=>`<g class="pz-coast" aria-hidden="true">${PZ_COAST.map(([k,x,y,a,b])=>`<g onclick="ngState('${k}')"${k===NG.st?' class="on"':""}><path d="M${k==="VT"?x:x-20} ${k==="VT"?y+5:y-6}L${a} ${b}"/><rect x="${x-15}" y="${y-15}" width="30" height="20"/><text x="${x}" y="${y}" text-anchor="middle">${k}</text></g>`).join("")}</g>`;
 // The map is printed in two inks on paper: the stronger the lean, the more ink.
 const pzInk=l=>{const t=Math.min(1,.3+Math.abs(l)/30),A=[226,212,184],B=l>0?[38,84,130]:[158,48,42];return l?"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join(""):"#e2d4b8"};
 function pzHome(){const R=pzRows(),row=R.find(a=>a[0]===NG.st)||R[0],ln=+row[2],w=dkw((URB[NG.st]||70)/100),T=w.reduce((a,b)=>a+b,0),ec=ngEcon(NG.st),young=ngYoung();

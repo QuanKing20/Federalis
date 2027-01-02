@@ -86,7 +86,7 @@ module.exports = ({ S, op, grad, glow, U }) => {
       + R(0, 0, 1920, 1034, U("lf")) };
   // The campaign's first room, a rented storefront after hours: the setup pages hang on its wall and stand on its desk. Kept dark and quiet, because it is always read over.
   // Two row houses after work, close enough to knock: the windows are open, and the two neighbors in them are portraits laid in by startart.js (ST_WIN)
-  S["start-street"] = { w: 1920, h: 1034, d: () => grad("sk", ["#1f3a5c"], ["#c98a6a"]) + glow("lg", "#ffdf9a", .9) + `<linearGradient id="nx"><stop offset="0" stop-color="#1b2b46" stop-opacity=".82"/><stop offset=".4" stop-color="#1b2b46" stop-opacity=".42"/><stop offset="1" stop-color="#1b2b46" stop-opacity="0"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#0a1222" stop-opacity="0"/><stop offset="1" stop-color="#0a1222" stop-opacity=".6"/></linearGradient>`,
+  S["start-street"] = { w: 1920, h: 1034, d: () => grad("sk", ["#1f3a5c"], ["#c98a6a"]) + glow("lg", "#ffdf9a", .9) + `<linearGradient id="nx"><stop offset="0" stop-color="#2c4060"/><stop offset=".08" stop-color="#2b3d5c" stop-opacity=".92"/><stop offset=".45" stop-color="#22334f" stop-opacity=".5"/><stop offset="1" stop-color="#1b2b46" stop-opacity="0"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#0a1222" stop-opacity="0"/><stop offset="1" stop-color="#0a1222" stop-opacity=".6"/></linearGradient>`,
     s: () => { rn(77); const wallA = ["#8a4a3a", "#93513f", "#7e4134", "#9a5a46", "#86463a"], cream = "#eadcc0", shade = "#b9a688";
       const bricks = (x0, x1, y0, y1) => { let o = R(x0, y0, x1 - x0, y1 - y0, "#6d3a2f"); for (let r = 0, y = y0; y < y1; y += 24, r++) for (let x = x0 - (r % 2) * 34; x < x1; x += 68) { const a = Math.max(x0, x + 2), b = Math.min(x1, x + 66), c = wallA[rn() * 5 | 0]; if (b > a) o += R(f(a), y + 2, f(b - a), 20, rn() > .86 ? mix(c, "#d08a66", .3) : c); } return o; };
       const boards = (x0, x1, y0, y1) => N(Math.ceil((y1 - y0) / 34), i => R(x0, y0 + i * 34, x1 - x0, 34, i % 3 ? "#4d6f6c" : "#527572") + R(x0, y0 + i * 34 + 29, x1 - x0, 5, "#35524f"));
@@ -97,7 +97,7 @@ module.exports = ({ S, op, grad, glow, U }) => {
       const home = (x, y, w, h, kind) => { const cx = x + w * (kind ? .42 : .6), by = y + h - 8, k = h / 284;
         // kind 0: the cat on the sill, a lamp and a shelf; kind 1: a plant in a pot and a picture
         const pot = (leaf, leaf2) => P("M-26-44h52l-7 44h-38z", "#a8553a") + P("M6-44h20l-7 44H4z", "#7f3c29") + P("M-30-54h60v12h-60z", "#bf6a49") + [[-58, 62], [-34, 104], [-8, 128], [20, 116], [46, 84], [64, 46]].map(([a, l], i) => P(`M0-50Q${f(a * .3 - 10)} ${f(-50 - l * .7)} ${a} ${-50 - l}Q${f(a * .55 + 12)} ${f(-50 - l * .5)} 0-50z`, i % 2 ? leaf2 : leaf)).join("");
-        const cat = P("M36-4q40 4 44-24 2-16-10-18 4 12-8 20-14 8-30 4z", "#2a1a14") + P("M-40 0q-8-48 12-78l8-20h40l8 20q20 30 12 78z", "#38231a") + P("M6-98h14l8 20q20 30 12 78H14q10-50-8-98z", "#241510") + P("M-24-96q-6-14-2-42l15 13q11-5 22 0l15-13q4 28-2 42-8 14-24 14t-24-14z", "#38231a") + P("M4-127l7 2 15-13q4 28-2 42-6 10-16 13 6-24-4-44z", "#241510");
+        const cat = P("M30 0q50 5 56-24 2-20-12-24-9 1-6 11 5 15-9 20-13 5-29 2z", "#2a1a14") + P("M-40 0q-8-48 12-78l8-20h40l8 20q20 30 12 78z", "#38231a") + P("M6-98h14l8 20q20 30 12 78H14q10-50-8-98z", "#241510") + P("M-24-96q-6-14-2-42l15 13q11-5 22 0l15-13q4 28-2 42-8 14-24 14t-24-14z", "#38231a") + P("M4-127l7 2 15-13q4 28-2 42-6 10-16 13 6-24-4-44z", "#241510");
         const fig = kind ? pot("#35604b", "#264838") : cat;
         const extra = kind ? R(x + w * .68, y + h * .24, w * .17, h * .2, "#8a5a34") + R(x + w * .7, y + h * .26, w * .13, h * .16, "#e9c27a") : R(x + w * .2, y + h * .97 - 92, 6, 92, "#6d4428") + P(`M${f(x + w * .2 - 24)} ${f(y + h * .97 - 88)}l12-46h30l12 46z`, "#fff3cf") + P(`M${f(x + w * .2 + 6)} ${f(y + h * .97 - 134)}h12l12 46h-20z`, "#f0cf8c");
         const fold = (a, b, d) => P(`M${x + a * w} ${y}h${w * b}q${d * w * .03} ${h * .5} ${-d * w * .05} ${h}h${-w * b + d * w * .05}z`, d > 0 ? "#f0dfba" : "#dcc698");
@@ -122,7 +122,7 @@ module.exports = ({ S, op, grad, glow, U }) => {
         + win(1146, 52, 172, 232, 1) + home(1146, 52, 172, 232, 2) + win(1420, 52, 172, 232, 0) + win(1690, 52, 172, 232, 1) + win(1690, 420, 172, 250, 0) + R(1150, 400, 170, 450, cream) + R(1172, 424, 126, 426, "#24466b") + R(1235, 424, 63, 426, "#1b3654") + R(1192, 452, 86, 130, "#f4c676") + L("M1235 452v130M1192 517h86", cream, 5)
         + box(756, 712, 282) + EL(900, 560, 330, 280, U("lg")).replace("<ellipse", '<ellipse opacity=".34"') + "</g>"
         // the last of the dark of the next house lies over the edge of the brick
-        + R(606, 0, 270, 886, "url(#nx)")
+        + R(596, 0, 290, 886, "url(#nx)")
         // pavement
         + R(0, 886, 1920, 148, "#6f7480") + N(12, i => P(`M${i * 170 - 40} 886h4l-60 148h-6z`, "#565b68")) + R(0, 886, 1920, 6, "#9a9a98") + P("M730 892h320l90 142H640z", "#e9b46a").replace("<path", '<path opacity=".28"')
         + R(0, 0, 1920, 1034, U("dk")); } };

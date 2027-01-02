@@ -1624,3 +1624,31 @@ html body .op .pr #stp .cw-t:has(.cw-k):not(.on):is(button,#_){box-shadow:0 1px 
 }
 #st-go span[aria-hidden]{font-family:var(--sans);font-size:1.1em}
 @media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-jobs>*:last-child:is(div,section,fieldset,article):is(*,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){translate:-5px 0}}
+/* ---- twenty-fifth round: nothing clipped, nothing see-through */
+html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){translate:0 0;padding-bottom:14px;margin-bottom:-14px;overflow:visible}
+@media(min-width:1201px) and (min-height:801px){
+ html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){padding-top:20px;height:auto}
+ html body .op .pr #stp .pz .pz-jobs>*:last-child:is(*,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){translate:none}
+ html body .op .pr.op-step-3 #prfx .pz-pledge:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){width:calc(100% - 12px);margin-right:0;box-sizing:border-box}
+ html body .op .pr.op-step-0 #stp:is(section,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){width:calc(100% - 26px);padding-right:22px}
+}
+@media(min-width:1600px) and (min-height:900px){
+ html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-top:8px}html body .op .pr #stp .pz .pz-stwrap>.pz-hr:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-bottom:2px}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"])>.pz-post:is(svg,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){max-height:11.6vh}
+ html body .op .pr #stp .pz .pz-scale:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-bottom:-5px}
+}
+@media(min-width:1400px) and (min-height:801px){html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#1c2f52!important;border:1px solid #f4cd8577!important;padding:4px 12px 5px!important}html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b{text-decoration:none}}
+/* the flyer is a sheet of paper with a printed head, so its edge shows against the wall */
+@media(min-width:1201px) and (min-height:801px){html body .op .pr #stp .pz .pz-fly:is(article,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){box-shadow:0 18px 34px #0009}html body .op .pr #stp .pz .pz-fly .pz-top:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#1d4674;box-shadow:inset 0 7px 0 #efe5d2,inset 7px 0 0 #efe5d2,inset -7px 0 0 #efe5d2;padding-top:20px}
+ html body .op .pr #stp .pz .pz-s+.pz-s:is(section,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){border-left:1px solid #b9a98699}}
+html body .op .pr-choice.st .st-hang .pr-pp:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background-color:#efe5d2}
+html body .op .pr-choice.st .st-hang .pr-ppt em:is(em,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){text-wrap:pretty;font-size:clamp(.86rem,calc(var(--u,1px)*16),1.02rem)}
+#st-arr:has([data-scene="start-chamber"]) .st-mate span:is(span,#_):before{background:linear-gradient(90deg,#0c1424d9,#0c142400 72%),linear-gradient(90deg,#0000 7%,#9a5d36 7% 93%,#0000 93%) 100% 24%/46vh 3px repeat-x,linear-gradient(90deg,#0000 7%,#74432a 7% 93%,#0000 93%) 100% 100%/46vh 77% repeat-x,linear-gradient(#e0a466 0 3px,#b9783f 3px 9%,#3d2011 9% 13%,#6a3b22 13%)}
+#st-arr:has([data-scene="start-hall"]) .st-town .st-mate:is(div,#_#_#_) canvas:is(canvas,#_#_#_#_#_#_){filter:brightness(1) saturate(.97)!important}
+@media(min-width:1500px) and (min-height:801px){
+ html body .op-load:has(.pr-room) .slotc.lead .t:is(div,#_#_#_#_#_#_#_){justify-content:flex-start;gap:12px}
+ html body .op-load:has(.pr-room) .slotc.lead .t>b:is(b,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){font-size:3rem!important;line-height:1.1}
+ html body .op-load:has(.pr-room) .slotc.lead .t>small:is(small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(.slot-nx){font-size:1.22rem!important;line-height:1.5}
+ html body .op-load:has(.pr-room) .slotc.lead .t .slot-nx:is(small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){margin-top:auto;font-size:1.13rem!important}
+ .slot-open span:is(span,#_#_#_#_#_#_)>em{font-size:2.1rem;left:30px;top:20px!important;line-height:1.4}
+}
