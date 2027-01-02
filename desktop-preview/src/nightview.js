@@ -395,7 +395,7 @@
       }).slice(0, 6);
       const closestHtml = closest.map(function(id){
         const r = sd.res[id];
-        return '<li><span>' + escH(snH(id)) + '</span><b data-w="' + escH(String(r.w)) + '">' + escH(String(r.w)) + '</b><small>' + (num(r.sh) != null ? "by " + f1H(Math.abs(2 * num(r.sh) - 100)) + " points" : '—') + '</small></li>';
+        return '<li><span>' + escH(snH(id)) + '</span><b data-w="' + escH(String(r.w)) + '">' + escH(String(r.w)) + '</b><small>' + (num(r.sh) != null ? byPts(2 * num(r.sh) - 100) + " points" : '—') + '</small></li>';
       }).join("");
       return '<div class="nva-ev-wrap">' + evBoardA(env, ev, false) + '</div>' +
         '<div class="nva-pres-grid"><section class="nva-map-card"><header><h3>State of the race</h3><span>' + sd.seen.length + ' of ' + sd.total + ' called</span></header>' +
@@ -454,6 +454,13 @@
       return '<p class="nva-place">' + escH(sn(st) + d) + '</p>';
     } catch (e) { return ""; }
   }
+  function byPts(v) { return Math.abs(v) < .05 ? "by under 0.1" : "by " + f1H(Math.abs(v)); }
+  // The winner comes from the count itself: the saved note is rounded, and at 50.0 it no longer says who won.
+  function closeCallA(m, r) {
+    const sh = r ? num(r.sh) : null, v = 2 * (sh == null ? +m[2] : sh) - 100;
+    if (r && r.w && r.w !== "D" && r.w !== "R") return escH(String(r.w));
+    return (r && r.w ? r.w : v >= 0 ? "D" : "R") + " " + byPts(v);
+  }
   function finalGraphicA(env, list) {
     const en = env.en;
     if (env.pres) {
@@ -463,7 +470,7 @@
       const shares = finalSharePct(en, env.fr);
       if (shares && list.length) out += '<div class="nva-final-shares"><h4>National popular vote' + (function(){ const l = leaderOf(list, shares); return l && l.margin != null ? ' · ' + escH(l.c.n) + ' by ' + f1H(l.margin) + ' points' : ''; })() + '</h4>' + rowsA(en, list, shares, true, null) + '</div>';
       if (Array.isArray(en.close) && en.close.length) {
-        out += '<p class="nva-close"><span>Closest states</span> ' + en.close.slice(0, 6).map(function(x){ const m = /^([A-Z]{2}) ([\d.]+)$/.exec(String(x)), v = m ? 2 * m[2] - 100 : 0; return '<b>' + (m ? escH(snH(m[1])) + " (" + (v >= 0 ? "D" : "R") + " by " + f1H(Math.abs(v)) + ")" : escH(x)) + '</b>'; }).join(" · ") + '</p>';
+        out += '<p class="nva-close"><span>Closest states</span> ' + en.close.slice(0, 6).map(function(x){ const m = /^([A-Z]{2}) ([\d.]+)$/.exec(String(x)); return '<b>' + (m ? escH(snH(m[1])) + " (" + closeCallA(m, en.res && en.res[m[1]]) + ")" : escH(x)) + '</b>'; }).join(" · ") + '</p>';
       }
       return out;
     }
