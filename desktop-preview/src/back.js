@@ -187,9 +187,22 @@ function bkElect(m) {
   if (m.querySelector(".pc-ev")) return bkRace(m);
   const vs = m.querySelector(".el-vs"), nx = m.querySelector(".rk-next");
   if (vs) { bkPlace(m, "district", vs, 0); m.querySelector(":scope>.bk").classList.add("bk-vs"); return; }
+  if (!nx) return bkPet(m);
   bkPlace(m, "campaign", nx, 40);
   const figs = m.querySelector(".el-hero .elh-figs"), to = nx.querySelector(".rk-next-go");
   if (figs && figs.children.length && to) { const c = figs.cloneNode(true); c.classList.add("bk-figs"); to.after(c); m.querySelector(".el-hero").classList.add("bk-off"); }
+}
+// Before any office: the kitchen table at home, and the petition as the sheet that is carried from door to door, one line to a signature.
+function bkHome(m) { bkPlace(m, "home", m.querySelector(".office-head"), 14, 1); m.classList.add("bk-homely"); }
+function bkPet(m) {
+  const hero = m.querySelector(".el-hero"); if (!hero) return;
+  bkPlace(m, "district", hero, 30); m.querySelector(":scope>.bk").classList.add("bk-vs", "bk-pets");
+  const pet = m.querySelector("#petition.fd"), bar = pet && pet.querySelector(".fd-track"); if (!bar) return;
+  const have = +bar.getAttribute("aria-valuenow"), need = +bar.getAttribute("aria-valuemax"); if (!(need > 0 && need <= 100)) return;
+  const per = 25, rows = Math.ceil(need / per), pen = i => `M${4 + i % 3} ${13 - i % 4}c${5 + i % 4}-${9 + i % 5} ${9 + i % 3}-${7 + i % 4} ${8 + i % 5} ${i % 3}s${6 + i % 6} ${3 + i % 3} ${11 + i % 4}-${4 + i % 5}q${4 + i % 5} ${7 + i % 3} ${14 + i % 7} ${1 + i % 3}t${8 + i % 9}-${i % 4}`;
+  const e = document.createElement("i"); e.className = "bk-sigs"; e.setAttribute("aria-hidden", "true");
+  e.innerHTML = `<svg viewBox="0 0 ${per * 68} ${rows * 32}">${Array.from({ length: need }, (_, i) => `<g transform="translate(${i % per * 68} ${Math.floor(i / per) * 32 + 8})"><path class="bk-rule" d="M0 20H60"/>${i < have ? `<path class="bk-ink" d="${pen(i * 7)}"/>` : ""}</g>`).join("")}</svg>`;
+  bar.after(e);
 }
 // History: the record lies open on a table in the archive; a row of five zeros says nothing yet.
 function bkPast(m) {
@@ -205,8 +218,8 @@ function bkCab(m) {
 }
 const bkRep = (k, pad) => m => bkPlace(m, k, m.querySelector(".economic-report .subnav"), pad);
 // Pages mount their parts after the first drawing, so the place is put in when they stand, and again when the open story changes. What it needs is there before the window is painted.
-const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkJustice], Economy: [".economic-report", bkRep("economy", 470)],
-  Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev,.el-vs,.rk-next", bkElect],
+const BK_AT = { Office: [".dk-triage,.office-front", m => m.querySelector(".dk-triage") ? bkOffice(m) : bkHome(m)], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkJustice], Economy: [".economic-report", bkRep("economy", 470)],
+  Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev,.el-vs,.rk-next,.el-hero", bkElect],
   Legislature: [".cir-mast", m => bkPlace(m, "chamber", m.querySelector(".cir-mast"), 2, 1)],
   Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now,.xm-chief", m => m.querySelector(".xm-chief") && !m.querySelector(".xg-wrap .xg-tl,.xg-wrap .xg-now") ? bkCab(m) : bkExec(m)],
   People: [".bst-people", m => bkPlace(m, "corridor", m.querySelector(".bst-people"), 6)],

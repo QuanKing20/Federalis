@@ -700,6 +700,41 @@ c+='@media(min-width:1000px) and (max-width:1399px) and (max-height:800px){'+A('
 """
 c+='@media(min-width:1400px){'+A('Executive')+""".bk-on[data-bk]:not([data-bk=cabinet]):not([data-bkx~=speech]) .bk-stage .bk-pic.bk-pic::after{background:linear-gradient(90deg,#0a1220e6 0,#0a1220bd 34%,#0a12202e 58%,#0a122000 66%),linear-gradient(180deg,#0a122000 235px,#0a1220d9 330px,#0a1220e6 440px,#0c1420 100%)!important}}
 """
+# Out of office: the kitchen table, and the petition
+c+=A('Office')+""".bk-on.bk-homely{
+  & .office-head{background:none!important;border:0!important;box-shadow:none!important} & .office-head::before,& .office-head::after{display:none!important} & .office-head :is(p,h1,small){text-shadow:0 1px 8px #0a1220}
+  & .office-head-portrait img{border:4px solid #f0e6cf!important;border-radius:2px!important;box-sizing:border-box}
+  & :is(.office-desk,.office-path,.office-brief,.office-main>.c,.office-rail>.c){"""+PAPER+""";color:#1b2430!important}
+  & :is(.office-desk,.office-path,.office-main>.c,.office-rail>.c) :is(p,span,b,h2,h3,small,summary,div,li):not(.s,button *,.pb){color:#2a3040!important;text-shadow:none!important}
+  & :is(.office-desk,.office-path,.office-main>.c,.office-rail>.c) :is(.command-kicker,.pet-kick,.dk-kick,small.kick){color:#7a3d14!important}
+  & .office-front .office-desk.office-desk{background:#fffaf0!important} & .office-desk .office-lead{background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #cdbd95!important;border-radius:0!important;padding-bottom:18px!important} & .office-desk .office-row+.office-row{border:0!important;background:none!important}
+  & .office-path .step::before{background:#1c3a5c!important;color:#fffaf0!important;border-color:#1c3a5c!important} & .office-path .step.done::before{background:#1f6b5c!important;border-color:#1f6b5c!important}
+  & .office-front .office-brief.office-brief{background:#f5e58f linear-gradient(90deg,#0000 38px,#c9524a 38px 39px,#0000 39px 42px,#c9524a 42px 43px,#0000 43px) 0 0/100% 100% no-repeat!important;border-top:12px solid #8c2f2c!important;padding:10px 10px 12px 46px!important} & .office-brief :is(p,b,div){color:#2a2619!important;background:none!important;border:0!important;box-shadow:none!important}
+  & .office-brief .dateline{color:#7a2a20!important}
+  & .pwr .mtb{background:#cbbd95!important} & .office-rail h3,& .office-sec-head h3{color:#1b2430!important}
+  & .plat-chip{background:#fffaf0!important;color:#1b2430!important;border:1px solid #8a7b5c!important} & .plat-chip.on{background:#1c3a5c!important;color:#fffaf0!important;border-color:#1c3a5c!important}
+  & .office-press :is(a,button:not(.s),.lnk,h4,strong){color:#1c3a5c!important} & .row.crew-open{border-color:#cdbd95!important}
+}
+"""+A('Elections')+""".bk-on:has(>.bk-pets),"""+A('Elections')+""".bk-on[data-bk=district]{
+  & .bk-pets .bk-pic::after{background:linear-gradient(90deg,#0a1220e6 0,#0a1220cc 30%,#0a122040 56%,#0a122000 70%),linear-gradient(180deg,#0a122000 78%,#0c1420 100%)!important}
+  & .bk-pets .bk-pic{background-size:auto 300px!important;background-position:right bottom -8px!important}
+  & .rk-next-pet{background:none!important;border:0!important;padding:0!important}
+  & #petition.fd.fd{"""+PAPER+""";padding:22px 30px 24px!important;color:#1b2430!important}
+  & #petition.fd.fd :is(div,span,h2,h3,p,strong,small,b,em):not(.fd-grid *){color:#1b2430!important;background-color:#0000} & #petition.fd.fd .command-kicker{color:#7a3d14!important} & #petition.fd.fd .fd-last.fd-last{color:#a02c22!important;border:2px solid #a02c22;padding:4px 12px;transform:rotate(-1.5deg);border-radius:3px;font-weight:700}
+  & #petition.fd.fd h3{font-size:30px!important;line-height:1.2!important}
+  & .bk-sigs{display:block;margin:8px 0 4px} & .bk-sigs svg{display:block;width:100%;height:auto;max-height:150px} & .bk-rule{stroke:#a99868;stroke-width:1;fill:none} & .bk-ink{stroke:#1c3a5c;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  & #petition.fd:has(.bk-sigs) .fd-track{position:absolute!important;width:1px;height:1px;overflow:hidden;opacity:0;margin:0!important}
+  & #petition.fd.fd .fd-plan{background:none!important;border:0!important;padding:0!important;font-weight:600;margin:6px 0 12px!important}
+  & #petition.fd .fd-grid>button{background:#fffaf0!important;border:1px solid #cdbd95!important;border-radius:3px!important;box-shadow:0 6px 12px -6px #0006!important} & #petition.fd .fd-grid>button :is(b,strong,span,small,em,p,div){color:#1b2430!important} & #petition.fd .fd-grid>button.best{border:2px solid #1f6b5c!important}
+  & #petition.fd .fd-grid>button:disabled{background:#e6dabb!important;box-shadow:none!important;opacity:1!important;border-style:dashed!important}
+}
+"""
+c+=A('Elections')+""".bk-on[data-bk=district] .bk-pets .bk-pic::after{background:linear-gradient(90deg,#0c1420 0,#0c1420 28%,#0c142099 40%,#0c142000 58%),linear-gradient(180deg,#0a122000 78%,#0c1420 100%)!important}
+@media(max-height:800px){"""+A('Elections')+""".bk-on[data-bk=district]:has(>.bk-pets){& .el-hero{margin-top:-8px!important;padding-block:4px!important;min-height:0!important} & .elh-face img,& .elh-face{height:72px!important;width:60px!important} & .elh-t h2{font-size:25px!important;margin:0!important;line-height:30px!important}
+ & #petition.fd.fd{position:relative;padding:14px 24px 16px!important} & #petition.fd.fd .fd-top{position:absolute;right:24px;top:14px} & #petition.fd.fd .fd-top .command-kicker{display:none!important} & #petition.fd.fd h3{font-size:25px!important;margin:0!important} & #petition.fd.fd .fd-head{margin:0!important;padding-right:160px} & #petition.fd.fd .fd-line{margin:4px 0 0!important} & .bk-sigs{margin:2px 0} & .bk-sigs svg{max-height:40px} & #petition.fd.fd .fd-res{float:right;margin:4px 0 0!important} & #petition.fd.fd .fd-plan{margin:4px 0 8px!important} & #petition.fd.fd .fd-grid{clear:both} & #petition.fd.fd .fd-grid>button{padding:8px 12px!important;min-height:0!important;gap:1px!important}}}
+"""
+c+=A('Legislature')+""".bk-on .cir-mast-tabs.cir-mast-tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+"""
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
