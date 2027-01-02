@@ -42,7 +42,7 @@ const ic=(n,s=18,c="")=>`<svg class="ic ${c}" width="${s}" height="${s}" viewBox
 const SKIN=["#f1cfb1","#e6b98f","#cf9568","#ab724b","#7f5033","#5b3822"],HAIRC=["#17120f","#2f2018","#5a3a20","#8a6130","#b79862","#8c8c8c","#cfcfcf"],SUITC=["#26314a","#34343c","#213a35","#4a2f37","#2b2f3a","#3d392f","#1d2a3d"],BGC=[["#3a4766","#232c44"],["#4a3d2c","#2d241a"],["#2f4c45","#1b2e29"],["#4b3946","#2d2029"],["#3a4558","#222936"],["#4f4636","#2f2a20"]];
 const FEMN=new Set("Dana Robin Elena Priya Grace Hannah Nora Carmen Ingrid Maya Rosa Tamika Leah Imani Celeste Ada Noor Wendy Lila Joan Beth Yasmin Opal Thea Marisol Frances".split(" ")),MALN=new Set("Marcus Tomas Omar Luis Jerome Walter Felix Dwight Harold Gus Victor Ray Boris Calvin Silas Andre Mateo Kofi Raul Cliff Hugo Stan Dev".split(" "));
 const hs=(id,k)=>{const x=Math.sin((id+1)*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
-const isF=m=>{const f=(m.nm||"").split(" ")[0];return FEMN.has(f)?1:MALN.has(f)?0:hs(m.id||0,99)<.5};
+const isF=m=>{const f=(m.nm||"").split(" ")[0];return FEMN.has(f)?1:MALN.has(f)?0:nmNew()&&nmLists().F.has(f)?1:nmNew()&&nmLists().M.has(f)?0:hs(m.id||0,99)<.5};
 // Birth years are fixed at creation. Service, party changes and promotions never reset the clock.
 const careerYear=()=>2027+Math.floor((typeof G!=="undefined"&&G&&G.n?G.n.q:0)/4);
 const legacyAge=m=>Math.round(34+(m.yrs||0)*1.6+hs(m.id||0,5)*16);

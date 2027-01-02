@@ -32,7 +32,7 @@ function alElect(yr,R){const bits=[];for(const ch of["SH","SS","USH","USS"]){con
 function alLegStart(st){const s=G.S[st],w=G.rl&&typeof legSeats=="function"?legSeats(st,"H"):null;if(w&&w.D!==w.R){const n=w.D+w.R,mj=w.D>w.R?"D":"R";return{p:mj,m:+Math.min(.8,.05+(Math.max(w.D,w.R)/n-.5)*1.9).toFixed(2),q:G.n.q}}return{p:s.lean>0?"D":"R",m:Math.min(.8,Math.abs(s.lean)/45+.05),q:G.n.q}}
 function alLeg(st,mk){const A=alInit();let L=A.lg[st];if(!L){L=A.lg[st]=alLegStart(st)}
  if(mk&&(L.sp==null||!who(L.sp)||!L.mn||!who(L.mn))){if(!G.sx||!G.pool)return L;const s=G.S[st];
-  const mk=(p,t)=>{const m=Object.assign(sxRng(()=>sxPerson(s.lean,p)),{now:t+" of "+sn(st)+" legislature",st,lv:"SH",hi:1,yrs:2+Math.floor(hs(st.charCodeAt(0),st.charCodeAt(1)+p.charCodeAt(0))*10)});lifeSet(m);G.pool[m.id]=m;chron(m,t);IX=null;return m.id};
+  const mk=(p,t)=>{const m=Object.assign(sxRng(()=>sxPerson(s.lean,p,st)),{now:t+" of "+sn(st)+" legislature",st,lv:"SH",hi:1,yrs:2+Math.floor(hs(st.charCodeAt(0),st.charCodeAt(1)+p.charCodeAt(0))*10)});lifeSet(m);G.pool[m.id]=m;chron(m,t);IX=null;return m.id};
   const o=L.p=="D"?"R":"D";if(L.sp==null||!who(L.sp))L.sp=mk(L.p,"Speaker");if(!L.mn||!who(L.mn))L.mn=mk(o,"Minority leader")}
  return L}
 // what each side of an area can pass: title, provisions (built for the state at hand), plain description, and mod = how much the other party will cross the aisle for it
@@ -51,6 +51,18 @@ const ALT={
  // electricity and the environment: real provisions on the state's own grid (src/energy.js)
  env:[{t:"Clean Energy Standard Act",p:s=>[{t:"erps",pct:Math.min(80,Math.round(enShare(s,["win","sol","hyd","nuc"])*100)+25),yr:2042,clean:true},{t:"egrid",d:12}],x:"requires a growing share of clean electricity and invests in the grid",mod:.45},
   {t:"Reliable Power Act",p:s=>[{t:"epermit",srcs:["gas","coal","nuc"],d:.35},{t:"eenv",d:-1}],x:"speeds up permits for firm power plants and eases pollution rules",mod:.4}]};
+// Fifty states do not all call the same law by one name. In careers begun since 2027-01-01 (G.fnm 2) each state has its own name for it, always the same one, so a state never seems to pass the law twice. What the law does is unchanged. Pure.
+const ALTN={tax:[["Balanced Revenue Act","Tax Fairness Act","Responsible Budget Revenue Act","Shared Prosperity Act"],["Keep What You Earn Act","Family Budget Relief Act","Tax Reduction Act","Taxpayer Dividend Act"]],
+ spend:[["Roads and Transit Act","Rebuild Our Roads Act","Transportation Funding Act","Better Commutes Act"],["Welfare Savings Act","Live Within Our Means Act","Budget Control Act","Program Review Act"]],
+ labor:[["Living Wage Act","Working Families Wage Act","Minimum Wage Adjustment Act","Raise the Floor Act"],["Workplace Flexibility Act","Small Employer Relief Act","Right to Hire Act","Labor Code Reform Act"]],
+ health:[["Covered at Last Act","Health Coverage Expansion Act","Healthy Families Act","Community Clinics Act"],["Patient Choice Act","Health Plan Choice Act","Medical Cost Control Act","Private Coverage Act"]],
+ housing:[["Housing Trust Fund Act","Public Housing Act","Housing Opportunity Act","Affordable Apartments Act"],["Starter Homes Act","Zoning Reform Act","Yes to Homes Act","Housing Supply Act"]],
+ edu:[["Classroom Funding Act","Fund Our Schools Act","Public Schools Act","Smaller Classes Act"],["School Choice Act","Parents’ Choice in Education Act","Education Freedom Act","Learning Accounts Act"]],
+ reg:[["Fair Dealing Act","Honest Business Practices Act","Consumer Rights Act","Marketplace Standards Act"],["Cut the Red Tape Act","Open for Business Act","Regulatory Review Act","Licensing Reform Act"]],
+ gov:[["State Construction Act","Capital Projects Act","Build It Here Act","Public Facilities Act"],["Limited Government Act","Leaner State Act","Government Efficiency Act","Taxpayers First Act"]],
+ crime:[["Second Chance Act","Treatment Not Jail Act","Smarter Sentencing Act","Violence Prevention Act"],["Public Safety Act","Back the Badge Act","Violent Crime Act","Secure Communities Act"]],
+ env:[["Clean Power Act","Climate and Grid Act","Carbon-Free Electricity Act","Renewable Power Act"],["Keep the Lights On Act","Grid Reliability Act","Power Plant Permitting Act","Energy Security Act"]]};
+function alNamed(T,key,side,st){const L=ALTN[key]&&ALTN[key][side];if(!T||!L||!nmNew())return T;const i=Math.floor(hs(st.charCodeAt(0)*31+st.charCodeAt(1),key.length*7+key.charCodeAt(0)+side*53)*(L.length+1));return i?{...T,t:L[i-1]}:T}
 // the owners of each lever and who carries it out, for the lawbook
 const ALA={tax:["the state’s revenue power","the Department of Revenue","every taxpayer"],spend:["the state’s appropriations power","the budget office and agencies","people who use state services"],labor:["the state’s labor-regulation power","the Department of Labor","workers and employers"],
  health:["the state’s health-program power","the health agency","people who need coverage"],housing:["the state’s housing and land-use power","the housing agency and local zoning boards","renters, owners and builders"],edu:["the state’s education power","the education department and school districts","students and teachers"],
@@ -119,7 +131,7 @@ function alAgenda(st,m,s){const A=alInit(),L=alLeg(st,1),sp=who(L.sp),div=L.p!=m
  const gov=`Gov. ${m.nm} (${m.p})`,who_=own?`Speaker ${pr.nm} (${pr.p})`:gov,B=alLaws(st),relief=key=="tax"&&side==1&&alSurplus(s),dup=relief?null:B.find(e=>e.a==key&&e.sd==side&&(e.r=="statement"||alActive(st).includes(e)||e.r=="failed"&&G.n.q-e.q<8));
  if(dup){rec("none",`${POL[a][1]}: already on the books`);return}
  const yrN=2027+Math.floor(G.n.q/4),low=relief?["edu","hlt","inf","wel"].sort((x,y)=>s.sp[x]/s.b[x]-s.sp[y]/s.b[y])[0]:null,
-  T0=ALT[key]?alLawful(ALT[key][side],s):null,T1=T0&&relief?(hn(m.id,G.n.q+13)<.5?{...T0,t:`${T0.t} of ${yrN}`}:{t:`Budget Restoration Act of ${yrN}`,p:s=>[{t:"sp",k:low,d:100}],x:`restores ${CATS[low]?CATS[low].toLowerCase():low} funding from the surplus`,mod:.5}):T0,T=T1&&{...T1,p:z=>realSize(z,T1.p(z))}; // a state with a standing surplus can pass relief again; each law carries its year
+  T0=ALT[key]?alLawful(alNamed(ALT[key][side],key,side,st),s):null,T1=T0&&relief?(hn(m.id,G.n.q+13)<.5?{...T0,t:`${T0.t} of ${yrN}`}:{t:`Budget Restoration Act of ${yrN}`,p:s=>[{t:"sp",k:low,d:100}],x:`restores ${CATS[low]?CATS[low].toLowerCase():low} funding from the surplus`,mod:.5}):T0,T=T1&&{...T1,p:z=>realSize(z,T1.p(z))}; // a state with a standing surplus can pass relief again; each law carries its year
  if(T&&alActive(st).some(e=>e.t==T.t)){rec("none",`${POL[a][1]}: ${T.t} is already in force`);return}
  // vote: both chambers combined; a bill's own party carries it, the other side crosses over in proportion to how moderate it is
  const N=Math.round(60+Math.sqrt(s.pop)*10),mj=Math.round(N*(.5+.3*L.m)),mn=N-mj,mod=T?T.mod:.7,ownP=pr.p;

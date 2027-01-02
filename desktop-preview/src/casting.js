@@ -8,7 +8,7 @@
 //     player never dealt with them). Nobody else may have it until 60 quarters (15 years) after they last held a seat or post or were in the story (castGone), and then preferably at a different age stage. The holder gets it back if they return.
 //  3. Allocation runs only at the same explicit points as pid75Sync (new game, quarter, load, filing, import); rendering only reads. No rnd(), no people created.
 //  4. Casting begins only with a brand-new career. A save from an older build (or any career that already has faces) is marked G.cast={off:1} and keeps the old allocation exactly, so no face it shows ever changes.
-//  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),out:1 (PF_OUT paintings are not given out, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
+//  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),dk:1 (castDesk),out:1 (PF_OUT paintings are not given out, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
 const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:92,OFFICE:35,STRANGER:98,HEAD:50,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,FRONT:60,CHAIRS:32,HOME_MAX:160,quiet:0,rank:new Map()};
@@ -130,7 +130,7 @@ function castPick(m,hold,legN,q,tier,K){const a=lookOf(m),id=m.id,C=G.cast,pe=ca
 function castApart(L,hold,pe,tier,K){if(!L.length)return;K=K||castKnown();const on=new Map(),room=new Map(),C=G.cast;for(const [f,h] of hold){const k=castLook(f);on.set(k,(on.get(k)||0)+({pin:CAST.PINW,act:1}[K.get(h)]||(C.met[h]||C.pin[h]?CAST.GONE:CAST.SAT)))}
  if(pe)on.set(castLook(pe),(on.get(castLook(pe))||0)+1);if(tier==="fill")for(const x of L){const k=castLook(x.e.i);room.set(k,(room.get(k)||0)+1)}
  for(const x of L){const k=castLook(x.e.i);x.c+=CAST.LOOK*(on.get(k)||0)-CAST.ROOM*Math.min(6,room.get(k)||0)}}
-function castFresh(){return{v:1,ag:1,out:1,lg:0,f:{},pin:{},met:{},seen:{},rel:{},old:{}}}
+function castFresh(){return{v:1,ag:1,out:1,dk:1/* castDesk */,lg:0,f:{},pin:{},met:{},seen:{},rel:{},old:{}}}
 function castFront(){const F=new Set();for(const ch of CHALL)for(const c of (G.cm&&G.cm[ch])||[])if(castReal(c.chair))F.add(c.chair);for(const m of [typeof vpOf=="function"?vpOf():null,typeof ltOf=="function"?ltOf():null])if(m&&!m.P)F.add(m.id);return F}
 // Seated justices aged 45+ have priority. Unmatched paintings may go
 // to permanent heads of government or legislative leaders of the same ages.
@@ -212,7 +212,7 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
   ||(peers.get(b)?.party||0)-(peers.get(a)?.party||0)
   ||(peers.get(b)?.years||0)-(peers.get(a)?.years||0);
  const order=pending.sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?peerOrder(a[0],b[0]):(options.get(a[0])||0)-(options.get(b[0])||0))||a[0]-b[0]);
- for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<reserve)break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;let f=castPick(m,hold,legN,q,t,K);if(!f&&why==="quarter"/* only as time passes: opening a career or a page changes no face */&&(t==="pin"||front.has(id))&&castRecycle(lookOf(m).g,K,seated)){hold=castHold();f=castPick(m,hold,legN,q,t,K)}if(f){C.f[id]=f;hold=castHold()}}
+ for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<reserve)break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold)&&!(C.dk&&q<CAST.GAP&&castDesk(id)&&castFree(lookOf(m).g,CAST.CHAIRS/2+1,hold)>CAST.CHAIRS/2&&castFree(lookOf(m).g,999,hold)+castSoon(lookOf(m).g)>=24/* chairs in the four chambers */))continue;let f=castPick(m,hold,legN,q,t,K);if(!f&&why==="quarter"/* only as time passes: opening a career or a page changes no face */&&(t==="pin"||front.has(id))&&castRecycle(lookOf(m).g,K,seated)){hold=castHold();f=castPick(m,hold,legN,q,t,K)}if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
 // The last resort for a leader or chair when no painting is left: a minor figure's comes back, once they have been out of every post and out of the player's story for the full 15 years.
@@ -228,6 +228,13 @@ function castRecycle(g,K,seated){const C=G.cast,q=G.n.q;let best=null,bq=1e9;
 // released portraits can return (15 years). The four chambers have 24
 // chairs and eight floor leaders. Returning holders may reclaim their
 // own available portraits even when new acquaintances have to wait.
+// Somebody with an open matter on the player's desk is looked at while the player decides. They get a painting from the stock kept for future chairs,
+// while it costs no leader or chair theirs: only before the first rested paintings come back (year 15), until half of the stock is left, and when what is free and
+// what comes back within three years together cover the 24 chairs of the four chambers. Measured without these limits, leaders and chairs paid for it.
+// Careers begun before 2027-01-02 (no G.cast.dk) keep the earlier rule.
+// How many paintings of this kind end their 15 years within three years: that many of the stock can be spent without leaving a future chair short.
+const castSoon=g=>{const C=G.cast,held=new Set(Object.values(C.f)),ix=pfIdx();let n=0;for(const f of Object.keys(C.rel)){const e=ix.get(f),w=G.n.q-castGone(f);if(e&&e.g===(g||0)&&!held.has(f)&&!(C.out&&PF_OUT.has(f))&&w<CAST.GAP&&w>=CAST.GAP-12)n++}return n};
+const castDesk=id=>(G.sto||[]).some(s=>s.st==="open"&&(s.mid===id||s.lid===id));
 function castSpare(m,hold){
  const C=G.cast;
  if(C.old[m.id]&&!hold.has(C.old[m.id]))return true;

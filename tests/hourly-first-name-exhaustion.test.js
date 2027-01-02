@@ -23,7 +23,7 @@ for(const cfg of [{st:"OH",pt:"D",sd:338,nm:"Dana Whitfield",start:"citizen",age
  const action=()=>JSON.parse(g.run("JSON.stringify((()=>{G.mm=[];tick(1);const taken=namesTaken(),nm=newName();return {q:G.n.q,off:G.off,flag:G.fnm,roster:[...taken].sort(),nextName:nm,collision:taken.has(nm.toLowerCase()),rng:R}})())"));
  const first=action();
  assert.equal(first.q,1);
- assert.equal(first.flag,1);
+ assert.equal(first.flag,2);
  assert.equal(first.collision,false);
  assert.equal(g.run("loadText(__qaData)",saved),true);
  assert.deepEqual(action(),first);

@@ -3,7 +3,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),load=require("../tools/qa/play/preview-load").previewLoader();
 const start=(st,off)=>{const g=load();g.run(`render=()=>{};newGame({st:"${st}",pt:"D",sd:7,nm:"Dana Whitfield",start:"${off}",age:44,se:"safe"});G.intro=0;MN.on=0;tick(1)`);return g};
 const plain="h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ')";
-const NOT=/district|caucus|Coalition|Mainstream|First elected|run for the seat|sit in a chamber|Recent votes|what (she|he|they) wants? for a vote|undefined|NaN/i;
+const NOT=/district|caucus|Coalition|Mainstream|First elected|run for the seat|sit in a chamber|Recent votes|what (she|he|they) wants? for a vote|undefined|\bNaN\b/i;
 test("every judge: how they came to the bench, with the year it happened",()=>{for(const st of ["MI","VA","CA","TX"]){const g=start(st,"office");
  for(const x of JSON.parse(g.run(`JSON.stringify(["S","F"].flatMap(l=>G.ct.sc[l]).filter(Boolean).map(who).map(m=>({nm:m.nm,y:2027+Math.floor(m.apt.q/4),by:m.apt.by,h:(${plain})(proH(m)),c:careerOf(m)})))`))){
   assert.doesNotMatch(x.h,NOT,x.nm+": "+x.h);assert.match(x.h,new RegExp("on the court since "+x.y));assert.match(x.h,/How (she|he) decides/);

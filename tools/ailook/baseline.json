@@ -1,7 +1,8 @@
 {
  "reasons": [
   "2027-01-01 First measurement, before any fixes.",
-  "2027-01-01 Stricter check, not a worse game: cards drawn as buttons or links, inset stripes and slightly uneven rows now count (review of PR 1208); the Laws lawbook is excused."
+  "2027-01-01 Stricter check, not a worse game: cards drawn as buttons or links, inset stripes and slightly uneven rows now count (review of PR 1208); the Laws lawbook is excused.",
+  "2027-01-01 New careers draw names from Census and Social Security counts (docs/research/names.md)."
  ],
  "screens": {
   "citizen/Courts": 1,
@@ -59,9 +60,9 @@
   }
  },
  "names": {
-  "State house": 0.72,
-  "State senate": 0.36,
-  "U.S. House": 1,
-  "U.S. Senate": 0.69
+  "State house": 0.04,
+  "State senate": 0,
+  "U.S. House": 0.18,
+  "U.S. Senate": 0.06
  }
 }
