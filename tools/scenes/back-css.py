@@ -1564,7 +1564,7 @@ c+=R("""
 .bk-pic::after {background:linear-gradient(90deg,#0a1220f2 0,#0a1220e0 40%,#0a122070 56%,#0a122000 70%),linear-gradient(180deg,#0c142000 330px,#0c1420 460px)}
 @media (max-height:760px){
 .cp-econ>header>.cp-kick {display:none}
-.cp-econ>header>h2 {max-width:none;white-space:nowrap}
+.cp-econ>header>h2 {max-width:none;white-space:normal}
 .cp-econ>header>.cp-verdict-sub {max-width:430px}
 .bk-pic::after {background:linear-gradient(90deg,#0a1220f2 0,#0a1220e8 50%,#0a122080 64%,#0a122000 78%),linear-gradient(180deg,#0c142000 240px,#0c1420 340px)}
 }
@@ -2610,6 +2610,12 @@ c+='@media (max-width:999px){'+R("""
 c+='@media all{'+R("""
 .opts>.chx .chx-w {color:#3a3122;opacity:1}
 """,KP('Stories',88))+'}\n'
+c+='@media (max-width:999px){'+R("""
+.cp-econ>header>p {max-width:350px}
+""",KP('Economy',88))+'}\n'
+c+='@media (max-width:999px){'+R("""
+.cp-econ svg {overflow:visible}
+""",KP('Economy',88))+'}\n'
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}

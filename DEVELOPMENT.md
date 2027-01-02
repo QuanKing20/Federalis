@@ -2483,3 +2483,4 @@ On the screen draft, Office puts background text under "More on this" on short d
 - The picture behind a page is measured again when something above its heading goes away; in the Chamber its edge used to end up across the words.
 - Stories: the line shown while an answer is worked out was light on light paper (1.02 to 1). It is ink now. Found by the online run, where the machine is slow enough to show it.
 - `tests/launcher-stage-1230.test.js` is two files now (`launcher-stage-two-1230.test.js` holds tests 20 to 35, unchanged): it took 430 to 547 seconds online and then ran past the 600 a file gets. Notes above that name "the last tests" of the first file mean the second one.
+- Economy: its longest headline ("In recession, inflation above the Fed’s 2% goal") wraps in a narrow window. It was held on one line and cut off at 778 wide; the check in `launcher-one-kit-0102` now measures where the words end, not only the sideways slide.

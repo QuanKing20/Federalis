@@ -77,7 +77,12 @@ test("one kit across the pages", { skip: !playwright && "Playwright is not insta
   });
   await t.test("no page slides sideways, a clear desk is one readable list, and the Chamber's words keep clear of the edge of the picture", async () => {
     for (const [w, h, T] of [[1138, 613, ["Justice", "Economy"]], [778, 745, ["Justice", "Economy"]]]) { await p.setViewportSize({ width: w, height: h });
-      for (const x of T) { await go(x); const r = await p.evaluate(() => { const m = document.querySelector(".main"); return [m.scrollWidth, m.clientWidth]; }); assert.ok(r[0] <= r[1], x + " at " + w + ": " + r); } }
+      for (const x of T) { await go(x); const r = await p.evaluate(() => { const m = document.querySelector(".main"); return [m.scrollWidth, m.clientWidth]; }); assert.ok(r[0] <= r[1], x + " at " + w + ": " + r);
+        // the sideways clip hides what is too wide, so the words themselves are measured, with the longest headline the Economy page writes
+        const cut = await p.evaluate(x => { const h = document.querySelector(".cp-econ>header>h2"), keep = h && h.innerHTML; if (x === "Economy") h.textContent = "In recession, inflation above the Fed\u2019s 2% goal"; const m = document.querySelector("#main-content"), lim = m.getBoundingClientRect().right, out = [], W = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
+          for (let n; n = W.nextNode();) { if (!n.data.trim() || !n.parentElement.offsetWidth || n.parentElement.closest("svg,.sr-only,.vh")) continue; const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects()) if (q.width > 1 && q.right > lim) { let e = n.parentElement, inside = false; for (; e && e !== m; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX)) inside = true; if (!inside) out.push(n.data.trim().slice(0, 40) + " ends at " + Math.round(q.right) + " of " + lim); } }
+          if (h && x === "Economy") h.innerHTML = keep; return { out, head: !!h }; }, x);
+        if (x === "Economy") assert.ok(cut.head, "the headline is there"); assert.deepEqual(cut.out, [], x + " at " + w); } }
     await p.setViewportSize({ width: 1706, height: 919 });
     await p.evaluate(() => { window.dkQ0 = dkQueue; dkQueue = () => []; }); await go("Office");
     const d = await p.evaluate(() => { const r = [...document.querySelectorAll(".dk-list>.dk-ahead,.dk-list>.office-recent")].map(e => e.getBoundingClientRect()); dkQueue = window.dkQ0; return { clear: !!document.querySelector(".dk-clear"), w: Math.min(...r.map(q => q.width)), n: r.length }; });
