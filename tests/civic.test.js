@@ -27,13 +27,16 @@ test("Civic graphics through the desktop launcher",{skip:!engine,timeout:180000}
   });
   const open=async name=>{
     await p.evaluate(name=>{tab=name;render()},name);
-    if(name!=="Laws")assert.match(await p.locator("main.view").evaluate(m=>getComputedStyle(m).backgroundImage),/civic\.png/);
   };
-  await t.test("both paintings decode",async()=>{
-    for(const name of ["civic","lawbook"])assert.deepEqual(await p.evaluate(async n=>{
-      const img=new Image();img.src="assets/chronicle/"+n+".png";await img.decode();
-      return [img.naturalWidth,img.naturalHeight];
-    },name),[1536,1024]);
+  // The joined game keeps one set of page pictures, the drawn scenes, so these pages are checked against those (docs/JOINED-COPIES.md).
+  await t.test("every page shows its drawn scene, and the picture loads",async()=>{
+    for(const name of ["Draft","Laws","Economy","Energy","News"]){
+      await open(name);
+      const ok=()=>p.evaluate(()=>[...document.querySelectorAll('#main-content img[src*="assets/scenes/"]')].some(i=>i.getClientRects().length&&i.complete&&i.naturalWidth>=1200)
+        ||[...document.querySelectorAll("main.view,main.view *")].some(e=>["","::before","::after"].some(x=>/assets\/scenes\//.test(getComputedStyle(e,x).backgroundImage))));
+      let seen=false;for(let i=0;i<40&&!seen;i++){seen=await ok();if(!seen)await p.waitForTimeout(100)}
+      assert.ok(seen,name+" shows a drawn scene");
+    }
   });
   await t.test("each proposal shows its own vote estimate",async()=>{
     await open("Draft");
@@ -60,7 +63,7 @@ test("Civic graphics through the desktop launcher",{skip:!engine,timeout:180000}
     await open("Laws");
     const row=p.locator(".ch67-row.on .ch67-art").first();
     assert.equal(await row.getAttribute("data-subject"),await p.locator(".bst-law .bst-print").getAttribute("data-subject"));
-    assert.match(await row.evaluate(e=>getComputedStyle(e,"::after").backgroundImage),/(lawbook|community|economy)\.png/);
+    assert.ok(await row.evaluate(e=>!!e.querySelector("svg,img")),"the row has its picture");
     assert.ok(await p.locator(".bst-law h2").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     const word=await p.locator(".ch67-row.on .ch67-t").evaluate(e=>e.textContent.match(/[a-z]{4,}/i)[0]);
     await p.locator("#ch67-q").fill(word);

@@ -1,5 +1,7 @@
 # Completion tracker
 
+- 2027-01-02: The two copies of the game are joined (docs/JOINED-COPIES.md). One state house career was played in the launcher through an election, a save and a reload, and 60 careers saved in the earlier copy opened. No system was marked complete by this.
+
 - 2027-01-01 — Election projection and opponent strategy follow-up on the verified #1201 merge. The 52 focused tests passed. Independent review and hosted checks still required.
 
 - 2027-01-01 — #1201 offline recovery passed locally in Edge and Chromium using the two verified ZIPs. Awaiting hosted acceptance.

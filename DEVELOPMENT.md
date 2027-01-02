@@ -4,6 +4,10 @@
 - Change (`desktop-preview/src/contest.js`): known rivals in Senate primaries (`senateRivals`), home-state and party backing for both sides (`homeBacking`, `partyUnites`), "Opponent's record" as a vote term (`rivalRecord`), rivals hold their own town halls (`RIVMEET`), momentum belongs to one race. The defeat card names what hurt most and what the player could do better (`lossWhy` in `career.js`).
 - Measured after: President in 26 of 48 careers; 27% of tries for President won; a sitting President won again 11 of 22 times. Rules, sources, simplifications and the full table: `docs/research/road-to-the-presidency.md`. Tests: `tests/road-to-presidency.test.js`.
 - Known limits: the sizes of these terms are set by measurement, not by a source; the slower script won in only 1 of 16 careers.
+## The two copies are one game (2027-01-02)
+- ChatGPT's line (`development/federalis` 20cc8e82) is joined into ours (`claude/casting-preview-next` c27f4858). What was kept, what was left out and why, and how to bring in later changes: [docs/JOINED-COPIES.md](docs/JOINED-COPIES.md). Guard: `tests/joined-copies.test.js`.
+- A merge without a clash can still lose work: the start screen picture, two newspaper pictures and the Settings columns were dropped silently and had to be put back. After the next join, read every changed file of ours, not only the clashing ones.
+- **Open.** Pages were looked at with four kinds of career; the joined pages have no fresh reviewer's score. Phone widths are not a target.
 
 ## Fewer repeated lines (2027-01-01)
 - In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
