@@ -1,0 +1,56 @@
+// The papers and the letters say the same kind of thing in different words (desktop-preview/src/wording.js, docs/research/repetition.md).
+// New words must never mean new facts: every figure and every name in a reworded line has to come from the line it replaces.
+const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path"), root = path.resolve(__dirname, "..");
+const c = fs.readFileSync(path.join(root, "candidate-qa/campaign-depth-calibration.cjs"), "utf8"), load = () => new Function("require", "process", c.slice(0, c.indexOf("const root=")) + "\nreturn runtime;")(require, process)(path.join(root, "desktop-preview"));
+const g = load(), start = (o = {}) => g(`render=()=>{};startFresh();newGame(${JSON.stringify({ st: "OH", pt: "D", sd: 1, nm: "Avery Reed", start: "office", age: 42, ...o })});G.mm=[]`);
+// "(D)" may become "a Democrat", and a seat one party lost is a seat the other gained
+const PARTY = /^(?:Democrat|Republican)(?:s|ic)?$/;
+// figures in a line
+const figs = t => (String(t).match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => x.replace(/,/g, ""));
+const broken = s => /undefined|NaN|\[object|\bthe the\b|\ba a\b|\bof of\b|\bthe The\b|  |[.,;:]{2,}(?<!\.\.\.)| [.,;:]|^\s|\(\)|“”/i.test(s);
+
+test("every reworded line keeps the figures of the line it replaces, over two careers", () => {
+  g(`if(!globalThis.__log){globalThis.__log=[];const a=wdSay;wdSay=(t,R,n)=>{for(let k=0;k<24;k++){const r=a(t,R,k);if(r!==t)__log.push([t,r])}return a(t,R,n)}}`);
+  for (const [st, pt, sd, role] of [["OH", "D", 1, ""], ["AZ", "R", 4, "pres"]]) {
+    start({ st, pt, sd }); if (role) g(`setExec("${role}",G.me,"x");G.off=2;`);
+    for (let q = 0; q < 24; q++) g('G.mm=[];G.run="seat";tick(1);if(G.en)enClose();for(const o of PDO)for(const x of pdDay(dt())[o])framed(x,o)');
+  }
+  const L = JSON.parse(g("JSON.stringify(__log)")); const bad = [], seen = new Set();
+  for (const [a, b] of L) { const k = a + b; if (seen.has(k)) continue; seen.add(k);
+    const A = new Set(figs(a)); for (const f of figs(b)) if (!A.has(f) && !(+f === +f && [...A].some(x => x + "%" === f))) bad.push(["figure " + f, a, b]);
+    for (const w of b.match(/\b[A-Z][a-z]{3,}\b(?=[ ’,.])/g) || []) if (!PARTY.test(w) && !(/^(?:House|Senate|Capitol|Hill)$/.test(w) && /In Congress, \w+ control both chambers/.test(a)) && !a.toLowerCase().includes(w.toLowerCase()) && !new RegExp("(?:^|[.!?:,“] ?|\\n)" + w).test(b)) bad.push(["name " + w, a, b]);
+    if (broken(b) && !broken(a)) bad.push(["broken", a, b]); }
+  assert.ok(seen.size > 3000, "lines reworded: " + seen.size); assert.deepEqual(bad.slice(0, 12), [], bad.length + " faults");
+});
+test("the first report of a kind keeps its own words, and the next one does not", () => {
+  const r = JSON.parse(g(`JSON.stringify((()=>{const R=[[/^It rained in (.+)\\.$/,["Rain fell on $1.","$1 got wet."]]];return[0,1,2,3].map(n=>wdSay("It rained in Ohio.",R,n))})())`));
+  assert.deepEqual(r, ["It rained in Ohio.", "Rain fell on Ohio.", "Ohio got wet.", "It rained in Ohio."]);
+});
+test("a name is never taken from the end of the sentence before", () => {
+  const t = "Jon Parnell leaves the U.S. Supreme Court at 74. Eric Thornton (D) will name a successor.";
+  for (let n = 0; n < 4; n++) assert.match(g(`wdSay(${JSON.stringify(t)},WDP,${n})`), /leaves the U\.S\. Supreme Court at 74\. /);
+});
+test("an explanation is read once and then waits behind a fold", () => {
+  start(); const say = `post("camp",{key:"k"+G.id,sub:"info",t:"Seats",body:"Two seats are open. No sitting official is in the way, so this is the best time to move up.",opts:[{id:"a",l:"A"}]})`;
+  const [a, b] = JSON.parse(g(`JSON.stringify([1,2].map(n=>{G.inbox=[];post("camp",{key:"k"+n,sub:"info",t:"Seats",body:"Two seats are open. No sitting official is in the way, so this is the best time to move up.",opts:[{id:"a",l:"A"}]});return G.inbox[0]}))`));
+  assert.match(a.body, /No sitting official/); assert.ok(!a.past); assert.doesNotMatch(b.body, /No sitting official/); assert.match(b.past, /No sitting official/); assert.match(b.body, /Two seats are open/);
+  assert.match(g(`whyPastH(${JSON.stringify(b)})`), /No sitting official/);
+});
+test("the words survive saving and loading, and careers begun before this read as they did", () => {
+  start({ sd: 6 }); for (let q = 0; q < 10; q++) g('G.mm=[];tick(1);if(G.en)enClose()');
+  const page = `JSON.stringify(PDO.map(o=>pdDay(dt())[o].map(x=>{const f=framed(x,o);return f.h+f.b})))`, a = g(page), wd = g("JSON.stringify(G.wd)");
+  assert.ok(wd.length > 50); g("globalThis.__s=JSON.stringify(saveSnap());loadText(__s)"); assert.equal(g(page), a); assert.equal(g("JSON.stringify(G.wd)"), wd);
+  const old = g(`(()=>{const x=JSON.parse(JSON.stringify(G.news[0]));delete x.ser;PDC.clear();return JSON.stringify([wdPick(pdRead(x),"led").old])})()`); assert.match(old, /true|1/);
+});
+test("bills on one subject take different names, and a law keeps its subject off the agenda whatever it was called", () => {
+  start({ sd: 3 }); const N = JSON.parse(g(`JSON.stringify((()=>{const o=[];for(let i=0;i<6;i++){const b=blName({t:"Minimum Wage Act"});G.bills.push({t:b.t,st:"dead",sp:{id:1}});o.push(b.t)}return o})())`));
+  assert.equal(new Set(N).size, 6, N.join(", ")); for (const t of N) assert.equal(g(`blBase(${JSON.stringify(t)})`), "Minimum Wage Act");
+  const all = JSON.parse(g("JSON.stringify(Object.entries(BLNM).flatMap(([b,L])=>[b,...L]))")); assert.equal(new Set(all).size, all.length, "no two subjects share a name");
+  assert.equal(g(`JSON.stringify(BL.map(x=>x[0]).filter(t=>!BLNM[t]))`), "[]");
+  g(`h0().laws.push({id:99991,title:"Better Pay Act",st:"active",q:G.n.q,items:[]})`); assert.equal(g(`recentTitles(false).has("Minimum Wage Act")`), true);
+});
+test("one player does not read the same line over and over", () => {
+  // Five 10-year careers on 2027-01-02: 44% of lines were old lines with new names before this work, 13% to 17% after. Two careers here, with room for a world that changes; never raise these to get a change in.
+  const { tot } = require("../tools/ailook/career.js").measure(40, [["OH", "D", 1, "office"], ["WI", "D", 3, "governor"]]), pc = k => 100 * tot[k].old / tot[k].n;
+  for (const [k, most] of [["letters", 21], ["paper led", 18], ["paper her", 17], ["paper dis", 19]]) { assert.ok(tot[k].n > 400, k + " lines: " + tot[k].n); assert.ok(pc(k) < most, `${k}: ${pc(k).toFixed(1)}% already read`); }
+});

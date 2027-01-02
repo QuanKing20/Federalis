@@ -1,6 +1,12 @@
+## The game repeats itself less (2027-01-02)
+- `desktop-preview/src/wording.js` words each report and letter by how many of its kind the player has had: 13% to 15% of newspaper lines and 17% of letter lines are now old lines with new names, from about 44%. Nothing draws from the random stream: four 12-year careers play out the same as before.
+- Explanations are read once, then wait behind a fold on the letter. Bills in the player's own legislature and in Congress take turns with 4 to 6 names a subject (`BLNM`, `blName`, `blBase`, politics.js).
+- Measure: `node tools/ailook/career.js`. Test: `tests/wording.test.js`. Sources and limits: [docs/research/repetition.md](docs/research/repetition.md).
+- **Open.** The aim was 10%.
+
 ## Fewer repeated lines (2027-01-01)
 - In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
-- **Open.** The player's own legislature still reuses the same few bill titles (`BL`, politics.js), and "Passed the State House on third reading" is always the same sentence.
+- **Open.** "Passed the State House on third reading" is always the same sentence.
 
 ## Real spread of names (2027-01-01)
 
