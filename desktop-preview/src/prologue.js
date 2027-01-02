@@ -5,10 +5,10 @@
 const PR_CAP=s=>s?String(s).charAt(0).toUpperCase()+String(s).slice(1):"";
 // ---- ready-made people. Invented names. `hard` describes the start truthfully: the seat setting and whether the person holds office.
 const PR_PEOPLE=[
- {k:"nora",pid:"c102_25",nm:"Nora Whitlock",age:56,pa:"R",idn:"modR",bg:"nurse",pri:["hlt","edu"],st:"PA",se:"safe",start:"office",hard:"Gentle start",hook:"Ran a hospital for years. Now holds a safe seat and wants something to show for it."},
- {k:"tessa",pid:"pilot3001",nm:"Tessa Monroe",age:38,pa:"D",idn:"mainD",bg:"teacher",pri:["edu","hlt"],st:"MI",se:"comp",start:"office",hard:"Balanced start",hook:"Left the classroom for the State House. Her district could go either way."},
- {k:"marcus",pid:"c102_10",nm:"Marcus Bell",age:49,pa:"R",idn:"fisc",bg:"owner",pri:["inf"],st:"VA",se:"up",start:"office",hard:"Hard start",hook:"A shop owner who won where his party usually loses. Holding on is the hard part."},
- {k:"owen",pid:"pilot3012",nm:"Owen Calloway",age:26,pa:"D",idn:"prog",bg:"advocate",pri:["hou","wel"],st:"AZ",se:"comp",start:"organizer",hard:"From the ground up",hook:"No office and little money, but tenants know his name. The seat belongs to someone else."}
+ {k:"nora",pid:"c102_25",nm:"Nora Whitlock",age:56,pa:"R",idn:"modR",bg:"nurse",pri:["hlt","edu"],st:"PA",se:"safe",start:"office",hard:"Gentle start",hook:"A former hospital director with a safe seat."},
+ {k:"tessa",pid:"pilot3001",nm:"Tessa Monroe",age:38,pa:"D",idn:"mainD",bg:"teacher",pri:["edu","hlt"],st:"MI",se:"comp",start:"office",hard:"Balanced start",hook:"A teacher defending a swing district."},
+ {k:"marcus",pid:"c102_10",nm:"Marcus Bell",age:49,pa:"R",idn:"fisc",bg:"owner",pri:["inf"],st:"VA",se:"up",start:"office",hard:"Hard start",hook:"A shop owner defending an upset win."},
+ {k:"owen",pid:"pilot3012",nm:"Owen Calloway",age:26,pa:"D",idn:"prog",bg:"advocate",pri:["hou","wel"],st:"AZ",se:"comp",start:"organizer",hard:"From the ground up",hook:"A tenant organizer taking on an incumbent."}
 ];
 function prStart(k){const x=PR_PEOPLE.find(y=>y.k===k);if(!x)return;if(typeof p102Ensure==="function")p102Ensure(true);
  const id=IDN[x.pa].find(y=>y[0]===x.idn)||IDN[x.pa][0];
@@ -34,10 +34,10 @@ function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&t
    <div class="pr-herotext"><small class="pr-kick">${esc(m.when||"Your career")}</small><h2>${esc(m.nm)}</h2><p class="pr-off">${esc(m.off||"")}</p><p class="pr-facts">${facts}</p>
    <div class="op-play">${prAct(G?"Resume career":"Continue",G?"mnClose()":typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":`mnLoad('${b[0]}')`)}${wip}${prAct("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${load}</div>${notes}</div></section>${foot}</main>`}
  const people=prPeopleH();
- return `<main class="pr-title pr-new">${prRoomH("legislative-chamber")}${brand}
-  <section class="pr-pitch"><p class="pr-tag">Start with one seat. Go as far as the voters let you.</p><p class="pr-what">Write bills, count votes, make promises and face the election. Everyone remembers what you did.</p>
+ return `<main class="pr-title pr-new"><div class="pr-room" aria-hidden="true"></div>${brand}
+  <section class="pr-pitch"><p class="pr-tag">How far will the voters take you?</p><p class="pr-what">Win your first seat. Write the laws. Face the voters again.</p>
   <div class="op-play">${prAct("New career","mnNew()","Create your own politician")}${wip}${load}</div>${notes}</section>
-  ${people?`<section class="pr-ready"><h2>Or step straight into a life</h2>${people}</section>`:""}${foot}</main>`}
+  ${people?`<section class="pr-ready"><h2>Step into a political career</h2>${people}</section>`:""}${foot}</main>`}
 // ---- New career, when there is a previous character to go back to
 function prChoiceH(o){const c=lastCfg(),hint=typeof keptHint==="function"?keptHint():"",people=prPeopleH();
  return `<main class="pr-title pr-choice">${prRoomH("people-hall")}<header class="pr-brand"><button type="button" class="pr-back" onclick="mnGo('main')">← Menu</button>${o.switcher}</header>

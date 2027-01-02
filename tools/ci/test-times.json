@@ -1,7 +1,8 @@
 {
  "_meta": {
   "measured": "2027-01-01",
-  "how": "ingest of GitHub Actions shard logs (hosted runner, summed per-test durations)"
+  "how": "ingest of GitHub Actions shard logs (hosted runner, summed per-test durations)",
+  "lawReview": "2027-01-01 hosted job 164757435909, summed TX and FL scenario durations before expanding TX. Lower bound."
  },
  "files": {
   "ally.test.js": 1.1,
