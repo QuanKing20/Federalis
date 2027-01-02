@@ -332,7 +332,7 @@
     const top = Math.max(ev.D, ev.R), who = ev.D === ev.R ? "" : ev.D > ev.R ? left : right;
     return '<div class="nva-ev" role="group" aria-label="Electoral vote count: ' + ev.D + ' Democratic, ' + ev.R + ' Republican' + (ev.I ? ', ' + ev.I + ' independent' : '') + '">' +
       '<div class="nva-ev-side nva-ev-d">' + evFace("D") + '<small>' + escH(leftLabel) + '</small><strong>' + ev.D + '</strong><span>' + sub + '</span></div>' +
-      '<div class="nva-ev-mid"><small>' + (final ? "Electoral College" : "The race to 270") + '</small><b>' + (final ? "270 to win" : who ? escH(String(who).split(" ").pop()) + (top >= 270 ? " has " + top : " needs " + (270 - top) + " more") : "270 to win") + '</b><small>' + (remaining ? remaining + " votes still to be decided" : who ? escH(String(who).split(" ").pop()) + " passed it by " + (top - 270) : "") + '</small>' +
+      '<div class="nva-ev-mid"><small>' + (final ? "Electoral College" : top >= 270 ? "The race is decided" : "The race to 270") + '</small><b>' + (final ? "270 to win" : who ? escH(String(who).split(" ").pop()) + (top >= 270 ? " wins with " + top : " needs " + (270 - top) + " more") : "270 to win") + '</b><small>' + (remaining ? remaining + " votes still to be decided" : who ? escH(String(who).split(" ").pop()) + " passed it by " + (top - 270) : "") + '</small>' +
       (ev.I ? '<small>' + escH(third) + ': ' + ev.I + ' EV</small>' : '') + '</div>' +
       '<div class="nva-ev-side nva-ev-r">' + evFace("R") + '<small>' + escH(rightLabel) + '</small><strong>' + ev.R + '</strong><span>' + sub + '</span></div></div>' +
       '<div class="nva-evbar" role="img" aria-label="Electoral vote bar: ' + ev.D + ' Democratic, ' + ev.R + ' Republican' + (ev.I ? ', ' + ev.I + ' independent' : '') + ', 270 needed to win">' +
@@ -349,7 +349,7 @@
       svg = usMap({
         fill: function(id){
           const r = seenSet.has(id) ? sd.res[id] : null;
-          if (!r) return "#203142";
+          if (!r) return "#4a5d70";
           return r.w === "D" ? "#3f6ea8" : r.w === "R" ? "#9e4b47" : "#8b7a50";
         },
         home: home,
@@ -390,7 +390,7 @@
       }).slice(0, 6);
       const closestHtml = closest.map(function(id){
         const r = sd.res[id];
-        return '<li><span>' + escH(snH(id)) + '</span><b>' + escH(String(r.w)) + '</b><small>' + (num(r.sh) != null ? "by " + f1H(Math.abs(2 * num(r.sh) - 100)) + " points" : '—') + '</small></li>';
+        return '<li><span>' + escH(snH(id)) + '</span><b data-w="' + escH(String(r.w)) + '">' + escH(String(r.w)) + '</b><small>' + (num(r.sh) != null ? "by " + f1H(Math.abs(2 * num(r.sh) - 100)) + " points" : '—') + '</small></li>';
       }).join("");
       return '<div class="nva-ev-wrap">' + evBoardA(env, ev, false) + '</div>' +
         '<div class="nva-pres-grid"><section class="nva-map-card"><header><h3>State of the race</h3><span>' + sd.seen.length + ' of ' + sd.total + ' called</span></header>' +

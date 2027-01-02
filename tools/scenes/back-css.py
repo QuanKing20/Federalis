@@ -1314,6 +1314,107 @@ c+='@media(min-width:1000px){'+KP('Draft')+""" .draft-columns:has(.cpd-next butt
 """+KP('Draft')+""" .draft-actions>button.an-done{"""+INK+""";transform:none!important;font:600 15px/20px var(--sans)!important;padding:11px 16px!important;outline:0!important} """+KP('Draft')+""" .draft-actions>button.an-done::before,"""+KP('Draft')+""" .draft-actions>button.an-done::after{content:none!important}
 """+KP('Draft')+""" :is(.draft-editor,.draft-analysis){scroll-margin-top:14px!important}
 """
+# ROUND SIX. The big moments fill the window with their place; the person stands full height beside what happened
+MMP='html body .mm[data-mood]:not(#_#_#_#_)'
+c+=R("""
+@self {position:fixed;background:#0d1a2a}
+@self::before {content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#0a132059,#0a1320a6),url(../assets/scenes/wide-legislator.webp) 50% 30%/cover;opacity:1;display:block}
+.mmc.mmc-cine {position:relative;z-index:1;max-width:1060px;min-height:470px;padding:0 0 0 372px;box-shadow:0 30px 60px #000a;display:flex;flex-direction:column;justify-content:center}
+.mmh {position:static;padding:34px 44px 0 0}
+.mmh::before {display:none}
+.mmh-face {left:0;top:0;bottom:0;width:330px;height:auto;border:0;border-right:0;background:#d9ccae}
+.mmh-face img {height:100%}
+.mmh-face small {left:0;right:0;top:auto;bottom:0;padding:12px 16px 13px;background:#1f3a5f;color:#fbf3df;font-size:19px;text-align:left}
+.mmh-t .kick {position:static;transform:none;display:block;background:none;padding:0;color:#7c2821;font-size:16px;margin:0 0 6px}
+.mmh-t h2 {font-size:44px}
+.mmb {padding:20px 44px 4px 0}
+.mmt p, .mmt p b {font-size:17px}
+.mmt-bar {height:14px;background:#a8433c}
+.mmt-bar i {background:#2f7a53;border-right:3px solid #efe4cc}
+.mmf {padding:14px 44px 32px 0}
+.mmf button {background:#efcf8a;color:#1c1508;border-radius:3px;box-shadow:inset 0 0 0 1px #a8843f}
+.mmf button:hover {background:#f8dfa6}
+@media (max-height:760px){
+.mmc.mmc-cine {max-width:900px;min-height:400px;padding-left:306px}
+.mmh {padding:24px 32px 0 0}
+.mmh-face {width:276px;top:0}
+.mmh-t h2 {font-size:34px}
+.mmb {padding:12px 32px 2px 0}
+.mmf {padding:10px 32px 22px 0}
+}
+@media (max-width:820px){
+.mmc.mmc-cine {padding-left:236px}
+.mmh-face {width:212px}
+.mmh-t h2 {font-size:30px}
+}
+""",MMP)
+for k,(w,p) in dict(veto=('governor','50% 40%'),office=('hall','100% 20%'),lose=('street','50% 60%'),removed=('corridor','50% 50%'),plain=('address','50% 50%')).items():
+    c+='html body .mm[data-mood="%s"]:not(#_#_#_#_)::before{background:linear-gradient(180deg,#0a132059,#0a1320a6),url(../assets/scenes/wide-%s.webp) %s/cover!important}\n'%(k,w,p)
+c+='html body .mm:is([data-mood="lose"],[data-mood="removed"],[data-mood="veto"]):not(#_#_#_#_) .mmh-t .kick{background:none!important;color:#7c2821!important}\n'
+# election night: what it means before the arithmetic of the polls; a person is pictured once; a decided race is called; letters in their party's color
+c+=R("""
+.nva-result {display:flex;flex-direction:column}
+.nva-result>.nva-poll {order:5}
+.nva-result>.nva-also {order:6}
+.nva-result>.nva-poll::before {content:"The polls";display:block;font:600 20px/1.25 var(--serif);margin:0 0 3px}
+.nva-pres .nva-final-ev .nva-face {display:none}
+.nva-pres .nva-final-ev .nva-ev-side {grid-template-columns:minmax(0,1fr);padding:0 22px;min-height:112px}
+.nva-pres .nva-final-ev :is(small,strong,.nva-ev-side span) {grid-column:1;padding-inline:0}
+.nva-pres .nva-final-ev strong {font-size:54px}
+.nva-state-list li {display:grid;grid-template-columns:minmax(0,1fr) 22px 116px;align-items:center;gap:8px}
+.nva-state-list li b {text-align:center;color:#fff;background:#3a4657;border-radius:2px;line-height:20px;font-size:13px}
+.nva-state-list li b[data-w="D"] {background:#2c568f}
+.nva-state-list li b[data-w="R"] {background:#a23b34}
+.nva-state-list li small {text-align:right}
+.nva-map-card .usmap {filter:none}
+""")
+# the quarter report opens on the player's own street and capitol
+c+=R("""
+.qr>header {background:linear-gradient(90deg,#16293f 0,#16293ff2 38%,#16293f73 66%,#16293f00 100%),url(../assets/scenes/wide-address.webp) 50% 46%/cover;padding-block:34px 30px}
+.qr>footer .qr-go {background:#efcf8a;border:0;color:#1c1508;border-radius:3px;box-shadow:inset 0 0 0 1px #a8843f}
+.qr>footer .qr-go:hover {background:#f8dfa6}
+.qr :is(.qr-ok,.qr-open,.qr-bill) {border-radius:3px}
+@media (max-height:760px){
+.qr>header {padding-block:16px 14px}
+}
+""",'html body .qr-back:not(#_#_#_#_)')
+# the handbook: one place to begin, the other questions as a list beside it
+c+=R("""
+.gb {border-radius:0;background:#efe4cc}
+.gbd {background:#efe4cc}
+.gbd .glead {text-wrap:balance;margin-bottom:18px}
+.gask {grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:repeat(7,auto);gap:0 30px;margin:0 0 30px}
+.gask>.gaskb {display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;align-content:center;background:none;border:0;border-top:1px solid #cdbd99;border-radius:0;box-shadow:none;padding:7px 0;min-height:0;height:auto;overflow:visible;grid-column:2}
+.gask>.gaskb>img {grid-row:1/3;width:84px;height:46px;border-radius:0;object-fit:cover}
+.gask>.gaskb>b {padding:0;align-self:end;font-size:16.5px;line-height:22px;color:#1d2a3a}
+.gask>.gaskb>small {padding:0;align-self:start;color:#4a4330;font-size:14px;line-height:19px}
+.gask>.gaskb:hover>b {text-decoration:underline;text-underline-offset:3px}
+.gask>.gaskb:nth-child(2) {grid-column:1;grid-row:1/8;display:flex;flex-direction:column;border:0;padding:0;background:#fffaf0;box-shadow:0 10px 18px -8px #0007}
+.gask>.gaskb:nth-child(2)>img {width:100%;flex:1 1 200px;min-height:0;height:200px}
+.gask>.gaskb:nth-child(2)>b {align-self:flex-start;padding:16px 20px 2px;font-size:25px;line-height:30px}
+.gask>.gaskb:nth-child(2)>small {align-self:flex-start;padding:0 20px 18px;font-size:16px}
+.g-found {background:#fffaf0;border:0;border-radius:0;padding:18px 24px 20px;box-shadow:0 8px 16px -8px #0006}
+.g-found small {color:#7c2821;font:600 15px/1.3 var(--sans);letter-spacing:0;text-transform:none}
+.g-found .gi-snip {font:500 22px/1.4 var(--serif);color:#1d2a3a}
+.ghome {top:12px;right:62px;height:34px;min-height:0;padding-block:0;border-radius:3px}
+.x {border-radius:3px}
+.gi, .gi.on {border-radius:0}
+@media (max-height:760px){
+.gph, .gph>img, .gph>div {height:84px;min-height:0}
+.gph h2 {font-size:25px}
+.gcd>summary {min-height:0;height:36px;padding-block:0}
+.gask>.gaskb {padding:4px 0}
+.gask>.gaskb>img {height:38px;width:70px}
+.gask>.gaskb:nth-child(2)>img {height:130px;flex-basis:130px}
+}
+""",'html body .drawer.gdw:not(#_#_#_#_#_#_)')
+c+='@media (max-height:760px){'+R("""
+.gask>.gaskb:nth-child(2) {align-self:start}
+.gask>.gaskb:nth-child(2)>img {height:150px;flex:0 0 150px}
+.gask>.gaskb:nth-child(2)>b {font-size:21px;line-height:26px;padding:12px 16px 2px}
+.gask>.gaskb:nth-child(2)>small {padding:0 16px 14px;font-size:15px}
+""",'html body .drawer.gdw:not(#_#_#_#_#_#_)')+'}\n'
+c+='html body .mm[data-mood="law"]:not(#_#_#_#_)::before{background:linear-gradient(180deg,#0a132059,#0a1320a6),url(../assets/scenes/wide-legislator.webp) 92% 30%/cover!important}\n'
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}
