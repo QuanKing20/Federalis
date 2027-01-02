@@ -1415,6 +1415,69 @@ c+='@media (max-height:760px){'+R("""
 .gask>.gaskb:nth-child(2)>small {padding:0 16px 14px;font-size:15px}
 """,'html body .drawer.gdw:not(#_#_#_#_#_#_)')+'}\n'
 c+='html body .mm[data-mood="law"]:not(#_#_#_#_)::before{background:linear-gradient(180deg,#0a132059,#0a1320a6),url(../assets/scenes/wide-legislator.webp) 92% 30%/cover!important}\n'
+# ROUND SEVEN. Nation: a label sits beside its list
+c+=R("""
+.nation-atlas h3>label {transform:translateY(-13px)}
+.nation-atlas label.c103-state-pick {transform:translateY(-25px)}
+.nation-atlas .c103-state-pick select {transform:none}
+@media (max-width:1240px){
+.nation-atlas svg text.sl {font-size:19px}
+.nation-atlas .nation-map-caption {font-size:13.5px;line-height:18px}
+}
+""",KP('State'))
+# Laws: one filter is no choice; the newest law stands above the book, so the book lists the others until something is searched
+c+=R("""
+.ch67-chips:not(:has(.ch67-fc:nth-child(2))) {display:none}
+.ch67-reg.ch67-whole>.ch67-first:not(.on) {display:none}
+.ch67-restk {display:none}
+.ch67-reg.ch67-whole>.ch67-restk {display:block;grid-column:1/-1;margin:2px 8px 0;font:600 17px/24px var(--serif);color:#7c2821}
+""",KP('Laws'))
+# Justice: what the tally counts is not counted again in the file, unless it has a change to tell; the beds are drawn instead
+c+=R("""
+.cpj-row>.bk-told:nth-child(9):not(.bk-trend) {display:none}
+.cpj-row>.cpj-s:nth-child(7):has(~.bk-told:nth-child(9):not(.bk-trend)) {grid-area:1/2/4/4;position:relative}
+.bk-beds {display:none}
+@media (min-width:1000px){
+.cpj-row>.cpj-s:has(~.bk-told:nth-child(9):not(.bk-trend)) .bk-beds {display:block;position:absolute;right:26px;top:50%;transform:translateY(-50%);width:46%;height:auto}
+.cpj-row>.cpj-s:has(~.bk-told:nth-child(9):not(.bk-trend)) .bk-beds svg {display:block;width:100%;height:auto;max-height:150px}
+}
+""",KP('Justice'))
+# Stories: the odds and their meter on one line
+c+=R("""
+.dec .chx .chx-aim {display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:nowrap}
+.dec .chx .chx-aim>span:first-child {flex:0 1 auto}
+.dec .chx .chx-aim>.chx-mt {flex:none;margin:0}
+""",KP('Stories'))
+# The bar that stops an advance: what waits, then what each one comes to, a line apiece
+c+=R("""
+@self:has(.adv-ask) {background:#f0e6cf url("../assets/scenes/wide-paper.webp") 0 0/900px auto;border-top:3px solid #a8843f;padding:16px 24px;align-items:flex-start}
+.adv-ask {align-items:flex-start;gap:22px}
+.adv-faces>* {width:60px;height:72px;border:3px solid #fffaf0;box-shadow:0 3px 8px #0006;border-radius:0}
+.adv-t b {font:600 23px/28px var(--serif);color:#1d2a3a}
+.adv-t>p {color:#3d3a30;font-size:15px;line-height:21px;text-wrap:pretty}
+.adv-t>p.adv {color:#7c2821}
+.adv-ls {display:block;margin:8px 0 0;color:#1d2a3a;font:500 15px/21px var(--sans);white-space:normal;max-width:none;width:auto;overflow:visible}
+.adv-ls>span {font-weight:600;color:#7c2821}
+.adv-ls ul {list-style:disc;margin:2px 0 0;padding:0 0 0 19px}
+.adv-ls li {margin:0;padding:0;text-wrap:pretty}
+.adv-go {align-self:center;flex-direction:column;gap:8px}
+.adv-go button {min-width:172px;height:40px;min-height:0}
+.adv-go button.big {%s}
+.adv-go button.s {%s}
+"""%(GOLD.replace('!important',''),INK.replace('!important','')),'html body #bar#bar:not(#_#_#_#_)')
+# Office: the same gold main button and ink outlines as every other page (a vote keeps its own two colors)
+c+=R("""
+.dk-read button[onclick^="inboxAct"]:not(.s):not(.lnk):not([onclick*="vote"]):not([onclick*="'yea'"]) {%s}
+.dk-read button[onclick^="inboxAct"]:not(.s):not(.lnk):not([onclick*="vote"]):not([onclick*="'yea'"]):hover {background:#f8dfa6}
+.dk-read button[onclick^="inboxAct"].s:not([onclick*="'nay'"]):not([onclick*="vote"]) {%s}
+.dk-read button[onclick^="inboxAct"].s:not([onclick*="'nay'"]):not([onclick*="vote"]):hover {background:#1d2a3a14}
+"""%(GOLD.replace('!important',''),INK.replace('!important','')),KP('Office'))
+c+=R("""
+.dk-read button[onclick^="inboxAct"][onclick$=",'y')"]:not(#_#_) {background:#1f6b3f;color:#fffaf0;box-shadow:none}
+.dk-read button[onclick^="inboxAct"][onclick$=",'n')"]:not(#_#_) {background:#8f2a26;color:#fffaf0;box-shadow:none}
+.dk-read button[onclick^="inboxAct"][onclick$=",'y')"]:not(#_#_):hover {background:#287d4b}
+.dk-read button[onclick^="inboxAct"][onclick$=",'n')"]:not(#_#_):hover {background:#a5342f}
+""",KP('Office'))
 # nothing waiting: the same sheet of paper, and dark ink on all of it
 c+=A('Office')+""".bk-on{& .dk-read.dk-clear:not(.dk-first){"""+PAPER+"""} & .dk-read.dk-clear:not(.dk-first) :is(h2,h3,p,b,span,em,small,div){color:#1b2430!important}
   & .dk-read.dk-clear:not(.dk-first) :is(h4,.dk-kick){color:#7a4a00!important;text-transform:none!important;letter-spacing:.01em!important} & .dk-read.dk-clear:not(.dk-first) .dk-row b{opacity:1!important}

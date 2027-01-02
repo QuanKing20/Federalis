@@ -1,3 +1,10 @@
+## Rounds five to seven: one kit, and nothing told twice (2027-01-02)
+- One set of buttons on every page: gold for the main step, dark or an ink outline for the rest, green and red only for Yea or Sign and Nay or Veto. People's files, notices and the bar that stops an advance are paper. In the small window each page shows its subject whole first. These rules are helpers in `tools/scenes/back-css.py` (`KP`, `GOLD`, `DARK`, `INK`, `R`).
+- Big moments fill the window with their place and a full-height portrait; the handbook opens on one question; election night says when the race is decided; the quarter report has a picture.
+- Said once: Laws leaves the law at its head out of the book until it is searched or opened; Justice draws fifty bunks instead of counting re-arrests a second time; the year story charts poverty when unemployment did not move; the waiting bar lists each consequence on its own line (`advBrief().ls`).
+- Test: `tests/launcher-one-kit-0102.test.js`.
+- **Open.** Fresh reviewers gave these pages 2.4 to 3.5 before round five; they have not been scored since. People without a portrait still show initials.
+
 ## Fewer repeated lines (2027-01-01)
 - In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
 - **Open.** The player's own legislature still reuses the same few bill titles (`BL`, politics.js), and "Passed the State House on third reading" is always the same sentence.
@@ -28,7 +35,7 @@ Three older weak spots showed up once real names shuffled the careers, and are f
 - Executive, People, Chamber, History, state races and the Drafting analysis now stand in drawn rooms like the first ten pages. Five more rooms: wide-corridor, wide-archive, wide-chamber, wide-campaign, wide-district (accuracy.json).
 - Election night is a whole window over the drawn campaign hall: square poster portraits, flat party colors, the result on paper, the President's electoral votes before the popular vote. The chart's scale runs from just under the lowest share to just over the highest, with 50% always in it. The quarter report and the big moments are solid paper sheets. All of it is written by `tools/scenes/back-css.py`; the older rules in night.css and ui4.css still stand under it.
 - Test: `tests/launcher-night-flat-0102.test.js`. Two older tests were fitted to pages that now have a whole drawn place instead of a strip: `screens-second-round-1229` (the race's place must be as wide as the page) and `launcher-graphics-0101` (History is opened from another page).
-- **Open.** None of these pages has been scored by a fresh reviewer yet. The "matters are waiting" bar is still one long paragraph.
+- **Open.** None of these pages has been scored by a fresh reviewer yet.
 
 ## Ten pages redrawn (2027-01-01)
 - `src/back.js` lays a drawn room behind a page and `src/back.css` dresses it. back.css is written by `tools/scenes/back-css.py`: change that, not the sheet. Rooms are drawn by `tools/scenes/wide.js` and `wide-places.js`; each has its entry in accuracy.json. After any change run `node tools/qa/repin.js`.
