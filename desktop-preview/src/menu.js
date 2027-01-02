@@ -90,7 +90,7 @@ const ngYoung=()=>NG.age<ngSeatAge();
 // Too young for a seat here: the career begins without one, and the seat comes back with the years or with another state.
 function ngFit(){if(ngYoung()&&NG.start==="office"){NG.start="citizen";NG.st0=1}else if(!ngYoung()&&NG.st0){if(NG.start==="citizen")NG.start="office";NG.st0=0}}
 function ngAgeHelp(){const[lo,hi]=ngSeatAges();
- return NG.age<lo?"Begin as a citizen or organizer. You can run for a state legislative seat at "+lo+".":NG.age<hi?"Some states let you hold a legislative seat at your age. Others ask you to be as old as "+hi+".":"Your portrait ages with you. You can start in office or build support first.";
+ return NG.age<lo?"Begin as a citizen or organizer. You can run for a state legislative seat at "+lo+".":NG.age<hi?"Some states let you hold a legislative seat at your age. Others ask you to be as old as "+hi+".":"You can start in office or build support first.";
 }
 function ngAge(el){NG.age=+el.value;ngFit();
  const strip=$("ng-timeline");if(strip)strip.innerHTML=ngTimeline();const hint=$("ng-age-help");if(hint)hint.textContent=ngAgeHelp();const l=$("ng-agev");if(l)l.textContent=NG.age;el.style.setProperty("--p",(el.value-el.min)/(el.max-el.min)*100+"%");pvUp();if(pfOn()){pfgUp();const p=$("pf-identity-preview");if(p)p.innerHTML=ngPort(112,0,1)}}

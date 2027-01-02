@@ -1498,3 +1498,39 @@ html body .op .pr-choice.st .st-hang .pr-ppt em:is(em,#_#_){margin-bottom:8px}}
 @media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-lead:is(div,#_#_#_#_){height:clamp(70px,17.2vh,200px)}}
 html body .op-load:has(.pr-room) .mn>.back:is(button,#_#_#_#_){margin-left:clamp(40px,5vw,90px)!important}
 @media(min-width:1400px) and (min-height:801px){html body .op .pr #stp .pz .pz-hw>.pz-h:is(h3,#_#_#_#_#_#_){margin-left:5px!important}html body .op .pr #stp .pz .pz-you>.pz-h:is(h3,#_#_#_#_#_#_){margin-left:0!important}}
+/* ---- twenty-second round */
+html body .op .pr #stp .pz .pz-party:not(.on) .pz-pface:is(span,div,#_#_){filter:brightness(.95)}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(button,#_#_#_#_#_#_#_#_#_){display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);gap:1px 12px;padding:0 10px 0 0;overflow:hidden;min-height:64px;align-items:center}
+ html body .op .pr #stp .pz .pz-sty .pz-c>.pz-post:is(svg,#_#_#_){display:block;grid-column:1;grid-row:1/-1;width:96px;height:100%;margin:0}
+ html body .op .pr #stp .pz .pz-sty .pz-c>b:is(b,#_#_#_#_#_#_#_#_){grid-column:2;grid-row:2;margin:0}
+ html body .op .pr #stp .pz .pz-sty .pz-c>small:is(small,#_#_#_#_#_#_#_#_){grid-column:2;grid-row:3;margin:0;display:block}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:not(.on):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:none;border-color:transparent;box-shadow:none;min-height:0;padding-block:3px}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) b{text-decoration:underline;text-decoration-color:#f4cd8577;text-underline-offset:4px}
+ html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_#_#_){margin-top:8px}
+ html body .op .pr #stp h2:is(h2,#_#_#_){margin-bottom:6px}
+ html body .op .pr #stp .pz:is(div,#_#_#_#_){margin-top:0}
+}
+@media(min-width:1600px) and (min-height:801px){
+ html body .op .pr #stp .pz.pz-home:is(div,#_#_#_#_#_#_#_#_){grid-template-columns:minmax(0,31fr) minmax(0,69fr)}
+ html body .op .pr #stp .pz .pz-place:is(div,#_#_#_#_){gap:2px}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_#_#_){padding-inline:18px}
+}
+@media(min-width:1500px) and (min-height:801px){
+ html body .op .pr-choice.st .st-hang .st-runs:is(q,#_#_#_#_#_#_#_#_){font:400 1.12rem/1.3 var(--serif);color:#1d1a14;min-height:3.4em}
+ html body .op .pr-new.st .st-cast .pr-ppt b:is(b,#_#_#_#_):after{display:none!important}
+ html body .op .pr-has.st .op-play button+button{padding-top:12px}
+ html body .op-load:has(.pr-room) .slotc.lead .t .slot-nx:is(small,#_#_#_#_#_#_){font-size:1.24rem;white-space:nowrap;color:#2a1a0c!important}
+ html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>div:last-child:is(div,#_#_#_#_#_){grid-column:1;justify-self:start}
+ html body .op-load:has(.pr-room) .pane:has(.load-none)>.slot-open:is(div,#_#_#_#_#_){align-self:stretch;height:auto;margin-top:0}
+ html body .op-load:has(.pr-room) .load-none:is(div,#_#_#_#_){rotate:-.4deg}
+}
+#st-arr:has([data-scene="start-street"]) .st-place:is(div,#_#_#_#_#_#_):after{background:linear-gradient(90deg,#0a1222b8 0,#0a1222b8 27%,#0a1222b0 32%,#0a122294 38%,#0a122266 45%,#0a122238 52%,#0a122214 59%,#0a122200 66%)}
+#st-arr:has([data-scene="start-hall"]) .st-town .st-mate:is(div,#_#_#_) canvas:is(canvas,#_#_#_#_#_){filter:brightness(.87) saturate(.95)!important}
+html body .op .pr #prfx .pz-pledge:before,html body .op .pr .pz-pledge:before{content:"";position:absolute;left:50%;top:-9px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#f6b2a4 0 12%,#b63a30 14% 60%,#7f221c 62%);box-shadow:2px 6px 5px #0006;z-index:2}
+@media(min-width:1400px) and (max-width:1599px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-lead:is(div,#_#_#_#_){height:12.4vh}
+ html body .op .pr #stp .pz .pz-place:is(div,#_#_#_#_){gap:2px}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_#_){justify-content:flex-start}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_#_)>small:is(small,#_#_#_#_#_){order:-1;margin:6px 0 0}
+}

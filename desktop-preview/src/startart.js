@@ -33,8 +33,8 @@ function stLight(d,c,ink,at,far){const x=d.getContext("2d"),W=d.width,H=d.height
  // The soft edge pixels get the person's own color under them first, or the shade would print its gray there as a pale line.
  x.globalCompositeOperation="destination-over";for(const r of [1,2,3])for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])x.drawImage(c,a*r,b*r);
  // Shade is multiplied and light is added as light, so black hair stays black and a face keeps its color; at the end everything outside the person is cleared again.
- const L={"start-hall":["#8a6a58","#ffc070"],"start-street":["#8d86a6","#ffc26a"]}[at]||["#8b93b8","#ffcf82"];
- wash("multiply",0,.3,.62,.5,[[0,L[0]],[1,"#ffffff"]]);wash("multiply",0,.58,0,1,[[0,"#ffffff"],[1,"#8a86a0"]]);
+ const L={"start-hall":["#8a6a58","#ffc070"],"start-street":["#8d86a6","#ffc26a"]}[at]||["#9a95a6","#ffcf82"];
+ wash("multiply",0,.3,.62,.5,[[0,L[0]],[1,"#ffffff"]]);wash("multiply",0,.58,0,1,[[0,"#ffffff"],[1,"#8f888f"]]);
  if(far)wash("multiply",0,0,0,1,[[0,"#fff0d8"],[.6,"#f0cfa8"],[1,"#a07a62"]]);
  wash("soft-light",1,.08,.35,.5,[[0,L[1]+"d0"],[1,L[1]+"00"]]);if(at==="start-hall")wash("soft-light",0,0,0,.5,[[0,"#ffc070b0"],[1,"#ffc07000"]]);
  if(at==="start-street")wash("soft-light",0,.3,.6,.42,[[0,"#ffc87be0"],[1,"#ffc87b00"]]);
