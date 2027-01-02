@@ -7,8 +7,8 @@ const PR_CAP=s=>s?String(s).charAt(0).toUpperCase()+String(s).slice(1):"";
 const PR_PEOPLE=[
  {k:"nora",pid:"c102_25",nm:"Nora Whitlock",age:56,pa:"R",idn:"modR",bg:"nurse",pri:["hlt","edu"],st:"PA",se:"safe",start:"office",lv:1,hard:"Gentle start",hook:"Ran a hospital for years. Has a safe seat and little to show for it yet."},
  {k:"tessa",pid:"pilot3001",nm:"Tessa Monroe",age:38,pa:"D",idn:"mainD",bg:"teacher",pri:["edu","hlt"],st:"MI",se:"comp",start:"office",lv:2,hard:"Balanced start",hook:"Left the classroom for the State House. Her district could go either way."},
- {k:"marcus",pid:"c102_10",nm:"Marcus Bell",age:49,pa:"R",idn:"fisc",bg:"owner",pri:["inf"],st:"VA",se:"up",start:"office",lv:3,hard:"Hard start",hook:"A shop owner who won where his party usually loses. Holding on is the hard part."},
- {k:"owen",pid:"pilot3012",nm:"Owen Calloway",age:26,pa:"D",idn:"prog",bg:"advocate",pri:["hou","wel"],st:"AZ",se:"comp",start:"organizer",lv:4,hard:"From scratch",hook:"No office and little money, but tenants know his name. The seat belongs to someone else."}
+ {k:"marcus",pid:"c102_10",nm:"Marcus Bell",age:49,pa:"R",idn:"fisc",bg:"owner",pri:["inf"],st:"VA",se:"up",start:"office",lv:3,hard:"Hard start",hook:"A shop owner who won where his party loses. Now he has to hold on."},
+ {k:"owen",pid:"pilot3012",nm:"Owen Calloway",age:26,pa:"D",idn:"prog",bg:"advocate",pri:["hou","wel"],st:"AZ",se:"comp",start:"organizer",lv:4,hard:"From scratch",hook:"No office and little money, but every tenant knows his name."}
 ];
 function prStart(k){const x=PR_PEOPLE.find(y=>y.k===k);if(!x)return;if(typeof p102Ensure==="function")p102Ensure(true);
  const id=IDN[x.pa].find(y=>y[0]===x.idn)||IDN[x.pa][0];

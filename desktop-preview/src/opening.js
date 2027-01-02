@@ -163,7 +163,7 @@ const Opening = (() => {
     if(!load&&staged())return prChoiceH(stage());
     host.innerHTML=load?loadH():newChoiceH();
     const pane=host.querySelector(".pane"), slots=host.querySelectorAll(".slotc");
-    const title=load?{A:"Your careers",B:"The archives",C:G?"Save or load":loadNone()?"Your careers":"Continue your career"}[mode]:"New career";
+    const title=load?{A:"Your careers",B:"The archives",C:G?"Save or load":"Your careers"}[mode]:"New career";
     pane.querySelector("h2").textContent=title;
     slots.forEach((slot,i)=>{
       const lab=slot.querySelector("b"),name=lab?lab.textContent.toLowerCase():(i?"slot "+i:"autosave");

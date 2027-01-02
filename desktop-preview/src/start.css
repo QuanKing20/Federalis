@@ -722,7 +722,7 @@ html body .op .pr #stp .pz-ballot #ng-nm{padding-right:clamp(40px,3.8vw,68px)!im
 @media(min-width:1001px){html body .op .pr #stp .pz .pz-map svg:is(svg,#_#_#_){margin:0}}
 @media(min-width:1001px) and (max-width:1499px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_)>.pa{height:clamp(50px,8.4vh,90px)}html body .op .pr #stp .pz .pz-job .pz-jt{padding:6px 11px 8px;gap:1px}html body .op .pr #stp .pz .pz-job .pz-give{font-size:.84rem;line-height:1.3}html body .op .pr #stp .pz .pz-pledge:is(div,#_#_#_){padding:8px 16px 9px}html body .op .pr #stp .pz .pz-pledge>b{font-size:1.25rem}
  html body .op .pr #stp .pz .pz-top strong{font-size:1.75rem}}
-@media(max-height:760px) and (min-width:1001px){.pz-fr{display:none}}
+@media(max-height:700px) and (min-width:1001px){.pz-fr{display:none}}
 html body .op #stp .cw-t.on:is(button,#_#_#_){background:#1a212b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Cg fill='%23313c4b'%3E%3Ccircle cx='40' cy='40' r='17'/%3E%3Cpath d='M8 100c0-24 14-36 32-36s32 12 32 36z'/%3E%3C/g%3E%3C/svg%3E") center/cover}
 @media(min-width:1001px) and (max-width:1499px) and (min-height:801px){html body .op .pr.op-step-5 #stp .pz .pz-cols .pz-s>.pa:is(svg,#_#_#_){height:8.6vh!important;min-height:0;max-height:8.6vh}html body .op .pr.op-step-5 #stp .pz .pz-s{padding-block:8px 8px}}
 @media(min-width:1001px) and (max-width:1499px){html body .op .pr #stp .pz .pz-nop .pz-party b{white-space:normal}html body .op .pr #stp .pz .pz-map svg:is(svg,#_#_#_){margin:0}html body .op .pr #stp .pz .pz-map>small{margin-top:auto}}
@@ -983,3 +983,127 @@ html body .op .pr-choice.st .st-hang .st-runs:is(q,#_#_#_#_){font-size:clamp(1re
 @media(min-width:1001px) and (max-width:1499px) and (max-height:800px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_)>.pa{height:clamp(44px,15.4vh,170px)}}
 html body .op .pr #prfx:is(div,#_#_#_#_):has(.pz-pledge){padding:clamp(3px,.5vh,6px) 0 clamp(6px,1vh,11px)}
 html body .op .pr-choice.st .st-hang .st-runs:is(q,#_#_#_#_) i{padding-bottom:4px}
+/* ---- thirteenth round: fewer boxes. Prints with captions instead of cards, one object in front on every page */
+@media(min-width:1001px){
+ html body .op .pr #stp .pz .pz-jobs:is(.pz-jobs,#_#_#_#_#_#_){grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(9px,2vh,22px) clamp(14px,1.3vw,24px)}
+ html body .op .pr #stp .pz .pz-job:is(.pz-job,#_#_#_#_#_#_){grid-column:span 2!important}
+ html body .op .pr #stp .pz .pz-job:nth-child(5):is(.pz-job,#_#_#_#_#_#_){grid-column:2/span 2!important}
+ html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_):not(.on){background:none!important;box-shadow:none!important}
+ html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_):not(.on)>.pa{box-shadow:0 0 0 4px #efe5d2,0 12px 22px #0009}
+ html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_):not(.on) .pz-jt{padding-inline:2px}
+ html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_):not(.on):hover>.pa{box-shadow:0 0 0 4px var(--accent),0 16px 28px #000b}
+ html body .op .pr #stp .pz .pz-job .pz-jt b:is(b,#_#_#_#_){font-family:var(--serif);font-weight:400;font-size:clamp(1rem,calc(var(--u,1px)*20),1.32rem);line-height:1.14}
+ html body .op .pr #stp .pz .pz-job .pz-give:is(span,#_#_#_#_){font-size:clamp(.84rem,calc(var(--u,1px)*15.5),1rem);line-height:1.34}
+ /* politics: names with a pin on the wall; only the chosen one is a card */
+ html body .op .pr #stp .pz :is(.pz-idn,.pz-sty) .pz-c:is(button,#_#_#_#_#_#_):not(.on){background:none!important;box-shadow:none!important}
+ html body .op .pr #stp .pz :is(.pz-idn,.pz-sty) .pz-c:is(button,#_#_#_#_#_#_):not(.on):hover{background:#21365a99!important}
+ html body .op .pr #stp .pz :is(.pz-idn,.pz-sty) .pz-c:not(.on) small:is(small,#_#_#_#_#_){color:#e6dfce!important}
+ html body .op .pr #stp .pz .pz-stwrap{border-top:1px solid #f4cd8538;margin-top:clamp(2px,.6vh,8px)}
+ /* home: the map is the page */
+ html body .op .pr #stp .pz.pz-home:is(div,#_#_#_#_#_){grid-template-columns:minmax(0,30fr) minmax(0,70fr)}
+ html body .op .pr #stp .pz .pz-start:is(button,#_#_#_#_#_):not(.on){background:none!important;box-shadow:none!important}
+ html body .op .pr #stp .pz .pz-start:is(button,#_#_#_#_#_):not(.on)>.pa{box-shadow:0 0 0 3px #efe5d2,0 8px 16px #0008}
+ html body .op .pr #stp .pz .pz-start:is(button,#_#_#_#_#_):not(.on):hover>.pa{box-shadow:0 0 0 3px var(--accent),0 8px 16px #0008}
+ html body .op .pr #stp .pz .pz-start b:is(b,#_#_#_#_#_){font-family:var(--serif);font-weight:400;font-size:clamp(1rem,calc(var(--u,1px)*19),1.26rem)}
+ html body .op .pr #stp .pz .pz-you .pz-seats:is(div,#_#_#_#_#_#_){display:flex;flex-direction:column;gap:2px}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:is(button,#_#_#_#_#_#_){display:block;text-align:left;padding:5px 10px 5px 34px!important;position:relative;background:none!important;box-shadow:none!important;color:#f6edda!important}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:before{content:"";position:absolute;left:6px;top:50%;width:15px;height:15px;translate:0 -50%;border:2px solid #efe5d2;border-radius:50%;box-sizing:border-box}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c.on:before{border:4px solid #10203a;background:var(--accent);box-shadow:0 0 0 2px var(--accent);width:16px;height:16px}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:is(button,#_#_#_#_#_#_) b:is(b,#_#_#_#_){color:#f6edda!important}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c.on:is(button,#_#_#_#_#_#_) b:is(b,#_#_#_#_){color:var(--accent)!important}
+ html body .op .pr #stp .pz .pz-facts .pz-say:nth-child(2):is(p,#_#_#_#_#_#_){display:none}
+ html body .op .pr #stp .pz .pz-place:is(div,#_#_#_#_#_){outline:1px solid #8d744a;outline-offset:-9px;padding:4px}
+ html body .op .pr #stp .pz .pz-map svg:is(svg,#_#_#_#_#_){background:repeating-linear-gradient(90deg,#8d744a1f 0 1px,transparent 1px 11.1%),repeating-linear-gradient(0deg,#8d744a1f 0 1px,transparent 1px 16.6%)}
+ html body .op .pr #stp .pz .pz-map svg .atlas-states{filter:drop-shadow(0 3px 0 #a8946a) drop-shadow(0 7px 7px #5a452a55)}
+}
+html body .op .pr #stp .pz .pz-ties{display:flex;flex-direction:column;font:600 clamp(.84rem,calc(var(--u,1px)*15.5),1rem)/1.34 var(--sans);color:#1d1a14}
+html body .op .pr #stp .pz .pz-ties b:is(b,#_#_#_#_#_){display:inline;font:700 1em/1.3 var(--sans);color:#1f6b3a}html body .op .pr #stp .pz .pz-ties b.neg:is(b,#_#_#_#_#_){color:#9e302a}
+/* the flyer: one lead picture over the three columns */
+html body .op .pr #stp .pz .pz-lead{display:block;height:clamp(70px,19vh,210px);overflow:hidden;border-bottom:4px solid #2b5f92}
+html body .op .pr #stp .pz .pz-lead .pz-yard:is(svg,#_#_#_#_#_){display:block;width:100%;height:100%;max-height:none;margin:0}
+html body .op .pr #stp .pz .pz-cols .pz-s>:is(.pa,.pz-hang):is(svg,div,#_#_#_#_#_){display:none!important}
+html body .op .pr #stp .pz .pz-cols{border-top:0}
+/* title: the words under a face stand in its middle */
+html body .op .pr-new.st .st-cast .pr-ppt:before{display:none!important}
+html body .op .pr-new.st .st-cast .pr-ppt b{position:relative}
+html body .op .pr-new.st .st-cast .pr-ppt b:after{position:absolute;left:100%;top:0}
+/* the four: one baseline for the last lines */
+@media(min-width:1500px){html body .op .pr-choice.st .st-hang .st-runs:is(q,#_#_#_#_){min-height:4.3em;line-height:1.34;box-sizing:border-box}html body .op .pr-choice.st .st-hang .pr-ppt small:not(.pr-hard){white-space:nowrap;letter-spacing:-.01em}}
+/* name: the ballot is printed on paper */
+html body .op .pr #stp .pz .pz-ballot:is(div,section,label,#_#_#_){background:#f1e8d3 url("../assets/scenes/wide-paper.webp") 0 0/900px auto}
+/* the street: nothing stands between you and the doors */
+#st-arr:has([data-scene="start-street"]) .st-place img:is(img,#_){filter:brightness(.94) saturate(.96)}
+#st-arr:has([data-scene="start-street"]) .st-place:is(div,#_):after{background:linear-gradient(90deg,#0a1222f5 0,#0a1222eb 24%,#0a1222b8 34%,#0a122240 46%,#0a122200 56%)}
+#st-arr:has([data-scene="start-street"]) .st-fig:is(div,#_){bottom:-6vh;right:-3vh;height:min(90vh,70vw)}
+html body .op .pr #stp .pz small,html body .op .pr #stp .pz .pz-give{text-wrap:pretty}
+html body .op .pr #stp .pz-ballot:is(div,section,label,#_#_#_#_#_#_){background:#f1e8d3 url("../assets/scenes/wide-paper.webp") 0 0/900px auto}
+html body .op .pr #stp .pz-ballot .pz-bo:is(div,p,#_#_#_#_){background:#cfc4a8aa}
+@media(min-width:1001px){html body .op .pr #stp .pz.pz-home:is(div,#_#_#_#_#_#_){grid-template-columns:minmax(0,33fr) minmax(0,67fr)}
+ html body .op .pr #stp .pz .pz-start:is(button,#_#_#_#_#_#_)>.pa{width:32%}
+ html body .op .pr #stp .pz .pz-start:is(button,#_#_#_#_#_#_)>span{padding:2px 4px 2px 12px}
+ html body .op .pr #stp .pz .pz-start:is(button,#_#_#_#_#_#_) b{white-space:nowrap}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:is(button,#_#_#_#_#_#_)>b:before{content:"";position:absolute;left:8px;top:50%;width:14px;height:14px;margin-top:-7px;border:2px solid #efe5d2;border-radius:50%;box-sizing:border-box}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c.on:is(button,#_#_#_#_#_#_)>b:before{background:radial-gradient(var(--accent) 0 3px,transparent 3.5px);border-color:var(--accent)}
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:is(.pz-c,#_#_#_#_#_#_):before{display:none}
+ html body .op .pr #stp .pz .pz-stwrap{margin-top:0}html body .op .pr #stp .pz .pz-span:is(div,#_){height:clamp(24px,3.5vh,34px);margin-bottom:clamp(4px,.8vh,9px)}
+ html body .op .pr #stp .pz .pz-job.on:is(button,#_#_#_#_#_#_) .pz-jt{padding-inline:10px 6px}html body .op .pr #stp .pz .pz-ties:is(span,#_#_#_#_){font-size:clamp(.8rem,calc(var(--u,1px)*14.6),.95rem)}}
+@media(min-width:1500px){html body .op .pr-choice.st .st-hang .st-runs:is(q,#_#_#_#_#_){min-height:3.9em}}
+@media(min-width:1001px){html body .op .pr #stp .pz .pz-start:is(button,#_#_#_#_#_#_) b:is(b,#_#_#_#_#_#_){white-space:normal}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_){padding-inline:clamp(16px,1.9vw,34px)}
+ html body .op .pr #stp .pz .pz-cols:is(div,#_#_#_){padding-top:clamp(4px,1vh,10px)}}
+@media(min-width:1001px) and (max-width:1499px){html body .op .pr #stp .pz .pz-lead:is(div,#_){height:13.5vh}}
+@media(min-width:1001px) and (max-height:800px){html body .op .pr #stp .pz .pz-lead:is(div,#_#_){display:none}html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_)>.pa{height:clamp(44px,13.2vh,170px)}}
+html body .op .pr #stp .pz-ballot:is(div,section,label,#_#_#_#_#_#_){background-blend-mode:normal}
+.pz-pen:is(svg,#_){width:clamp(70px,7.4vw,136px);right:clamp(-70px,-3.4vw,-34px);bottom:8px;z-index:3;filter:none}
+html body .op .pr #stp .pz-ballot:is(div,#_#_#_#_#_#_#_){overflow:visible}
+@media(max-width:1000px){.pz-pen:is(svg,#_){right:-14px;width:72px}}
+@media(min-width:1001px) and (max-height:800px){html body .op .pr #stp .pz .pz-you .pz-start:is(button,#_#_#_#_#_#_){height:clamp(44px,9.6vh,90px)}html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:is(button,#_#_#_#_#_#_#_){padding-block:2px!important;min-height:26px}html body .op .pr #stp .pz .pz-start:is(button,#_#_#_#_#_#_) small:is(small,#_#_#_#_#_#_){font-size:.78rem;line-height:1.2}}
+@media(min-width:1001px) and (max-height:700px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_)>.pa{height:11vh}html body .op .pr #stp .pz .pz-ties:is(span,#_#_#_#_#_){font-size:.76rem;line-height:1.25}html body .op .pr #stp .pz .pz-job .pz-jt:is(span,#_#_#_){padding-block:3px 4px}html body .op .pr #stp .pz .pz-job .pz-give:is(span,#_#_#_#_#_){font-size:.78rem;line-height:1.2}}
+@media(min-width:1001px) and (max-width:1200px){html body .op .pr #stp .pz .pz-idn .pz-c:is(button,#_#_#_#_#_)>b{font-size:.9rem}html body .op .pr #stp .pz .pz-state .stat3:is(div,#_#_#_#_#_){gap:4px;font-size:.88em}html body .op .pr #stp .pz .pz-state .stat3 small:is(small,#_#_#_#_#_){font-size:.7rem}html body .op .pr #stp .pz .pz-state:is(div,#_#_#_#_#_){grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr);gap:8px}html body .op .pr #stp .pz .pz-map svg .atlas-states{filter:none}}
+@media(min-width:1001px) and (max-width:1499px) and (min-height:801px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_)>.pa{height:clamp(60px,12.4vh,160px)}}
+/* ---- fourteenth round: every choice is something to press, and the faults at the edges */
+@media(min-width:1001px){
+ html body .op .pr-has.st .pr-heroface.st-fig:is(div,#_#_){-webkit-mask:none;mask:none}
+ html body .op .pr #stp .pz :is(.pz-idn,.pz-sty) .pz-c:is(button,#_#_#_#_#_#_#_):not(.on){background:#16284af2!important;box-shadow:inset 0 0 0 1px #5d7196,0 6px 12px #0004!important}
+ html body .op .pr #stp .pz :is(.pz-idn,.pz-sty) .pz-c:is(button,#_#_#_#_#_#_#_):not(.on):hover{background:#223c68!important;box-shadow:inset 0 0 0 1px var(--accent),0 8px 16px #0006!important}
+ html body .op .pr #stp .pz .pz-stwrap:is(div,#_){border-top:0}
+ html body .op .pr #stp .pz .pz-sty .pz-c small:is(small,#_#_#_#_#_#_){display:none}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(.pz-c,#_#_#_#_#_#_){text-align:center;padding-block:clamp(5px,1vh,10px)}
+ html body .op .pr #stp .pz .pz-stsay:is(p,#_#_#_){display:block;margin:clamp(5px,1vh,10px) 5px 0;color:#eadfcb}
+ /* jobs: two full rows */
+ html body .op .pr #stp .pz .pz-jobs:is(.pz-jobs,#_#_#_#_#_#_#_){grid-template-columns:repeat(12,minmax(0,1fr))}
+ html body .op .pr #stp .pz .pz-job:is(.pz-job,#_#_#_#_#_#_#_){grid-column:span 3!important}
+ html body .op .pr #stp .pz .pz-job:nth-child(n+5):is(.pz-job,#_#_#_#_#_#_#_){grid-column:span 4!important}
+ /* home: one line of help, under the start that is chosen */
+ html body .op .pr #stp .pz .pz-start:not(.on):not(:disabled) small:is(small,#_#_#_#_#_#_#_){display:none!important}
+ html body .op .pr #stp .pz .pz-you .pz-start:not(.on):is(button,#_#_#_#_#_#_#_){height:clamp(44px,8.6vh,92px)}
+ html body .op .pr #stp .pz .pz-map svg .sl{font-size:17.5px}
+ html body .op .pr #stp .pz .pz-coast text:is(text,#_){font-size:20px}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_){padding-inline:clamp(12px,1.2vw,22px)}
+ html body .op .pr.op-step-5 .pr-room.st-wall:is(div,#_):after{background:#0d172ae0!important}
+ html body .op .pr.op-step-5 #stp .wz-adv:not([open]):is(details,#_#_#_#_)>summary{background:#1a2c4cf2;padding:4px 12px;border-radius:3px;font-size:.86rem;box-shadow:inset 0 0 0 1px #5d7196}
+ /* title: a plate for every one of the four */
+ html body .op .pr-new.st .st-cast .pr-ppt:is(span,#_#_#_){background:linear-gradient(#21395f,#182c4c);box-shadow:inset 0 0 0 1px #d9b76566,0 8px 16px #0006;border-radius:3px;padding:8px 6px 9px}
+ html body .op .pr-new.st .st-cast .pr-pp:is(:hover,:focus-visible) .pr-ppt:is(span,#_#_#_){background:#2b4a79;box-shadow:inset 0 0 0 2px var(--accent)}
+ html body .op .pr-new.st .st-cast .pr-ppt b:is(b,#_):after{display:none}
+ html body .op .pr #stp .pz-sign>.pz-sug:is(button,#_#_){background:#e9dfc8 url("../assets/scenes/wide-paper.webp") 0 0/900px auto!important;color:#1d1a14!important;text-decoration:none;padding:8px 16px;margin-top:4px;rotate:-.8deg;border-radius:2px;box-shadow:0 7px 14px #0007}
+ html body .op .pr #stp .pz-when:is(div,#_#_#_#_){background:#efe5d2 url("../assets/scenes/wide-paper.webp") 0 0/900px auto}
+ html body .op .pr #stp .pz-ballot #ng-nm:is(input,#_#_){color:#2c3038!important}
+ html body .op-load:has(.pr-room) .mn .pane:has(.slotc.lead)>div:last-child button:is(button,#_#_#_#_#_#_){background:#efe5d2 url("../assets/scenes/wide-paper.webp") 0 0/900px auto;color:#1d1a14;border:0;box-shadow:0 8px 16px #0008;rotate:-.6deg}
+}
+@media(min-width:1500px){html body .op #stp .cw-wall:is(div,#_#_#_){grid-template-columns:repeat(6,minmax(0,1fr))}}
+html body .op .pr #stp .pz .pz-nop .pz-pface .pz-far{filter:contrast(1.16) saturate(1.14) brightness(.93)}
+#st-arr:has([data-scene="start-street"]) .st-place:is(div,#_#_):after{background:linear-gradient(90deg,#0a1222eb 0,#0a1222cc 24%,#0a12228c 34%,#0a122226 46%,#0a122200 54%)}
+@media(min-width:1001px){
+ html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_#_#_):not(:placeholder-shown){color:#3a3d44!important}
+ html body .op .pr #stp .pz .pz-job .pz-jt b:is(b,#_#_#_#_#_){font-size:clamp(.86rem,calc(var(--u,1px)*17.5),1.14rem);letter-spacing:-.005em}
+ html body .op .pr #stp .pz .pz-job.on .pz-jt b:is(b,#_#_#_#_#_#_){font-size:clamp(.82rem,calc(var(--u,1px)*16.6),1.08rem)}
+ html body .op .pr #stp .pz .pz-job.on .pz-give:is(span,#_#_#_#_#_),html body .op .pr #stp .pz .pz-ties:is(span,#_#_#_#_#_#_){font-size:clamp(.74rem,calc(var(--u,1px)*13.6),.9rem);line-height:1.3}
+}
+@media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_)>.pa{height:17.6vh}}
+@media(min-width:1001px) and (max-height:800px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_)>.pa{height:clamp(44px,12.6vh,170px)}html body .op .pr #stp .pz .pz-job.on .pz-jt:is(span,#_#_#_#_){padding-block:4px 5px}}
+@media(min-width:1001px) and (max-height:700px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_#_)>.pa{height:10.4vh}}
+html body .op .pr #stp .pz .pz-frl{font-style:normal}
+@media(min-width:1001px) and (max-width:1499px){html body .op .pr #stp .pz .pz-frl{display:none}html body .op .pr #stp .pz .pz-job:not(.on) .pz-give:is(span,#_#_#_#_#_){font-size:clamp(.74rem,calc(var(--u,1px)*13.6),.9rem);line-height:1.3}}
+@media(min-width:1201px) and (max-width:1499px) and (min-height:801px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_)>.pa{height:clamp(60px,14.4vh,170px)}}
+html body .op .pr-nav button,html body .op .wz-nav button{white-space:nowrap}
