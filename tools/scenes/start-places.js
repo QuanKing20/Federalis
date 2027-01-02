@@ -97,7 +97,7 @@ module.exports = ({ S, op, grad, glow, U }) => {
       + R(0, 0, 1920, 1034, U("lf")) };
   // The campaign's first room, a rented storefront after hours: the setup pages hang on its wall and stand on its desk. Kept dark and quiet, because it is always read over.
   // Two row houses after work, close enough to knock: the windows are open, and the two neighbors in them are portraits laid in by startart.js (ST_WIN)
-  S["start-street"] = { w: 1920, h: 1034, d: () => grad("sk", ["#1f3a5c"], ["#c98a6a"]) + glow("lg", "#ffdf9a", .9) + `<linearGradient id="nx"><stop offset="0" stop-color="#22334f" stop-opacity=".8"/><stop offset=".45" stop-color="#22334f" stop-opacity=".5"/><stop offset="1" stop-color="#1b2b46" stop-opacity="0"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#0a1222" stop-opacity="0"/><stop offset="1" stop-color="#0a1222" stop-opacity=".6"/></linearGradient>`,
+  S["start-street"] = { w: 1920, h: 1034, d: () => grad("sk", ["#1f3a5c"], ["#c98a6a"]) + glow("lg", "#ffdf9a", .9) + `<linearGradient id="nx"><stop offset="0" stop-color="#22334f" stop-opacity=".62"/><stop offset=".45" stop-color="#22334f" stop-opacity=".3"/><stop offset="1" stop-color="#1b2b46" stop-opacity="0"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#0a1222" stop-opacity="0"/><stop offset="1" stop-color="#0a1222" stop-opacity=".6"/></linearGradient>`,
     s: () => { rn(77); const wallA = ["#8a4a3a", "#93513f", "#7e4134", "#9a5a46", "#86463a"], cream = "#eadcc0", shade = "#b9a688";
       const bricks = (x0, x1, y0, y1) => { let o = R(x0, y0, x1 - x0, y1 - y0, "#6d3a2f"); for (let r = 0, y = y0; y < y1; y += 24, r++) for (let x = x0 - (r % 2) * 34; x < x1; x += 68) { const a = Math.max(x0, x + 2), b = Math.min(x1, x + 66), c = wallA[rn() * 5 | 0]; if (b > a) o += R(f(a), y + 2, f(b - a), 20, rn() > .86 ? mix(c, "#d08a66", .3) : c); } return o; };
       const boards = (x0, x1, y0, y1) => N(Math.ceil((y1 - y0) / 34), i => R(x0, y0 + i * 34, x1 - x0, 34, i % 3 ? "#4d6f6c" : "#527572") + R(x0, y0 + i * 34 + 29, x1 - x0, 5, "#35524f"));
@@ -105,7 +105,7 @@ module.exports = ({ S, op, grad, glow, U }) => {
         + (lit ? P(`M${x} ${y}h${w}v${h * .42}L${x} ${y + h * .7}z`, "#ffd592") : P(`M${x} ${y + h}V${y + h * .4}L${x + w * .7} ${y}h${w * .3}z`, "#2c4767"))
         + (lit ? "" : R(x + w / 2 - 4, y, 8, h, cream) + R(x, y + h / 2 - 5, w, 10, cream));
       // somebody at home, seen against the light of the room: a shape, a lit edge, and curtains in front
-      const home = (x, y, w, h, kind) => { const cx = x + w * (kind ? .42 : .6), by = y + h - 8, k = h / 284;
+      const home = (x, y, w, h, kind) => { const cx = x + w * (kind ? .42 : .53), by = y + h - 8, k = h / 284;
         // kind 0: the cat on the sill, a lamp and a shelf; kind 1: a plant in a pot and a picture
         const pot = (leaf, leaf2) => P("M-26-44h52l-7 44h-38z", "#a8553a") + P("M6-44h20l-7 44H4z", "#7f3c29") + P("M-30-54h60v12h-60z", "#bf6a49") + [[-58, 62], [-34, 104], [-8, 128], [20, 116], [46, 84], [64, 46]].map(([a, l], i) => P(`M0-50Q${f(a * .3 - 10)} ${f(-50 - l * .7)} ${a} ${-50 - l}Q${f(a * .55 + 12)} ${f(-50 - l * .5)} 0-50z`, i % 2 ? leaf2 : leaf)).join("");
         const cat = P("M30 0q50 5 56-24 2-20-12-24-9 1-6 11 5 15-9 20-13 5-29 2z", "#2a1a14") + P("M-40 0q-8-48 12-78l8-20h40l8 20q20 30 12 78z", "#38231a") + P("M6-98h14l8 20q20 30 12 78H14q10-50-8-98z", "#241510") + P("M-24-96q-6-14-2-42l15 13q11-5 22 0l15-13q4 28-2 42-8 14-24 14t-24-14z", "#38231a") + P("M4-127l7 2 15-13q4 28-2 42-6 10-16 13 6-24-4-44z", "#241510");
@@ -129,9 +129,9 @@ module.exports = ({ S, op, grad, glow, U }) => {
         + EL(714, 440, 110, 130, U("lg")) + P("M704 410h20l8 34h-36z", "#2a2f3a") + R(700, 444, 28, 34, "#fff0c0") + R(698, 478, 32, 7, "#2a2f3a")
         + R(470, 846, 232, 22, "#c9bb9f") + R(452, 866, 268, 26, "#b0a189") + R(470, 846, 232, 5, "#e8dcc0") + R(452, 866, 268, 5, "#d6c8ab")
         // the painted house next to it
-        + boards(1086, 1920, 0, 850) + R(1080, 0, 26, 850, cream) + R(1098, 0, 8, 850, shade) + op(.16, P("M1500 0h420v850h-620z", "#ffd9a0"))
-        + win(1146, 52, 150, 142, 1) + home(1146, 52, 150, 142, 2) + win(1690, 52, 172, 232, 1) + win(1690, 420, 172, 250, 0) + R(1150, 400, 170, 450, cream) + R(1172, 424, 126, 426, "#24466b") + R(1235, 424, 63, 426, "#1b3654") + R(1192, 452, 86, 130, "#2f557d") + P("M1192 582v-60l58-70h28z", "#3d668f") + L("M1235 452v130M1192 517h86", "#b9a688", 5)
-        + box(756, 712, 282) + EL(900, 560, 330, 280, U("lg")).replace("<ellipse", '<ellipse opacity=".34"') + "</g>"
+        + boards(1086, 1920, 0, 850) + R(1080, 0, 26, 850, cream) + R(1098, 0, 8, 850, shade)
+        + win(1146, 52, 150, 142, 1) + home(1146, 52, 150, 142, 2) + win(1690, 52, 172, 232, 1) + win(1690, 420, 172, 250, 0) 
+        + box(756, 712, 282) + EL(900, 560, 330, 280, U("lg")).replace("<ellipse", '<ellipse opacity=".14"') + "</g>"
         // the rain pipe where the two houses meet
         + R(594, 62, 15, 826, "#3a5070") + R(594, 62, 5, 826, "#58708f") + N(5, i => R(590, 130 + i * 170, 23, 8, "#26374f"))
         // the last of the dark of the next house lies over the edge of the brick

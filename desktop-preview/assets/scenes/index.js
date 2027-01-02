@@ -319,8 +319,8 @@ const SCENE_PAINT = {
     "file": "start-desk-new.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 77230,
-    "sha256": "da0cd0bd887bc5a977841d4c0415f5ed25217c4643c27bb5d42ff6f274f6394a"
+    "bytes": 69858,
+    "sha256": "ee87d3ec06ca1ae6a0de55510ecf405f0fa7969f82cea20c3d4e88b0ab64348d"
   },
   "start-office": {
     "file": "start-office.webp",
@@ -333,8 +333,8 @@ const SCENE_PAINT = {
     "file": "start-street.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 61504,
-    "sha256": "749a068186e349d22874528a420f194a22478c5f680a24b0e3742da5b8313031"
+    "bytes": 59644,
+    "sha256": "76968baf61a2fc93efc9a9a50d8d38230862ca6b82f515f1f8bccc877ec4ad24"
   },
   "wide-home": {
     "file": "wide-home.webp",

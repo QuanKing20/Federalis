@@ -123,6 +123,13 @@ test("the age for a first seat follows the state, and pages before Home state sp
   run("ngState('AZ')"); assert.equal(run("NG.start"), "citizen", "too young there"); assert.match(run("pzHome()"), /Arizona asks for age 25, you are 23\./); assert.match(run("prEffects(1)[1][0]"), /from 2029/);
   run("ngState('OH')"); assert.equal(run("NG.start"), "office", "the seat comes back with another state"); run("ngState('AZ')"); slide(25); assert.equal(run("NG.start"), "office"); assert.match(run("prEffects(1)[1][0]"), /now/);
 });
+// Article I, sections 8 and 10: war, armies, the navy and treaties are not for the states (read 2027-01-02, https://www.law.cornell.edu/constitution/articlei).
+test("the flyer keeps to what a state decides, and the accountant is trusted on what roads cost", () => {
+  const run = wiz();
+  for (const id of J(run, "IDN_ALL.map(x=>x[0])")) { run(`ngIdn("${id}")`); const t = J(run, "pzTop().map(i=>POL[i][0])"); assert.ok(t.length <= 3 && !t.includes("defense") && !t.includes("foreign"), id + ": " + t); const h = run("pzReview()"); assert.doesNotMatch(h, /<dt>(Defense|Foreign)/, id); }
+  run('ngIdn("mainR")'); assert.ok(J(run, "posTop(NG.pos,3).map(i=>POL[i][0])").includes("defense"), "the strongest belief of this one is defense, so the rule is needed");
+  assert.match(run("pzPast()"), /data-v="cpa"[^]*?Trusted on road costs/); assert.equal(run('BGS.find(b=>b.id==="cpa").x'), "inf");
+});
 test("an independent is never told of a party of their own: work styles name the caucus, and each seat says whom it favors", () => {
   const run = wiz(); run("ngParty('I');NG.st='PA';NG.start='office'"); const pol = run("pzPolitics()"), home = run("pzHome()");
   assert.match(pol, /Inside the caucus\. Whips trust you\./); assert.match(pol, /even the caucus/); assert.doesNotMatch(pol, /Inside the party|even the party/);
