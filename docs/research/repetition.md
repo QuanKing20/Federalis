@@ -38,3 +38,7 @@ This is a new and stricter measure than the one in `tools/ailook/run.js`, which 
 ## Two fresh readers (2027-01-02)
 
 Each read three careers' letters and papers without seeing our notes, and scored the Writing part of `docs/AI-LOOK-REVIEW.md`. First: letters 2, newspapers 2, 37 faults. Second, after fixes: letters 2, newspapers 2.5, 27 faults. Most of those are fixed; a third reader then gave letters 2.5 and newspapers 2.5 (28 faults), and a fourth, on new careers, letters 2.5 and newspapers 2 (39 faults). Most are fixed after each round, but every new career still shows new ones, so a pass (3) has not been reached. Left on purpose: pay as "$56.6k", because the report is held word for word by an older test; "too thin to judge" verdicts on old laws, because they are true. Vote counts in other states' stories are printed at the real size of that state's legislature (`SIZES`, data.js); the result of each vote is unchanged.
+
+## What the new bill names do change
+
+No figure, vote or letter in a career changes (`tests/wording.test.js` plays three careers with and without the names). Two small things count bills by title, so separate bills that used to share a name now count as separate: the nickname for a member whose bills become law (`living.js`) can come sooner, and so can the one for a chair who holds bills up. Left as they are, because they are separate bills.
