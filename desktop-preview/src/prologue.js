@@ -5,7 +5,7 @@
 const PR_CAP=s=>s?String(s).charAt(0).toUpperCase()+String(s).slice(1):"";
 // ---- ready-made people. Invented names. `hard` describes the start truthfully: the seat setting and whether the person holds office.
 const PR_PEOPLE=[
- {k:"nora",pid:"c102_25",nm:"Nora Whitlock",age:56,pa:"R",idn:"modR",bg:"nurse",pri:["hlt","edu"],st:"PA",se:"safe",start:"office",lv:1,hard:"Gentle start",hook:"Ran a hospital for years. Now holds a safe seat and wants something to show for it."},
+ {k:"nora",pid:"c102_25",nm:"Nora Whitlock",age:56,pa:"R",idn:"modR",bg:"nurse",pri:["hlt","edu"],st:"PA",se:"safe",start:"office",lv:1,hard:"Gentle start",hook:"Ran a hospital for years. Has a safe seat and little to show for it yet."},
  {k:"tessa",pid:"pilot3001",nm:"Tessa Monroe",age:38,pa:"D",idn:"mainD",bg:"teacher",pri:["edu","hlt"],st:"MI",se:"comp",start:"office",lv:2,hard:"Balanced start",hook:"Left the classroom for the State House. Her district could go either way."},
  {k:"marcus",pid:"c102_10",nm:"Marcus Bell",age:49,pa:"R",idn:"fisc",bg:"owner",pri:["inf"],st:"VA",se:"up",start:"office",lv:3,hard:"Hard start",hook:"A shop owner who won where his party usually loses. Holding on is the hard part."},
  {k:"owen",pid:"pilot3012",nm:"Owen Calloway",age:26,pa:"D",idn:"prog",bg:"advocate",pri:["hou","wel"],st:"AZ",se:"comp",start:"organizer",lv:4,hard:"From scratch",hook:"No office and little money, but tenants know his name. The seat belongs to someone else."}
@@ -18,7 +18,7 @@ const prChosen=()=>PR_PEOPLE.find(x=>x.k===NG.prm&&x.nm===NG.nm);
 // The four stand in front of the capitol, cut out of their plain backdrops by stCut (startart.js); where that cannot be done they keep their framed picture.
 function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>o.e);if(!pfOn()||!L.length)return"";
  return `<div class="pr-people st-cast" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" data-pa="${x.pa}" onclick="prStart('${x.k}')"><span class="st-fig">${pfThumb(e,x.age,420,x.pa).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager" data-cut')}</span>
-  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em><q class="st-runs">${esc(pzCap(x.pri.map(k=>CATS[k]).join(" and ")))} first.</q></span></button>`).join("")}</div>`}
+  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em><q class="st-runs"><i>Running on</i> ${esc(x.pri.map(k=>CATS[k]).join(" and "))}</q></span></button>`).join("")}</div>`}
 // ---- the room behind the page
 const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${/^(start|wide)-/.test(k)?stScene(k):scenePaintH(k,"pr-paint")}</div>`;
 // ---- title
@@ -75,7 +75,7 @@ function prEffects(i){
 const prBeliefs=g=>GROUPS.map(([k,n])=>[n,Math.max(-100,Math.min(100,g[k]||0)),k]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
 // Who starts out friendly and who does not, with the goodwill out of 100.
 const prGw=(n,g)=>{const A=g?prBeliefs(g):prGoodwill(),L=[...A.filter(x=>x[1]>0).slice(0,n),...A.filter(x=>x[1]<0).slice(0,n)],say=(t,S)=>S.length?prChip(`<em>${t}</em> `+S.map(x=>`${x[0]} <b class="${x[1]<0?"neg":"pos"}">${x[1]<0?"−":"+"}${Math.abs(x[1])}</b>`).join(", ")):"";const W=(t,S)=>{const v=Math.max(0,...S.map(x=>Math.abs(x[1])));return v<10?"Slightly "+t:v<25?t.charAt(0).toUpperCase()+t.slice(1):"Very "+t},P=L.filter(x=>x[1]>0),Q=L.filter(x=>x[1]<0);return[say(W("pleased",P),P),say(W("annoyed",Q),Q)].filter(Boolean)};
-function prFxH(){const [t,L]=prEffects(MN.step);return `<b class="pr-fxt">${t}</b><ul>${L.join("")}</ul>`}
+function prFxH(){if(MN.step===3)return pzPledge();const [t,L]=prEffects(MN.step);return `<b class="pr-fxt">${t}</b><ul>${L.join("")}</ul>`}
 // The plate never grows, so a long name is printed smaller.
 const prNmK=nm=>nm.length<=14?1:nm.length<=20?.8:.66;
 // ---- the person who stands beside every step
@@ -88,10 +88,10 @@ function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels()
  <aside id="pv" aria-label="Your character">${o.profile()}</aside>
  <nav class="op-route" aria-label="Character creation">${L.map((t,n)=>`<button onclick="wzSet(${n})" data-k="op-step${n}" ${n===i?'aria-current="step"':""} class="${n<i?"done":""}" ${wzAllowed(n)!==n?"disabled":""}><i aria-hidden="true"></i>${t}</button>`).join("")}${o.switcher}</nav>
  <section id="stp" tabindex="-1" aria-label="${L[i]}">${o.step()}</section>
- ${i?`<button type="button" id="pz-down" tabindex="-1" aria-hidden="true" hidden onclick="pzDown()">More<span> below</span> ↓</button>`:""}<div id="prfx" class="pr-fx" role="status" aria-label="What this changes">${prFxH()}</div>
+ ${i?`<button type="button" id="pz-down" tabindex="-1" aria-hidden="true" hidden onclick="pzDown()">More<span> below</span> ↓</button>`:""}<div id="prfx" class="pr-fx" ${i===3?"":'role="status" aria-label="What this changes"'}>${prFxH()}</div>
  <footer id="wnav">${o.nav()}</footer></main>`}
 // Every small update of the wizard already calls pvUp(); the bar follows it.
-{const up=pvUp;window.pvUp=()=>{up();const e=$("prfx");if(e)e.innerHTML=prFxH()}}
+{const up=pvUp;window.pvUp=()=>{up();const e=$("prfx");if(e&&!(MN.step===3&&pzPledgeUp()))e.innerHTML=prFxH()}}
 // Pointing at a face (or reaching it with the arrow keys) shows it large before it is chosen, with that person's own ages, colors and similar faces.
 function cwPeek(id){if(!hasDom())return;const pv=document.querySelector(".pr-wiz.op-step-0 #pv");if(!pv)return;const old=pv.querySelector(".cw-peek"),e=id&&id!==cwPid()?pfIdx().get(id):null;
  if(!e){if(old)old.remove();return}if(old&&old.dataset.i===id)return;const d=document.createElement("div");d.className="cw-peek";d.dataset.i=id;d.setAttribute("aria-hidden","true");

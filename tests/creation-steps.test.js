@@ -7,7 +7,7 @@ const J = (run, c) => JSON.parse(run("JSON.stringify(" + c + ")"));
 const vals = (h, g) => [...h.matchAll(new RegExp(`data-g="${g}" data-v="([^"]*)"`, "g"))].map(m => m[1]);
 test("every choice of the older pages is on the new ones, once", () => {
   const run = wiz();
-  assert.deepEqual(vals(run("pzPast()"), "bg"), J(run, "BGS.map(b=>b.id)")); assert.deepEqual(vals(run("pzPast()"), "pri"), J(run, "Object.keys(CATS)"));
+  assert.deepEqual(vals(run("pzPast()"), "bg"), J(run, "BGS.map(b=>b.id)")); assert.deepEqual(vals(run("MN.step=3;prFxH()"), "pri"), J(run, "Object.keys(CATS)"), "the promises lie on the desk under the jobs"); assert.deepEqual(vals(run("pzPast()"), "pri"), []);
   const home = run("pzHome()"); assert.deepEqual(vals(home, "start"), J(run, "STARTS.map(x=>x[0])")); assert.deepEqual(vals(home, "se"), ["safe", "comp", "up"]); assert.equal((home.match(/<option /g) || []).length, 50);
   for (const p of ["D", "R", "I"]) { run(`ngParty("${p}")`); const h = run("pzPolitics()"); assert.deepEqual(vals(h, "pa"), ["D", "R", "I"]); const ids = vals(h, "idn"), ix = ids.slice(0, -1).map(k => run(`ixOf(IDN.${p}.find(x=>x[0]==="${k}")[3])`)); assert.deepEqual([...ids].sort(), [...J(run, `IDN.${p}.map(x=>x[0])`), "custom"].sort()); assert.equal(ids.at(-1), "custom"); assert.deepEqual(ix, [...ix].sort((a, b) => a - b), p + ": the identities stand from left to right"); assert.equal(vals(h, "sty").length, 3); assert.equal(h.includes("You caucus with"), p === "I"); }
   const seen = new Set(); for (const t of [0, 1, 2]) { run(`PZT=${t}`); const h = run("pzQuiz()"); for (let i = 0; i < 14; i++) { const v = vals(h, "pol" + i); if (v.length) { assert.deepEqual(v, ["-2", "-1", "0", "1", "2"]); assert.equal(seen.has(i), false); seen.add(i); } } }
