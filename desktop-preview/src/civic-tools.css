@@ -29,3 +29,11 @@
   @container(max-width:805px){.civic-agencies{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
 }
 @layer civicTools { .civic-names small {display:block;margin-bottom:3px} .court-report > .civic-panel,.view > .civic-panel {order:90} }
+/* Very narrow windows: the law's name and the newspaper's name stay whole. */
+@media(max-width:560px){
+html body .shell #main-content#main-content .bst.bst-law{display:block!important}
+html body .shell #main-content#main-content .bst.bst-law .bst-print{margin-bottom:14px!important}
+html body .shell #main-content#main-content .bst.bst-law h2{font-size:26px!important;line-height:1.15!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_) .mp-mast h2{font-size:25px!important;white-space:normal!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_) .mp-nav{position:static!important;margin-bottom:12px!important;transform:none!important}
+}
