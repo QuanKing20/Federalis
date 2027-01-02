@@ -51,7 +51,7 @@ test("when the rival has left the seat, the desk says it is open and offers no r
   const g = lostGame();
   g.run("who(G.me.nem.id).out={q:G.n.q,how:'retired'}");
   const a = ask(g);
-  assert.match(a.body, /has left it; the seat is open to anyone/);
+  assert.match(a.body, /is no longer in office/);
   assert.equal(a.opts.filter(o => /^rv_/.test(o.id)).length, 0);
 });
 test("a career saved before rivals existed (no nem) shows the desk without rival lines and without errors", () => {
