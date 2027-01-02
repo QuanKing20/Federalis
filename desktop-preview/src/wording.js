@@ -302,10 +302,26 @@ const wdTidy = t => t.replace(/(?:, | and )housing costs [−+]?0\.0\.?(?=$| |\.
 const wdNews = t => t.replace(/\b(upholds|strikes down|suspends) (?=[A-Z][\w’ -]* Act\b)/g, "$1 the ").replace(/(^|[.!?] )((?:[A-Z][a-z]+ ){1,2}Supreme Court) /g, (a, b, c) => /^(?:The|U) /.test(c) ? a : `${b}The ${c} `)
   .replace(/appointed by a ([DR]) (president|governor)/, (a, p, o) => `appointed by a ${p === "D" ? "Democratic" : "Republican"} ${o}`).replace(/(against a normal [\d.]+%): ([a-z])/, (a, b, c) => `${b}. ${c.toUpperCase()}`)
   .replace(/Infrastructure spending is \d+% of the baseline, and inspectors/, "Inspectors").replace(/\breal pay ([+−])([\d.]+)%, unemployment change ([+−])([\d.]+) points a year/, (a, p, x, u, y) => `real pay ${p === "+" ? "up" : "down"} ${x}% and unemployment ${u === "+" ? "up" : "down"} ${y} points over the year`).replace(/people in professional & tech/, "professional and technical workers").replace(/\bcase is against State of/, "case is against the State of").replace(/was retained to the /, "was kept on the ").replace(/for the (Governor|President) nomination/, (a, o) => o === "Governor" ? "in the primary for governor" : "for the presidential nomination").replace(/Incumbency and how closely the candidate’s views match the voters’ carried the campaign/, "Holding the seat already, and having views close to the district’s, carried the campaign").replace(/\$([\d.]+)T\b/g, (a, n) => "$" + n + " trillion").replace(/people in agriculture & energy/, "farm and energy workers").replace(/\bAnother 1 did not run/, "One more did not run").replace(/Colleagues pointed to (?=the caucus)/, "Colleagues gave the reason: ").replace(/The (.+?) member leaves after the ethics probe found the donor ties were concealed\./, "The $1 member is leaving after an ethics inquiry found hidden ties to donors.");
+// A story that says no more than its headline gets the next fact from the same report: who signed it, what it is called, how the vote went, who sued.
+function wdMore(s, c) {
+  const raw = c.x.b || "", f = c.x.raw && c.x.raw.f || {}, n = pdHash(c.x.q + c.x.h), one = (s.match(/[.?!”](?= |$)/g) || []).length < 3; let m;
+  if (m = raw.match(/^Gov\. (.+?) \((\w)\) signs the (.+?) in [A-Z][A-Za-z .]+?, (\d+–\d+); it /)) {
+    if (!one) return s;
+    const T = m[3], g = m[1], p = wdOf(m[2]), v = m[4], has = s.includes(v), pk = L => `${s} ${L[n % L.length]}`;
+    if (!s.includes(T)) return has ? pk([`The law is called the ${T}.`, `Its name: the ${T}.`, `It was passed as the ${T}.`, `On paper it is the ${T}.`]) : pk([`The ${T} passed ${v}.`, `Lawmakers gave the ${T} ${v}.`, `It is called the ${T}, and the vote was ${v}.`, `The count on the ${T} was ${v}.`, `As the ${T}, it got ${v}.`]);
+    if (!s.includes(g)) return pk([`Gov. ${g}, ${p}, signed it.`, `It has the signature of Gov. ${g}, ${p}.`, `The governor who signed it, ${g}, is ${p}.`]);
+    return has ? s : pk([`The vote was ${v}.`, `It passed ${v}.`, `Lawmakers split ${v}.`, `The count: ${v}.`]);
+  }
+  if (/ (?:upholds|strikes down) /.test(raw) && one && f.pl && !s.includes(f.pl)) return `${s} ${[`${f.pl} had asked the court to stop it.`, `The challenge came from ${f.pl}.`, `${f.pl} brought the case.`][n % 3].replace(/^the /, "The ")}`;
+  if ((m = raw.match(/^The commission approved (\d+%) of the .+? requested/)) && !s.includes(m[1])) return `${s} The company got ${m[1]} of what it asked for.`;
+  if (/^Race opens for /.test(s) && / wants? the gavel/.test(raw)) return pdThird(raw);
+  if (m = s.match(/^(.+?) won the committee’s (.+?) members’ vote\./)) return s.replace(m[0], `The committee’s members in the ${m[2]} chose ${m[1]}.`);
+  return s;
+}
 // The finished line of a newspaper. n: how many stories of this kind came before; each paper starts at a different place in the list.
 function wdPaper(t, c, o, head) {
   const p = wdPick(c, o); t = wdTidy(t); if (p.old) return t; const s = wdSay(t, head ? WDPH : WDP, p.n + (head ? 0 : { led: 0, her: 2, dis: 4 }[o]));
-  return s.length > 12 ? head ? pdUp(s) : wdNews(pdUp(s)) : t;
+  return s.length > 12 ? head ? pdUp(s) : wdMore(wdNews(pdUp(s)), c) : t;
 }
 
 // ---- Letters on the desk

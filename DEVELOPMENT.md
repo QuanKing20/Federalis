@@ -2,7 +2,7 @@
 - `desktop-preview/src/wording.js` words each report and letter by how many of its kind the player has had: 12% to 16% of newspaper lines and 16% of letter lines are now old lines with new names, from about 44%. Nothing draws from the random stream: four 12-year careers play out the same as before.
 - Explanations are read once, then wait behind a fold on the letter. Bills in the player's own legislature and in Congress take turns with 4 to 6 names a subject (`BLNM`, `blName`, `blBase`, politics.js).
 - Measure: `node tools/ailook/career.js`. Test: `tests/wording.test.js`. Sources and limits: [docs/research/repetition.md](docs/research/repetition.md).
-- **Open.** The aim was 10%. Four fresh readers scored letters 2, 2, 2.5, 2.5 and newspapers 2, 2.5, 2.5, 2 (3 passes). Most faults they named are fixed; each new career still shows new ones. Next: short stories whose body says no more than the headline.
+- **Open.** The aim was 10%. Four fresh readers scored letters 2, 2, 2.5, 2.5 and newspapers 2, 2.5, 2.5, 2 (3 passes). Most faults they named are fixed; each new career still shows new ones. A story that says no more than its headline now gets the next fact from its report (`wdMore`): 85 of 1,458 such stories before, 53 after.
 
 ## The two copies are one game (2027-01-02)
 - ChatGPT's line (`development/federalis` 20cc8e82) is joined into ours (`claude/casting-preview-next` c27f4858). What was kept, what was left out and why, and how to bring in later changes: [docs/JOINED-COPIES.md](docs/JOINED-COPIES.md). Guard: `tests/joined-copies.test.js`.

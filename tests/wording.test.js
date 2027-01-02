@@ -80,3 +80,13 @@ test("a court story never prices a school rule in points of business regulation"
   assert.equal(D("tighten business regulation by 0.1 points (for 4 years)", "The revised class-size and testing standards"), "");
   assert.equal(D("tighten business regulation by 0.6 points (for 4 years)", "The consumer-disclosure rule"), "The consumer-disclosure rule is meant to tighten business regulation for 4 years. ");
 });
+
+test("a story that only repeats its headline gets the next fact from the same report", () => {
+  start(); const M = (s, b, f) => g(`wdMore(${JSON.stringify(s)},{x:{q:"Q1 2030",h:"h",b:${JSON.stringify(b)},raw:{f:${JSON.stringify(f || {})}}}})`);
+  const raw = "Gov. Rose Osborne (R) signs the Spending Discipline Act in Tennessee, 88–44; it trims state programs.";
+  assert.match(M("A law that trims state programs passed by 88–44.", raw), /Spending Discipline Act\.$/);
+  assert.match(M("On an 88–44 vote the Spending Discipline Act became law.", raw), /Rose Osborne/);
+  assert.match(M("The appeals panel upholds the order in full.", "The appeals panel upholds the order in full.", { pl: "the Labor Federation" }), /abor Federation/);
+  assert.equal(M("Expect the power bill to rise about 1.1%.", "The commission approved 78% of the 0.17¢ per kWh requested; bills rise about 1.1%."), "Expect the power bill to rise about 1.1%. The company got 78% of what it asked for.");
+  const full = "Tennessee trims state programs. The Spending Discipline Act passed 88–44. Gov. Rose Osborne signed it."; assert.equal(M(full, raw), full);
+});
