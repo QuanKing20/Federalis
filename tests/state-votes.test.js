@@ -42,3 +42,10 @@ test("North Carolina's constitution caps the tax on incomes at 3.5%", () => {
   const run = game("NC");
   assert.match(run('banWhy(G.S.NC,{t:"tax",k:"inc",d:.5})'), /caps the rate of tax on incomes at 3\.5%/); assert.equal(run('banWhy(G.S.NC,{t:"tax",k:"inc",d:-1})'), null); assert.equal(run('banWhy(G.S.NC,{t:"tax",k:"sal",d:1})'), null); assert.equal(run('banWhy(G.S.OH,{t:"tax",k:"inc",d:.5})'), null);
 });
+test("the Chamber page draws with a vote coming, and says when the number needed assumes everyone votes", () => {
+  for (const [st, re] of [["OH", /<b>50<\/b> needed</], ["FL", /<b>61<\/b> needed if everyone votes</]]) {
+    const run = game(st); // drawn directly, so that an error is not hidden by the older layout that stands in for a broken one
+    const n = run(`(()=>{for(let i=0;i<20&&!G.bills.some(b=>b.ch===pch()&&b.st==="calendar");i++){if(G.en)enClose();tick(1)}G.mm=[];tab="Legislature";return G.bills.filter(b=>b.ch===pch()&&b.st==="calendar").length})()`);
+    assert.ok(n >= 1, st + ": a vote is coming"); assert.match(run('LGX.render("A")'), re, st);
+  }
+});
