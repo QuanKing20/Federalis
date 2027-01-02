@@ -1589,3 +1589,10 @@ html body .op .pr #stp .pz .pz-coast path{stroke:#3a3324!important;stroke-width:
 @media(min-width:1400px) and (min-height:801px){
  html body .op .pr #stp .pz .pz-row:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),html body .op .pr #stp .pz .pz-sty:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){padding:0!important;margin-inline:4px!important}
 }
+/* the leader's desk is one of a long row that runs on past the words */
+#st-arr:has([data-scene="start-chamber"]) .st-mate span:before{content:"";position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:100vw;background:linear-gradient(90deg,#0c1424d9,#0c142400 72%),repeating-linear-gradient(270deg,#4a2916 0 3px,#0000 3px 46vh),linear-gradient(#e0a466 0 3px,#b9783f 3px 9%,#3d2011 9% 13%,#6a3b22 13%)}
+@media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-job .pz-ties:is(span,#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>span{font-size:.9rem}}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#101d38!important;padding:4px 10px 5px!important;border-radius:3px!important}
+}
+@media(min-width:1201px) and (max-width:1499px) and (min-height:801px){html body .op-load:has(.pr-room) .load-none>b:is(b,#_#_#_#){font-size:1.75rem;white-space:normal}}

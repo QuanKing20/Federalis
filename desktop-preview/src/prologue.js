@@ -22,9 +22,10 @@ function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>
 // ---- the room behind the page
 const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${/^(start|wide)-/.test(k)?stScene(k):scenePaintH(k,"pr-paint")}</div>`;
 // ---- title
+const prKept=()=>{const n=["A","1","2","3"].filter(k=>slotMeta(k)).length;return n>1?n+" saved careers":""};
 const prAct=(label,fn,sub,cls)=>`<button type="button" class="op-act${cls?" "+cls:""}" onclick="${fn}"><span>${label}${sub?`<small>${sub}</small>`:""}</span><span aria-hidden="true">→</span></button>`;
 function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&typeof saveBrowserUnopenedH==="function"?saveBrowserUnopenedH():"")+(!G&&typeof saveBrowserElsewhereH==="function"?saveBrowserElsewhereH():"");
- const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')",G||m?"":typeof loadNone==="function"&&!loadNone()?"":"No saves yet. Open one from a file.");
+ const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')",G?"":m?prKept():typeof loadNone==="function"&&!loadNone()?"":"No saves yet. Open one from a file.");
  const foot=`<footer class="op-foot"><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button><span class="op-made-up">The people in this game are made up. Any likeness to a real person is a coincidence.</span></footer>`;
  const brand=`<header class="pr-brand"><h1>${fedWord()}</h1>${o.switcher}</header>`;
  if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null&&m.ap!==50/* every career opens at 50: no news */?m.ap+"% approval":""].filter(Boolean).join(" · ");

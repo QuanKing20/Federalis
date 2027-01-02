@@ -18,8 +18,8 @@ const PA_ART={
  // a march: hard hats and hand-lettered signs against the sun
  organizer:()=>PA_R(0,0,240,150,4)+PA_C(120,96,40,3)+PA_N(13,i=>{const a=Math.PI*(1+i/12),b=.075,q=(r,t)=>(120+r*Math.cos(t)).toFixed(1)+" "+(96+r*Math.sin(t)).toFixed(1);return PA_P(`M${q(50,a-b)}L${q(190,a-b)}L${q(190,a+b)}L${q(50,a+b)}z`,3)})
   +PA_R(54,40,5,90,0)+PA_R(188,44,5,90,0)+PA_R(117,30,6,100,0)
-  +`<g transform="rotate(-6 60 38)">${PA_R(28,18,66,40,1)}${PA_T(55,36,15,3,"FAIR",34)}${PA_T(55,52,15,3,"PAY",27)}</g><g transform="rotate(5 187 42)">${PA_R(150,24,70,38,1)}${PA_T(191,48,15,3,"SAFETY",48)}</g>`+PA_R(78,8,84,42,0)+PA_T(120,37,23,3,"UNION",70)
-  +PA_N(6,i=>{const x=8+i*45,y=104+(i%2)*7;return PA_P(`M${x-26} 150q2-22 26-22t26 22z`,0)+PA_C(x,y+9,12,i%3===1?1:0)+PA_P(`M${x-16} ${y+4}q1-19 16-19t16 19z`,i%2?2:3)+PA_R(x-19,y+3,38,4,i%2?1:2,2)+PA_R(x-2,y-15,4,12,i%2?1:2)}),
+  +`<g transform="rotate(-6 60 38)">${PA_R(28,18,66,40,1)}${PA_T(55,36,15,3,"FAIR",34)}${PA_T(55,52,15,3,"PAY",27)}</g><g transform="rotate(5 187 42)">${PA_R(150,24,70,38,1)}${PA_T(189,48,14,3,"SAFETY",42)}</g>`+PA_R(78,8,84,42,0)+PA_T(120,37,23,3,"UNION",70)
+  +PA_N(5,i=>{const x=16+i*52,y=102+(i%2)*6,f=i%2?1:2;return PA_P(`M${x-27} 150q1-20 20-22l7-1 7 1q19 2 20 22z`,0)+PA_R(x-5,y+14,10,13,f)+PA_P(`M${x-11} ${y+5}h22v6q0 11-11 11t-11-11z`,f)+PA_P(`M${x-15} ${y+4}q1-18 15-18t15 18z`,i%2?4:1)+PA_R(x-18,y+3,36,4,0,2)+PA_R(x-2,y-14,4,13,0)}),
  // a corner shop on Main Street
  owner:()=>PA_R(0,0,240,150,4)+PA_R(14,10,212,140,1)+PA_R(8,6,224,8,0)+PA_R(30,18,180,22,0)+PA_T(120,35,16,3,"MAIN STREET MARKET",164)
   +PA_R(28,66,112,62,0)+PA_R(32,70,104,54,2)+PA_P("M32 124v-54h38l-26 54z",3)+PA_R(158,66,50,84,0)+PA_R(163,71,40,74,2)+PA_P("M163 145V71h18l-12 74z",3)+PA_C(198,112,2.6,0)
