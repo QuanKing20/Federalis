@@ -84,3 +84,35 @@ test("the party stays with its own sitting President: challengers start without 
     if (!r) continue; n++; if (r.won) kept++; assert.ok(r.start.length && r.start.every(e => e < 1), "challengers' supporters: " + r.start); }
   assert.ok(n >= 6, "presidents who ran again: " + n); assert.ok(kept / n >= .6, `${kept} of ${n} renominated`);
 });
+
+test("the November card keeps the reasons of primary night, however the numbers move afterwards", () => {
+  const r = J(setup(5), `(()=>{const C=buildContest("pres",2032),p=G.me.p,w=C.hop[p].find(c=>c!==G.me);cs(C,w).end=3;cs(C,w).gnd=100;cs(C,G.me).end=0;C.nom[p]=w;C.out="primary";C.outWhy=primLoss(C,p,w).trim();const a=C.outWhy;cs(C,w).end=0;cs(C,w).gnd=0;cs(C,G.me).end=3;cs(C,w).ad=900;return{a,now:primLoss(C,p,w).trim(),card:lossWhy(C,{P:[]},true)[0][1]}})()`);
+  assert.notEqual(r.now, r.a, "the numbers did move"); assert.equal(r.card, r.a);
+  let n = 0; for (let sd = 21; sd < 33 && n < 3; sd++) { const g = setup(5, sd);
+    const o = J(g, `(()=>{G.cash=900;cdFile("pres");let why=null;for(let i=0;i<28;i++){if(G.en)enClose();G.mm=[];tick(1);const C=G.camp;if(C&&C.k==="pres"&&C.out==="primary"&&why===null)why=C.outWhy;const m=G.mm.find(x=>/^lose\\d+pres/.test(x.k));if(m)return{why,card:(m.lines.find(l=>/^Why you lost the primary/.test(l[0]))||[])[1]||""}}return null})()`);
+    if (!o || o.why === null) continue; n++; assert.equal(o.card, o.why); }
+  assert.ok(n >= 1, "a played career lost its primary");
+});
+
+test("an independent is never given the two parties' reasons", () => {
+  const g = setup(5), r = J(g, `(()=>{const C={ind:G.me,cs:{},nom:{}};C.cs[G.me.id]={nid:30,gnd:90};const P=[["Partisan lean",-6],["Endorsements",5]];const a=lossWhy(C,{P},false);C.cs[G.me.id]={nid:98,gnd:98};return[a,lossWhy(C,{P},false)]})()`);
+  assert.match(r[0][0][1], /^Most voters stayed with the two parties, and too few voters knew your name\.$/); assert.match(r[0][1][1], /Make yourself known/);
+  assert.match(r[1][0][1], /^Most voters stayed with the two parties\.$/); assert.doesNotMatch(JSON.stringify(r), /lean|endorse/i);
+});
+
+test("every published reason has plain words, and none claims a comparison with the opponent that the game does not make", () => {
+  const g = setup(5), src = fs.readFileSync(path.join(__dirname, "../desktop-preview/src/contest.js"), "utf8");
+  const keys = J(g, `(()=>{const K=new Set(Object.keys(RKFORCE));for(const k of["pres","uss"]){const C=buildContest(k,2032);for(const p of["D","R"])C.nom[p]=C.nom[p]||C.hop[p][0];C.nom[G.me.p]=G.me;for(const x of shareOf(C,{}).P)K.add(x[0])}return[...K]})()`).concat([...src.matchAll(/ex\.push\(\["([A-Z][^"]+)"/g)].map(m => m[1]));
+  assert.ok(keys.length >= 25, "reasons read: " + keys.length);
+  assert.deepEqual(J(g, `${JSON.stringify(keys)}.filter(k=>!RW_WORD[k]&&!LOSS_WORD[k]&&!["Late deciders","Turnout","Local factors"].includes(k)&&!/^Campaign message/.test(k))`), []);
+  assert.doesNotMatch(g.run(`LOSS_WORD["Experience"]`), /opponent/);
+  assert.doesNotMatch(g.run(`RKFORCE["Opponent’s record"]`), /[Ss]cout/);
+});
+
+test("a senator whose own seat was up is told that the term ends, not that they remain senator", () => {
+  const seen = [];
+  for (const sd of [21, 22, 23, 24, 25, 26]) { const g = setup(5, sd);
+    const r = J(g, `(()=>{const i=G.USS.findIndex(m=>m.st===G.home);G.leg=G.leg.filter(m=>m!==G.me);if(!G.USS.includes(G.me)){const o=G.USS[i];seatIn(G.USS,i,{w:G.me},o,"USS")}G.off=5;G.me.hi=2;const m=G.USS.find(x=>x.P);m.cls=clsOf(2028);G.cash=900;cdFile("pres");for(let i=0;i<12;i++){if(G.en)enClose();G.mm=[];tick(1);const x=G.mm.find(x=>/^lose2028pres/.test(x.k));if(x)return x.lines.find(l=>/^Your position/.test(l[0]))[1]}return null})()`);
+    if (r) seen.push(r); }
+  assert.ok(seen.length >= 1, "a senator lost the race for President"); for (const t of seen) assert.match(t, /^Your seat was on this year’s ballot too|term ends/, t);
+});
