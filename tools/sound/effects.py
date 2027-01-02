@@ -1,6 +1,6 @@
-"""Federalis action sounds and the chamber room. python3 tools/sound/effects.py <folder> [effects room crowd office]
-Notes: VSCO 2 CE (CC0). Pages and clicks: Kenney's RPG Audio and Interface Sounds (CC0). Gavel, clapping and footsteps are made here.
-The murmur is eSpeak NG reading the U.S. Constitution in many voices at once, blurred by the hall. No recording of a real person is used."""
+"""Federalis action sounds and rooms. python3 tools/sound/effects.py <folder> [effects room crowd office]
+Notes: VSCO 2 CE. Some clicks and switches: Kenney's pack. Everything else is a real recording from FSD50K, a collection of Freesound clips
+labeled by people; only clips their makers released under CC0 are used. Sources: docs/SOUND.md. Scores: docs/research/sound-effects.md."""
 import hashlib, io, json, os, sys, zipfile
 import numpy as np
 import soundfile as sf
@@ -9,7 +9,6 @@ from orchestra import Mix, SR, hall, k_loud, save
 import music
 
 rng = np.random.default_rng(1787)
-band = lambda x, lo, hi, o=2: sosfilt(butter(o, (lo, hi), "band", fs=SR, output="sos"), x, axis=0)
 low = lambda x, f, o=2: sosfilt(butter(o, f, "low", fs=SR, output="sos"), x, axis=0)
 sec = lambda s: int(s * SR)
 
@@ -19,19 +18,7 @@ def place(out, x, t, pan=0., g=1.):
     if n > 0: out[i:i + n] += np.outer(x[:n], (np.cos(th), np.sin(th))) * 1.414 * g
 
 
-def modes(seconds, parts):
-    """A struck object: each part is (pitch in Hz, loudness, seconds to fade by 60 dB)."""
-    t = np.arange(sec(seconds)) / SR
-    return sum(a * np.sin(2 * np.pi * f * t + i) * 10 ** (-3 * t / d) for i, (f, a, d) in enumerate(parts)) * np.minimum(1, t / .0006)
-
-
-def hit(seconds, lo, hi, fade):
-    t = np.arange(sec(seconds)) / SR
-    return band(rng.normal(size=len(t)), lo, hi) * 10 ** (-3 * t / fade)
-
-
-PACKS = {"rpg": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",       # kenney.nl/assets/rpg-audio
-         "ui": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232"}        # kenney.nl/assets/interface-sounds
+PACKS = {"ui": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232"}        # kenney.nl/assets/interface-sounds
 
 
 def rec(pack, name):
@@ -43,7 +30,35 @@ def rec(pack, name):
     a = a[int(np.argmax(m)):len(a) - int(np.argmax(m[::-1]))]; return a / np.abs(a).max()
 
 
-leaf = lambda k: rec("rpg", f"bookFlip{k}")
+REAL = {"332112": ("dev", "1baec1c310b23ae74cac5f4c80a5a96ce3254c2b811044e537f29430fe349df3"),
+         "173941": ("eval", "ad25d86d22b8650c279642838d103b6a638be6bff51f366c0c4285089ce5c6d7"),
+         "432333": ("dev", "1e1e7522a9f207b23e1b29cc3a4b18e45260c078e9062cfa296e8d9a89f57e34"),
+         "432330": ("dev", "b45bfd030221e1d6befd04d7463260e5e7e3dcfb1da5681ee828ed6669dca004"),
+         "138113": ("dev", "1fad3e57d2c9cc54b22940585e0a5e0599380c2cecfcd1580fbd23b44e0b8e04"),
+         "339069": ("dev", "3ed497b9cabc310bf713eb7007fc8207391f098071b76a7ab2302ad8ee5444b7"),
+         "365893": ("dev", "324962a3c8688b720ee7dfe7ac35b2b0a37f912ce1e61554845c020fd0ad0b9f"),
+         "211246": ("dev", "84160338bdc5653f6d8ae9231426a0d5b995b13d070f2bab95c98f001639ebbd"),
+         "113218": ("dev", "f90a458a5c465e120de152ba68de3d0235cdc24065ca8934891532f5ada2d09f"),
+         "340928": ("dev", "87ccfe5c6b16d32581e9c83e29cac876e60348359b0fd34013ad5e8914361146"),
+         "340931": ("dev", "685c89649ed01282f77c21f9df5616ff370d6f51d7c5801866e2ae0e1e4ab188"),
+         "274349": ("dev", "1806cb5f791059bf8c605c65307f75067e6f550dada69b43b28d6bc8d5f20113"),
+         "114254": ("eval", "1bd6ea0e6c6dfc1d480f15f4d1cb6df3552eb3ab6f738c0b24c7345d8b5b59c7"),
+         "399070": ("dev", "2992d84263799f6fb1bd16626c955091b943e4c71745c3bc794f8ce03f948824")}
+
+
+def real(i):
+    """One FSD50K clip, from huggingface.co/datasets/Fhrozen/FSD50k, saved as <FSD folder>/clips/<part>/<id>.wav. Same clip on Freesound: freesound.org/s/<id>"""
+    part, sha = REAL[i]; path = f"{os.environ.get('FSD', '/tmp/fsd')}/clips/{part}/{i}.wav"
+    with open(path, "rb") as f: assert hashlib.file_digest(f, "sha256").hexdigest() == sha, "Not the recorded clip " + i
+    a, sr = sf.read(path, always_2d=True); g = np.gcd(sr, SR); a = resample_poly(a.mean(1), SR // g, sr // g); a = sosfilt(butter(2, 60, "high", fs=SR, output="sos"), a); return a / np.abs(a).max()
+
+
+def quick(x, share=.25, lead=.006):
+    """Cut so the sound is heard at once: a few thousandths of a second before it first gets loud."""
+    i = max(0, int(np.argmax(np.abs(x) > share * np.abs(x).max())) - sec(lead)); y = x[i:].copy(); n = sec(.003); y[:n] *= np.linspace(0, 1, n); return y
+
+
+page = lambda k: quick(real("332112")[sec(.4):sec(1.15)], .15) if k == 1 else quick(real("211246")[sec(.45):sec(1.3)], .1) if k == 2 else quick(real("332112")[sec(.8):sec(1.55)], .15)
 
 
 def in_room(x, rt=.5, wet=.2, extra=.5):
@@ -52,10 +67,11 @@ def in_room(x, rt=.5, wet=.2, extra=.5):
 
 
 def gavel():
-    x = np.zeros((sec(1.0), 2))
-    for t, g, d in ((0, 1., 1.), (.43, .85, 1.012)):
-        place(x, modes(.3, [(520 * d, 1, .09), (952 * d, .8, .072), (1508 * d, .6, .054), (2392 * d, .3, .036)]), t, 0, g); place(x, .5 * hit(.04, 1500, 8000, .012), t, 0, g)
-    return in_room(x, 1.5, .14, 1.0)
+    """Two strikes of a wood gavel, in a large room."""
+    g = real("173941"); x = np.zeros((sec(1.4), 2))
+    for t, at, k in ((0, .2, 1.), (.46, 1.18, .85)):
+        y = quick(g[sec(at):sec(at + .75)]); y *= np.minimum(1, np.arange(len(y))[::-1] / sec(.2)); place(x, y / np.abs(y).max(), t, 0, k)
+    return in_room(x, 1.5, .1, .9)
 
 
 def notes(seconds, seq, depth=.3):
@@ -68,15 +84,12 @@ def click(k, s=1.):
     y = rec("ui", f"switch_00{k}"); x = np.zeros((len(y), 2)); place(x, y, 0, 0, s); return in_room(x, .35, .06, .15)
 
 
-def applause(seconds=6.5, people=70):
-    """People clapping: each has a pace, a pair of hands and a place in the room."""
-    x = np.zeros((sec(seconds), 2))
-    for _ in range(people):
-        t, pace, f, pan, stop, g = rng.uniform(0, .5), rng.uniform(.2, .3), rng.uniform(850, 1900), rng.uniform(-.9, .9), rng.uniform(.62, .97) * seconds, rng.uniform(.3, 1)
-        while t < stop:
-            place(x, band(rng.normal(size=sec(.045)), f * .7, min(f * 2.2, 9000)) * 10 ** (-3 * np.arange(sec(.045)) / SR / .03), t, pan, g * min(1, (stop - t) / 1.6 + .25) * min(1, .35 + t))
-            t += pace * rng.normal(1, .06)
-    return in_room(x, 1.5, .4, .8)
+def applause(seconds=6.5):
+    """Three real audiences clapping at once, placed across the room."""
+    x = np.zeros((sec(seconds + .3), 2))
+    for i, pan, t, g in (("432333", -.55, 0, 1.), ("432330", .55, .05, .95), ("138113", 0, .12, .7)):
+        y = quick(real(i), .12)[:sec(seconds - t)]; y = y / np.sqrt((y ** 2).mean()); n = sec(1.8); y[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)); place(x, y, t, pan, g)
+    return in_room(x, 1.3, .12, .6)
 
 
 def both(*xs):
@@ -85,28 +98,48 @@ def both(*xs):
     return out
 
 
+def pen(seconds=.95):
+    """A signature: two quick strokes of a real pen."""
+    y = real("365893")[sec(4.6):sec(4.6 + seconds + .1)]; y = quick(y, .2)[:sec(seconds)]; y[-sec(.1):] *= np.linspace(1, 0, sec(.1)); x = np.zeros((len(y), 2)); place(x, y / np.abs(y).max(), 0, .1); return in_room(x, .4, .06, .2)
+
+
+def tap(k):
+    """Three light presses, so the most common sound never repeats exactly."""
+    y = quick(real("113218")) if k == 2 else quick(rec("ui", "switch_003" if k == 1 else "tick_004")); x = np.zeros((len(y), 2)); place(x, low(y, 9000), 0); return in_room(x, .35, .04, .12)
+
+
+def knock():
+    """A real hand knocking on a door."""
+    y = quick(real("114254"), .15); y[-sec(.1):] *= np.linspace(1, 0, sec(.1)); x = np.zeros((len(y), 2)); place(x, low(y, 8000), 0); return in_room(x, .5, .15, .4)
+
+
 def sheet(k=1):
-    y = leaf(k); x = np.zeros((len(y), 2)); place(x, y, 0, .1); return in_room(x, .4, .08, .2)
+    y = page(k); x = np.zeros((len(y), 2)); place(x, y, 0, .1); return in_room(x, .4, .08, .2)
 
 
 def effects():
-    H, MB = "Harp", "Marimba"
+    H, MB, P = "Harp", "Marimba", "UprightPiano"
     return {  # name: (sound, loudest moment in LUFS). Small things stay small.
-        "tap": (click(6), -35),
+        "tap1": (tap(1), -35), "tap2": (tap(2), -35), "tap3": (tap(3), -35),
         "page1": (sheet(1), -32), "page2": (sheet(2), -32), "page3": (sheet(3), -32),
         "on": (click(4), -33),
-        "off": (click(5), -33),
-        "no": (both((notes(.7, [(MB, 50, 0, .6), (MB, 49, .11, .55)]), 0, 1),), -25),
-        "alert": (notes(1.5, [(MB, 69, 0, .6), (MB, 74, .13, .68), (H, 74, .13, .5)]), -23),
-        "good": (notes(1.9, [(H, 62, 0, .6), (H, 66, .09, .6), (H, 69, .18, .64), (H, 74, .28, .7)]), -23),
-        "bad": (notes(1.9, [(MB, 57, 0, .6), (MB, 53, .17, .6), ("UprightPiano", 38, .34, .6), ("UprightPiano", 50, .34, .5)]), -23),
-        "vote": (both((click(5), 0, .5), (notes(1.4, [(MB, 62, 0, .6), (MB, 69, .1, .62)]), .05, .6)), -24),
-        "quarter": (both((sheet(2), 0, .5), (notes(2., [("UprightPiano", 50, 0, .5), (MB, 62, 0, .5), (H, 69, .16, .5)]), .2, .6)), -25),
-        "sign": (both((sheet(1), 0, .45), (notes(2.2, [(H, 50, 0, .6), (H, 57, .07, .6), (H, 62, .14, .62), (H, 66, .21, .64), (H, 69, .28, .66)]), .3, .75)), -22),
+        "off": (click(7), -33),
+        "no": (notes(1.2, [(MB, 45, 0, .56), (MB, 44, .12, .54)], .2), -27),                                               # two dull low notes, a half step down
+        "alert": (knock(), -26),                                                                                          # someone is at your office door
+        "good": (notes(2.4, [(H, 62, 0, .6), (H, 66, .09, .6), (H, 69, .18, .64), (H, 74, .28, .7), (P, 50, .28, .45)]), -23),   # D major, rising
+        "bad": (notes(2.6, [(MB, 57, 0, .6), (MB, 53, .22, .6), (P, 50, .46, .56), (P, 38, .46, .6)]), -24),                # D minor, falling, slower
+        "vote": (both((gavel_tick(), 0, .7), (gavel_tick(), .13, .5), (notes(1.9, [(MB, 62, 0, .6), (MB, 69, .02, .6)]), .26, .8)), -24),
+        "quarter": (both((sheet(2), 0, .6), (notes(2.4, [(P, 50, 0, .5), (P, 57, .02, .46), (H, 69, .16, .5)]), .2, .7)), -25),
+        "sign": (both((pen(), 0, .4), (notes(2.6, [(H, 50, 0, .6), (H, 57, .07, .6), (H, 62, .14, .62), (H, 66, .21, .64), (H, 69, .28, .66), (MB, 62, .28, .4)]), .85, .9)), -22),
         "gavel": (gavel(), -19),
         "applause": (applause(), -24),
         "sworn": (music.sworn(), -19), "honor": (music.honor(), -20), "farewell": (music.farewell(), -21),
     }
+
+
+def gavel_tick():
+    """One light wood tap: a name ticked off on the roll."""
+    y = quick(real("173941")[sec(2.28):sec(2.5)]); y = low(y, 2600); y[-sec(.05):] *= np.linspace(1, 0, sec(.05)); x = np.zeros((len(y), 2)); place(x, y / np.abs(y).max(), 0, -.1); return in_room(x, .4, .08, .2)
 
 
 def write_effects(folder):
@@ -123,44 +156,29 @@ def write_effects(folder):
     save(f"{folder}/effects.ogg", np.concatenate(out)); print(json.dumps(index))
 
 
-def voices():
-    """Lines spoken by eSpeak NG, as arrays at 48 kHz."""
-    import ctypes, espeakng_loader as L
-    lib = ctypes.CDLL(L.get_library_path()); rate = lib.espeak_Initialize(2, 0, str(L.get_data_path()).encode(), 0); buf = []
-    CB = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.POINTER(ctypes.c_short), ctypes.c_int, ctypes.c_void_p)
-    cb = CB(lambda w, n, e: (buf.append(np.ctypeslib.as_array(w, (n,)).copy()) if n and w else None, 0)[1]); lib.espeak_SetSynthCallback(cb)
-    text = ["All legislative powers herein granted shall be vested in a Congress of the United States", "which shall consist of a Senate and House of Representatives", "No person shall be a Representative who shall not have attained to the age of twenty five years",
-            "The House of Representatives shall choose their Speaker and other officers", "Each House shall keep a journal of its proceedings", "a majority of each shall constitute a quorum to do business", "All bills for raising revenue shall originate in the House",
-            "but the Senate may propose or concur with amendments as on other bills", "The Congress shall have power to lay and collect taxes", "to regulate commerce with foreign nations and among the several states", "to establish post offices and post roads", "yes, I agree", "on that point, no", "he shall sign it, but if not he shall return it"]
-
-    def say(k, keep=cb):                                # keep: the library calls cb, so it must not be freed
-        v = ["en-us+m1", "en-us+m2", "en-us+m3", "en-us+f1", "en-us+f2", "en-us+m4", "en-us+f3", "en-us+m5", "en-us+f4", "en-us+m7"][k % 10]; lib.espeak_SetVoiceByName(v.encode())
-        lib.espeak_SetParameter(1, int(140 + 50 * ((k * 7) % 10) / 10), 0); lib.espeak_SetParameter(3, int(30 + 35 * ((k * 3) % 11) / 11), 0); lib.espeak_SetParameter(4, 65, 0)
-        buf.clear(); s = text[(k * 5 + k // 14) % len(text)].encode() + b"\0"; lib.espeak_Synth(s, len(s), 0, 0, 0, 1, None, None); lib.espeak_Synchronize()
-        y = np.concatenate(buf).astype(np.float64) / 32768; g = np.gcd(rate, SR); return resample_poly(y, SR // g, rate // g)
-    return say
-
-
-def room(seconds=84, people=34):
-    say, n, pad = voices(), sec(seconds), sec(12)
-    dry = np.zeros((n + pad, 2)); k = 0
-    for who in range(people):
-        t, pan, far = rng.uniform(0, 7), rng.uniform(-.85, .85), rng.uniform(.25, 1)
+def talkers(seconds, layers, gap):
+    """People talking, as one long piece without a seam. Short stretches of four real crowds overlap, `layers` deep, so no one can be followed."""
+    clips = [real(i) for i in ("340928", "340931", "274349", "399070")]; clips = [c / np.sqrt((c ** 2).mean()) for c in clips]; n = sec(seconds); x = np.zeros((n + sec(8), 2))
+    for k in range(layers):
+        t = rng.uniform(0, gap)
         while t < seconds:
-            y = say(who + 10 * (k % 9)); k += 1
-            y = low(y, 900 + 1500 * far, 2); y = y / (np.sqrt((y ** 2).mean()) + 1e-9)
-            place(dry, y * np.minimum(1, np.minimum(np.arange(len(y)), np.arange(len(y))[::-1]) / 2400), t, pan, .25 + .5 * far)
-            t += len(y) / SR + rng.exponential(2.6) + .5
-    wet = fftconvolve(dry, hall(2.1), axes=0)[:len(dry)]; x = .16 * dry + wet
-    for _ in range(9): place(x, low(in_room(leaf(rng.integers(1, 4))[:, None] * np.ones(2), 1.5, .5)[:, 0], 4000), rng.uniform(1, seconds - 2), rng.uniform(-.8, .8), .5)
-    for _ in range(4):                                  # a few unhurried steps on carpeted stone
-        t, pan = rng.uniform(2, seconds - 8), rng.uniform(-.7, .7)
-        for j in range(rng.integers(5, 9)): place(x, in_room((modes(.12, [(95, 1, .07), (210, .4, .04)]) + .15 * hit(.12, 400, 2500, .02))[:, None] * np.ones(2), 1.5, .6)[:, 0], t + j * .56, pan + j * .05, .3)
-    x[:pad] += x[n:n + pad]; x = x[:n]                  # the end flows into the beginning
-    air = low(np.fft.irfft(np.fft.rfft(rng.normal(size=(n, 2)), axis=0) / np.maximum(1, np.arange(n // 2 + 1))[:, None] ** .5, n, axis=0), 700, 1)
-    air *= 10 ** ((k_loud(x) - 13 - k_loud(air)) / 20); x = x + air
-    w = sec(1.5); p = np.concatenate([x[-w:], x, x[:w]]); c = np.cumsum((p ** 2).mean(1)); lev = 10 * np.log10((c[2 * w:] - c[:-2 * w])[:n] / (2 * w)); x = x * (10 ** ((np.median(lev) - lev) * .6 / 20))[:, None]
-    return x * 10 ** ((-26 - k_loud(x)) / 20)
+            c = clips[rng.choice(4, p=(.38, .14, .28, .2))]; m = min(len(c) - 1, sec(rng.uniform(1.6, 5.5))); i = rng.integers(0, len(c) - m); y = c[i:i + m].copy()
+            r = rng.uniform(.93, 1.06); y = np.interp(np.arange(0, m - 1, r), np.arange(m), y); f = min(len(y) // 3, sec(.7)); e = np.sin(np.linspace(0, np.pi / 2, f)); y[:f] *= e; y[-f:] *= e[::-1]
+            place(x, y, t, rng.uniform(-.9, .9), rng.uniform(.5, 1)); t += len(y) / SR - f / SR + rng.uniform(0, gap)
+    return x
+
+
+def smooth(x, n, share=.6):
+    """Even out slow swells, so no stretch of the loop stands out."""
+    w = sec(1.5); p = np.concatenate([x[-w:], x, x[:w]]); c = np.cumsum((p ** 2).mean(1)); lev = 10 * np.log10((c[2 * w:] - c[:-2 * w])[:n] / (2 * w)); return x * (10 ** ((np.median(lev) - lev) * share / 20))[:, None]
+
+
+def room(seconds=84):
+    """The chamber: members talking across a large hall, with papers and a few steps."""
+    n = sec(seconds); dry = low(talkers(seconds, 5, .8), 8000, 1); dry = np.pad(dry, ((0, sec(4)), (0, 0)))
+    x = .8 * dry + .4 * fftconvolve(dry, hall(1.8), axes=0)[:len(dry)]; x /= np.sqrt((x ** 2).mean())
+    for _ in range(9): place(x, low(in_room(page(rng.integers(1, 4))[:, None] * np.ones(2), 1.5, .5)[:, 0], 4000), rng.uniform(1, seconds - 2), rng.uniform(-.8, .8), 1.2)
+    x = smooth(ring(x, n), n); return x * 10 ** ((-26 - k_loud(x)) / 20)
 
 
 def ring(x, n):
@@ -168,40 +186,19 @@ def ring(x, n):
     k = len(x) - n; x[:k] += x[n:]; return x[:n]
 
 
-def air(n, cut, level):
-    """Still air: soft noise that is darker the higher it goes."""
-    y = low(np.fft.irfft(np.fft.rfft(rng.normal(size=(n, 2)), axis=0) / np.maximum(1, np.arange(n // 2 + 1))[:, None] ** .5, n, axis=0), cut, 1)
-    return y * 10 ** ((level - k_loud(y)) / 20)
-
-
-def crowd(seconds=72, people=44):
-    """A campaign stop outdoors: people talking before the speech, and three short rounds of clapping. Little echo, because there are no walls."""
-    say, n = voices(), sec(seconds); dry = np.zeros((n + sec(12), 2)); k = 0
-    for who in range(people):
-        t, pan, far = rng.uniform(0, 5), rng.uniform(-.95, .95), rng.uniform(.2, 1)
-        while t < seconds:
-            y = low(say(who + 10 * (k % 9)), 1300 + 1900 * far); k += 1
-            r = rng.uniform(.96, 1.14); i = np.arange(0, len(y) - 1, r); y = np.interp(i, np.arange(len(y)), y)            # no two people share a voice
-            y /= np.sqrt((y ** 2).mean()) + 1e-9
-            place(dry, y * np.minimum(1, np.minimum(np.arange(len(y)), np.arange(len(y))[::-1]) / 2400), t, pan, .2 + .5 * far); t += len(y) / SR + rng.exponential(1.6) + .3
-    x = .3 * dry + .55 * fftconvolve(dry, hall(.7), axes=0)[:len(dry)]; x /= np.sqrt((x ** 2).mean())
-    for t, d, m, g in ((14, 4.5, 30, .9), (37, 3.2, 16, .6), (55, 5.5, 42, 1.)):
-        c = applause(d, m); c = low(c, 5000) / (np.abs(c).max() + 1e-9) * 5 * g; i = sec(t); x[i:i + len(c)] += c
-    x = ring(x, n); x += air(n, 900, k_loud(x) - 14)
-    return x * 10 ** ((-27 - k_loud(x)) / 20)
+def crowd(seconds=72):
+    """A campaign stop: people talking before the speech, and three short rounds of clapping. Little echo, because there are no walls."""
+    n = sec(seconds); x = talkers(seconds, 6, .5); x = .9 * x + .15 * fftconvolve(x, hall(.7), axes=0)[:len(x)]; x /= np.sqrt((x ** 2).mean())
+    for t, d, g in ((14, 4.6, 1.), (37, 3.4, .7), (55, 6., 1.1)): c = applause(d); c = c / np.sqrt((c ** 2).mean()); f = sec(.5); c[:f] *= np.linspace(0, 1, f)[:, None]; i = sec(t); x[i:i + len(c)] += c * g
+    x = smooth(ring(x, n), n, .4); return x * 10 ** ((-27 - k_loud(x)) / 20)
 
 
 def office(seconds=80):
-    """The office with the door shut: a wall clock, a page now and then, staff talking in the next room, the building's air."""
-    say, n = voices(), sec(seconds); far = np.zeros((n + sec(12), 2)); near = np.zeros_like(far)
-    for who, t in ((0, 4), (3, 9), (1, 15), (3, 33), (5, 38), (0, 43), (4, 62), (2, 67)):                                   # short exchanges, then quiet
-        y = say(who); y = low(low(y, 650), 650); y /= np.sqrt((y ** 2).mean()) + 1e-9; place(far, y * np.minimum(1, np.arange(len(y))[::-1] / 4800), t, .55)
-    x = .25 * far + fftconvolve(far, hall(1.1), axes=0)[:len(far)]; x *= .05 / (np.sqrt((x ** 2).mean()) + 1e-9)
-    for s in range(seconds):                            # a tick and a softer tock
-        f = 1. if s % 2 else .88; place(near, low(modes(.06, [(1450 * f, 1, .02), (2600 * f, .5, .012), (620 * f, .6, .03)]), 3200), s + .01, -.5, .1 if s % 2 else .075)
-    for t, k in ((7, 1), (24, 3), (29, 2), (51, 1), (58, 3), (74, 2)): place(near, low(leaf(k), 5000), t, .15, .16)
-    for t in (20, 47.3, 71): place(near, modes(.1, [(180, 1, .05), (420, .5, .03)]) + .3 * hit(.1, 600, 3000, .02), t, .2, .08)   # a cup or a folder set down
-    x = ring(x + near + .3 * fftconvolve(near, hall(.5), axes=0)[:len(near)], n); x += air(n, 160, k_loud(x) - 20)
+    """The office with the door shut: a real wall clock, a page now and then, and people talking somewhere down the hall, too far to follow."""
+    n = sec(seconds); x, pages = np.zeros((n, 2)), np.zeros((n, 2)); tick = real("339069")           # four ticks in four seconds, recorded as a loop
+    for s in range(0, seconds, 4): place(x, tick, s, -.5, .22)          # no echo added: its own room is already in the recording
+    for t, k in ((7, 1), (24, 3), (29, 2), (51, 1), (58, 3), (74, 2)): place(pages, page(k), t, .15, .13)
+    hallway = ring(talkers(seconds, 2, 1.5), n); hallway /= np.sqrt((hallway ** 2).mean()); x += pages + .003 * low(low(hallway, 1200), 1200)
     return x * 10 ** ((-29 - k_loud(x)) / 20)
 
 

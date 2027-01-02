@@ -1,7 +1,3 @@
-## Sound (2027-01-01)
-- Second round, same day: seven new pieces (pages heard most have two that take turns; courts, a private meeting and an emergency have their own), short music for taking office, a goal and a farewell, a rewritten win ending, stronger election drums. Scores: docs/research/music-ratings.md. Room sounds: Chamber, Elections, Office. Open: real listeners' ratings have not come in.
-- `desktop-preview/src/sound.js` plays original music, a chamber murmur and action sounds; it only reads `G`. `render()` calls `SND.sync()`, which compares the game with the last draw to decide on a cue. Sources, licenses, levels and how to rebuild: docs/SOUND.md. Tests: tests/launcher-sound.test.js.
-- **Known.** Checked by measurement and scoring tools, not by ear. Opening index.html directly has no chamber murmur and one election layer.
 ## Former governors, planted mistakes and rules for Codex (2027-01-01)
 - A former governor of IN, OR, KY, TN or NE can file for the first race the law opens, and one of MT or WY after two terms out. The shipped game counted quarters since election night and barred them through that whole filing season. `govGapYr` gives the year, and the desk names it. Sources: docs/research/candidacy.md, round 3. Resigning in the second term does not shorten the wait. The frozen copy in `src/` still counts the old way.
 - `node tools/qa/planted-faults.js` breaks each rule on who may run, in memory, and checks that a test notices. Add a line there with every new rule. tests/govlimits.test.js reads the frozen copy, so it never saw the shipped rule: tests/term-rules-live-0101.test.js does.
@@ -11,6 +7,7 @@
 ## Sound (2027-01-01)
 - Second round, same day: seven new pieces (pages heard most have two that take turns; courts, a private meeting and an emergency have their own), short music for taking office, a goal and a farewell, a rewritten win ending, stronger election drums. Scores: docs/research/music-ratings.md. Room sounds: Chamber, Elections, Office. Open: real listeners' ratings have not come in.
 - `desktop-preview/src/sound.js` plays original music, a chamber murmur and action sounds; it only reads `G`. `render()` calls `SND.sync()`, which compares the game with the last draw to decide on a cue. Sources, licenses, levels and how to rebuild: docs/SOUND.md. Tests: tests/launcher-sound.test.js.
+- Third round, 2027-01-02: every action sound and room scored 0 to 4 (`tools/sound/judge.py`, docs/research/sound-effects.md). Gavel, clapping, pages, clock, pen, knock and crowds are now CC0 recordings. Three faults found by playing: a locked button was silent (browsers report no click on it), a bill that died or became law was silent (it moves to `G.done` before the page is drawn), and the urgent cue never played (it read a field inbox items do not have; they have `pri`).
 - **Known.** Checked by measurement and scoring tools, not by ear. Opening index.html directly has no chamber murmur and one election layer.
 
 ## The AI-look check (2027-01-01)
