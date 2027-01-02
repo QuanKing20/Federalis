@@ -30,6 +30,7 @@ Every redrawn page, the background pictures, the new portraits, the F logo, the 
 |---|---|
 | `score.js`, `ambience.js`, four recordings, the sound settings section, the night theme button, the music cues | One sound system only. The owner put sound in our hands on 1 January. Two of the recordings are AI-made and ChatGPT's own register marks all four "hold": no license is recorded. Mute and volume for ours are in Settings and in the menu. |
 | `capitol.css`, `gallery.css`, `union.css`, `civic.css`, `floor.css`, the menu recolor in `navigation.css`, eight pictures in `assets/chronicle` | A second look laid over the same pages. The two cannot both apply, and the owner gave graphics to us. |
+| The recolored newspaper pictures (`pdBlockPrint`), the shorter start screen without its picture, the separate Settings block for shortcuts | Graphics are ours. Git brought these in without a clash; they were put back by hand. |
 | `folio`, `decision-art`, `crisis-art`, `president-desk`, and the small drawings inside the campaign, chamber and returns tools | Illustrations drawn for that second look. Our pages have their own pictures. The facts in the tools stayed. |
 | The White House picture menu and seat bars (`president-desk.js`) | Our Executive page already opens with the bills to sign, each chamber's count and the override line. |
 | The impeachment picture card (`crisis-art.js`) | It repeated the trial date and the vote needed, which the trial notice already gives. |
