@@ -7,7 +7,7 @@ const Opening = (() => {
   const names = ["Civic", "Gazette", "Chamber"];
   const num = i => String(i).padStart(2,"0");
   const repeat = (n, fn) => Array.from({length:n}, (_,i) => fn(i)).join("");
-  const wings = '<svg viewBox="0 0 112 44" aria-hidden="true" class="op-wings"><path fill="currentColor" d="M56 3l5 14h15L64 26l5 15-13-9-13 9 5-15-12-9h15zM0 6h44l-3 7H8zm11 11h18l9 7H19zm11 11h19l-2 7h-9zM112 6H68l3 7h33zm-11 11H83l-9 7h19zM90 28H71l2 7h9z"/></svg>';
+  const wings = fedMark("op-wings");
   // Original two-ink illustration built from architectural bays, drum, ribs and lantern.
   function dome(){
     const bay = (x,y,n,w,h) => repeat(n,i=>`<g transform="translate(${x+i*w} ${y})">
@@ -44,7 +44,7 @@ const Opening = (() => {
     try{const u=new URL(location.href);u.searchParams.set("opening",k);history.replaceState(null,"",u)}catch{}
     render();
   }
-  const heading = () => `<header class="op-head"><div>${wings} Federalis</div>${switcher()}</header>`;
+  const heading = () => `<header class="op-head"><div class="fed-word">${fedWord()}</div>${switcher()}</header>`;
   const staged=()=>mode==="C"&&pfOn(); // the default opening is drawn by prologue.js; A and B stay as preview designs
   const stage=()=>({wings,switcher:switcher(),labels,step,nav,profile});
   function title(){
@@ -59,11 +59,11 @@ const Opening = (() => {
       ${action("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${action(G?"Save & load":"Load career","mnGo('load')")}
       </div>`;
     const foot=`<footer class="op-foot"><span>Political sandbox</span><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button><span class="op-made-up">The people in this game are made up. Any likeness to a real person is a coincidence.</span></footer>`;
-    const content=mode==="A"?`<div class="op-civic"><div>${wings}<h1>Federalis</h1><p>From your first vote to the highest office.</p></div>${play}</div>`:
+    const content=mode==="A"?`<div class="op-civic"><div><h1>${fedWord()}</h1><p>From your first vote to the highest office.</p></div>${play}</div>`:
       mode==="B"?`<div class="op-paper"><div class="op-date"><span>American politics</span>✦<span>Career edition</span></div><h1>Federalis</h1>
         <div class="op-columns"><div>${dome()}<div class="op-caption">The United States Capitol &nbsp; / &nbsp; Washington, D.C.</div></div>
         <div><h2>Who will you represent?</h2><p>Start in your community or take a seat in the legislature. Every promise goes on the record.</p>${play}</div></div></div>`:
-      `<div class="op-film">${wings}<h1>Federalis</h1><p>The chamber is waiting.</p>${play}</div>`;
+      `<div class="op-film"><h1>${fedWord()}</h1><p>The chamber is waiting.</p>${play}</div>`;
     return `<main class="op-home"><div class="op-top"><span>United States &nbsp; / &nbsp; Political simulation</span>${switcher()}</div>${content}${foot}</main>`;
   }
   const labels=()=>[...(pfOn()?["Portrait","Identity"]:["Identity","Appearance"]),"Politics","Background","Home state","Review"];

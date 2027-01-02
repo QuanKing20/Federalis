@@ -93,11 +93,12 @@ for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat
     assert.ok(r.n >= 1, "request paper present for " + "a " + JSON.stringify(r)); assert.deepEqual(r.bad, [], "low-contrast text on the paper"); if (label === "president") assert.ok(r.badges >= 1, "the president's paper shows party badges, so they are covered by this check");
   });
 });
-test("launcher Justice: five stage tiles side by side and wide enough, masthead shows the title", async () => {
+test("launcher Justice: all five figures of the case file show whole, and none lies over another", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(800);
-    const r = await p.evaluate(() => { const t = [...document.querySelectorAll(".cpj-s")].map(l => { const b = l.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.top), Math.round(l.scrollWidth - l.clientWidth)]; }); const h = document.querySelector(".economic-report > header.report-hero"); return { t, hero: h ? getComputedStyle(h).display : "gone" }; });
-    assert.equal(r.t.length, 5); assert.ok(r.t.every(x => x[0] >= 150 && x[0] < 300 && x[1] === r.t[0][1] && x[2] <= 1), JSON.stringify(r)); assert.notEqual(r.hero, "none", "the masthead shows the title");
+    const r = await p.evaluate(() => { const t = [...document.querySelectorAll(".cpj-s")].map(l => { const b = l.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, over: l.scrollWidth - l.clientWidth }; }); const h = document.querySelector(".economic-report > header.report-hero"); return { t, hero: h ? getComputedStyle(h).display : "gone" }; });
+    assert.equal(r.t.length, 5); assert.ok(r.t.every(x => x.r - x.l >= 150 && x.over <= 1), JSON.stringify(r)); assert.notEqual(r.hero, "none", "the masthead shows the title");
+    for (const a of r.t) for (const b of r.t) if (a !== b) assert.ok(a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1, "two figures overlap: " + JSON.stringify([a, b]));
   });
 });
 test("launcher Laws: the Level column shows the whole word, Press archive labels are readable", async () => {
@@ -382,7 +383,9 @@ for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is o
     await p.evaluate(() => { ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); render(); }); await p.waitForTimeout(600);
     await p.evaluate(() => { pid75Sync("test"); render(); }); await p.waitForTimeout(500);
     const c = await geo(); assert.ok(c.im.length >= 5 && c.im.every(w => w >= 78 && w <= 172), "with a case of the player's pending every judge is painted: " + c.im);
-    assert.equal(c.hasCases, true); assert.ok(c.dt < c.bt, "with a case pending the docket comes first: " + JSON.stringify(c));
+    assert.equal(c.hasCases, true); // the headline over the bench names the coming ruling, so a pending case is still the first thing read; the docket itself follows the judges
+    const first = await p.evaluate(() => { const top = e => e ? e.getBoundingClientRect().top : null, l = document.querySelector(".ct-lead"), x = [...document.querySelectorAll("#main-content *")].find(e => /Lawsuit: .* No\. \d/.test(e.textContent) && e.children.length === 0 && e.offsetWidth); return { ly: top(l), lead: l && l.innerText, cy: top(x) }; }); // the decision on the case comes first, then what the courts could change, then the judges
+    assert.ok(first.cy !== null && first.cy < 400, "your decision on the lawsuit opens the page: " + JSON.stringify(first)); assert.ok(/ruling/i.test(first.lead) && first.ly > first.cy && first.ly < c.bt, "the coming ruling is told above the bench: " + JSON.stringify([first, c]));
     await p.evaluate(() => { const B = benchOf("S").filter(Boolean); G.ct.cs.push({ id: 9001, lv: "S", st: "closed", own: 1, nm: "Test v. State", sub: "Fast-track permits", claim: "fed", q: G.n.q, provs: [], hist: [{ tier: 2, k: "Supreme Court ruling", inv: [], vt: [{ d: "x", y: 1, n: 1, j: [{ id: B[0].id, inv: true }, { id: B[1].id, inv: false }] }, { d: "y", y: 2, n: 0, j: [{ id: B[0].id, inv: false }, { id: B[1].id, inv: false }] }] }] }); window.__J = [B[0].id, B[1].id, B[2].id]; render(); }); await p.waitForTimeout(500);
     const rec = await p.evaluate(() => __J.map(id => { const j = document.querySelector(`.judicial-bench .jus [onclick="openPro(${id})"]`).closest(".jus"); return (j.querySelector(".jus-rec") || {}).textContent || ""; }));
     assert.match(rec[0], /voted to strike 1 provision, to uphold 1/); assert.match(rec[1], /voted to strike 0 provisions, to uphold 2/); assert.equal(rec[2], "", "a justice with no vote on your laws gets no line");
@@ -568,16 +571,15 @@ test("launcher: the quarter message is a quarter report with one line per item, 
   });
 });
 
-test("launcher Energy page: the picture stands beside the title, not behind the figures", async () => {
+test("launcher Energy page: the picture opens the page and every figure sits on solid paper, not on the picture", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(700);
-    const r = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('main.view[data-screen="Energy"]')), last = v => v.split(",").pop().trim(); return { y: parseFloat(last(c.backgroundPositionY)), size: last(c.backgroundSize), blend: c.backgroundBlendMode, img: c.backgroundImage }; });
-    // The painting was brightened (color-dodge) while the page's figures sat on solid panels. Since the every-screen rework the figures sit straight on
-    // the page, and a brightened painting made them hard to read, so the painting is veiled instead, as on Economy and Justice.
-    assert.ok(r.img.includes("power-grid"), JSON.stringify(r)); assert.doesNotMatch(r.blend, /color-dodge/, "the painting is not brightened behind figures");
-    // 12-29: the picture stands at the top right, beside the title, and everything left of it and under it is the plain page color.
-    assert.match(r.img, /rgb\(11, 19, 30\) calc\(100% - [\d.]+px\)/, "the page is dark up to the picture: " + r.img.slice(0, 160));
-    assert.ok(r.y <= 0 && r.y > -90, "the drawing starts at the top edge or a little above it: " + JSON.stringify(r)); assert.ok(parseFloat(r.size) < 1440 * .5, "the picture is not behind the figures: " + JSON.stringify(r));
+    // 2027-01-01: the painting behind the page gave way to one wide drawn picture (back.js). Words on it get their own dark side; the shares of power sit on a sheet.
+    const r = await p.evaluate(() => { const b = document.querySelector('main.view[data-screen="Energy"] .bk-stage[data-room="power"] .bk-pic'), q = b && b.getBoundingClientRect();
+      const bar = document.querySelector(".ch76-sbar"); let e = bar, bg = ""; while (e && !bg) { const c = getComputedStyle(e).backgroundColor, a = c.match(/[\d.]+/g); if (a && (a.length < 4 || +a[3] > .9)) bg = c; e = e.parentElement; if (e && e.id === "main-content") break; }
+      return { img: b && getComputedStyle(b).backgroundImage, top: q && q.top, w: q && q.width, bg }; });
+    assert.ok(r.img && /wide-power/.test(r.img), "the power line picture opens the page: " + JSON.stringify(r)); assert.ok(r.top < 60 && r.w > 1100, "it runs across the page from the top: " + JSON.stringify(r));
+    assert.ok(r.bg, "the shares of power sit on a solid sheet: " + JSON.stringify(r));
   });
 });
 

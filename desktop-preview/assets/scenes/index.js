@@ -139,5 +139,159 @@ const SCENE_PAINT = {
     "height": 900,
     "bytes": 25368,
     "sha256": "7febfd2df5a90b870c96eb5443d67e039daf5cbb1923b161c302c7f3168bb0a3"
+  },
+  "wide-legislator": {
+    "file": "wide-legislator.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 111396,
+    "sha256": "50b1e5276527fd4628fb9c5620d28f3f058559ecf6a6f1f3e4688aef053cb060"
+  },
+  "wide-governor": {
+    "file": "wide-governor.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 105858,
+    "sha256": "5516ec9aab459f6467a484e17e3d1ff0fd6cfa067fdfa33afa620def51b3da8b"
+  },
+  "wide-president": {
+    "file": "wide-president.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 49662,
+    "sha256": "8630a6aae8ae1cba8332bbfa26d7219c7dbdff084645b9669ec6b2580daa0706"
+  },
+  "wide-desk": {
+    "file": "wide-desk.webp",
+    "width": 1600,
+    "height": 1000,
+    "bytes": 212968,
+    "sha256": "2f4c8744ddedcd029dccd3b4c81ee1cd6bcecf8e5e0d755b81df978dd20dd5f6"
+  },
+  "wide-paper": {
+    "file": "wide-paper.webp",
+    "width": 900,
+    "height": 900,
+    "bytes": 19044,
+    "sha256": "858ed6229dcfa76118a5399c00b7c49ee35a50ee3d3431b7665700ce1fd7c312"
+  },
+  "wide-hall": {
+    "file": "wide-hall.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 299810,
+    "sha256": "266f4e3ad8ac6e4de01ddc1bc557baac7f39b5a282f617ba34c1d6b52901eb33"
+  },
+  "wide-street": {
+    "file": "wide-street.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 147624,
+    "sha256": "bcbe226b2db7971c1b7c8e0161702b4df7e662201139f72c8a42dad621602945"
+  },
+  "wide-plant": {
+    "file": "wide-plant.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 178210,
+    "sha256": "07c3299bea0c2ba1dac8c6c257c87ec65647b84951e3172e477067afe0298cc8"
+  },
+  "wide-river": {
+    "file": "wide-river.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 100054,
+    "sha256": "162d09c28a4acf180b9cd7755edf29cf853d5638950fbbaf7a61c596eb894074"
+  },
+  "wide-corridor": {
+    "file": "wide-corridor.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 73328,
+    "sha256": "8c8d2597403fb28904104349c07b2d851c6b8a5e320050741d167150d7f2a98a"
+  },
+  "wide-court": {
+    "file": "wide-court.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 223274,
+    "sha256": "db91abfb0462af39606feeb6aabd19ef0ec967ffde913862a0318de76260dece"
+  },
+  "wide-sea": {
+    "file": "wide-sea.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 151190,
+    "sha256": "314beb4f5a596fb8b2ad66163e19effb5f183f43cf0d3677a9424bc892dd2441"
+  },
+  "wide-power": {
+    "file": "wide-power.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 227466,
+    "sha256": "d692fa345d3c89b831acbb68d4f5a5846a1e9f429bcb89a8406a11aa00f6fbcc"
+  },
+  "wide-justice": {
+    "file": "wide-justice.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 204450,
+    "sha256": "b660bedd98e84716955fa882599e0a13fff108461cb4387e5016c5f490985a89"
+  },
+  "wide-address": {
+    "file": "wide-address.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 263716,
+    "sha256": "349c4249c0d214a3c31f5346fe387f0564564c0e55ee4a37b3db247e1b292969"
+  },
+  "wide-economy": {
+    "file": "wide-economy.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 117322,
+    "sha256": "fd508341d5304df0406f46785cc67aa3274d0c1adc50459b4b54a381f8651c6f"
+  },
+  "wide-race": {
+    "file": "wide-race.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 315746,
+    "sha256": "178e012382f062353f692aa6bc91be5f9e1cbf42cb1b21ba4b81473a88c6cd57"
+  },
+  "wide-law": {
+    "file": "wide-law.webp",
+    "width": 2700,
+    "height": 1140,
+    "bytes": 225572,
+    "sha256": "853dc091a4d957f7fc6058bbec01bd946b2479eb8f054562fb36b5dd7c09509d"
+  },
+  "wide-press": {
+    "file": "wide-press.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 58938,
+    "sha256": "e70b5105616a093bdac0f6b7f9deb34a33fff65eaef3a3a8013857654ea1f377"
+  },
+  "wide-atlas": {
+    "file": "wide-atlas.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 54122,
+    "sha256": "25209f8d837e1c2d9d2bc338a873de8506888e9aa07f9524efa376b1b56936c9"
+  },
+  "wide-draft": {
+    "file": "wide-draft.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 74022,
+    "sha256": "167fa92e3fade3ecd06f75d02b299c898bff17a7d0601c4cf2279d946be4ebd3"
+  },
+  "wide-home": {
+    "file": "wide-home.webp",
+    "width": 2400,
+    "height": 300,
+    "bytes": 46624,
+    "sha256": "342e71b1b00249f0e672be505a8402272cb49f4c451f3a45cb45fc11232880d5"
   }
 };

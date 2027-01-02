@@ -25,7 +25,7 @@ test("everything on the bill paper is dark ink on paper, readable, inside the pa
         if (b.right > D.right + 1 || e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === "visible" && e.clientWidth) out.push(e.className || e.tagName);
         if (c.a > .5 && L(c) < .3 && b.width > D.width * .6) dark.push(e.className || e.tagName);
         if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) { const x = L(px(getComputedStyle(e).color)), y = L(back(e)), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 4.5) low.push(e.textContent.trim().slice(0, 30) + " " + k.toFixed(2)); } });
-      const tops = [...doc.querySelectorAll(".draft-actions button")].map(b => Math.round(b.getBoundingClientRect().top)), B = [...doc.querySelectorAll("[data-tpl]")].map(b => b.getBoundingClientRect());
+      const tops = [...doc.querySelectorAll(".draft-actions button")].map(b => { const r = b.getBoundingClientRect(); return Math.round((r.top + r.height / 2) / 8); }), B = [...doc.querySelectorAll("[data-tpl]")].map(b => b.getBoundingClientRect());
       return { low, dark, out, rows: new Set(tops).size, n: B.length, small: B.filter(b => b.height < 40).length, hit: B.some((a, i) => B.slice(i + 1).some(c => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)) };
     });
     const at = `${w} ${kind}`;

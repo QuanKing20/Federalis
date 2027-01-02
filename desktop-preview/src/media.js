@@ -21,7 +21,7 @@
   }
   function mast(){
     const o=OUT[pub()];
-    if(mode==="B")return `<div class="mp-bug">${mark}<strong>${PWV?"Poll Watch":"Federalis"}</strong><span>${PWV?"Research desk":"Politics"}</span><time>${safe(sn(G.home))} &nbsp; / &nbsp; ${dt()}</time></div>`;
+    if(mode==="B")return `<div class="mp-bug">${PWV?mark:""}<strong class="${PWV?"":"fed-word"}">${PWV?"Poll Watch":fedWord()}</strong><span>${PWV?"Research desk":"Politics"}</span><time>${safe(sn(G.home))} &nbsp; / &nbsp; ${dt()}</time></div>`;
     return `<header class="mp-mast"><div>${PWV?"Public opinion":safe(o.s)}</div><h2>${PWV?"Poll Watch":(pub()==="led"?seal:"")+safe(o.n)}</h2><div>${G.off===2?"National":safe(sn(G.home))} edition<br>${dt()}</div></header>`;
   }
   const key = x => JSON.stringify([x.h,x.b]);
