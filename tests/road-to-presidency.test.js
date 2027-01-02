@@ -76,3 +76,11 @@ test("a lost primary gives its reasons on the card too", () => {
   const g = setup(5), r = J(g, `(()=>{const C=buildContest("pres",2032),p=G.me.p;const w=C.hop[p].find(c=>c!==G.me);cs(C,w).end=3;cs(C,w).gnd=100;cs(C,G.me).end=0;C.nom[p]=w;C.out="primary";return lossWhy(C,{P:[]},true)})()`);
   assert.equal(r.length, 1); assert.match(r[0][1], /measures that separated you were .*endorsements/);
 });
+
+test("the party stays with its own sitting President: challengers start without supporters, and an idle President is usually renominated", () => {
+  let n = 0, kept = 0;
+  for (const sd of [21, 22, 23, 24, 25, 26, 27, 28]) { const g = setup(5, sd);
+    const r = J(g, `(()=>{setExec("pres",G.me,"x");G.me.tm=1;G.off=2;if(typeof syncSeat==="function")syncSeat();let C=null,start=null;for(let i=0;i<12;i++){if(G.en)enClose();G.mm=[];tick(1);if(G.camp&&G.camp.k==="pres"){C=G.camp;if(!start)start=C.hop[G.me.p].filter(c=>c!==G.me).map(c=>cs(C,c).end);if(C.nom[G.me.p])return{start,won:C.nom[G.me.p]===G.me}}}return null})()`);
+    if (!r) continue; n++; if (r.won) kept++; assert.ok(r.start.length && r.start.every(e => e < 1), "challengers' supporters: " + r.start); }
+  assert.ok(n >= 6, "presidents who ran again: " + n); assert.ok(kept / n >= .6, `${kept} of ${n} renominated`);
+});

@@ -9,6 +9,7 @@ Question: a script that always runs for the next office became President in ever
 | Roll Call, 26 Feb 2019, [Can a senator be nominated and win the White House?](https://rollcall.com/2019/02/26/can-a-senator-be-nominated-and-win-the-white-house/) | 2027-01-02, by a page-reading tool | Of 30 major-party nominees since 1960, 8 were last senators and 2 of them won; 6 were last governors and 4 of them won. |
 | Congressional Research Service, [Membership of the 119th Congress, R48535](https://www.everycrsreport.com/reports/R48535.html) | 2027-01-02, by a page-reading tool | Of the senators, 45 had served in the U.S. House, 12 as governor, 41 in a state legislature. So a Senate nomination draws known figures. |
 | Wikipedia, [2020 Democratic presidential primaries](https://en.wikipedia.org/wiki/2020_Democratic_Party_presidential_primaries) | 2027-01-02, by a page-reading tool | 29 major candidates. The game has five. |
+| HISTORY, [Franklin Pierce is first sitting president denied nomination for second term](https://www.history.com/this-day-in-history/june-6/franklin-pierce-first-sitting-president-denied-nomination-for-second-term) | 2027-01-02, by a page-reading tool | Pierce (1856) is the only elected president who sought renomination and was refused. |
 | Volden and Wiseman, table A1 (moving-up.md) | 2026-12-29 | 52% of 1,191 state legislators who ran for the U.S. House won the primary, 26% the seat. |
 
 Seen only in a search summary, **not opened** (the page now redirects): FiveThirtyEight counted 17% of governors and 9% of senators who ran since 1972 as winning the nomination. Those are all candidates, most of them long shots. Nothing in the game rests on it.
@@ -28,6 +29,7 @@ Measured race by race in 12 careers: President in 12 of 12; nominated in 22 of 2
 ## Rules now (`contest.js`)
 - Momentum is kept in the race (`cs(C,c).mo`), not on the person.
 - `HOMEBACK`: rivals in a primary for President or the Senate start with supporters of their own. `PARTYBACK`: once nominated for President, senator or governor, the player's November opponent has the party's leaders behind them.
+- A party's officials stay with its own sitting president or senator, so challengers inside that party get no `HOMEBACK`. Without this an idle President was renominated in 4 of 32 careers; with it, 27 of 32, the same as before this work. Five of 32 is still more often than history, where it happened once; those Presidents did not campaign at all. Presidents who campaigned were renominated in all 22 careers measured.
 - `rivalRecord`: "Opponent's record", up to 2.6 points for President and 1.5 for senator and governor, by years in office. A sitting opponent is left out, because "Incumbent's record" already counts theirs.
 - `stdTerm`: a full checklist is worth 0; a thin one still costs.
 - `senateRivals`: two rivals join a Senate primary unless a sitting senator of the party is in it. House members from the state who want the seat come first.

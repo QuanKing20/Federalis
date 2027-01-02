@@ -393,7 +393,7 @@ function endMarket(C){endLedger(C);if(C.depth!==1||C.ph!=="prim")return;
 // Same scale as the player's (0 to 3). Before this only the player ever had any (docs/research/road-to-the-presidency.md).
 const HOMEBACK={pres:[1.2,1.6],uss:[.6,1.2]},PARTYBACK=[1.8,1];
 const backDraw=(C,c,r)=>+(r[0]+r[1]*hn((c.id||0)*3+5,C.yr+C.id)).toFixed(2);
-function homeBacking(C){const b=HOMEBACK[contestOffice(C)];if(C.depth!==1||!b)return;for(const p of["D","R"])for(const c of C.hop[p]||[])if(!c.P&&C.cs[c.id]&&C.seat!==c){const s=C.cs[c.id];s.end=Math.max(s.end,backDraw(C,c,b))}}
+function homeBacking(C){const b=HOMEBACK[contestOffice(C)];if(C.depth!==1||!b)return;for(const p of["D","R"]){const L=C.hop[p]||[];if(C.seat&&L.includes(C.seat))continue;/* a party's officials stay with its own sitting president or senator */for(const c of L)if(!c.P&&C.cs[c.id]){const s=C.cs[c.id];s.end=Math.max(s.end,backDraw(C,c,b))}}}
 function partyUnites(C){if(C.depth!==1||!["pres","uss","gov"].includes(contestOffice(C)))return;for(const p of["D","R"]){const c=C.nom[p];if(c&&!c.P){const s=cs(C,c);s.end=Math.max(s.end,backDraw(C,c,PARTYBACK))}}}
 function endSettle(C,w){if(!C.player||C.endSettled)return;endLedger(C);C.endSettled=1;
  for(const id of Object.keys(C.en)){const m=who(+id),cid=C.en[id];if(!m||m.P)continue;
