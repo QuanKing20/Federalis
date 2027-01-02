@@ -60,6 +60,12 @@ Fourth fresh scores: large window about 3.3, small window about 3.0, best Justic
 - Test: `tests/launcher-one-kit-0102.test.js`.
 - **Open.** Fresh reviewers gave these pages 2.4 to 3.5 before round five; they have not been scored since. People without a portrait still show initials.
 
+## The game repeats itself less (2027-01-02)
+- `desktop-preview/src/wording.js` words each report and letter by how many of its kind the player has had: 12% to 16% of newspaper lines and 16% of letter lines are now old lines with new names, from about 44%. Nothing draws from the random stream: four 12-year careers play out the same as before.
+- Explanations are read once, then wait behind a fold on the letter. Bills in the player's own legislature and in Congress take turns with 4 to 6 names a subject (`BLNM`, `blName`, `blBase`, politics.js).
+- Measure: `node tools/ailook/career.js`. Test: `tests/wording.test.js`. Sources and limits: [docs/research/repetition.md](docs/research/repetition.md).
+- **Open.** The aim was 10%. Four fresh readers scored letters 2, 2, 2.5, 2.5 and newspapers 2, 2.5, 2.5, 2 (3 passes). Most faults they named are fixed; each new career still shows new ones. A story that says no more than its headline now gets the next fact from its report (`wdMore`): 85 of 1,458 such stories before, 53 after.
+
 ## The two copies are one game (2027-01-02)
 - ChatGPT's line (`development/federalis` 20cc8e82) is joined into ours (`claude/casting-preview-next` c27f4858). What was kept, what was left out and why, and how to bring in later changes: [docs/JOINED-COPIES.md](docs/JOINED-COPIES.md). Guard: `tests/joined-copies.test.js`.
 - A merge without a clash can still lose work: the start screen picture, two newspaper pictures and the Settings columns were dropped silently and had to be put back. After the next join, read every changed file of ours, not only the clashing ones.
@@ -67,7 +73,7 @@ Fourth fresh scores: large window about 3.3, small window about 3.0, best Justic
 
 ## Fewer repeated lines (2027-01-01)
 - In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
-- **Open.** The player's own legislature still reuses the same few bill titles (`BL`, politics.js), and "Passed the State House on third reading" is always the same sentence.
+- **Open.** "Passed the State House on third reading" is always the same sentence.
 
 ## Real spread of names (2027-01-01)
 
