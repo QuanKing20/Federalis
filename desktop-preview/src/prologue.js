@@ -58,7 +58,7 @@ function wzJoin(pp,ix){return`${NG.pa==="I"?"You sit as an":"You join the"} <b>$
 // Who holds the lower house, in words that stay true where a second party or a coalition sits with the majority (docs/research/state-chamber-splits.md).
 const prHolds=(pw,n,L)=>{const of=`about <b>${n} of ${SIZES[NG.st][0]}</b>`;return NG.st==="NE"?`Nonpartisan, but ${of} are ${pw}`:NG.st==="AK"?`A bipartisan coalition holds ${of}`:`${pw}${L[3]>1?" and allies":""} hold ${of} seats`};
 // A state can vote one way for president and give its House to the other side: say so, or the two figures look like a mistake.
-const prSplit=L=>{const ln=+(RAW.split(",").map(a=>a.split(":")).find(a=>a[0]===NG.st)||[])[2];return L&&NG.st!=="NE"&&L[1]>L[2]&&Math.abs(ln)>=1&&(ln>0?"D":"R")!==L[0]?prChip(`The state votes ${ln>0?"Democratic":"Republican"} for president`):""};
+const prSplit=L=>{const ln=+(RAW.split(",").map(a=>a.split(":")).find(a=>a[0]===NG.st)||[])[2];return L&&NG.st!=="NE"&&L[1]>L[2]&&Math.abs(ln)>=1&&(ln>0?"D":"R")!==L[0]?prChip(`The state votes ${ln>0?"Democratic":"Republican"} for president.`):""};
 function prEffects(i){
  if(i===0)return["Your look",[prChip("Only a picture: it never changes a vote, and it ages with you.")]];
  if(i===1&&NG.age>=Math.max(MINAGE.ush,MINAGE.uss,MINAGE.pres,...ngSeatAges()))return["When you may run",[prChip(`At ${NG.age} you are old enough for <b>every office</b>, the White House included.`)]];
@@ -69,7 +69,7 @@ function prEffects(i){
  if(i===3){const b=BGS.find(x=>x.id===NG.bg)||BGS[0],n=NG.pri.length;
   return["Your past",prGw(1)]}
  if(i===4){const st=NG.start,L=typeof LEGSPLIT!=="undefined"&&LEGSPLIT[NG.st]&&LEGSPLIT[NG.st].H,n0=L?L[1]+L[3]+L[4]:0,pw=L?(L[0]==="D"?"Democrats":"Republicans"):"",mine=L&&L[0]===effP();
-  return["What you walk into",[L?prChip(n0===L[2]?"The chamber is tied, so every vote counts":Math.abs(n0-L[2])<4?"The chamber is split almost evenly":`${prHolds(pw,n0,L)}: ${st==="office"&&NG.pa!=="I"?`you are in the <b class="${mine?"pos":"neg"}">${mine?"majority":"minority"}</b>`:`${NG.pa==="I"?`your ${effP()==="D"?"Democratic":"Republican"} caucus`:"your party"} <b class="${mine?"pos":"neg"}">${mine?"leads":"trails"}</b>`}`):"",
+  return["What you walk into",[L?prChip(n0===L[2]?"The chamber is tied, so every vote counts":Math.abs(n0-L[2])<4?"The chamber is split almost evenly":`${prHolds(pw,n0,L)}: ${st==="office"&&NG.pa!=="I"?`you are in the <b class="${mine?"pos":"neg"}">${mine?"majority":"minority"}</b>`:`${NG.pa==="I"?`your ${effP()==="D"?"Democratic":"Republican"} caucus`:"your party"} <b class="${mine?"pos":"neg"}">${mine?"leads":"trails"}</b>`}${prSplit(L)?".":""}`):"",
    st==="office"?"":prChip(`You start with <b>${prStartMoney(st,NG.st)}</b>${st==="organizer"?", volunteers":""} and <b>${CITSTART[st].nid}%</b> name recognition`),prSplit(L)]]}
  return["Your first quarter",[prChip(`You ${NG.pa==="I"?"sit as an":"would join the"} <b>${esc(wzFac(effP(),ixOf(NG.pos),NG.pa))}</b>.`),prChip(NG.start==="office"?"First, pick an issue to bring to the floor.":NG.start==="organizer"?"Turn your volunteers into a coalition for your first race.":"Build name recognition and raise money before seeking office.")]]}
 // The Politics step counts beliefs alone; the job is chosen on the next page and adds its own ties there.

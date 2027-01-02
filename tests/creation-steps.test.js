@@ -123,3 +123,9 @@ test("the age for a first seat follows the state, and pages before Home state sp
   run("ngState('AZ')"); assert.equal(run("NG.start"), "citizen", "too young there"); assert.match(run("pzHome()"), /Arizona asks for age 25, you are 23\./); assert.match(run("prEffects(1)[1][0]"), /from 2029/);
   run("ngState('OH')"); assert.equal(run("NG.start"), "office", "the seat comes back with another state"); run("ngState('AZ')"); slide(25); assert.equal(run("NG.start"), "office"); assert.match(run("prEffects(1)[1][0]"), /now/);
 });
+test("an independent is never told of a party of their own: work styles name the caucus, and each seat says whom it favors", () => {
+  const run = wiz(); run("ngParty('I');NG.st='PA';NG.start='office'"); const pol = run("pzPolitics()"), home = run("pzHome()");
+  assert.match(pol, /Inside the caucus\. Whips trust you\./); assert.match(pol, /even the caucus/); assert.doesNotMatch(pol, /Inside the party|even the party/);
+  assert.match(home, /You \+20</); assert.match(home, /Them \+10</); assert.match(home, /<small>Leans<\/small><b class="">Even</, "a lean that rounds to nothing is not given to a party");
+  run("ngParty('D')"); assert.match(run("pzPolitics()"), /Inside the party\. The whips trust you\./); assert.match(run("pzHome()"), /D \+20</);
+});
