@@ -475,7 +475,7 @@ test("launcher: the review step is a titled file (beliefs table, platform chips,
   await withGame(1440, 900, async p => {
     const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 5; NG.nm = "Marcus Hale"; NG.st = "OH"; NG.pa = "D"; NG.pri = ["edu", "hlt"]; NG.start = "office"; NG.se = "up"; render(); return { h: document.querySelector("#stp h2").textContent, dt: [...document.querySelectorAll("#stp .wz-tbl dt")].map(x => x.textContent), dd: document.querySelector("#stp .wz-tbl dd").textContent, chips: document.querySelectorAll("#stp .wz-chips .plat-chip").length, map: !!document.querySelector("#stp .wz-map svg path"), txt: document.querySelector("#stp .wz-office").innerText }; });
     assert.match(r.h, /^Review your candidacy$/); assert.ok(r.dt.length === 3 && r.dt.every(x => /^[A-Z]/.test(x)), "capital labels " + r.dt); assert.match(r.dd, /^[A-Z]/); assert.equal(r.chips, 2); assert.ok(r.map, "the state is drawn");
-    assert.match(r.txt, /uphill seat, leaning about 10 points against your party/);
+    assert.match(r.txt, /uphill seat, leaning about 10 points against my party/);
     // the wording is true: the game deals the district it promises
     const lean = await p.evaluate(() => { const o = {}; for (const se of ["safe", "comp", "up"]) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 4, ix: -40, se, nm: "A B", age: 40, bg: "teacher", pri: [], start: "office" }); o[se] = G.me.dl; } return o; });
     assert.ok(lean.safe > 15 && lean.safe < 26, "safe about +20: " + lean.safe); assert.ok(Math.abs(lean.comp) < 3, "competitive close to even: " + lean.comp); assert.ok(lean.up < -7 && lean.up > -13, "uphill about -10: " + lean.up);
