@@ -40,6 +40,17 @@ Every redrawn page, the background pictures, the new portraits, the F logo, the 
 | `tools/new-portraits/build.js` and the separate portrait build | The new portraits are part of the game now, so nothing is assembled first. `npm run dev` starts the same game. |
 | The three tools that render ChatGPT's score | Their source is gone with the score. |
 
+## Tests that had to say something new
+
+Each keeps its purpose; none was removed.
+
+| Test | What changed | Why |
+|---|---|---|
+| `civic.test.js` | It looked for ChatGPT's wall paintings. It now checks that the same pages show our drawn scenes. | The paintings are not kept. |
+| `federalis-review-0101.test.js` | The last quarter's field work and visits are each compared with doing nothing, not with each other. | Under ChatGPT's campaign reach rule a first field team is worth 1.2 to 1.3 points, where it was 0.4 to 0.6. Visits are worth 1.4. |
+| `sector-renewal`, `aid-refund`, `michigan-retention` | The test's governor now really leaves the State House seat. | ChatGPT's save check refuses a governor who also sits in the House, which no played game makes. |
+| `federalis-brand.test.js` | The save mark `republic` is one more allowed use. | Older copies open nothing else. |
+
 ## Names kept on purpose
 
 - Saves carry the mark `republic` inside the file, and the existing save store is used where it stands. The last copies sent to the owner open nothing else, so a career moves freely between an old copy and this one. Both marks are read.
