@@ -1,7 +1,7 @@
 "use strict";
 // Run: node candidate-qa/hourly-deceased-cosponsor-debts.cjs desktop-preview
 function run(read){
- const source=["util.js","pack.js","data.js","helpers.js","parser.js","policy.js","economy.js","econ.js","justice.js","politics.js","congress.js","office.js","art.js","beliefs.js","world.js","campaign.js","alliance.js"].map(read).join("\n;\n");
+ const source=["util.js","pack.js","data.js","helpers.js","parser.js","policy.js","economy.js","econ.js","justice.js","politics.js","congress.js","office.js","art.js","beliefs.js","world.js","campaign.js","alliance.js","character.js","voices.js"].map(read).join("\n;\n");
  return new Function(source+"\n"+(function suite(){
  function sn(s){return s}
  const results=[],controls=[],metrics=[];

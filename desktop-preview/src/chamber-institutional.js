@@ -31,7 +31,7 @@
     const plate = variant === "A" && typeof scenePaintH === "function" ? scenePaintH("legislative-chamber", "cir-plate") : "";
     header.innerHTML = `${plate}<div class="cir-mast-copy">
       <small class="cir-kicker">${E(kicker)}</small>
-      <div class="cir-mast-row"><h1>${h1 ? h1.innerHTML : "Legislature"}</h1>${desc ? `<p>${E(desc.textContent.trim())}</p>` : ""}</div>
+      <div class="cir-mast-row"><h1>${h1 ? h1.innerHTML : "Legislature"}</h1>${desc ? `<p>${desc.innerHTML}</p>` : ""}</div>
       <div class="cir-mast-foot">${balance ? balance.outerHTML : ""}<div class="cir-mast-tabs"></div></div>
       ${visitor ? visitor.outerHTML : ""}
     </div>`;
@@ -89,19 +89,6 @@
     if (low2 && low2.children.length === 1) low2.replaceWith(low2.firstElementChild);
   }
 
-  function standingRecord() {
-    const l = level();
-    const orders = (G.ex && G.ex.ord ? G.ex.ord : []).filter(o => o.l === l && o.st === "active");
-    const cases = (G.ct && G.ct.cs ? G.ct.cs : []).filter(c => c.lv === l && c.st !== "closed");
-    const bills = (G.bills || []).filter(b => b.st === "exec" && b.lvl === l);
-    const lines = (arr, fn) => arr.slice(0, 2).map(fn).join("");
-    return `<section class="cir-exec-record" aria-label="Standing record">
-      <section><h4>Orders in force</h4><b>${orders.length}</b><p>${orders.length ? lines(orders, o => E(o.nm)) : "No order in force."}</p></section>
-      <section><h4>Before the court</h4><b>${cases.length}</b><p>${cases.length ? lines(cases, c => E(c.nm)) : "No case pending."}</p></section>
-      <section><h4>Awaiting signature</h4><b>${bills.length}</b><p>${bills.length ? lines(bills, b => E(b.t || b.nm || "Bill")) : "Nothing from the chamber."}</p></section>
-    </section>`;
-  }
-
   function standingAside() {
     const l = level(), s = show();
     const orders = (G.ex && G.ex.ord ? G.ex.ord : []).filter(o => o.l === l && o.st === "active");
@@ -111,7 +98,7 @@
       const h = typeof headOf === "function" ? headOf(a) : null;
       const dept = (typeof agNm === "function" ? agNm(s, a.id) : a.id).replace(/^Department of /, "");
       const flags = [];
-      if (h && h.int < 0.4) flags.push("Ethics questions");
+      if (typeof ethKnown === "function" && ethKnown(h, s)) flags.push("Ethics questions");
       if (a.perf < 50) flags.push("Low performance");
       if (a.stf < 50) flags.push("Thin staffing");
       if (a.mor < 35) flags.push("Low morale");
@@ -121,7 +108,7 @@
     const reqs = (G.bills || []).filter(b => b.req && b.lvl === l && b.st !== "dead" && b.st !== "law");
     const B = G.bud || {};
     const budgetOpen = !!(l && B.st && B.l === l && B.fy);
-    const budgetText = !budgetOpen ? "No budget is open this quarter." : B.st === "done" ? `FY${B.fy} budget settled.` : `FY${B.fy} · ${B.st === "talks" ? "negotiating with the legislature" : "being drafted"}.`;
+    const budgetText = !budgetOpen ? "No budget is open this quarter." : B.st === "done" ? `FY${B.fy} budget settled.` : `FY${B.fy} · ${B.st === "talks" ? `negotiating with ${B.l === "F" ? "Congress" : "the legislature"}` : "being drafted"}.`;
     const laws = (G.laws || []).filter(x => (l === "F" ? x.fed : !x.fed)).slice(0, 4);
     return `<aside class="cir-exec-standing" aria-label="Standing record">
       <h3>Standing record</h3>
@@ -137,9 +124,7 @@
 
   function refineExecA(root) {
     root.classList.add("cir-exec", "cir-exec-a");
-    const main = root.querySelector(".xg-main");
-    const cabinet = main && main.querySelectorAll(".xg-sec")[1];
-    if (cabinet) cabinet.insertAdjacentHTML("beforebegin", standingRecord());
+    // Layout A says these facts once: orders under the cabinet or the levers, cases on Courts, bills to sign at the top. Layout B keeps its standing column.
   }
 
   function refineExecB(root) {
@@ -159,7 +144,7 @@
       const html = original.apply(this, arguments);
       if (!enabled() || (variant !== "A" && variant !== "B")) return html;
       try {
-        const t = parse(html), root = t.content.firstElementChild;
+        const t = parse(html), root = t && t.content && t.content.firstElementChild;
         if (!root) return html;
         if (variant === "A") refineA(root); else refineB(root);
         return t.innerHTML;

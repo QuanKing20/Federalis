@@ -13,7 +13,7 @@ const SETUP = `if(!globalThis.__fk){globalThis.__fk={n:0,s:new Map()};
   if(o instanceof Date){c=new Date(o.getTime());seen.set(o,c);return c}
   c=Object.create(Object.getPrototypeOf(o));seen.set(o,c);for(const k of Object.keys(o))c[k]=dc(o[k],seen);return c};}`;
 const TAKE = `(()=>{const seen=new Map(),h=++__fk.n;__fk.s.set(h,{G:__dc(G,seen),R,u:__dc({${UI.map(k => `${k}:typeof ${k}=="undefined"?undefined:${k}`).join(",")}},seen)});return h})()`;
-const PUT = h => `(()=>{const o=__fk.s.get(${h}),seen=new Map(),G2=__dc(o.G,seen),u=__dc(o.u,seen);G=G2;R=o.R;${UI.map(k => `if(typeof ${k}!="undefined")${k}=u.${k}`).join(";")};IX=null})()`;
+const PUT = h => `(()=>{const o=__fk.s.get(${h}),seen=new Map(),G2=__dc(o.G,seen),u=__dc(o.u,seen);G=G2;R=o.R;/* a copy loses the link between campaign funds and the account behind them (contest.js) */if(G.cr!=null&&typeof cashInit=="function")cashInit(G);${UI.map(k => `if(typeof ${k}!="undefined")${k}=u.${k}`).join(";")};IX=null})()`;
 const ready = bot => { if (!bot.__forkReady) { bot.g.run(SETUP); bot.__forkReady = true; } };
 /** snapshot of everything that determines what happens next; returns a handle */
 const save = bot => { ready(bot); return bot.g.run(TAKE); };

@@ -6,7 +6,7 @@
   const html = document.documentElement, qs = new URLSearchParams(location.search), q = qs.get("ch59"), VARS = ["", "A", "B"];
   let obs = null, raf = 0;
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
-  const LEAD = { Justice: /crime, quarter/i, Economy: /growth, prices/i, Energy: /power comes from/i, History: /career timeline/i };
+  const LEAD = { Justice: /crime, quarter/i, Economy: /growth, prices/i, Energy: /power comes from|power mix has changed/i, History: /career timeline/i };
   function tagLead(main, tab) {
     for (const c of main.querySelectorAll(".cols .c")) { const h = c.querySelector("h3"); if (h && LEAD[tab].test(h.textContent)) { c.dataset.ch59Lead = "1"; return; } }
   }
@@ -57,7 +57,7 @@
     const sec = main.querySelector(".economic-report"); if (!sec || sec.dataset.ch59) return;
     const k = sec.querySelector(":scope > .justice-kpis"), br = sec.querySelector(":scope > .just-brief"), dr = sec.querySelector(".just-draft");
     if (!k || !br || !dr) return;
-    const top = el("div", "ch59-top"); k.before(top); top.append(k, br, dr); sec.dataset.ch59 = "1";
+    const top = el("div", "ch59-top"); k.before(top); if (sec.querySelector(":scope > .cp-justice")) { k.remove(); top.classList.add("ch59-wide"); } else top.append(k); /* the stages above already hold these six figures */ top.append(br, dr); sec.dataset.ch59 = "1";
   }
   function shell() {
     const dec = document.querySelector("button.dec");
@@ -67,7 +67,7 @@
       if (t) dec.setAttribute("aria-label", t.trim() + ", open your desk");
       dec.dataset.ch59 = "1";
     }
-    const rail = document.querySelector("aside.rail"); if (rail && !rail.getAttribute("aria-label")) rail.setAttribute("aria-label", "Republic sidebar");
+    const rail = document.querySelector("aside.rail"); if (rail && !rail.getAttribute("aria-label")) rail.setAttribute("aria-label", "Federalis sidebar");
     const bar = document.getElementById("bar"); if (bar && !bar.getAttribute("role")) { bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Quarter controls"); }
   }
   function dateline(main, tab) {
@@ -93,14 +93,14 @@
   }
   const goBtn = (label, to) => { const b = el("button", "s ch59-go", label); b.type = "button"; b.addEventListener("click", () => { try { tab = to; render(); } catch (e) {} }); return b; };
   const slots = () => { const e = document.querySelector(".dossier-slots"), m = e && /(\d+)\s*\/\s*(\d+)/.exec(e.textContent); return m ? m[1] + " of " + m[2] + " actions available this quarter" : ""; };
-  const nextE = () => { for (const e of document.querySelectorAll("body *")) if (!e.children.length && /^Next:/.test(e.textContent.trim())) return e.textContent.trim().replace(/^Next:\s*/, ""); return ""; };
+  const nextE = () => (() => { try { const e = calendar().find(x => x.k === "elect"); return e ? e.t + " · " + e.lab : ""; } catch (err) { return ""; } })();
   function sparseStories(main) {
     const quiet = main.querySelector(".story-columns > div:first-child > .c"); if (!quiet || quiet.dataset.ch59 || !/No situation/.test(quiet.textContent)) return;
     quiet.dataset.ch59 = "1"; quiet.classList.add("ch59-quiet");
-    const n = (G.bills || []).length, panel = el("div", "ch59-agenda");
+    const n = billsNow(), panel = el("div", "ch59-agenda");
     panel.append(el("h3", "", "While the file is quiet"));
     const ul = el("ul");
-    ul.append(el("li", "", n + (n === 1 ? " bill is" : " bills are") + " before the legislature. Your vote and your relationships move them."));
+    ul.append(el("li", "", n + (n === 1 ? " bill is" : " bills are") + (billsFed() ? " before Congress" : " before the legislature") + ". Your vote and your relationships move them."));
     const s = slots(); if (s) ul.append(el("li", "", s.charAt(0).toUpperCase() + s.slice(1) + "."));
     const e = nextE(); if (e) ul.append(el("li", "", "Next election: " + e + "."));
     panel.append(ul);
@@ -119,10 +119,10 @@
     const empty = cs.find(c => /No laws enacted yet/.test(c.textContent)); if (!empty || empty.dataset.ch59) return;
     empty.dataset.ch59 = "1"; empty.classList.add("ch59-lawbook-empty");
     const legend = cs.find(c => /fully supported/.test(c.textContent)); if (legend) legend.hidden = true;
-    const n = (G.bills || []).length;
+    const n = billsNow();
     empty.textContent = "";
     empty.append(el("h3", "", "The lawbook is empty"));
-    empty.append(el("p", "m", "No law is in force in your state under this career. " + n + (n === 1 ? " bill is" : " bills are") + " in the legislature now; a law appears here once one is enacted, with its provisions, measured effects and court challenges."));
+    empty.append(el("p", "m", "No law is in force in your state under this career. " + n + (n === 1 ? " bill is" : " bills are") + (billsFed() ? " in Congress" : " in the legislature") + " now; a law appears here once one is enacted, with its provisions, measured effects and court challenges."));
     const row = el("div", "ch59-actions"); row.append(goBtn("Draft a bill", "Draft"), goBtn("See bills in the Chamber", "Legislature"));
     empty.append(row);
   }

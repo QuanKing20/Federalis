@@ -1,0 +1,1215 @@
+{
+  "portraits": [
+    {
+      "st": "OH",
+      "pt": "D",
+      "sd": 7,
+      "q": 0,
+      "rows": 98,
+      "painted": 23,
+      "decoded": 23,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "OH",
+      "pt": "D",
+      "sd": 7,
+      "q": 1,
+      "rows": 98,
+      "painted": 25,
+      "decoded": 25,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "OH",
+      "pt": "R",
+      "sd": 19,
+      "q": 0,
+      "rows": 98,
+      "painted": 23,
+      "decoded": 23,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "OH",
+      "pt": "R",
+      "sd": 19,
+      "q": 1,
+      "rows": 98,
+      "painted": 23,
+      "decoded": 23,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "TX",
+      "pt": "R",
+      "sd": 43,
+      "q": 0,
+      "rows": 149,
+      "painted": 21,
+      "decoded": 21,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "TX",
+      "pt": "R",
+      "sd": 43,
+      "q": 1,
+      "rows": 149,
+      "painted": 23,
+      "decoded": 23,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "TX",
+      "pt": "D",
+      "sd": 55,
+      "q": 0,
+      "rows": 149,
+      "painted": 21,
+      "decoded": 21,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "TX",
+      "pt": "D",
+      "sd": 55,
+      "q": 1,
+      "rows": 149,
+      "painted": 22,
+      "decoded": 22,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "CA",
+      "pt": "D",
+      "sd": 17,
+      "q": 0,
+      "rows": 79,
+      "painted": 23,
+      "decoded": 23,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "CA",
+      "pt": "D",
+      "sd": 17,
+      "q": 1,
+      "rows": 79,
+      "painted": 24,
+      "decoded": 24,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "CA",
+      "pt": "R",
+      "sd": 71,
+      "q": 0,
+      "rows": 79,
+      "painted": 23,
+      "decoded": 23,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "CA",
+      "pt": "R",
+      "sd": 71,
+      "q": 1,
+      "rows": 79,
+      "painted": 23,
+      "decoded": 23,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "NE",
+      "pt": "R",
+      "sd": 43,
+      "q": 0,
+      "rows": 48,
+      "painted": 25,
+      "decoded": 25,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "NE",
+      "pt": "R",
+      "sd": 43,
+      "q": 1,
+      "rows": 48,
+      "painted": 26,
+      "decoded": 26,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "AL",
+      "pt": "D",
+      "sd": 95,
+      "q": 0,
+      "rows": 104,
+      "painted": 21,
+      "decoded": 21,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    },
+    {
+      "st": "AL",
+      "pt": "D",
+      "sd": 95,
+      "q": 1,
+      "rows": 104,
+      "painted": 23,
+      "decoded": 23,
+      "duplicate": 0,
+      "shared": 0,
+      "library": 269,
+      "save": true,
+      "err": null
+    }
+  ],
+  "tabs": [
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Office",
+      "text": 4162,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        3687
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Stories",
+      "text": 677,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        495
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "People",
+      "text": 4564,
+      "scroll": 1150,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        12980
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Elections",
+      "text": 5865,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        2823
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Legislature",
+      "text": 6469,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        1908
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Draft",
+      "text": 2108,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        1591
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Laws",
+      "text": 766,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        1032
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Executive",
+      "text": 1633,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        2493
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Courts",
+      "text": 1982,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        2115
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Justice",
+      "text": 4761,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        3136
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "State",
+      "text": 2621,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        2463
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Economy",
+      "text": 3649,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        2766
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Energy",
+      "text": 2686,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        2675
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "News",
+      "text": 1258,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        1411
+      ]
+    },
+    {
+      "width": 1096,
+      "height": 800,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "History",
+      "text": 1612,
+      "scroll": 1096,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1096,
+        1456
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Office",
+      "text": 4162,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        2875
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Stories",
+      "text": 677,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        509
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "People",
+      "text": 4720,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        12295
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Elections",
+      "text": 5865,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        2685
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Legislature",
+      "text": 6469,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        1954
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Draft",
+      "text": 2196,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        1921
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Laws",
+      "text": 766,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        881
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Executive",
+      "text": 1633,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        1693
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Courts",
+      "text": 1982,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        2005
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Justice",
+      "text": 4761,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        2991
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "State",
+      "text": 2621,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        2427
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Economy",
+      "text": 3649,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        2279
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "Energy",
+      "text": 2686,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        2303
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "News",
+      "text": 1258,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        1472
+      ]
+    },
+    {
+      "width": 1400,
+      "height": 900,
+      "scale": 100,
+      "ts": 100,
+      "badChips": 0,
+      "screen": "History",
+      "text": 1612,
+      "scroll": 1400,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1400,
+        1395
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Office",
+      "text": 4162,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        4143
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Stories",
+      "text": 677,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        673
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "People",
+      "text": 4636,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        15705
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Elections",
+      "text": 5865,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        3914
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Legislature",
+      "text": 6469,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        2518
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Draft",
+      "text": 2108,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        2482
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Laws",
+      "text": 766,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        1138
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Executive",
+      "text": 1633,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        2248
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Courts",
+      "text": 1982,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        2780
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Justice",
+      "text": 4761,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        4162
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "State",
+      "text": 2621,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        3199
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Economy",
+      "text": 3649,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        3006
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Energy",
+      "text": 2686,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        3144
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "News",
+      "text": 1258,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        1918
+      ]
+    },
+    {
+      "width": 1336,
+      "height": 1080,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "History",
+      "text": 1612,
+      "scroll": 1336,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1670,
+        1902
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Office",
+      "text": 4162,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        4441
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Stories",
+      "text": 677,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        763
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "People",
+      "text": 4398,
+      "scroll": 1166,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        16282
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Elections",
+      "text": 5865,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        4327
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Legislature",
+      "text": 6234,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        2696
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Draft",
+      "text": 2108,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        2667
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Laws",
+      "text": 766,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        1125
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Executive",
+      "text": 1633,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        2504
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Courts",
+      "text": 1982,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        3080
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Justice",
+      "text": 4761,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        4768
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "State",
+      "text": 2621,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        3438
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Economy",
+      "text": 3649,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        3417
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "Energy",
+      "text": 2686,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        3435
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "News",
+      "text": 1258,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        1950
+      ]
+    },
+    {
+      "width": 952,
+      "height": 900,
+      "scale": 125,
+      "ts": 120,
+      "badChips": 0,
+      "screen": "History",
+      "text": 1612,
+      "scroll": 952,
+      "rootOverflow": 0,
+      "clipped": 0,
+      "bounds": [
+        1190,
+        1953
+      ]
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "rows": 1608,
+    "painted": 369,
+    "decoded": 369,
+    "duplicates": 0,
+    "save": 16,
+    "portraitCases": 16,
+    "tabCases": 60,
+    "tabOverflow": [
+      [
+        "People",
+        1096,
+        1150,
+        0
+      ],
+      [
+        "People",
+        952,
+        1166,
+        0
+      ]
+    ],
+    "errors": []
+  }
+}

@@ -14,21 +14,26 @@ const GRK=["edu","hlt","hou","inf","wel"];
 const grS=()=>{const me=G.me;return me.gr||(me.gr={sig:0,acc:[],ev:{}})};
 const grCit=()=>G.me&&G.me.cit&&!G.me.held&&G.off<0;
 const grSigNeed=()=>balOf(G.home,balKey("seat")).sig;
-function grIssue(){const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1],pl=(G.plat||[]).find(k=>GRK.includes(k));return pl||GRK.find(k=>dk.pri.includes(k))||"edu"}
+function grIssue(){const dk=districtProfile(G.me.dst),pl=(G.plat||[]).find(k=>GRK.includes(k));return pl||(dk.local&&dk.pri[0])||GRK.find(k=>dk.pri.includes(k))||"edu"}
 function grStart(){const g=grS();if(g.ev.gra)return null;const t=STY.gra.mk();if(t){g.ev.gra=1;sxAsk(t,0)}return t}
 const grInc=()=>{try{return incOf("seat",NEXTY())}catch(e){return null}};
 const grDone=k=>!!grS().ev[k];
 // called each quarter from the story tick
-function grTick(){if(!grCit())return;const g=grS(),q=G.n.q,o=oo(),st=ooStand(),open=k=>sxOpen().some(s=>s.k==k),go=(k,T,quiet)=>{if(g.ev[k]||open(k))return;const t=STY[k].mk();if(t){g.ev[k]=q+1;if(!quiet)sxAsk(t,0)}};
- if(open("grd"))g.sig=Math.round((g.sig||0)+o.org*.6);
+function grTick(){if(typeof balVolTick==="function")balVolTick();if(!grCit())return;const g=grS(),q=G.n.q,o=oo(),st=ooStand(),open=k=>sxOpen().some(s=>s.k==k),go=(k,T,quiet)=>{if(g.ev[k]||open(k))return;const t=STY[k].mk();if(t){g.ev[k]=q+1;if(!quiet)sxAsk(t,0)}};
+ if(open("grd")&&grCanCollect())g.sig=Math.round((g.sig||0)+o.org*.6);
  if(!open("gra")&&(g.ev.gra||0)<4&&(!g.ev.gra||q-(g.gend||0)>=2)){const t=STY.gra.mk();if(t){g.ev.gra=(g.ev.gra||0)+1;sxAsk(t,0)}}
  if(q>=3&&(st.al>=1||o.org>=5))go("grb");
  if(q>=4&&(Math.round(G.me.nid||fame())>=14))go("grc");
- if(q>=2&&G.run!="seat"&&filingSoon()&&grSigNeed()>(g.sig||0))go("grd",0,1);
+ if(q>=2&&filingSoon()&&grCanCollect())go("grd",0,1);
  const C=G.camp;if(C&&!C.dead&&inRace(C)&&G.run=="seat"){if(!g.ev["gre"+C.yr]&&!open("gre")&&C.ph=="gen"){g.ev["gre"+C.yr]=1;const t=STY.gre.mk();if(t)sxAsk(t,0)}
   if(!g.ev["grf"+C.yr]&&!open("grf")){g.ev["grf"+C.yr]=1;const t=STY.grf.mk();if(t)sxAsk(t,0)}}}
-// quarters left before the filing deadline (the end of the first quarter of the election year); null when no window is open
-function filingLeft(){if(!filingOpen()||!seatUpC(G.home,"SH",NEXTY(),calSeatM("seat",NEXTY())))return null;return(NEXTY()-2027)*4-G.n.q}
+// quarters left before the filing deadline (filQ, the state's own deadline); null when no window is open
+// The state legislative seat can be off the ballot in the coming cycle while filing is open for other offices; say which.
+function seatOffCycle(){return filingOpen()&&!seatUpC(G.home,"SH",NEXTY(),calSeatM("seat",NEXTY()))}
+function seatNextYr(){try{return calNext("seat")}catch(e){return null}}
+function filingLeft(){if(!filingOpen()||!seatUpC(G.home,"SH",NEXTY(),calSeatM("seat",NEXTY())))return null;return(NEXTY()-2027)*4+filQ(G.home,NEXTY())-G.n.q}
+// Passive collection obeys the same ballot deadline and qualification as manual collection.
+function grCanCollect(){const left=filingLeft();return left!=null&&left>=0&&G.run!=="seat"&&grSigNeed()>petHave("seat")&&balRoute("seat").route!=="filed"}
 const filingSoon=()=>{const l=filingLeft();return l!=null&&l>=0&&l<=4};
 // ---- Ballot access is an Elections workflow, not a story: the rule, the count and the
 // filing window live with the office you want. The story file reports it and hands over.
@@ -36,16 +41,18 @@ const GRD_WHY="A first-time candidate has to qualify for the ballot. The rule is
 // Candidate field actions share one projection with the spending path.
 const grWalkYield=org=>Math.round(22+org*1.4);
 const grTeamYield=org=>Math.round(org*3.2),grRallyYield=org=>Math.round(30+org*2);
+// A candidate whose filing closes within the opening quarter (the odd-year states) did not begin on day one: the winter before the game opens already counts, so that quarter's drives are one and a half times as productive.
+function grRunUp(){return typeof filingLeft==="function"&&G.n&&G.n.q===0&&filingLeft()===0?3:1}
 function grFieldMoves(){
- const org=oo().org;
+ const org=oo().org,runUp=grRunUp();
  return [
   ["walk","Door to door",grWalkYield(org),1,0,"Build recognition and recruit locally."],
   ["rally","Petition rally",grRallyYield(org),1,1,org>=40?"Volunteer team at capacity.":"Grow your volunteer team.",org>=40?0:Math.min(1,40-org)],
   ["vol","Volunteer teams",grTeamYield(org),1,0,"Send your team across the district."],
   ["firm","Petition firm",60,0,6,"Save time but lose favorability."]
  ].map(([id,title,n,slots,cash,note,growth])=>{
-  const lock=id==="vol"&&org<4?"Needs 4 volunteers":G.cap<slots?"Schedule full":G.cash<cash?"Need "+balMon(cash-G.cash)+" more":"";
-  return {id,title,n,slots,cash,note,lock,growth}
+  const lock=id==="vol"&&org<4?"Needs 4 volunteers":G.cap<slots?"Schedule full":G.cash<cash*.98?"Need "+hqMoney(cash-G.cash)+" more":"";
+  return {id,title,n:Math.round(n*balScale(grSigNeed())*runUp),slots,cash,note,lock,growth}
  })
 }
 // Compare legal shifts in order. Recruit between shifts, pay a firm only for the
@@ -77,34 +84,37 @@ function grFieldPlan(gap,moves){
  const steps=plan.ids.map(id=>moves.find(m=>m.id===id).title);
  if(plan.firms)steps.push("Petition firm"+(plan.firms>1?" × "+plan.firms:""));
  const n=plan.ids.length;
- return "Finish this quarter for "+(plan.cash?balMon(plan.cash):"free")+" in "+n+" slot"+(n===1?"":"s")+". "+steps.join(" → ")+(plan.firms?". Paid collectors lower favorability.":".")
+ const runs=[];for(const t of steps){const l=runs[runs.length-1];if(l&&l.t===t)l.n++;else runs.push({t,n:1})}
+ const say=runs.map((x,i)=>(i?x.t[0].toLowerCase()+x.t.slice(1):x.t)+(x.n>1?" "+["","","twice","three times","four times","five times","six times","seven times","eight times"][x.n]:"")).join(", then ");
+ return "You can finish this quarter: "+say[0].toLowerCase()+say.slice(1)+" ("+n+" slot"+(n===1?"":"s")+", "+(plan.cash?hqMoney(plan.cash):"free")+")."+(plan.firms?" Paid collectors lower favorability.":"")
 }
 function grPetitionH(){
  if(!grCit())return "";
  const {b,have,route}=balRoute("seat"),need=b.sig;
  if(!need||route==="filed"||G.run==="seat")return "";
  const left=filingLeft(),gap=Math.max(0,need-have),pct=Math.min(100,100*have/need);
- const timing=left==null||left<0?"Filing closed":left===0?"Last quarter to file":"File by Q1 "+NEXTY();
+ const timing=seatOffCycle()&&seatNextYr()?"Next on the ballot "+seatNextYr():left==null||left<0?"Filing closed":left===0?"Last quarter to file":"File by "+(filQ(G.home,NEXTY())<0?"Q4 "+(NEXTY()-1):"Q"+(filQ(G.home,NEXTY())+1)+" "+NEXTY());
  const moves=grFieldMoves();
+ const plan=gap?grFieldRoute(gap):null,best=plan&&plan.ids[0];
  const row=m=>{
-  const cost=[m.slots?"1 slot":"",m.cash?balMon(m.cash):""].filter(Boolean).join(" + ");
+  const cost=[m.slots?"1 slot":"",m.cash?hqMoney(m.cash):""].filter(Boolean).join(" + ");
   const after=have+m.n;
-  return `<button type="button" data-drive="${m.id}" onclick="grPetition('${m.id}')" ${m.lock?"disabled":""}>
+  return `<button type="button" class="${m.id===best?"best":""}" data-drive="${m.id}" onclick="grPetition('${m.id}')" ${m.lock?"disabled":""}>
     <span><strong>${m.title}</strong><span>${cost}</span></span>
-    <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n}</span>
+    <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n+" <i>signatures</i>"}</span>
     <span class="fd-note">${m.note}</span>
-    <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":after+" total"}</span>
+    <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":"brings you to "+after}</span>${m.lock?"":`<span class="fd-go">Collect now</span>`}
   </button>`
  };
  return `<section class="pet-card fd" id="petition" aria-label="Petition drive">
-  <div class="fd-top"><span>${esc(sn(G.home))} · Petition drive</span><span>${timing}</span></div>
-  <div class="fd-head"><div><h3>Ballot access</h3><span>${esc(officeFor("seat").t)}</span></div>
+  <div class="fd-top"><small class="command-kicker">Your next step</small><span${left===0?' class="fd-last"':""}>${timing}</span></div>
+  <div class="fd-head"><div><h3>${gap?`Collect ${need} signatures to run for the state legislature`:"You have enough signatures to run"}</h3><span>${gap?`${esc(sn(G.home))} asks for them before your name goes on the ballot.${left===0?" Do this before you advance.":""}`:"File as a candidate to put your name on the ballot."}</span></div>
    <span class="fd-dial" style="--fill:${pct}%"><strong>${Math.floor(pct)}%</strong></span></div>
-  <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span>${gap?gap+" still needed":"Target reached"}</span></div>
+  <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span${gap?' class="fd-short"':""}>${gap?gap+" still needed":"Target reached"}</span></div>
   <div class="fd-track" role="progressbar" aria-label="Valid signatures" aria-valuenow="${Math.min(have,need)}" aria-valuemax="${need}"><div style="width:${pct}%"></div></div>
-  <div class="fd-res">${G.cap} slots · ${balMon(G.cash)} · ${Math.floor(oo().org)} volunteers</div>
-  ${left==null||left<0?'<p class="fd-plan">Collection is closed for this election.</p>':gap?`<div class="fd-plan">${grFieldPlan(gap,moves)}</div><div class="fd-grid">${moves.map(row).join("")}</div>`:`<p>You have enough signatures. Review the office requirements before filing.</p>`}
-  <div class="fd-foot">Valid candidate signatures only. ${left!=null&&left>=0&&b.fee?"You may instead pay "+balMon(b.fee)+" at filing. ":""}${b.v?"":"This state uses an estimated game rule."}</div>
+  <div class="fd-res">You have ${G.cap} schedule slot${G.cap===1?"":"s"}, ${hqMoney(G.cash)} and ${Math.floor(oo().org)} volunteer${Math.floor(oo().org)===1?"":"s"}</div>
+  ${left==null||left<0?`<p class="fd-plan">${seatOffCycle()&&seatNextYr()?`This seat is not on the ballot in ${NEXTY()}. It is next up in ${seatNextYr()}, so petition collection for it has not opened.`:"Collection is closed for this election."}</p>`:gap?`<div class="fd-plan">${grFieldPlan(gap,moves)}</div><div class="fd-grid">${moves.map(row).join("")}</div>`:`<p>You have enough signatures.</p><p><button type="button" class="fd-file" onclick="cdAsk('seat')">File as a candidate</button></p>`}
+  <div class="fd-foot">${left!=null&&left>=0&&b.fee?"You may instead pay "+balMon(b.fee)+" at filing. ":""}${b.v?"":"This state uses an estimated game rule."}</div>
  </section>`
 }
 function grPetition(oid){
@@ -117,7 +127,7 @@ function grPetition(oid){
  const g=grS();
  if(m.lock){msg=m.lock;return render()}
  if(m.slots)G.cap-=m.slots;
- if(m.cash)G.cash-=m.cash;
+ if(m.cash)G.cash=Math.max(0,G.cash-m.cash);
  g.sig=(g.sig||0)+m.n;
  if(oid==="walk"){ooC("nid",1.4);ooOrg(.6)}
  if(oid==="vol")ooOrg(.4);
@@ -128,10 +138,12 @@ function grPetition(oid){
 }
 function grOpenDrive(){tab="Elections";SXV=null;render();if(typeof setTimeout==="function")setTimeout(()=>{revealWorkspaceSection("petition")},0)}
 // ---- A local fight: the first thing that gives a stranger a reason to be known
+// Each speech for the same cause, and each cause, gets its own answer from the room.
+const graSaid=(d,L)=>{d.spk=(d.spk||0)+1;const n=(G.me.gr&&(G.me.gr.spk=(G.me.gr.spk||0)+1))||d.spk,nm=L?L.nm:"the organizer",T=[`People who had never heard your name asked how to help${L?`, and ${nm} introduced you around`:""}.`,`The room was half full, and it listened. Two people signed up for ${nm}’s list on the way out.`,`Someone at the back argued with you, and others argued back on your side. More of them know your name now.`,`You kept it to three minutes. ${capFirst(nm)} says those were the three minutes people quoted afterward.`,`An official in the front row took notes. The neighbors noticed that too.`];return T[(n-1)%T.length]};
 STY.gra={gap:0,once:0,title:s=>"A fight at "+(GRI[s.d.pk]?GRI[s.d.pk][s.d.i][0]:"home"),scan:()=>[],
- mk(){const me=G.me,g0=grS(),used=g0.used||(g0.used=[]),dk0=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1],ks=[grIssue()].concat(dk0.pri.filter(k=>GRK.includes(k)),GRK).filter((k,x,a)=>a.indexOf(k)==x),cands=ks.flatMap(k=>GRI[k].map((p,x)=>[k,x])).filter(c=>!used.includes(c[0]+c[1])),pc=cands[0]||[ks[0],0],pk=pc[0],i=pc[1],pl=GRI[pk][i],dl=me.dst&&me.dst.dl||0,L=Object.assign(sxPerson(dl,me.p),{job:pick(["retired teacher","pastor","small-business owner","nurse","union steward","tenant association president"]),now:"neighborhood leader",cn:1});pool()[L.id]=L;
+ mk(){const me=G.me,g0=grS(),used=g0.used||(g0.used=[]),dk0=districtProfile(me.dst),ks=[grIssue()].concat(dk0.pri.filter(k=>GRK.includes(k)),GRK).filter((k,x,a)=>a.indexOf(k)==x),cands=ks.flatMap(k=>GRI[k].map((p,x)=>[k,x])).filter(c=>!used.includes(c[0]+c[1])),pc=cands[0]||[ks[0],0],pk=pc[0],i=pc[1],pl=GRI[pk][i],dl=me.dst&&me.dst.dl||0,L=Object.assign(sxPerson(dl,me.p),{job:pick(["retired teacher","pastor","small-business owner","nurse","union steward","tenant association president"]),now:"neighborhood leader",cn:1});lifeRest(L);pool()[L.id]=L;
   const inc=grInc(),j=G.sx.jr.find(x=>x.beat=="government")||G.sx.jr[0],cast={l:{k:"p",id:L.id}};if(inc)cast.i={k:"p",id:inc.id};if(j)cast.j={k:"j",id:j.id};
-  const t=sxMake("gra",G.home,cast,{pk,i,sup:0,opp:4.2+rnd()*2.6,lid:L.id,iid:inc?inc.id:null,jid:j?j.id:null},`${pl[0][0].toUpperCase()+pl[0].slice(1)} ${pl[1]}. ${L.nm}, a ${L.job}, has been calling neighbors. Nobody in office has taken it up, and ${L.nm} is looking for someone who will stand up at the next public meeting.`);
+  const t=sxMake("gra",G.home,cast,{pk,i,sup:0,opp:4.2+rnd()*2.6,lid:L.id,iid:inc?inc.id:null,jid:j?j.id:null},`${pl[0][0].toUpperCase()+pl[0].slice(1)} ${pl[1]}. ${L.nm}, ${aAn(L.job)} ${L.job}, has been calling neighbors. Nobody in office has taken it up, and ${L.nm} is looking for someone who will stand up at the next public meeting.`);
   used.push(pk+i);t.t=STY.gra.title(t);sxLog(t,`${L.nm} asks neighbors to come to the next meeting about ${pl[0]}`);return t},
  urgent:()=>false,
  step(s){const d=s.d;s.stg=(s.stg||0)+1;if(G.n.q-s.t0<3)return;const pl=GRI[d.pk][d.i],r=d.sup+(rnd()-.5)*2.4,L=who(d.lid),g=grS(),gp=G.grp[OOG[d.pk]];
@@ -144,9 +156,9 @@ STY.gra={gap:0,once:0,title:s=>"A fight at "+(GRI[s.d.pk]?GRI[s.d.pk][s.d.i][0]:
   opts=[{id:"speak",l:"Speak at the public meeting (1 slot)"},{id:"pet",l:"Start a petition (1 slot)"},{id:"press",l:"Take the story to the local paper (1 slot)"},{id:"coal",l:`Bring in the ${GNAME(gk)} (1 slot)`},
    {id:"inc",l:inc?`Ask ${inc.nm} to act on it`:"Ask your representative to act on it",lock:sxLock(!d.asked,"you already asked")},{id:"ign",l:"Leave it for now"}];
   const lvl=d.sup<d.opp*.5?"Support is thin.":d.sup<d.opp?"Support is growing but not yet enough.":"You have more support than the other side so far.";
-  return{t:`${pl[0][0].toUpperCase()+pl[0].slice(1)}`,body:`${pl[0][0].toUpperCase()+pl[0].slice(1)} ${pl[1]}. ${L?L.nm+" is organizing neighbors. ":""}${left} quarter${left==1?"":"s"} remain before the decision. ${lvl}`,why:"A local fight is how a stranger earns a name: people remember who showed up. Each action builds support for the cause and standing for you in different ways, and the other side has its own strength. Winning is not guaranteed, and losing publicly still earns respect.",dl:3,opts}},
+  return{t:`${pl[0][0].toUpperCase()+pl[0].slice(1)}`,body:`${pl[0][0].toUpperCase()+pl[0].slice(1)} ${pl[1]}. ${L?L.nm+" is organizing neighbors. ":""}${left} quarter${left==1?" remains":"s remain"} before the decision. ${lvl}`,why:"A local fight is how a stranger earns a name: people remember who showed up. Each action builds support for the cause and standing for you in different ways, and the other side has its own strength. Winning is not guaranteed, and losing publicly still earns respect.",dl:3,opts}},
  act(s,oid){const d=s.d,pl=GRI[d.pk][d.i],me=G.me,o=oo(),L=who(d.lid),g=grS(),inc=d.iid!=null?who(d.iid):null,gp=G.grp[OOG[d.pk]];
-  if(oid=="speak"){if(!sxSlot())return false;d.sup+=1.2+Math.min(1.2,(me.nid||5)/40);ooC("nid",2.2);ooC("fav",.8);if(L)remember(L,"help",2,"you spoke up for their cause",0);return`You spoke for ${pl[0]} at the public meeting. People who had never heard your name asked how to help${L?`, and ${L.nm} introduced you around`:""}.`}
+  if(oid=="speak"){if(!sxSlot())return false;d.sup+=1.2+Math.min(1.2,(me.nid||5)/40);ooC("nid",2.2);ooC("fav",.8);if(L)remember(L,"help",2,"you spoke up for their cause",0);return`You spoke for ${pl[0]} at the public meeting. ${graSaid(d,L)}`}
   if(oid=="pet"){if(!sxSlot())return false;const n=30+Math.round(o.org*2);d.sup+=1.5+o.org*.06;g.cs=(g.cs||0)+n;ooOrg(.8);return`You and a few volunteers gathered ${n} signatures on the community petition in a weekend. They show how many neighbors stand with the cause. They do not count toward your own candidate petition: ballot access needs signatures collected for you.`}
   if(oid=="press"){if(!sxSlot())return false;const j=d.jid!=null?sxJr(d.jid):null;d.sup+=1.1;ooC("nid",2.6);if(j)remember(j,"help",1.5,"you gave them a local story",0);return`${j?j.nm+" ran":"The local paper ran"} a story on ${pl[0]} with your quote in the second paragraph.`}
   if(oid=="coal"){if(!sxSlot())return false;d.sup+=1.5;if(gp)gp.rel=cl(gp.rel+3,-100,100);ooC("nid",1);return`The ${GNAME(OOG[d.pk])} sent organizers and a statement. Their members now know who brought them in.`}
@@ -164,7 +176,7 @@ STY.grb={gap:0,once:0,title:s=>"The county party chair",scan:()=>[],
  urgent:()=>false,
  step(s){if(G.n.q-s.t0>=3)sxEnd(s,"The county party moved on to other business.");s.stg=(s.stg||0)+1},
  ask(s){const c=who(s.d.cid),o=oo(),st=ooStand(),me=G.me,g=grS();
-  return{t:"The county party",body:`${c?c.nm:"The chair"} asks what office you want, why now, and whether you will work with the party or against its incumbent. Your answer is remembered either way.`,why:"A challenger inside her own party needs the organization or must beat it. Pledging loyalty earns help and costs independence; running as an outsider keeps your voice and loses the machine; working a precinct earns respect the slow way.",dl:3,opts:[
+  return{t:"The county party",body:g.pledged||g.outsider?`${c?c.nm:"The chair"} has your answer: ${g.pledged?"you will back the party’s priorities":"you are running against the establishment"}. The committee is watching what you do next.`:`${c?c.nm:"The chair"} asks what office you want, why now, and whether you will work with the party or against its incumbent. Your answer is remembered either way.`,why:"A challenger inside their own party needs the organization or must beat it. Pledging loyalty earns help and costs independence; running as an outsider keeps your voice and loses the machine; working a precinct earns respect the slow way.",dl:3,opts:[
    {id:"pledge",l:"Pledge to back the party’s priorities",lock:sxLock(!g.pledged&&!g.outsider,"you already gave your answer")},
    {id:"out",l:"Say you are running against the establishment",lock:sxLock(!g.pledged&&!g.outsider,"you already gave your answer")},
    {id:"cap",l:"Take a precinct captain job (1 slot)",lock:sxLock(!o.roles.includes("captain"),"you are already a precinct captain")},
@@ -192,9 +204,9 @@ STY.grc={gap:0,once:0,title:s=>"Opposition research",scan:()=>[],
   return""},auto:()=>"You did not return the call."};
 // ---- Ballot access: a real legal requirement for a first-time candidate
 STY.grd={gap:0,once:0,title:s=>"Petition drive",scan:()=>[],
- mk(){const t=sxMake("grd",G.home,{},{},`In ${sn(G.home)}, a first-time candidate qualifies with ${balText()}, collected from voters in the district. The filing period closes at the end of the first quarter of the election year.`);t.t="The ballot is not open to you yet";t.stakes=GRD_WHY;sxLog(t,`${grSigNeed()} signatures required`);return t},
+ mk(){const t=sxMake("grd",G.home,{},{},`In ${sn(G.home)}, a first-time candidate qualifies with ${balText()}, collected from voters in the district. The filing period closes ${filTxt(G.home,NEXTY(),filKey("seat"))}.`);t.t="The ballot is not open to you yet";t.stakes=GRD_WHY;sxLog(t,`${grSigNeed()} signatures required`);return t},
  urgent:()=>false,
- step(s){const g=grS();s.stg=(s.stg||0)+1;if(G.run=="seat"){g.ev.grd=1;sxEnd(s,"You filed with your signatures.")}else if(!filingOpen()){/* a closed drive must not be the last one: a citizen still needs the signatures in a later cycle */g.ev.grd=0;sxEnd(s,"The filing period closed.")}},
+ step(s){const g=grS();s.stg=(s.stg||0)+1;if(G.run=="seat"){g.ev.grd=1;sxEnd(s,"You filed with your signatures.")}else if(!filingOpen()){/* a closed drive must not be the last one: a citizen still needs the signatures in a later cycle */g.ev.grd=0;s.t="You missed this ballot";sxEnd(s,"The filing period closed before you had the signatures.")}},
  auto:()=>"The petition clipboards stayed in the car."};
 // ---- The forum with the incumbent
 // A forum belongs to the live general-election race that invited the candidate.
@@ -222,7 +234,7 @@ STY.grf={gap:0,once:0,title:s=>"Endorsement interviews",scan:()=>[],
  urgent:()=>false,step(s){if(!grfRace(s)){sxEnd(s,"Your campaign is no longer in this race; the endorsement interviews ended.");return}s.stg=(s.stg||0)+1;if(G.n.q-s.t0>=3)sxEnd(s,"The endorsement season ended.")},
  ask(s){const C=grfRace(s);if(!C)return null;const me=G.me,pk=(G.plat||[]).filter(k=>OOG[k]).map(k=>OOG[k]),g1=pk[0]||"tea",g2=pk[1]||"lab",used=s.d.used||(s.d.used={});
   return{t:"Endorsement interviews",body:`Your platform ties you to the ${GNAME(g1)} and the ${GNAME(g2)}. Each can decide to endorse you, and the newspaper’s editorial board interviews every candidate. An endorsement sends a signal to voters who have not made up their minds.`,why:"Endorsements follow trust and track record. A group that already trusts you, a platform it shares and a record it can point to make a yes more likely; asking too early costs little but wastes a slot.",dl:2,opts:[
-   {id:"g1",l:`Seek the ${GNAME(g1)}’s endorsement (1 slot)`,lock:(C.eg||[]).includes(g1)?"this group already endorsed your campaign":sxLock(!used.g1,"you already asked")},{id:"g2",l:`Seek the ${GNAME(g2)}’s endorsement (1 slot)`,lock:(C.eg||[]).includes(g2)?"this group already endorsed your campaign":sxLock(!used.g2,"you already asked")},{id:"ed",l:"Interview with the newspaper’s editorial board (1 slot)",lock:sxLock(!used.ed,"you already did")},{id:"ign",l:"Skip the interviews"}]}},
+   {id:"g1",l:`Seek the ${ownOf(GNAME(g1))} endorsement (1 slot)`,lock:(C.eg||[]).includes(g1)?"this group already endorsed your campaign":sxLock(!used.g1,"you already asked")},{id:"g2",l:`Seek the ${ownOf(GNAME(g2))} endorsement (1 slot)`,lock:(C.eg||[]).includes(g2)?"this group already endorsed your campaign":sxLock(!used.g2,"you already asked")},{id:"ed",l:"Interview with the newspaper’s editorial board (1 slot)",lock:sxLock(!used.ed,"you already did")},{id:"ign",l:"Skip the interviews"}]}},
  act(s,oid){const C=grfRace(s);if(!C)return false;const g=grS(),me=G.me,pk=(G.plat||[]).filter(k=>OOG[k]).map(k=>OOG[k]),g1=pk[0]||"tea",g2=pk[1]||"lab",u=s.d.used||(s.d.used={});
   const win=(gid,lab)=>{if((C.eg||[]).includes(gid)||u[oid])return false;const gr=G.grp[gid],p=cl(.22+gr.rel*.006+g.acc.length*.07+((G.plat||[]).some(k=>OOG[k]==gid)?.12:0)+.003*oo().org,.08,.85);
    if(!sxSlot())return false;u[oid]=1;if(rnd()<p){C.eg=(C.eg||[]).concat(gid);gr.rel=cl(gr.rel+8,-100,100);ooC("end",.7);G.cash+=Math.round(3+Math.max(0,gr.rel)*.06);ooC("nid",2);news(`${lab} endorses ${me.nm}`,`The endorsement cites ${me.nm}’s work in the district.`);return`The ${lab} endorsed you. Its members will see your name on their mailers, and its political committee sent a check.`}

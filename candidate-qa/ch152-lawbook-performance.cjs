@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),crypto=require("node:crypto"),{chromium}=require("playwright");
 const root=path.resolve(process.argv[2]||"desktop-preview"),out=path.resolve(process.argv[3]||"ch152-lawbook");
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:48027});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:32027});
 const digest=s=>crypto.createHash("sha256").update(s).digest("hex");
 async function snapshot(p){
  const r=await p.evaluate(()=>{

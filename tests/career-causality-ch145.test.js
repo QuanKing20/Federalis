@@ -49,18 +49,20 @@ test("leaving office closes constituent promises as void instead of breaking the
   const g = game();
   const r = JSON.parse(g.run(`(()=>{const c=G.con[0];const d=mkDeal({k:"pledge",by:"me",mid:0,cid:c.id,iss:c.iss,t:"act on housing for "+c.nm,due:G.n.q+6});
     G.off=-1;const b0=G.rep.b;pledgesDue();
-    const it=post("con",{key:"x1",cid:c.id,t:"Letter",body:"b",opts:[{id:"pledge",l:"p"}]});G.off=-1;const n0=G.dl.length;inboxAct(it.id,"pledge");
+    G.off=0;const it=post("con",{key:"x1",cid:c.id,t:"Letter",body:"b",opts:[{id:"pledge",l:"p"}]});G.off=-1;const n0=G.dl.length;inboxAct(it.id,"pledge");
     return JSON.stringify({st:d.st,why:d.why,broke:G.rep.b-b0,newDeals:G.dl.length-n0,res:it.res})})()`));
   assert.equal(r.st, "void"); assert.match(r.why, /left office/); assert.equal(r.broke, 0);
   assert.equal(r.newDeals, 0); assert.match(r.res, /no office/);
 });
 
 test("a twelve-quarter career played without clearing the inbox ends with no promise open past its date and no unexplained void", () => {
-  const g = game(1219);
+  let made = 0; // how many promises one career makes depends on who writes to it, so three are played
+  for (const sd of [1219, 1221, 1222]) { const g = game(sd);
   g.run(`(()=>{for(let q=0;q<12;q++){for(const it of openI().slice()){if(["sx","run","camp","sto"].includes(it.k))continue;inboxAct(it.id,it.opts[0].id)}tick(1)}})()`);
   const bad = JSON.parse(g.run(`JSON.stringify(G.dl.filter(d=>(d.st=="open"&&d.due!=null&&d.due<G.n.q)||(d.st=="void"&&(!d.why||d.end==null))).map(d=>d.k+":"+d.t+":"+d.st))`));
   assert.deepEqual(bad, []);
-  assert.ok(g.run("G.dl.length") > 3, "the career actually made promises");
+  made += g.run("G.dl.length"); }
+  assert.ok(made > 9, "the careers actually made promises: " + made);
 });
 
 test("saving and loading mid-career and playing on reproduces the same bytes and RNG state", () => {

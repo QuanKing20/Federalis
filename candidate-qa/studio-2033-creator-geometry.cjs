@@ -2,7 +2,7 @@
 const {chromium}=require("playwright"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const root=path.resolve(process.argv[2]||"desktop-preview"),parent=path.resolve(process.argv[3]),shots=process.env.STUDIO_SHOTS||"studio-shots";
 const launch=require(path.join(root,"tools/runtime-profile/launch.cjs"));
-const server=launch.start(root,{desktop:true,testPort:47996});
+const server=launch.start(root,{desktop:true,testPort:31996});
 const matrix=[[1280,800],[1440,900],[1920,1080],[2560,1440]];
 (async()=>{await server.listen();const b=await chromium.launch({headless:true,args:["--no-sandbox"]}),rows=[];
 try{

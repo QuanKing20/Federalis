@@ -32,7 +32,7 @@ test("a private broken vote trade costs less public approval than a broken publi
 test("a campaign rivalry cools with the relationship and lapses after two years; a real grudge stays", () => {
   const g = game();
   const r = J(g, `(()=>{
-    const [a,b]=G.leg.filter(x=>!x.P&&x.id).slice(0,2);a.rv=1;a.rvq=G.n.q;b.rv=1;b.rvq=G.n.q;a.mem=[];b.mem=[];
+    const [a,b]=G.leg.filter(x=>!x.P&&x.id).slice(0,2);a.rv=1;a.rvq=G.n.q;b.rv=1;b.rvq=G.n.q;a.mem=[];b.mem=[];b.chr="loyalist";/* how long it lasts for each kind: tests/character.test.js */
     for(let i=0;i<4;i++)remember(b,"slight",-8,"you broke a promise",0);relOf(b);
     rivalLapse();const early=[a.rv,b.rv];G.n.q+=8;rivalLapse();
     return {early,late:[a.rv,b.rv],heatCool:rivalHeat({rel:0}),heatHot:rivalHeat({rel:-40})}})()`);

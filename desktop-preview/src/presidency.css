@@ -1,0 +1,31 @@
+/* Presidential desk: a story between two people shows both faces, overlapping, in the card's face slot (see presidency.js). */
+.ch67-pair{display:flex;align-items:flex-start;width:100%;overflow:hidden}
+.ch67-pair :is(img,svg,.pt){width:64px!important;height:64px!important;flex:none;border-radius:50%}
+.ch67-pair > :nth-child(2){margin-left:-36px;box-shadow:-3px 0 0 #0c1219}
+
+/* the bill on the signature sheet shows the decision at once */
+.sig-actions button.on,.sig-actions button[aria-pressed="true"]{box-shadow:0 0 0 2px #e9c46a;font-weight:700}
+.sig-decided{margin:.5em 0 0;padding-left:.6em;border-left:3px solid #e9c46a;font-size:.92em}
+
+.pro-act .pro-lobby{display:grid;gap:2px;width:100%;text-align:left;margin:.35em 0;padding:9px 14px;color:#f3efe4}
+.pro-act .pro-lobby small{color:#d6d0c0;font-size:.82rem;line-height:1.35}
+.pro-act .pro-talk{width:100%;margin:.35em 0}
+/* the adviser card: people first, so the deadline box and the repeated line give way and the buttons show on a 720-pixel screen */
+html body .shell main.view .ch67-card[data-sk="pns"] .sx-decision-status{display:none!important}
+.ch67-card[data-sk="pns"] h3{font-size:clamp(1.6rem,2.6vw,2.2rem)}
+
+/* what a choice costs or changes, under its name on the button */
+.cho button .cv-n{display:block;margin-top:3px;font-weight:400;font-size:.8rem;line-height:1.35;opacity:.92;white-space:normal}
+.pro-act .pro-more summary{cursor:pointer;padding:8px 2px;color:#e9c46a;font-weight:600}
+
+/* a story answered on the desk: every answer weighs the same, and its price stands beside it */
+html body .shell main.view .dk-main .dk-read .office-ask .opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+html body .shell main.view .dk-main .dk-read .office-ask .opts button{margin:0!important}
+html body .shell main.view .dk-main .dk-read .office-ask .opt-cost{margin-left:8px;font-weight:600;opacity:.85;color:inherit!important}
+html body .shell main.view .dk-main .dk-read .office-ask .opts button.lk small:not(.opt-cost){display:block;font-weight:400;color:inherit!important}
+.df-next{margin:8px 0 0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .office-ask button,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .office-ask button:nth-of-type(n+2){background:#fff9ea!important;color:#2b2416!important;border-color:#8a7650!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .office-ask button:hover{background:#f4e6bf!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .office-ask button.lk.lk,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .office-ask button.lk.lk:nth-of-type(n+2){background:transparent!important;border-style:dashed!important;opacity:.62;cursor:not-allowed}
+
+html body .shell #main-content#main-content .sgn .sgn-talk{margin:10px 0 0!important}

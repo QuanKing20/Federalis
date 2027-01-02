@@ -1,0 +1,5 @@
+# Batch 17
+
+| id | score | what works | worst problems |
+|---|---|---|---|
+| people-former | 2.5 | Clear purpose and hierarchy: banner "77 people to know", two large executive cards with painted portraits and "What they push for", then former officeholders with a search box and collapsed groups by office. Counts add up (2 + 75; 19 cards + 3 + 9 + 2 + 42). Text is readable at both sizes, nothing is clipped, party colour edges help, wording is plain. | Only the first 3 of 19 former-official cards have a face; the other 16 show a flat state-shape blob, which looks unfinished on a People page. At 1280x720 the former list barely reaches the fold (two half-visible cards) and the top bar drops the "Former official · Pennsylvania · Democrat" line. The 19 cards are near-identical (role, year, background), with nothing on relationship or why each matters to a player who just lost. Small all-caps role lines on the executive cards are tiny. One orphan card on the last row, and Taylor Zielinski's card wraps to four lines and sits out of line. Background art is too dim to read as art; plainer than the approved standard. |

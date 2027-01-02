@@ -3,7 +3,7 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const root = path.resolve(process.argv[2] || "desktop-preview");
-const server = require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47994});
+const server = require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31994});
 (async()=>{
  await server.listen();
  const browser = await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox"]});

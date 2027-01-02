@@ -2,7 +2,7 @@
 // Every NPC option gets a utility made of NAMED terms (like the vote model V()), so a decision can be shown to the player and tested. Nothing here uses rnd():
 // ties and chance come from hn(id, quarter). Reading functions (mdGoals, mdUtil, mdWhy) are pure; only mdPlanTick writes (m.pl), and only from the tick.
 // Rungs: SH "seat", SS "ss", USH "ush", USS "uss", governor "gov", President "pres". Eligibility (age, term limits, filing) is law and is never overridden here.
-const MDV={seat:1,ss:2,ush:3.2,uss:4.5,gov:4.2,pres:6.5},MDN={seat:"the state House",ss:"the state Senate",ush:"the U.S. House",uss:"the U.S. Senate",gov:"the governor’s office",pres:"the presidency"},
+const MDV={seat:1,ss:2,ush:3.2,uss:4.5,gov:4.2,pres:6.5},MDN={get seat(){const n=loHouse(G&&G.home);return n=="State House"?"the state House":"the "+n},ss:"the state Senate",ush:"the U.S. House",uss:"the U.S. Senate",gov:"the governor’s office",pres:"the presidency"},
  MDCH={SH:"seat",SS:"ss",USH:"ush",USS:"uss"},MDK=["seat","ss","ush","uss","gov","pres"];
 // the rung a person holds now: a number on the MDV scale (0 when out of office)
 function mdRank(m){if(!m)return 0;const c=typeof chOf=="function"?chOf(m):"";if(c)return MDV[MDCH[c]];if(m===G.prs)return MDV.pres;if(m===G.gov||(m.now&&/^Governor/.test(m.now)))return MDV.gov;return 0}
@@ -48,15 +48,28 @@ function mdBest(m){let best=null;if((m.amb||0)<=.4)return null;for(const k of MD
 // two-step lookahead: the person's likely path (first rung, then the one after it), discounted; used to show a plan and to prefer stepping stones
 function mdPlan(m){const a=mdBest(m);if(!a)return[];const steps=[{k:a.k,u:a.u}];const nxt=(MDREACH[a.k]||[]).filter(k=>MDV[k]>MDV[a.k]+.5).map(k=>({k,u:mdUtil({...m,hi:(m.hi||0)+1,yrs:(m.yrs||0)+2,now:a.k=="gov"?"Governor":m.now},k,{any:1}).u*.6})).sort((x,y)=>y.u-x.u)[0];if(nxt&&nxt.u>.35)steps.push(nxt);return steps}
 // retirement: the chance a sitting member does not seek re-election this cycle, from age, years, scandal, ambition for nothing higher, and a legacy goal
-function mdRetire(m){const age=mdAge(m),y=m.yrs||0,L=mdGoals(m).find(g=>g.k=="legacy");
- return cl(.011*Math.max(0,y-4)+(1-(m.amb||0))*.05+(m.sc?.1:0)+Math.max(0,age-68)*.012+(L?L.w*.02:0),0,.35)}
+function mdRetire(m,add=0/* years still to be served before the election asked about */){const age=mdAge(m),y=(m.yrs||0)+add,L=mdGoals(m).find(g=>g.k=="legacy");
+ const w=mdLeave(m,add);return cl((.011*Math.max(0,y-4)+(1-(m.amb||0))*.05+Math.max(0,age-68)*.012+(L?L.w*.02:0))*w[0]+w[1]+(m.sc?.1:0),0,.6)}
+// Why each kind of person leaves (character.js): [how much likelier than usual, an added chance, the reason as a sentence]. Pure; read by retirement, by willRun and by the news.
+// The factors are set so that members as a whole leave about as often as before (docs/research/npc-electoral-calibration.md).
+const mdTerm=m=>8+2*Math.floor(hn(m.id||0,41)*5); // the years a person of their word told voters they would serve
+function mdLeave(m,add=0){if(typeof chType!="function"||!m||m.P)return[1,0,""];const T=chType(m),y=(m.yrs||0)+add,ch=typeof chOf=="function"?chOf(m):"";if(typeof cnLast=="function"&&cnLast(m))return[1,0,"They are going home to be with family."];const ld=ch&&G.ld&&G.ld[ch],out=!!(ld&&ld.maj&&ld.maj!=m.p),w=(...L)=>L[Math.floor(hn(m.id||0,83)*L.length)%L.length];
+ if(T=="keeper"){const t=mdTerm(m);return y>=t?[1,.35,y-t>=(ch=="USS"?6:ch=="USH"?2:4)?`They first ran on a promise to leave after ${t} years. It took them ${y}.`:y>t?`They had promised voters no more than ${t} years, and stayed only to finish the term.`:w(`They told voters it would be ${t} years at most, and are keeping to it.`,`They set a limit of ${t} years when they first ran, and this is it.`,`“I said ${t} years,” they told reporters, and took no questions.`)]:[.6,0,""]}
+ if(T=="loyalist")return out?[1.4,.02,w("They say it is time for someone else to carry the party’s seat.","They told the caucus first, and offered to help whoever the party picks.","They say the party needs a new face in the seat while it is out of power.")]:[.75,0,""];
+ if(T=="dealer")return out?[1.4,.02,w("They say there is not much to be done from the minority.","They say nobody buys what the minority has to sell.","They tell friends that the last two years were all talk and no deals.")]:[.75,0,""];
+ if(T=="fighter")return Math.abs(m.dl||0)<6?[.4,0,""]:[1.15,0,w("They say the seat is safe and the fight is somewhere else.","They say they are bored, and that a safe seat will do that.","They say they never liked winning without a contest.","Asked why, they said that nobody here fights back any more.")];
+ if(T=="climber")return y>=10&&mdAge(m)>=58?[1.7,.03,w("They had hoped for higher office, and say that time has passed.","Friends say they had waited for a bigger office to open, and stopped waiting.","They once hoped to go further. They say this was far enough.")]:[.7,0,""];
+ if(T=="crusader")return mdCauseWon(m,ch)?[1.3,.08,w(`They came to do something about ${CATS[m.cat]}, and there is a law now.`,`They say the law on ${CATS[m.cat]} was what they came for.`,`They ran on ${CATS[m.cat]}. With a law passed, they say the work is in other places now.`)]:[.75,0,""];
+ return y>=6?[1.2,.02,w("They want to live at home again.","They say they have missed too many suppers.","They say the drive has gotten longer every year.","They want to be somewhere people know them without the title.")]:[.7,0,""]}
+// a law on the cause this person came for, filed within the last two and a half years
+function mdCauseWon(m,ch){return(G.done||[]).some(b=>b.st=="law"&&G.n.q-(b.qn==null?-99:b.qn)<10&&(!ch||(ch=="SH"||ch=="SS")==(b.lvl!="F"))&&chOnCause(m,b))}
 // "why" text for the dossier: the person's ambition in plain words, from their stored goal and plan (pure)
 function mdWhy(m){if(!m||m.P)return"";const g=mdGoals(m),off=g.find(x=>x.k=="office"),parts=[];
  if(off&&typeof eligible=="function"&&eligible(m,off.t))parts.push(`has their eye on ${MDN[off.t]}`);
  const cb=g.find(x=>x.k=="comeback");if(cb)parts.unshift(`wants to win back ${MDN[cb.t]}`);
- const ch=g.find(x=>x.k=="chair");if(ch&&typeof cmName=="function")parts.push(`wants to chair the ${cmName(ch.t)} Committee`);
+ const ap=typeof apptd==="function"&&apptd(m),ch=g.find(x=>x.k=="chair");if(ch&&!ap&&typeof cmName=="function")parts.push(`wants to chair the ${cmName(ch.t,typeof chOf=="function"?chOf(m):"")} Committee`);
  const po=g.find(x=>x.k=="policy");if(po&&typeof CATS!="undefined")parts.push(`is set on passing ${CATS[po.t]||po.t} reform`);
- if(!parts.length){const lg=g.find(x=>x.k=="legacy");parts.push(lg?"is thinking about their legacy":"wants to keep the seat and serve the district")}
+ if(!parts.length){const lg=g.find(x=>x.k=="legacy");parts.push(ap?"wants to do the job well and keep the trust of the person who appointed them":lg?"is thinking about their legacy":"wants to keep the seat and serve the district")}
  return parts.join("; ")}
 // formative events leave durable goals (m.gl): a defeat leaves a wish to win the seat back, a forced exit from a higher rung leaves a score to settle. Called from retire().
 function mdEvent(m,how,ch){if(!m||m.P||ch==null)return;const k=MDCH[ch];if(!k)return;m.gl=(m.gl||[]).filter(g=>g.k!="comeback"&&G.n.q-(g.q0==null?G.n.q:g.q0)<20);
@@ -94,13 +107,52 @@ function mdChallenger(ch,p,inc){const k=MDCH[ch],low=ch=="SS"?[["SH",G.leg]]:ch=
 // Amendment lets a state legislature authorize this, and most do; docs/research/npc-decision.md), choosing the member of the rung below who wants the step most and whom they trust;
 // any other seat goes to the party's strongest figure from the rung below. Only the home state has persons below the chamber, so other states' vacancies stay with newcomers.
 // Returns {w,from,how} like mdChallenger, or null. Pure: deterministic from stored fields (no rnd()).
+// How each state fills a U.S. Senate vacancy: S = special election only (no gubernatorial appointment), P = the governor must appoint someone of the departed senator's party,
+// L = the governor picks from a list the departed senator's party (Utah: the legislature) supplies, so the party holds the seat; every other state lets the governor appoint freely.
+// Sources: Pew Research Center, "How do states fill vacancies in the U.S. Senate?" (2024-08-06); Wikipedia, "United States Senate special elections" (Oregon reinstated a same-party appointment in 2025,
+// Kentucky ended appointments in 2024). Connecticut (legislature approves by two thirds, and only if a year or less remains: Pew, read again 2027-01-02) is treated as free appointment, a listed simplification (vacancy.CT-AK).
+const SVAC={KY:"S",ND:"S",RI:"S",WI:"S",AZ:"P",NV:"P",OK:"P",OR:"P",HI:"L",MD:"L",MT:"L",NC:"L",WV:"L",WY:"L",UT:"L"};
 function mdSucceed(m,ch){const k=MDCH[ch];if(!k||!m||m.P||(m.st&&m.st!=G.home&&(ch=="USH"||ch=="USS")))return null;
- const gov=G.gov,app=ch=="USS"&&gov&&!gov.P?gov:null,p=app?app.p:m.p;
+ const rule=ch=="USS"?SVAC[G.home]||"A":"A";if(rule=="S")return null; // a special election fills the seat; no appointment is allowed
+ const gov=G.gov,app=ch=="USS"&&gov&&!gov.P?gov:null,p=app&&rule=="A"?app.p:m.p;
  if(ch=="USS"&&gov&&gov.P)return null; // the player governor appoints through the desk, not here
  const low=ch=="SS"?[["SH",G.leg]]:ch=="USH"?[["SH",G.leg],["SS",G.sen]]:ch=="USS"?[["USH",G.USH.filter(x=>x.st==G.home)],["SS",G.sen]]:[];let best=null;
  for(const[lc,L]of low)for(const c of L){if(c.P||c===m||contested(c)||c.p!=p||(c.yrs||0)<2||c.sc||(c.amb||0)<=.3||!eligible(c,k))continue;
   const r=mdUtil(c,k,{open:true,inc:0}),tie=app?mdTie(app,c)[0]+(c.fac&&c.fac==app.fac?.1:0)+((c.loy||0)-.5)*.2:0,u=r.u+tie;if(u>.45&&(!best||u>best.u))best={w:c,u,from:{ch:lc},T:r.T,app}}
- if(!best)return null;best.how=app?`appointed by Governor ${app.nm} (${app.p})`:`chosen to fill the vacancy`;return best}
+ if(!best)return null;best.how=app?`appointed by Governor ${app.nm} (${app.p})${rule=='P'?', as the law requires, of the departed senator’s party':rule=='L'?', from the list the departed senator’s party supplied':''}`:`chosen to fill the vacancy`;return best}
+
+// ---- The player governor names a U.S. Senate successor (docs/research/legislative-procedure.md, "U.S. Senate vacancies").
+// A senator who resigns amid scandal stays in the seat until the governor names a successor, as real resignations take effect on a date. The shortlist follows the state's rule (SVAC):
+// P = the governor must pick someone of the departed senator's party, L = from the party's list (same party), A = free choice (one rival-party name is offered). S = a special election only: no desk.
+// Pure shortlist (no rnd, no writes): mdUtil + the governor's ties decide the order. Passed-over rivals, the appointee, the party and voters all react in senAppDo.
+function senAppList(m){const rule=SVAC[G.home]||"A",gov=G.gov;if(rule=="S"||!gov||!gov.P||!m||m.st!=G.home)return[];const k=MDCH.USS,out=[];
+ const pool=[["USH",G.USH.filter(x=>x.st==G.home)],["SS",G.sen]];
+ for(const relax of[0,1])for(const[lc,L]of pool)for(const c of L){if(c.P||c===m||contested(c)||(c.sc)||!eligible(c,k)||out.some(o=>o.w===c))continue;
+  if(!relax&&((c.yrs||0)<2||(c.amb||0)<=.3))continue;
+  const sameP=c.p==m.p,mine=c.p==gov.p;if(rule!="A"&&!sameP)continue;if(rule=="A"&&!mine&&!sameP)continue;
+  const r=mdUtil(c,k,{open:true,inc:0}),tie=mdTie(gov,c)[0]+((c.loy||0)-.5)*.2;out.push({w:c,from:{ch:lc},u:r.u+tie,cross:rule=="A"&&c.p!=gov.p})}
+ const a=out.filter(o=>!o.cross).sort((x,y)=>y.u-x.u).slice(0,rule=="A"?3:4),x=rule=="A"?out.filter(o=>o.cross).sort((p,q)=>q.u-p.u)[0]:null;return x?a.concat([x]):a}
+function senAppOpen(m){if(!m||m.P||G.off<1||!G.gov||!G.gov.P||G.inbox.some(i=>i.sub=="senapp"&&i.st=="open"))return false;const L=senAppList(m);if(L.length<2)return false;const rule=SVAC[G.home]||"A";
+ m.rs=1;post("ask",{key:"senapp"+m.id,sub:"senapp",mid2:m.id,t:`Name a successor to Senator ${m.nm}`,body:`Senator ${m.nm} (${m.p}) has agreed to resign from the U.S. Senate once you name a successor. ${rule=="P"?`The law of ${sn(G.home)} requires you to appoint a member of the senator’s party.`:rule=="L"?`${sn(G.home)} law has you choose from names the senator’s party supplies.`:`${sn(G.home)} lets the governor choose freely.`} The shortlist: ${L.map(o=>`${o.w.nm} (${o.w.p}, ${CHN[o.from.ch]})`).join("; ")}.`,
+  why:"The person you name takes the seat at once and stands before the voters later as an appointee. Everyone passed over remembers it; a name from the other party angers your own side. If you do not decide, your staff names the first on the list.",dl:2,pri:2,
+  cands:L.map(o=>({id:o.w.id,ch:o.from.ch,x:o.cross?1:0})),opts:L.map((o,j)=>({id:"c"+j,l:`${o.w.nm} (${o.w.p}, ${CHN[o.from.ch]})${o.cross?" — other party":""}`}))});return true}
+function senAppDo(it,oid){const ch="USS",m=who(it.mid2),done=t=>{it.st=it.st=="expired"?"expired":"done";it.res=t;it.end=G.n.q};if(!m||!members(ch).includes(m)){return done("The seat was already filled.")}
+ if(!G.gov||!G.gov.P||G.off!=1){ // the governorship changed hands before the player decided: the sitting governor fills the seat by the state's rule (mdSucceed), or a newcomer does
+  const i=members(ch).indexOf(m);retire(m,"retired","Resigned from the Senate amid scandal");const sc=mdSucceed(m,ch),seat={st:m.st,dist:m.dist,cls:m.cls,dl:m.dl};
+  if(sc){seatIn(members(ch),i,sc,seat,ch);if(sc.app)sc.w.appt=1;chron(sc.w,`${sc.how}, taking the Senate seat ${m.nm} left`);alog("vacancy",`${sc.w.nm} (${sc.w.p}) takes the Senate seat ${m.nm} vacated, ${sc.how}.`,{w:3,ids:[sc.w.id,m.id],st:G.home});news(`${sc.w.nm} named to the Senate`,`${sc.how.replace(/^./,c=>c.toUpperCase())}, to the seat ${m.nm} left.`,undefined,sc.w)}
+  else members(ch)[i]=seatNew(Object.assign(nmem(m.dl,m.p),{st:m.st,dist:m.dist,cls:m.cls}),ch);IX=null;organize(ch);
+  return done("You left the governorship before you named a successor; your successor filled the seat.")}
+ const j=oid&&/^c\d+$/.test(oid)?+oid.slice(1):0,pick=it.cands[j]||it.cands[0],w=who(pick.id),i=members(ch).indexOf(m);
+ if(!w||w.out||i<0)return done("That seat is no longer open.");
+ retire(m,"retired","Resigned from the Senate amid scandal");const gov=G.gov,seat={st:m.st,dist:m.dist,cls:m.cls,dl:m.dl};
+ seatIn(members(ch),i,{w,from:{ch:pick.ch}},seat,ch);w.appt=1;const how=`appointed by Governor ${G.me.nm} (${G.me.p})`;chron(w,`${how}, taking the Senate seat ${m.nm} left`);
+ remember(w,"ally",4,"you appointed them to the U.S. Senate",0);
+ for(const o of it.cands){if(o.id==w.id)continue;const x=who(o.id);if(!x||x.P)continue;remember(x,"slight",o.x?-.8:-1.6,"you passed them over for the U.S. Senate seat",0)}
+ if(pick.x){for(const x of members("SS").concat(G.USH.filter(y=>y.st==G.home))){if(!x.P&&x.p==G.me.p&&(x.amb||0)>.3)remember(x,"slight",-1.2,"you gave the Senate seat to the other party",0)}pub("press",-.6,`You gave the Senate seat to ${w.nm} of the other party`)}
+ else pub("press",.3,`You named ${w.nm} to the Senate`);
+ alog("vacancy",`${w.nm} (${w.p}) takes the Senate seat ${m.nm} vacated, ${how}.`,{w:3,ids:[w.id,m.id],st:G.home});
+ news(`${w.nm} named to the Senate`,`Governor ${G.me.nm} appointed ${w.nm} (${w.p}) to the seat ${m.nm} left. ${it.cands.length>1?`${it.cands.length-1} other${it.cands.length==2?" was":"s were"} on the shortlist.`:""}`,undefined,w);
+ IX=null;organize(ch);done(`You named ${w.nm} (${w.p}). ${w.nm} was sworn in; the others on the list noted that you passed them over.`)}
 
 // ---- NPC political memory (docs/research/npc-politics.md): who kept faith and who broke it, remembered by the person wronged.
 // m.gr = {otherId:[weight -1..1, quarter, reason]}; weight fades linearly over MDGR quarters, so an old betrayal stops mattering unless it is repeated.
@@ -130,11 +182,8 @@ function mdChallengerFor(st){const L=st.L;let best=null;
   const g=mdLedger(m,L.id),T=[["Ambition",+((m.amb||0)*.9).toFixed(2)]];if(m.fd==L.id)T.push(["A feud with the leader",.35]);if(g<0)T.push(["A grievance against the leader",+(-g*.6).toFixed(2)]);if(m.fac&&m.fac!=L.fac)T.push(["Leads a rival wing",.15]);
   const u=+T.reduce((x,t)=>x+t[1],0).toFixed(2);if(!best||u>best.u||(u==best.u&&m.id<best.m.id))best={m,u,T}}
  return best}
-function mdLeadVote(st,ch){const L=st.L;let y=0,n=0;const sup=[];
- for(const m of st.M){if(m.id==ch.id)continue;
-  const v=(Math.abs(m.ideo-L.ideo)-Math.abs(m.ideo-ch.ideo))*1.0+(m.fac&&m.fac==ch.fac&&m.fac!=L.fac?.25:m.fac&&m.fac==L.fac&&m.fac!=ch.fac?-.25:0)+(mdLedger(m,ch.id)-mdLedger(m,L.id))*.6-(st.s-.4)*.6-.15+((m.loy||0)-.5)*-.2+(hn(m.id,G.n.q+L.id)-.5)*.2;
-  if(v>0){y++;if(sup.length<12)sup.push(m)}else n++}
- return{y:y+1,n:n+1,sup}}
+function mdLeadVote(st,ch){const L=st.L,base=m=>(Math.abs(m.ideo-L.ideo)-Math.abs(m.ideo-ch.ideo))*1.0+(m.fac&&m.fac==ch.fac&&m.fac!=L.fac?.25:m.fac&&m.fac==L.fac&&m.fac!=ch.fac?-.25:0)+(mdLedger(m,ch.id)-mdLedger(m,L.id))*.6-(st.s-.4)*.6-.15+((m.loy||0)-.5)*-.2+(hn(m.id,G.n.q+L.id)-.5)*.2,r=dlTally(st.M,L,ch,base);
+ return{y:r.y,n:r.n,sup:r.sup.slice(0,12),late:r.late,lead:r.lead}}
 function mdLeadTick(){if(!G.ld||G.n.q<8)return;G.ldh=G.ldh||[];
  for(const c of CHALL){if(c==pch())continue;const ld=G.ld[c];if(!ld||(ld.cq!=null&&G.n.q-ld.cq<MDLQ))continue;const st=mdLeadStanding(c);if(!st)continue;
   const ch=mdChallengerFor(st);if(!ch||ch.u-st.s<1.15||hn(st.L.id+ch.m.id,G.n.q)>.35)continue;
@@ -145,14 +194,16 @@ function mdLeadTick(){if(!G.ld||G.n.q<8)return;G.ldh=G.ldh||[];
   for(const m of r.sup)mdMark(L,m,win?-.1:-.3,"voted to replace them");
   if(win){G.lov=G.lov||{};G.lov[c]=X.id;organize(c);chron(X,`Elected ${LEADN[c]||"leader"} of the ${CHN[c]} caucus`);chron(L,`Ousted as ${LEADN[c]||"leader"}`)}
   else chron(X,`Lost a challenge to ${L.nm}`);
-  buzz("lead",`${nm2(X)} ${win?"ousts "+nm2(L)+" as":"fails to unseat "+nm2(L)+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}, ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)}. The cause: ${why}.`,[X.id,L.id]);
-  news(`${X.nm} ${win?"ousts "+L.nm:"fails to unseat "+L.nm}`,`The ${CHN[c]} ${ld.maj=="D"?"Democratic":"Republican"} caucus voted ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)} ${win?"to replace the leader":"to keep the leader"}. Colleagues pointed to ${why}.`);
+  buzz("lead",`${nm2(X)} ${win?"ousts "+nm2(L)+" as":"fails to unseat "+nm2(L)+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}, ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)}. The cause: ${why}.${r.late.length&&r.lead?` ${r.late.length==1?nm2(r.late[0])+" waited":r.late.length+" members waited"} to see who was ahead before choosing.`:""}`,[X.id,L.id]);
+  news(`${X.nm} ${win?"ousts "+L.nm:"fails to unseat "+L.nm}`,`The ${CHN[c]} ${ld.maj=="D"?"Democratic":"Republican"} caucus voted ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)} ${win?"to replace the leader":"to keep the leader"}. Colleagues pointed to ${why}.`,undefined,X);
   if(typeof alog=="function")alog("lead",`${X.nm} ${win?"ousts "+L.nm+" as":"fails to unseat "+L.nm+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}`,{w:2,ids:[X.id,L.id]})}}
 
 // who has made enemies: a map id -> number of colleagues holding a real grudge (ledger below -.3) against them. Pure. Opponents with scores to settle feed investigations
 // (sim.js weights the quarterly ethics probe by this), so a scandal can follow a broken promise or a lost leadership fight instead of arriving from nowhere.
 function mdEnemies(){const o={};for(const c of CHALL)for(const m of members(c)){if(m.P||!m.gr)continue;for(const k in m.gr)if(mdLedger(m,k)<-.3)o[k]=(o[k]||0)+1}return o}
 
+// whose "their" it is: a colleague kept or broke that colleague's own word; every other reason ("challenged them for the leadership") speaks of the person who remembers it
+const mdWhyT=(m,p,why)=>typeof heT!=="function"?why:heT(/^(?:kept|broke) their word\b/.test(why)?p:m,why);
 // the dossier line "Remembers": the strongest living grudges and debts of gratitude this person holds toward colleagues (pure; names escaped)
 function mdRemembers(m){const L=Object.keys(m.gr||{}).map(k=>({w:mdLedger(m,k),p:who(+k),why:mdLedgerWhy(m,k)})).filter(x=>x.p&&Math.abs(x.w)>.1).sort((a,b)=>Math.abs(b.w)-Math.abs(a.w)).slice(0,3);
- return L.length?`<small class="command-kicker">Remembers</small>${L.map(x=>`<p style="margin:2px 0">${x.w<0?"Holds a grudge against":"Is grateful to"} ${esc(x.p.nm)}: ${esc(x.why)}.</p>`).join("")}`:""}
+ return L.length?`<small class="command-kicker">Remembers</small>${L.map(x=>`<p style="margin:2px 0">${x.w<0?"Holds a grudge against":"Is grateful to"} ${esc(x.p.nm)}: ${esc(mdWhyT(m,x.p,x.why))}.</p>`).join("")}`:""}

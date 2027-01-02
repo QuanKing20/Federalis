@@ -1,7 +1,7 @@
 "use strict";
 // Run: node candidate-qa/hourly-deceased-network-contact.cjs desktop-preview
 function run(read){
- const source=["util.js","pack.js","data.js","helpers.js","parser.js","policy.js","economy.js","econ.js","justice.js","politics.js","congress.js","office.js","art.js","beliefs.js","world.js","campaign.js","alliance.js"].map(read).join("\n;\n");
+ const source=["util.js","pack.js","data.js","helpers.js","parser.js","policy.js","economy.js","econ.js","justice.js","politics.js","congress.js","office.js","art.js","beliefs.js","world.js","campaign.js","alliance.js","character.js"].map(read).join("\n;\n");
  return new Function(source+"\nfunction render(){} function sn(s){return s}\n"+(function suite(){
  const results=[],controls=[],metrics=[];
  const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error("values differ: "+String(a).slice(0,90)+" != "+String(b).slice(0,90))};

@@ -11,7 +11,7 @@ const NATX={mr:6.5,cr:1,tf:0,rt:.4,ex:1,pr:0,sk:0,tp:.5,bk:1,df:.1,gg:2,gdp:0,fs
 function natInit(n){for(const k in NATX)if(n[k]==null)n[k]=Array.isArray(NATX[k])?[]:NATX[k];if(!n.fsd)n.fsd=Math.abs(Math.floor(R))%100003+17; // fixed once per game: R itself is the live random state and changes with every draw
  if(!G.fed)G.fed=fedChair(0,"R");return n}
 // ---- the Federal Reserve: a persistent chair with a four-year term; the president nominates, the Fed sets rates
-function fedChair(q,party){const hawk=cl((party=="R"?.35:-.35)+gs()*.3,-1,1);return{nm:pick(FN)+" "+pick(LN),hawk:+hawk.toFixed(2),q0:q,end:q+16,by:party,row:[]}}
+function fedChair(q,party){const hawk=cl((party=="R"?.35:-.35)+gs()*.3,-1,1);return{nm:newName(),hawk:+hawk.toFixed(2),q0:q,end:q+16,by:party,row:[]}}
 // Real record (Board membership table, CRS R48233): of 12 chair term-ends since 1979, 7 were reappointments (Volcker 1983; Greenspan 1991, 1996, 2000, 2004; Bernanke 2010; Powell 2022) and 5 were not (Volcker 1987, Greenspan 2006, Bernanke 2014, Yellen 2018, Powell 2026), and 5 of the 7 reappointments were by a president of the other party. Party does not predict it, so the model uses one rate.
 const FEDRE=7/12;
 // Senate consent (Federal Reserve Act s.10; chair confirmed by the Senate, four-year term). Confirmation is nearly always won but not always quickly: when a chair's term runs out before the Senate acts, the sitting chair keeps running the Fed
@@ -27,15 +27,15 @@ function fedVote(nom,n){const p=n.pp||"R",o={y:0,n:0},S=typeof members=="functio
 function fedTick(){const f=G.fed,n=G.n;if(n.q<f.end)return;const old=f.nm,c=fedChair(n.q,n.pp||"R"); // the candidate is always drawn, so the shared random stream is identical whether or not the chair is reappointed or the Senate delays
  if(!f.pend)f.pend=hn(n.fsd,n.q)<FEDRE?{re:1,hawk:f.hawk}:c; // the president's choice is made once, at the end of the term
  const nom=f.pend,k=f.pt||0;
- if(fedHold(n,nom,k)){f.pt=k+1;if(!k)news(`${old} stays on as chair pro tempore`,`${old}'s term as chair has ended and the Senate has not yet acted on the ${nom.re?"renomination":"nomination of "+nom.nm}. ${old} keeps running the Federal Reserve until a chair is confirmed.`);return}
- const v=fedVote(nom,n),line=`${v.y}–${v.n}${v.vp?" (Vice President voting Yea to break the tie)":""}`;
+ if(fedHold(n,nom,k)){f.pt=k+1;if(!k)news(`${old} stays on as chair pro tempore`,`${old}'s term as chair has ended and the Senate has not yet acted on the ${nom.re?"renomination":"nomination of "+nom.nm}. ${old} keeps running the Federal Reserve until a chair is confirmed.`,undefined,{});return}
+ const v=fedVote(nom,n),line=`${v.y}–${v.n}${v.vp?` (${vpName()} voting Yea to break the tie)`:""}`;
  if(!v.ok){f.pt=k+1;f.pend=c.hawk*nom.hawk>=0?{...c,hawk:+(c.hawk*.4).toFixed(2)}:c; // the Senate rejects the choice; the president returns with a more moderate nominee
-  news(`Senate rejects the Federal Reserve chair nominee (${line})`,`The vote fails, and ${old} stays on as chair pro tempore while the White House names another candidate.`);return}
+  news(`Senate rejects the Federal Reserve chair nominee (${line})`,`The vote fails, and ${old} stays on as chair pro tempore while the White House names another candidate.`,undefined,{});return}
  delete f.pend;delete f.pt;
  if(nom.re){f.q0=n.q;f.end=n.q+16;f.tm=(f.tm||1)+1;f.by=n.pp||f.by;
-  news(`${old} reappointed to chair the Federal Reserve`,`The ${n.pp=="D"?"Democratic":"Republican"} President renominates ${old} for another four-year term as chair, and the Senate confirms ${line}. ${f.hawk>.25?"Markets expect the same inflation-focused course.":f.hawk<-.25?"Markets expect the same employment-focused course.":"Markets expect continuity."}`);return}
+  news(`${old} reappointed to chair the Federal Reserve`,`The ${n.pp=="D"?"Democratic":"Republican"} President renominates ${old} for another four-year term as chair, and the Senate confirms ${line}. ${f.hawk>.25?"Markets expect the same inflation-focused course.":f.hawk<-.25?"Markets expect the same employment-focused course.":"Markets expect continuity."}`,undefined,{});return}
  nom.q0=n.q;nom.end=n.q+16;G.fed=nom;
- news(`${nom.nm} confirmed to chair the Federal Reserve (${line})`,`${n.pp=="D"?"The Democratic":"The Republican"} President’s pick succeeds ${old}. ${nom.hawk>.25?"Markets read "+nom.nm+" as an inflation hawk who will lean toward higher rates.":nom.hawk<-.25?"Markets read "+nom.nm+" as a dove who prizes employment over inflation.":nom.nm+" is seen as a centrist."} The Fed sets rates independently of the White House.`)}
+ news(`${nom.nm} confirmed to chair the Federal Reserve (${line})`,`${n.pp=="D"?"The Democratic":"The Republican"} President’s pick succeeds ${old}. ${nom.hawk>.25?"Markets read "+nom.nm+" as an inflation hawk who will lean toward higher rates.":nom.hawk<-.25?"Markets read "+nom.nm+" as a dove who prizes employment over inflation.":nom.nm+" is seen as a centrist."} The Fed sets rates independently of the White House.`,undefined,{})}
 // Calibration (docs/research/macro-shocks-calibration.md): the demand-shock sd and the pass-through of supply shocks (energy, supply chains) into inflation. Before: 0.75 and 0.55 gave
 // inflation sd 0.47 (max 3.4%), 7.7% of quarters with falling output and 2.1 two-quarter contractions per 40 years; an energy spike moved inflation 0.2 points. Now: see the note.
 const DEMAND_SD=.95,SUPPLY_PT=2.5;
@@ -67,7 +67,7 @@ function natAgg(){const n=G.n,A=Object.values(G.S),g=A.reduce((a,s)=>a+(s.ec?s.e
 
 
 // The recession label follows measured activity, not the latent output gap (which sits below zero on average and kept the label on for years while output grew). A recession begins when real output has fallen two quarters
-// in a row or unemployment has risen 0.8 points above its low of the past year (after the Sahm rule, <https://fred.stlouisfed.org/series/SAHMREALTIME>, which uses 0.5 points on 3-month averages — **to verify**; the model's quarterly figure is noisier, and 0.8 gave 24% of quarters in recession and 7.9 episodes per 40 years against the U.S. 14% and 6.4); it ends when output has grown two quarters
+// in a row or unemployment has risen 0.8 points above its low of the past year (after the Sahm rule, <https://fred.stlouisfed.org/series/SAHMREALTIME>, which uses 0.5 points on 3-month averages; the model's quarterly figure is noisier, and 0.8 gave 24% of quarters in recession and 7.9 episodes per 40 years against the U.S. 14% and 6.4); it ends when output has grown two quarters
 // in a row and unemployment is within 0.5 of that low. The label is descriptive: no mechanism reads it.
 function natRec(n){const h=n.hist;if(h.length<5)return;const L=h.slice(-3).map(r=>r[1]),lo=Math.min(...h.slice(-5).map(r=>r[4])),sahm=n.u-lo,fall=L[2]<L[1]&&L[1]<L[0],rise=L[2]>L[1]&&L[1]>L[0];
  if(!n.rec&&(fall||sahm>=.8)){n.rec=1;n.recq=n.q;news("Recession begins",`${fall?"Real output has fallen for two quarters":"Joblessness has risen sharply"}: unemployment is ${f1(n.u)}%, ${f1(sahm)} points above its low of the past year, with the policy rate at ${f1(n.r)}% and inflation at ${f1(n.inf)}%. Rate-sensitive states with cyclical industries shed jobs first.`)}

@@ -10,26 +10,56 @@ const PJN={edu:["a free tutoring program","the tutoring program"],hlt:["a mobile
 const prjInc=s=>{const m=s.d.inc!=null?who(s.d.inc):null;return m&&m.out&&m.out.how==="died"?null:m};
 const prjG=s=>OOG[s.d.pk],prjUp=t=>t[0].toUpperCase()+t.slice(1);
 // Keep the selected project stable from preview to commitment; district needs and platform issues are offered first.
-function prjChoices(){const me=G.me,dk=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1];return [...new Set([...dk.pri,...(G.plat||[]),...Object.keys(PJN)])].filter(k=>Object.hasOwn(PJN,k))}
+// The same project name follows the player from the offer to opening day.
+// The issue key stays compatible with existing groups and saved projects.
+const MI_PROJECTS={
+ "Saginaw area":["a neighborhood health center", "the health center"],
+ "Kalamazoo area":["a community science lab", "the lab"],
+ "Washtenaw County outskirts":["a park-and-ride lot", "the lot"],
+ "Ottawa County outskirts":["a rehabilitation clinic near the industrial park", "the clinic"],
+ "Livingston County suburbs":["an after-school learning center", "the learning center"],
+ "Wyoming near Grand Rapids":["a school crossing with a raised median", "the crossing"],
+ "Southfield area":["an evening clinic", "the clinic"],
+ "Warren area":["an apprenticeship workshop", "the workshop"],
+ "Detroit riverfront":["a truck-route safety center","the safety center"],
+ "Grand Rapids center":["a housing desk for hospital workers","the housing desk"],
+ "Dearborn area":["a night-shift shuttle stop","the shuttle stop"],
+ "Oakland County suburbs":["a technical training workshop","the workshop"],
+ "Macomb County suburbs":["a pedestrian crossing near the factory gates","the crossing"],
+ "Kent County outskirts":["a first-time buyer counseling center","the counseling center"],
+ "Flint area":["a neighborhood water testing center","the testing center"],
+ "East Lansing area":["a tenant advice center","the advice center"],
+ "Marquette area":["a telehealth room for specialist visits","the telehealth room"],
+ "Michigan Thumb":["a farm freight transfer site","the freight site"],
+ "Upper Peninsula interior":["a shared ambulance station","the ambulance station"],
+ "Grand Traverse shore":["a rental desk for seasonal workers","the rental desk"],
+ "Straits of Mackinac":["a shelter for ferry commuters","the shelter"]
+};
+function projectNames(pk){
+ const d=G.me.dst,profile=districtProfile(d);
+ return G.home==="MI"&&profile.local&&profile.pri[0]===pk&&MI_PROJECTS[d.miSite]||PJN[pk]
+}
+function prjChoices(){const me=G.me,dk=districtProfile(me.dst);return [...new Set([...dk.pri,...(G.plat||[]),...Object.keys(PJN)])].filter(k=>Object.hasOwn(PJN,k))}
 const prjOption=(k,i)=>i===0?"proj":"proj_"+k;
-const prjEffort=l=>l&&!(l.rest>0)?Math.max(0,l.sk*Math.max(0,1-.16*l.fat)):0;
+// A project must use the same live-leader eligibility as quarterly crew work.
+const prjEffort=l=>l&&l.m&&!(l.rest>0)&&l.m.out?.how!=="died"&&!(typeof ageOf==="function"&&ageOf(l.m)>=75)?Math.max(0,l.sk*Math.max(0,1-.16*l.fat)):0;
 STY.prj={gap:0,once:0,title:s=>s.d.tt||"A project of your own",scan:()=>[],
- mk(pk=prjChoices()[0]){if(!Object.hasOwn(PJN,pk))return null;const me=G.me,inc=grInc(),dn=me.dst?me.dst.nm:"your district",
-  d={pk,sh:PJN[pk][1],nm:PJN[pk][0],q:0,inc:inc?inc.id:null,gap:Math.round(3+rnd()*4),opp:pick(["A neighborhood association","A group of landlords","The county commissioner’s office","A coalition of homeowners"]),done:0,dn};
-  const t=sxMake("prj",G.home,{},d,`You have decided to bring ${PJN[pk][0]} to ${dn}. It will take about a year and four decisions. Your crew can help with fundraising and outreach.`);
-  t.t=d.tt=`${prjUp(PJN[pk][0])} for ${dn}`;sxLog(t,`You commit to ${PJN[pk][0]}`);return t},
+ mk(pk=prjChoices()[0]){if(!Object.hasOwn(PJN,pk))return null;const names=projectNames(pk),me=G.me,inc=grInc(),dn=me.dst?me.dst.nm:"your district",
+  d={pk,sh:names[1],nm:names[0],q:0,inc:inc?inc.id:null,gap:Math.round(3+rnd()*4),opp:pick(["A neighborhood association","A group of landlords","The county commissioner’s office","A coalition of homeowners"]),done:0,dn};
+  const t=sxMake("prj",G.home,{},d,`You have decided to bring ${names[0]} to ${dn}. It will take about a year and four decisions. Your crew can help with fundraising and outreach.`);
+  t.t=d.tt=`${prjUp(names[0])} for ${dn}`;sxLog(t,`You commit to ${names[0]}`);return t},
  step(s){const d=s.d;if(G.off>=0){sxEnd(s,"You took office, and the project passed to the volunteers.");return}
   if(!d.done)return;d.done=0;if(s.stg>=3){STY.prj.finish(s);return}sxStage(s,s.stg+1);sxLog(s,PJS[s.stg][0])},
  finish(s){const d=s.d,o=oo(),me=G.me,g=G.grp[prjG(s)],inc=prjInc(s),p=cl(.32+.11*d.q+.012*o.org+(g?.002*g.rel:0),.1,.92);
-  if(rnd()<p){o.proj=(o.proj||0)+1;ooC("fav",4+d.q*.6);ooC("nid",2.5+(d.shared?0:1.5));ooOrg(1.5);if(g)g.rel=cl(g.rel+4,-100,100);pub("service",1,`You led ${d.nm} at home`);pchron(`Opened ${d.nm} in ${d.dn}`);if(inc&&d.sg==1)remember(inc,"help",2.5,`you shared the stage when ${d.nm} opened`,0);else if(inc&&d.sg==-1)remember(inc,"slight",-1.5,`you opened ${d.nm} without them`,0);alog("local",`${me.nm} opened ${d.nm} in ${d.dn}`,{w:1,st:G.home,ids:[0]});
+  if(odds(p)){o.proj=(o.proj||0)+1;ooC("fav",4+d.q*.6);ooC("nid",2.5+(d.shared?0:1.5));ooOrg(1.5);if(g)g.rel=cl(g.rel+4,-100,100);pub("service",1,`You led ${d.nm} at home`);pchron(`Opened ${d.nm} in ${d.dn}`);if(inc&&d.sg==1)remember(inc,"help",2.5,`you shared the stage when ${d.nm} opened`,0);else if(inc&&d.sg==-1)remember(inc,"slight",-1.5,`you opened ${d.nm} without them`,0);alog("local",`${me.nm} opened ${d.nm} in ${d.dn}`,{w:1,st:G.home,ids:[0]});
    moment("prj"+s.id,"Something you built",`${prjUp(d.nm)} opened in ${d.dn}`,[["What it took",`A year, four hard decisions and ${d.q>=2?"more goodwill than you expected":"a lot of favors"}.`],[inc&&d.shared?"Who stood beside you":"Who remembers",inc&&d.shared?`${inc.nm} cut the ribbon with you. They will not forget that you shared the stage.`:"Residents know whose project it was, and who showed up."]]);
    sxEnd(s,`${prjUp(d.nm)} opened.`)}
   else{ooC("fav",-1);ooC("nid",1.5);ooOrg(.5);pchron(`Led an unfinished project in ${d.dn}`);sxEnd(s,"The project stalled before opening. People remember that you tried, and what went wrong.")}},
  ask(s){if(G.off>=0)return null;const d=s.d,st=s.stg,inc=prjInc(s),fl=crewOf("fund"),cn=crewOf("door");if(d.done||st>3)return null;
   const O=[];
   if(st==0){O.push({id:"hear",l:"Make your case at a public hearing (1 slot)"});O.push({id:"spon",l:inc?`Ask ${inc.nm} to sponsor it`:"Ask a council member to sponsor it",lock:sxLock(!!inc,"there is no one to ask")});O.push({id:"law",l:"Hire a land-use lawyer ($2k)",lock:sxLock(G.cash>=2,"you do not have $2k")})}
-  if(st==1){O.push({id:"fund",l:fl&&prjEffort(fl)>0?`Have ${fl.m.nm}’s finance committee raise it`:"Hold a fundraiser for it (1 slot)"});O.push({id:"gnt",l:`Ask the ${GNAME(prjG(s))} for a grant`});O.push({id:"cut",l:"Scale it back to what you can afford"})}
-  if(st==2){O.push({id:"kit",l:"Sit down with the opponents, one kitchen table at a time (1 slot)"});O.push({id:"rally",l:cn&&prjEffort(cn)>0?`Have ${cn.m.nm}’s canvassers turn out supporters`:"Turn out supporters yourself (1 slot)"});O.push({id:"push",l:"Keep building and let them complain"})}
+  if(st==1){O.push({id:"fund",actor:fl&&prjEffort(fl)>0?fl.m.id:0,l:fl&&prjEffort(fl)>0?`Have ${fl.m.nm}’s finance committee raise it`:"Hold a fundraiser for it (1 slot)"});O.push({id:"gnt",l:`Ask the ${GNAME(prjG(s))} for a grant`});O.push({id:"cut",l:"Scale it back to what you can afford"})}
+  if(st==2){O.push({id:"kit",l:"Sit down with the opponents, one kitchen table at a time (1 slot)"});O.push({id:"rally",actor:cn&&prjEffort(cn)>0?cn.m.id:0,l:cn&&prjEffort(cn)>0?`Have ${cn.m.nm}’s canvassers turn out supporters`:"Turn out supporters yourself (1 slot)"});O.push({id:"push",l:"Keep building and let them complain"})}
   if(st==3){O.push({id:"share",l:inc?`Invite ${inc.nm} to cut the ribbon with you`:"Invite local officials to the opening"});O.push({id:"own",l:"Hold it with the volunteers and neighbors only"})}
   return{t:d.tt,body:`${PJS[st][1](s)} Stage ${st+1} of 4: ${PJS[st][0].toLowerCase()}.`,why:"Each choice changes the odds that the project opens and who gets the credit. Nothing here buys a result: a project that skips the hard conversations tends to stall.",dl:2,opts:O}},
  act(s,oid){if(G.off>=0)return false;const d=s.d,o=oo(),me=G.me,inc=prjInc(s),g=G.grp[prjG(s)],ok=t=>{d.done=1;return t},fl=crewOf("fund"),cn=crewOf("door");

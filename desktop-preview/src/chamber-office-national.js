@@ -6,21 +6,15 @@
 // Pure rendering: creates no people, never calls rnd(), never writes G. Active only under the Chamber foundation theme.
 (function () {
   const on = () => document.documentElement.getAttribute("data-ch-theme") === "foundation";
-  // ---- clean excerpt: whole sentences up to ~230 characters, otherwise the full text clamped by CSS ----
-  function excerpt(text) {
-    const t = String(text || "").trim();
-    if (t.length <= 230) return t;
-    const cut = t.slice(0, 230);
-    const m = cut.match(/^[\s\S]*[.!?](?=\s|$)/);
-    return m && m[0].length >= 60 ? m[0] : t;
-  }
+  // ---- clean excerpt: whole sentences, and "3.8 to 3.8" said as no change (screens.js cutSay, samePut) ----
+  const excerpt = text => cutSay(samePut(text), 190);
   if (typeof officePressH === "function") {
     const original = officePressH;
     officePressH = function () {
       if (!on()) return original();
       const state = sn(G.home), abbr = G.home, national = G.off === 2;
       const re = new RegExp("\\b" + abbr + "\\b");
-      const mine = (G.news || []).filter(n => n && (national || n.st === G.home || String(n.h + " " + n.b).includes(state) ||
+      const mine = (G.news || []).filter(n => n && (national ? !/^\d+ in review: (?!the nation$)/.test(n.h || "") /* a President's papers do not lead with one state's yearly figures */ : n.st === G.home || String(n.h + " " + n.b).includes(state) ||
         String(n.h + " " + n.b).includes(G.me && G.me.nm ? G.me.nm : "") || re.test(n.h || "")));
       const recent = mine.slice(0, 2);
       return `<section class="c office-press"><header class="office-sec-head"><h3>In the papers</h3><button class="s" onclick="tab='News';render()">Open press</button></header>${recent.length ? recent.map(n => `<article><small class="m">${esc(n.q)}</small><h4>${esc(n.h)}</h4><p>${esc(excerpt(n.b))}</p></article>`).join("") : `<p class="m">No paper has written about ${national ? "Washington" : esc(state)} yet. Advance time to see new developments.</p>`}</section>`;

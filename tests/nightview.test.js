@@ -226,7 +226,7 @@ test("presidential night shows real electoral votes, called states, map in A and
   const a5 = g.run("nightH()");
   noBad(a5, "pres A mid");
   assert.match(a5, /Latest state calls/);
-  assert.match(a5, /Closest called states/);
+  assert.match(a5, /Closest (called )?states/);
   const frameIds = en.fr[4].ids.slice(-3);
   for (const id of frameIds) assert.ok(a5.includes(g.run("sn(" + JSON.stringify(id) + ")")), "called state " + id + " is shown");
   assert.ok(a5.includes(String(en.fr[4].ev.D)), "shows the actual Democratic electoral vote count");

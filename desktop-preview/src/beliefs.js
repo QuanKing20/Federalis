@@ -7,7 +7,7 @@ const POL=[
  ["tax","Taxation","Tax rates, brackets, credits and exemptions",["Raise taxes substantially on high earners and corporations","Moderately higher taxes on the wealthy","Keep the tax balance roughly as it is","Cut taxes moderately","Cut taxes deeply and simplify the code"]],
  ["spend","Public spending","How much government should spend and on what",["Invest heavily in public programs","Expand programs that work","Spend about what we spend now","Trim spending and demand results","Shrink government spending sharply"]],
  ["labor","Labor and wages","Minimum wage, contractor pay and union strength",["Strong unions and a high minimum wage","Raise the minimum wage and protect workers","Balance workers and employers","Flexible rules with a modest wage floor","Right-to-work and no mandated wages"]],
- ["health","Healthcare","Coverage, hospital funding and public insurance",["Public coverage for everyone","Expand public coverage and subsidies","Keep today’s mixed system","Market competition and private plans","A minimal government role in health"]],
+ ["health","Health care","Coverage, hospital funding and public insurance",["Public coverage for everyone","Expand public coverage and subsidies","Keep today’s mixed system","Market competition and private plans","A minimal government role in health"]],
  ["housing","Housing","Rent rules, public building and zoning",["Rent control and large public housing","Tenant protections and subsidized building","A mixed approach","Loosen zoning and let builders build","Free-market housing, no rent rules"]],
  ["edu","Education","School funding, teachers and school choice",["Big investment in public schools and college","More school funding and teacher pay","Steady funding with accountability","School choice and vouchers","Parents choose first; less public funding"]],
  ["crime","Criminal justice","Policing, sentencing and prisons",["Prevention and reform over punishment","Reduce incarceration and expand diversion","Balance policing with rehabilitation","Tougher sentences and more police","Strict enforcement and long sentences"]],
@@ -18,6 +18,23 @@ const POL=[
  ["env","Environment and energy","Climate rules and energy production",["Aggressive climate action and strict limits","Strong environmental standards","Balanced standards","Energy production first","Minimal environmental regulation"]],
  ["reg","Business regulation","Oversight of firms and markets",["Strict oversight of business","Stronger rules in key sectors","Keep current rules","Streamline regulation","Deregulate broadly"]],
  ["gov","Role of government","The size and reach of the state itself",["Active, expansive government","Government should lead on big problems","Pragmatic: size follows need","Limit the state’s reach","Small, tightly constrained government"]]];
+// The same five stances as somebody says them aloud: each one finishes "we should ...", so it reads after a colon, after "I think" and in the middle of a sentence. The labels in POL are for screens.
+const POLSAY={
+ tax:["raise taxes a good deal on high earners and corporations","ask the wealthy to pay somewhat more in taxes","leave the tax balance roughly where it is","cut taxes, within reason","cut taxes deeply and make the code simple"],
+ spend:["put a lot more money into public programs","expand the programs that work","go on spending about what we spend now","trim spending and ask what we get for it","cut government spending sharply"],
+ labor:["have strong unions and a high minimum wage","raise the minimum wage and protect workers","keep a balance between workers and employers","keep the wage floor modest and the rules flexible","have right-to-work and no mandated wages"],
+ health:["cover everyone with public insurance","expand public coverage and help more people pay for it","keep the mix of public and private care we have","let private plans compete","keep government mostly out of health care"],
+ housing:["have rent control and build a lot of public housing","protect tenants and help pay for new building","try some of everything on housing","loosen the zoning rules and let builders build","leave housing to the market, with no rent rules"],
+ edu:["put big money into public schools and college","give the schools more money and pay teachers better","keep school money steady and check the results","let parents choose the school, with vouchers","let parents choose first and spend less on public schools"],
+ crime:["put prevention and reform ahead of punishment","lock up fewer people and offer more second chances","have both good policing and good rehabilitation","have tougher sentences and more police","enforce the law strictly and keep sentences long"],
+ civil:["put liberty first, even ahead of security","protect privacy and free speech strongly","take each case as it comes","put public order first","give the police broad powers to keep order"],
+ immig:["open more ways for people to come here legally","give people here a path to citizenship and go easier on enforcement","enforce the law and keep the legal paths open","enforce the border more strictly and take in fewer people","take in very few people and enforce the law to the limit"],
+ foreign:["work with other countries and keep trade open","stand by our allies and trade with standards","choose carefully where we get involved abroad","put America first and use tariffs where they help","protect our own industry and stay out of other countries’ quarrels"],
+ defense:["take a good deal out of the military budget","trim the military budget","keep the military about the size it is","give the military more to work with","build up the military in a big way"],
+ env:["act fast on the climate and set strict limits","hold to strong environmental standards","balance clean air and water against the cost","produce more energy before anything else","keep environmental rules to a minimum"],
+ reg:["watch business closely, with strict rules","tighten the rules where the risk is greatest","leave the rules on business as they are","make the rules on business simpler and fewer","get rid of most of the rules on business"],
+ gov:["have a government that takes on more","let government lead on the big problems","make government as big as the job and no bigger","put limits on what government can reach into","keep government small and on a short leash"]};
+const stSay=(i,v)=>"we should "+POLSAY[POL[i][0]][stanceOf(v)],stArea=i=>POL[i][0]=="gov"?"the role of government":POL[i][0]=="env"?"energy and the environment":POL[i][0]=="labor"?"wages and unions":POL[i][1].toLowerCase();
 const POLN=POL.length,POLX={};POL.forEach((p,i)=>POLX[p[0]]=i);
 const POLW=[1,1,.8,.8,.5,.5,.6,.5,.6,.3,.5,.7,.8,.8],POLL=[2,2,1.8,1.8,1.4,1.3,1.5,1.2,1.4,.9,1.2,1.6,1.8,1.7];
 const posIdeo=p=>Math.max(-1,Math.min(1,p.reduce((a,v,i)=>a+POLW[i]*v,0)/(2*POLW.reduce((a,b)=>a+b,0))));
@@ -49,6 +66,45 @@ function salOf0(m){const id=m.id||0,s=[];for(let a=0;a<POLN;a++)s.push(.7+hs(id,
  for(const k of CAT2POL[m.cat]||[])s[POLX[k]]+=.6;const ar=ARP[m.ar]||{};for(const k in ar)s[POLX[k]]+=Math.min(.3,Math.abs(ar[k]));
  return s.map(v=>Math.round(v*100)/100)}
 function signature(m,n=3){const p=posOf(m),s=salOf(m);return POL.map((a,i)=>[i,s[i]*(.6+Math.abs(p[i])/2)]).sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0])}
+// ---- how voters take a law (sources, dates and simplifications: docs/research/law-effects.md)
+// [Democrats for, Democrats against, Republicans for, Republicans against], in percent, from published national polls. A change with no poll behind it is absent and leaves voters neutral.
+// Pew printed the share who would raise each kind of spending and said that no more than about a quarter would cut any of them, so 25 stands for "against" there.
+const VPOLL={mw:[87,13,28,72],edu:[72,25,72,25],inf:[64,25,57,25],hlt:[73,25,27,25],wel:[60,25,60,25],high:[74,19,43,27],corp:[81,19,43,32],tax:[3,49,3,60],reg:[40,20,6,68],rentcap:[86,14,79,21],
+ police:[34,25,61,5],defense:[26,31,56,10],tariff:[7,93,71,28],immig:[41,16,10,48],ctax:[70,30,70,30],erps:[61,39,61,39],decrim:[85,15,40,60],lenient:[63,32,63,32],treat:[67,26,67,26]},
+ VHIGH=2e5,VAREA={edu:"schools",hlt:"health care",inf:"roads and bridges",wel:"help for the poor",hou:"housing"};
+// One provision: [poll, +1 when it does what the poll asks or -1 when it does the opposite, size 0 to 1, plain name], or null when no poll covers it.
+function voterItem(p,cost){const d=p.d||0,up=d>0,u1=up?1:-1,sz=(x,k)=>cl(Math.abs(x)/k,.15,1),T=VPOLL;
+ switch(p.t){
+  case"mw":case"cmw":return[T.mw,u1,sz(d,2),up?"the higher minimum wage":"the lower minimum wage"];
+  case"sp":case"program":case"grant":{const k=p.k||p.area,x=cost||d;return T[k]?[T[k],x>0?1:-1,sz(x,30),(x>0?"more money for ":"the cuts to ")+VAREA[k]]:null}
+  case"tax":case"bracket":{if(!d)return null;const co=p.k=="corp";return co||p.t=="bracket"&&p.above>=VHIGH?[co?T.corp:T.high,u1,sz(d,2),(up?"higher":"lower")+" taxes on "+(co?"corporations":"high incomes")]:[T.tax,u1,sz(d,1),up?"the tax increase":"the tax cut"]}
+  case"credit":case"exempt":return[T.tax,-1,sz(cost,60),"the tax break"];
+  case"reg":return[T.reg,u1,sz(d,1.5),up?"the tighter rules on business":"the looser rules on business"];
+  case"rentcap":return[T.rentcap,1,1,"the cap on rents"];
+  case"jus":return p.k=="police"?[T.police,u1,sz(d,20),up?"more money for police":"the cuts to police"]:p.k=="rehab"?[T.treat,u1,sz(d,10),up?"more treatment and rehabilitation":"the cuts to rehabilitation"]:null;
+  case"sent":return p.cat=="d"?[T.lenient,p.m<1?1:-1,1,p.m<1?"shorter drug sentences":"longer drug sentences"]:null;
+  case"mand":return p.cat=="d"?[T.lenient,p.rm?1:-1,1,p.rm?"the end of mandatory drug sentences":"mandatory drug sentences"]:null;
+  case"divert":return(p.cats||[]).includes("d")?[T.treat,1,1,"treatment instead of prison"]:null;
+  case"decrim":return p.sub=="m"?[T.decrim,1,1,"the end of marijuana arrests"]:null;
+  case"defense":return[T.defense,u1,sz(d,10),up?"more money for defense":"the defense cuts"];
+  case"tariff":return[T.tariff,u1,sz(d,5),up?"the higher tariffs":"the lower tariffs"];
+  case"immig":return[T.immig,u1,sz(d,20),up?"more legal immigration":"less legal immigration"];
+  case"ctax":return[T.ctax,1,1,"the carbon tax"];
+  case"erps":return[T.erps,1,1,"the clean power rule"]}
+ return null}
+// The lean (+ = Democratic, in points of margin) of the voters who judge the player: the nation for a President, the state for a governor, the district for a member.
+const voterLean=()=>G.off==2?0:G.off==1?(h0().lean||0):(G.me.dl||0);
+// Getting something done is worth 2 by itself, less the more voters dislike it.
+// How a law sits with those voters: net from -1 (nearly all against) to 1 (nearly all for), w its size in approval points, and the parts they liked and disliked most.
+function voterMood(P,pc,lean){const D=cl(.5+(lean||0)/200,.1,.9),L=[];let n=0,sum=0;
+ for(const p of P||[]){let c=0;try{c=pc?pc(p):0}catch(e){}const it=voterItem(p,c);if(!it)continue;const[a,b,x,y]=it[0],v=it[1]*((a-b)*D+(x-y)*(1-D))/100;L.push([it[3],v*it[2],v]);n+=v*it[2];sum+=it[2]}
+ const net=n/Math.max(1,sum),by=[...L].sort((a,b)=>b[1]-a[1]),t=by[0],b=by[by.length-1];
+ return{net,w:+cl(2*(1+2*Math.min(0,Math.max(net,-.5)))+5*net,-2,5).toFixed(1),like:t&&t[2]>.1?t[0]:"",dis:b&&b[2]<-.1?b[0]:""}}
+const voterMoodOf=(P,f)=>{const s=f?natView(h0()):h0();return voterMood(P,p=>stat(s,[p]),voterLean())};
+// The same reading as a clause for a sentence about the law; empty when voters have no strong view.
+const voterSay=m=>m.like&&m.dis?`voters liked ${m.like} but not ${m.dis}`:m.like?`voters liked ${m.like}`:m.dis?`voters did not want ${m.dis}`:"";
+// Broad tax increases past the first point cost approval on top (the first point is in the reaction above); taxes on high incomes and corporations do not, because most voters want them.
+const broadTax=P=>(P||[]).reduce((a,p)=>a+(p.d>0&&(p.t=="tax"&&p.k!="corp"||p.t=="bracket"&&!(p.above>=VHIGH))?p.d*(p.t=="bracket"?.5:1):0),0);
 // ---- what a bill pushes on each area (-1 toward the activist-government pole, +1 toward the market/order pole)
 function pvOf(P,pc){const v=new Array(POLN).fill(0),add=(k,x)=>{v[POLX[k]]+=x},mag=(x,k)=>Math.max(0,Math.min(1,Math.abs(x)/k));
  for(const p of P||[]){const t=p.t,d=p.d||0,sg=Math.sign(d);let c=0;try{c=pc?pc(p):0}catch(e){}

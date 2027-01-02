@@ -27,9 +27,12 @@ function alElect(yr,R){const bits=[];for(const ch of["SH","SS","USH","USS"]){con
 // ---------- the other states: leaders, bills, votes and a lawbook of real laws ----------
 // A legislature keeps its party, margin and two persistent leaders (Speaker, minority leader). When control flips the old Speaker becomes
 // the minority leader: the same person, now in opposition.
-function alLeg(st,mk){const A=alInit();let L=A.lg[st];if(!L){const s=G.S[st];L=A.lg[st]={p:s.lean>0?"D":"R",m:Math.min(.8,Math.abs(s.lean)/45+.05),q:G.n.q}}
+// Where a state's legislature starts: games begun with the real chamber splits (G.rl) use the party that holds the lower house and its share of the seats (LEGSPLIT in data.js; the abstract model has
+// one chamber per state, so the upper chamber is not read); older saves, and any state without data, keep the lean-based start.
+function alLegStart(st){const s=G.S[st],w=G.rl&&typeof legSeats=="function"?legSeats(st,"H"):null;if(w&&w.D!==w.R){const n=w.D+w.R,mj=w.D>w.R?"D":"R";return{p:mj,m:+Math.min(.8,.05+(Math.max(w.D,w.R)/n-.5)*1.9).toFixed(2),q:G.n.q}}return{p:s.lean>0?"D":"R",m:Math.min(.8,Math.abs(s.lean)/45+.05),q:G.n.q}}
+function alLeg(st,mk){const A=alInit();let L=A.lg[st];if(!L){L=A.lg[st]=alLegStart(st)}
  if(mk&&(L.sp==null||!who(L.sp)||!L.mn||!who(L.mn))){if(!G.sx||!G.pool)return L;const s=G.S[st];
-  const mk=(p,t)=>{const m=Object.assign(sxRng(()=>sxPerson(s.lean,p)),{now:t+" of "+sn(st)+" legislature",st,lv:"SH",hi:1,yrs:2+Math.floor(hs(st.charCodeAt(0),st.charCodeAt(1)+p.charCodeAt(0))*10)});G.pool[m.id]=m;chron(m,t);IX=null;return m.id};
+  const mk=(p,t)=>{const m=Object.assign(sxRng(()=>sxPerson(s.lean,p,st)),{now:t+" of "+sn(st)+" legislature",st,lv:"SH",hi:1,yrs:2+Math.floor(hs(st.charCodeAt(0),st.charCodeAt(1)+p.charCodeAt(0))*10)});lifeSet(m);G.pool[m.id]=m;chron(m,t);IX=null;return m.id};
   const o=L.p=="D"?"R":"D";if(L.sp==null||!who(L.sp))L.sp=mk(L.p,"Speaker");if(!L.mn||!who(L.mn))L.mn=mk(o,"Minority leader")}
  return L}
 // what each side of an area can pass: title, provisions (built for the state at hand), plain description, and mod = how much the other party will cross the aisle for it
@@ -48,6 +51,18 @@ const ALT={
  // electricity and the environment: real provisions on the state's own grid (src/energy.js)
  env:[{t:"Clean Energy Standard Act",p:s=>[{t:"erps",pct:Math.min(80,Math.round(enShare(s,["win","sol","hyd","nuc"])*100)+25),yr:2042,clean:true},{t:"egrid",d:12}],x:"requires a growing share of clean electricity and invests in the grid",mod:.45},
   {t:"Reliable Power Act",p:s=>[{t:"epermit",srcs:["gas","coal","nuc"],d:.35},{t:"eenv",d:-1}],x:"speeds up permits for firm power plants and eases pollution rules",mod:.4}]};
+// Fifty states do not all call the same law by one name. In careers begun since 2027-01-01 (G.fnm 2) each state has its own name for it, always the same one, so a state never seems to pass the law twice. What the law does is unchanged. Pure.
+const ALTN={tax:[["Balanced Revenue Act","Tax Fairness Act","Responsible Budget Revenue Act","Shared Prosperity Act"],["Keep What You Earn Act","Family Budget Relief Act","Tax Reduction Act","Taxpayer Dividend Act"]],
+ spend:[["Roads and Transit Act","Rebuild Our Roads Act","Transportation Funding Act","Better Commutes Act"],["Welfare Savings Act","Live Within Our Means Act","Budget Control Act","Program Review Act"]],
+ labor:[["Living Wage Act","Working Families Wage Act","Minimum Wage Adjustment Act","Raise the Floor Act"],["Workplace Flexibility Act","Small Employer Relief Act","Right to Hire Act","Labor Code Reform Act"]],
+ health:[["Covered at Last Act","Health Coverage Expansion Act","Healthy Families Act","Community Clinics Act"],["Patient Choice Act","Health Plan Choice Act","Medical Cost Control Act","Private Coverage Act"]],
+ housing:[["Housing Trust Fund Act","Public Housing Act","Housing Opportunity Act","Affordable Apartments Act"],["Starter Homes Act","Zoning Reform Act","Yes to Homes Act","Housing Supply Act"]],
+ edu:[["Classroom Funding Act","Fund Our Schools Act","Public Schools Act","Smaller Classes Act"],["School Choice Act","Parents’ Choice in Education Act","Education Freedom Act","Learning Accounts Act"]],
+ reg:[["Fair Dealing Act","Honest Business Practices Act","Consumer Rights Act","Marketplace Standards Act"],["Cut the Red Tape Act","Open for Business Act","Regulatory Review Act","Licensing Reform Act"]],
+ gov:[["State Construction Act","Capital Projects Act","Build It Here Act","Public Facilities Act"],["Limited Government Act","Leaner State Act","Government Efficiency Act","Taxpayers First Act"]],
+ crime:[["Second Chance Act","Treatment Not Jail Act","Smarter Sentencing Act","Violence Prevention Act"],["Public Safety Act","Back the Badge Act","Violent Crime Act","Secure Communities Act"]],
+ env:[["Clean Power Act","Climate and Grid Act","Carbon-Free Electricity Act","Renewable Power Act"],["Keep the Lights On Act","Grid Reliability Act","Power Plant Permitting Act","Energy Security Act"]]};
+function alNamed(T,key,side,st){const L=ALTN[key]&&ALTN[key][side];if(!T||!L||!nmNew())return T;const i=Math.floor(hs(st.charCodeAt(0)*31+st.charCodeAt(1),key.length*7+key.charCodeAt(0)+side*53)*(L.length+1));return i?{...T,t:L[i-1]}:T}
 // the owners of each lever and who carries it out, for the lawbook
 const ALA={tax:["the state’s revenue power","the Department of Revenue","every taxpayer"],spend:["the state’s appropriations power","the budget office and agencies","people who use state services"],labor:["the state’s labor-regulation power","the Department of Labor","workers and employers"],
  health:["the state’s health-program power","the health agency","people who need coverage"],housing:["the state’s housing and land-use power","the housing agency and local zoning boards","renters, owners and builders"],edu:["the state’s education power","the education department and school districts","students and teachers"],
@@ -81,13 +96,13 @@ function lgStory(s){const L=Object.assign({},s&&s.lg);if(s&&s.res&&!L[6])L[6]={d
  return{v:thin?{k:"thin",l:"Inconclusive: the evidence is too thin to say what the law did"}:v,g:g.map(x=>x.t),b:b.map(x=>x.t),k,early,ev:e.ev||null,thin,raw:v.k}}
 // the multi-horizon ledger of one enacted law (office.js lawLedger): verdict, winners and losers, then households, the treasury, businesses, groups and the voters' verdict at 2, 6 and 12 quarters
 // a measured change with its normal-variation band: a figure inside the band is shown dimmed as "within normal swings"
-const bnd=(e,f,m)=>{const b=e.bd&&e.bd[m],v=Math.abs(e[f])<.05?0:e[f],t=sg(v)+(f=="dh"?"":" pts");return b!=null?(Math.abs(v)<b?`<span class="m" title="inside the normal quarter-to-quarter swings of this measure">${t} ±${b}</span>`:`${t} <span class="m">±${b}</span>`):t};
+const bnd=(e,f,m)=>{const b=e.bd&&e.bd[m],v=Math.abs(e[f])<.05?0:e[f],t=sg(v)+(f=="dh"?"":" points");return b!=null?(Math.abs(v)<b?`<span class="m" title="inside the normal quarter-to-quarter swings of this measure">${t} ±${b}</span>`:`${t} <span class="m">±${b}</span>`):t};
 const EVW=["low","low","moderate","fair"];
 function lgRows(s){const L=Object.assign({},s&&s.lg);if(s&&s.res&&!L[6])L[6]={du:s.res.du,dp:s.res.dp,dh:s.res.dh};if(!Object.keys(L).length)return"";const K=[2,6,12],cell=(k,f)=>L[k]?f(L[k]):"<span class='m'>not yet</span>",row=(lab,f)=>`<tr><td>${lab}</td>${K.map(k=>`<td>${cell(k,f)}</td>`).join("")}</tr>`;
  const biz=K.filter(k=>L[k]&&L[k].se&&L[k].se.length).pop(),bz=biz?L[biz].se.map(x=>`${esc(x[0].toLowerCase())} jobs ${x[1]>0?"up":"down"} ${Math.abs(Math.round(x[1]))}%`).join("; "):"",st=lgStory(s);
  const sum=st?`<div class="lgv ${st.v.k}"><b>${st.v.l}</b>${st.k<12&&!st.early?`<span class="m"> · checked again at 12 quarters</span>`:""}</div>${st.g.length?`<div class="lgw"><b>Gained:</b> ${esc(st.g.join("; "))}.</div>`:""}${st.b.length?`<div class="lgw"><b>Lost:</b> ${esc(st.b.join("; "))}.</div>`:""}${st.early?"":`<div class="lgn m"><b>Evidence: ${EVW[st.ev?st.ev.n:1]}.</b> ${st.ev&&st.ev.why.length?esc("Weaker because "+st.ev.why.join("; ")+". "):""}Figures are measured against the national trend or other states and net of the state’s own earlier drift; “±” is the normal swing of the measure, and a change inside it is not evidence. This is evidence, not proof: nothing here can show that the law alone caused it.</div>`}`:"";
  const hq=K.filter(k=>L[k]&&L[k].hq).pop(),hqt=hq?`<tr><td>Households: take-home pay by income fifth, against other states</td><td colspan="3">${L[hq].hq.map((v,c)=>{const b=L[hq].bd&&L[hq].bd.c&&L[hq].bd.c[c],ins=b!=null&&Math.abs(v)<b;return`<span class="lgc" title="${QN5[c]}${ins?": inside the normal swing of ±"+b+"%":""}">${["Low","2nd","Mid","4th","Top"][c]} <b class="${ins?"m":v>=0?"up":"dn"}">${sg(Math.abs(v)<.05?0:v)}%</b></span>`}).join(" ")}</td></tr>`:"";
- return sum+`<table class="lg"><tr><th></th><th>2 quarters</th><th>6 quarters</th><th>12 quarters</th></tr>${row("Jobs: unemployment against the national trend",e=>bnd(e,"du","u"))}${row("Households: poverty rate against other states",e=>bnd(e,"dp","p"))}${row("Households: housing costs against other states",e=>bnd(e,"dh","h"))}${hqt}${L[2]&&L[2].dr!=null||L[6]&&L[6].dr!=null||L[12]&&L[12].dr!=null?row("Treasury: reserves against other states",e=>e.dr==null?"–":(e.bd&&e.bd.r!=null&&Math.abs(e.dr)<e.bd.r?`<span class="m">${sg(e.dr)} ±${e.bd.r}</span>`:sg(Math.abs(e.dr)<.05?0:e.dr)+(e.bd&&e.bd.r!=null?` <span class="m">±${e.bd.r}</span>`:""))+" pts of revenue"):""}</table>`
+ return sum+`<table class="lg"><tr><th></th><th>2 quarters</th><th>6 quarters</th><th>12 quarters</th></tr>${row("Jobs: unemployment against the national trend",e=>bnd(e,"du","u"))}${row("Households: poverty rate against other states",e=>bnd(e,"dp","p"))}${row("Households: housing costs against other states",e=>bnd(e,"dh","h"))}${hqt}${L[2]&&L[2].dr!=null||L[6]&&L[6].dr!=null||L[12]&&L[12].dr!=null?row("Treasury: reserves against other states",e=>e.dr==null?"–":(e.bd&&e.bd.r!=null&&Math.abs(e.dr)<e.bd.r?`<span class="m">${sg(e.dr)} ±${e.bd.r}</span>`:sg(Math.abs(e.dr)<.05?0:e.dr)+(e.bd&&e.bd.r!=null?` <span class="m">±${e.bd.r}</span>`:""))+" points of revenue"):""}</table>`
  +(bz?`<small class="m">Businesses: ${bz} against other states.</small><br>`:"")+(s.rx&&s.rx.length?`<small class="m">Interest groups: ${esc(s.rx.join("; "))}.</small><br>`:"")+(s.w!=null?`<small class="m">Voters’ verdict at six quarters: ${s.w>=0?"conditions improved":"conditions worsened"} (approval ${sg(s.w)}).</small>`:"")
  +(st&&!st.early&&G.off>=0&&s.id!=null?`<div class="lgb"><button class="s" onclick="lgFollow(${s.id},'amend')">Draft an amendment</button> <button class="s" onclick="lgFollow(${s.id},'repeal')">Draft a repeal</button></div>`:"")}
 // follow up on a law from its ledger: open the drafting desk with the text started (the draft still has to be analyzed and filed like any other bill)
@@ -105,6 +120,10 @@ function alWant(m,s,st){const pos=posOf(m),sig=signature(m,3),mood=alMood(m,st),
 // One law signing, four headline forms. The lawbook id picks the form, so consecutive laws from the
 // same governor do not print the same line; no random draw and nothing saved.
 function lawHeadline(me,t,n){return[`${me}: ${t}`,`${me} enacts ${t}`,`${t} becomes law in ${me}`,`New law in ${me}: ${t}`][(n||0)%4]}
+// an act that would raise a barred income tax is written against the sales tax there, and its description says so
+// and a change to a tax the state does not levy is written against one it does (liveCut), with the same words
+const alLawful=(T,s)=>{if(!T)return T;if(T.p(s).some(p=>banWhy(s,p)))T={...T,p:(f=>z=>lawfulTax(z,f(z)))(T.p),x:T.x.replace("income tax","sales tax")};
+ if(!T.p(s).some(p=>p.t=="tax"))return T;const f=T.p,d=f(s).find(p=>p.t=="tax"&&!(s.tx[p.k]>0)),to=d&&liveCut(s,[d])[0];return{...T,p:z=>liveCut(z,f(z)),x:to?T.x.replace(/(income|sales)([ -])tax/,({inc:"income",sal:"sales",prop:"property"})[to.k]+"$2tax"):T.x}};
 function alAgenda(st,m,s){const A=alInit(),L=alLeg(st,1),sp=who(L.sp),div=L.p!=m.p,pty=L.p=="D"?"Democratic":"Republican",me=sn(st);
  // in divided government the opposing Speaker often moves a bill of their own that the governor must sign, veto or live with
  const own=div&&sp&&hn(m.id,G.n.q+9)<.5,pr=own?sp:m,W=alWant(pr,s,st),key=W.key,side=W.side,a=W.a;
@@ -112,7 +131,7 @@ function alAgenda(st,m,s){const A=alInit(),L=alLeg(st,1),sp=who(L.sp),div=L.p!=m
  const gov=`Gov. ${m.nm} (${m.p})`,who_=own?`Speaker ${pr.nm} (${pr.p})`:gov,B=alLaws(st),relief=key=="tax"&&side==1&&alSurplus(s),dup=relief?null:B.find(e=>e.a==key&&e.sd==side&&(e.r=="statement"||alActive(st).includes(e)||e.r=="failed"&&G.n.q-e.q<8));
  if(dup){rec("none",`${POL[a][1]}: already on the books`);return}
  const yrN=2027+Math.floor(G.n.q/4),low=relief?["edu","hlt","inf","wel"].sort((x,y)=>s.sp[x]/s.b[x]-s.sp[y]/s.b[y])[0]:null,
-  T0=ALT[key]?ALT[key][side]:null,T=T0&&relief?(hn(m.id,G.n.q+13)<.5?{...T0,t:`${T0.t} of ${yrN}`}:{t:`Budget Restoration Act of ${yrN}`,p:s=>[{t:"sp",k:low,d:100}],x:`restores ${CATS[low]?CATS[low].toLowerCase():low} funding from the surplus`,mod:.5}):T0; // a state with a standing surplus can pass relief again; each law carries its year
+  T0=ALT[key]?alLawful(alNamed(ALT[key][side],key,side,st),s):null,T1=T0&&relief?(hn(m.id,G.n.q+13)<.5?{...T0,t:`${T0.t} of ${yrN}`}:{t:`Budget Restoration Act of ${yrN}`,p:s=>[{t:"sp",k:low,d:100}],x:`restores ${CATS[low]?CATS[low].toLowerCase():low} funding from the surplus`,mod:.5}):T0,T=T1&&{...T1,p:z=>realSize(z,T1.p(z))}; // a state with a standing surplus can pass relief again; each law carries its year
  if(T&&alActive(st).some(e=>e.t==T.t)){rec("none",`${POL[a][1]}: ${T.t} is already in force`);return}
  // vote: both chambers combined; a bill's own party carries it, the other side crosses over in proportion to how moderate it is
  const N=Math.round(60+Math.sqrt(s.pop)*10),mj=Math.round(N*(.5+.3*L.m)),mn=N-mj,mod=T?T.mod:.7,ownP=pr.p;
@@ -127,8 +146,8 @@ function alAgenda(st,m,s){const A=alInit(),L=alLeg(st,1),sp=who(L.sp),div=L.p!=m
  // the opposite side's law in the same area is amended away first: a real repeal in the lawbook and in the engine
  const old=alActive(st).find(e=>e.a==key&&e.sd!=side);if(old){if(old.lid)repealLaw(s,old.lid);old.st="repealed";old.rq=G.n.q;alog("state",`${me}: the legislature repeals the ${old.t} to make way for the ${T.t}.`,{w:1,st,ids:[pr.id]})}
  const law=enact(s,{t:T.t,p:P,dl:0},T.t,G.n.q);lawE.lid=law.id;lawE.r=own&&pr.p!=m.p&&Y>=N*2/3?"override":"signed";lawE.t=T.t;lawE.x=T.x;alNote(st,lawE);
- const t=`${pr.p==m.p?gov+" signs":Y>=N*2/3&&own?"Speaker "+pr.nm+"’s":gov+" signs"} the ${T.t} in ${me}, ${Y}–${N-Y}; it ${T.x}.`;
- rec("law",`${T.t} — ${POL[a][1]}`);alog("state",own&&pr.p!=m.p?`${me}: the ${T.t} ${sg}, ${Y}–${N-Y}; it ${T.x}.`:t,{w:(key=="crime"||ALT[key])&&s.pop>10?2:1,st,ids:own?[m.id,pr.id]:[m.id]});news(lawHeadline(me,T.t,A.lid),t);chron(m,`Signed the ${T.t}`);if(own)chron(pr,`Carried the ${T.t}`);
+ const t=`${pr.p==m.p?gov+" signs":Y>=N*2/3&&own?"Speaker "+pr.nm+" overrides Gov. "+m.nm+"’s veto of":gov+" signs"} the ${T.t} in ${me}, ${Y}–${N-Y}; it ${T.x}.`;
+ rec("law",`${T.t} — ${POL[a][1]}`);alog("state",own&&pr.p!=m.p?`${me}: the ${T.t} ${sg}, ${Y}–${N-Y}; it ${T.x}.`:t,{w:(key=="crime"||ALT[key])&&s.pop>10?2:1,st,ids:own?[m.id,pr.id]:[m.id]});news(lawHeadline(me,T.t,A.lid),t,undefined,m);chron(m,lawE.r==="override"?`Vetoed the ${T.t}; the legislature overrode it`:`Signed the ${T.t}`);if(own)chron(pr,`Carried the ${T.t}`);
  m.rec=m.rec||[];m.rec.push([a,side]);if(m.rec.length>12)m.rec.shift()}
 // legislatures are re-elected every two years and swing with the national mood, the governor's record and their own margin
 // Each state's legislature is decided when its lower house is on the ballot (calendar.js: every two years in most states, every four in AL LA MD MS ND, odd years in NJ VA); careers
@@ -159,7 +178,7 @@ function stTick(){const gv=(G.sx&&G.sx.gv)||{},q=G.n.q;if(q%8==7)alElecState();
 const ALCH={ctax:["a coalition of utilities and manufacturers","the carbon charge exceeds the legislature’s taxing authority"],erps:["power producers","the standard burdens interstate commerce"],estd:["coal operators","closing plants without compensation is a taking"],erate:["the utility","a rate freeze is confiscatory"],rentcap:["landlords’ associations","the cap is a taking"],mw:["business associations","the wage floor oversteps"],sent:["a civil-liberties group","the sentencing rule violates due process"],mand:["a civil-liberties group","mandatory sentences violate due process"],divert:["prosecutors","diversion intrudes on prosecutors’ discretion"],decrim:["a prosecutors’ association","the law conflicts with federal drug law"],tax:["a taxpayers’ league","the tax is not uniform"],eenv:["power producers","the rules exceed the agency’s authority"]};
 function alChallenge(st,s){const L=alActive(st).filter(e=>e.lid&&e.r!="statement"&&!e.ch&&G.n.q-e.q>=2);if(!L.length)return false;
  const e=L[Math.floor(rnd()*L.length)],law=s.laws.find(l=>l.id==e.lid);if(!law||law.st=="repealed")return false;
- const it=law.items.find(i=>ALCH[i.p.t]&&CLB[i.p.t]);if(!it||rnd()>.5)return false;const w=CLB[it.p.t][1],court=s.lean>0?"D":"R",against=e.par&&e.par!=court,pr=cl(w*(against?.9:.35)+.04,.03,.55),struck=rnd()<pr;e.ch={q:G.n.q,r:struck?"struck":"upheld",by:ALCH[it.p.t][0]};
+ const it=law.items.find(i=>ALCH[i.p.t]&&CLB[i.p.t]&&ctSuit(i.p,"S"));if(!it||rnd()>.5)return false;const w=CLB[it.p.t][1],court=s.lean>0?"D":"R",against=e.par&&e.par!=court,pr=cl(w*(against?.9:.35)+.04,.03,.55),struck=rnd()<pr;e.ch={q:G.n.q,r:struck?"struck":"upheld",by:ALCH[it.p.t][0]};
  if(struck){repealLaw(s,e.lid);e.st="struck";e.rq=G.n.q}
  alog("state",`${sn(st)}: ${ALCH[it.p.t][0]} sue over the ${e.t}, arguing ${ALCH[it.p.t][1]}. The state’s courts ${struck?"strike it down":"uphold it"}.`,{w:struck?2:1,st});return true}
 // NPC politicians live with their own laws. Each quarter the conditions of every state are recorded (G.gb, sixteen quarters); six quarters after a governor signs a binding law the state's change in
@@ -196,7 +215,7 @@ const BLKN=(a,sd)=>({tax:["Tax-and-invest","Tax-cut"],spend:["Public-investment"
 // CH98: viewing the almanac must not initialize simulated state.
 const alReadOnly=()=>typeof document!=="undefined"&&document.documentElement.dataset.ch98==="1";
 function alView(){const A=G.al;return alReadOnly()?{ev:[],lg:{},sa:{},eid:1,q0:G.n.q,lb:{},arc:[],...A}:alInit()}
-function alLegSnapshot(st){const s=G.S[st];return G.al?.lg?.[st]||{p:s.lean>0?"D":"R",m:Math.min(.8,Math.abs(s.lean)/45+.05),q:G.n.q}}
+function alLegSnapshot(st){return G.al?.lg?.[st]||alLegStart(st)}
 function alState(st){const m=who((G.sx.gv||{})[st]||0),L=alReadOnly()?alLegSnapshot(st):alLeg(st),s=G.S[st],A=alView();return{st,m,L,s,acts:A.sa[st]||[]}}
 let ALF="all",ALQ="",ALW=2,ALS_="";
 // CH104: read-only browsing of retained almanac records. Does not create events.
@@ -204,44 +223,46 @@ const ch104On=()=>typeof location!=="undefined"&&new URLSearchParams(location.se
 let CH104_YEAR="",CH104_PART=false,CH104_SORT="new",CH104_PAGE=0;
 const CH104_SIZE=24;
 function ch104All(){const a=alView();return [...a.ev,...alArc()]}
-function ch104Filtered(all){
+function ch104Filtered(all,w=ALW){
  const q=ALQ.trim().toLowerCase(),fields=e=>[e.t,e.st?sn(e.st):"",ALK[e.k]?.[0]||e.k,alQ(e.q),...e.ids.map(id=>id===0?"you "+G.me.nm:alNm(id))].join(" ").toLowerCase();
- return all.filter(e=>(ALF==="all"||e.k===ALF)&&e.w>=ALW&&(!ALS_||e.st===ALS_)&&(!CH104_YEAR||String(alYear(e.q))===CH104_YEAR)&&(!CH104_PART||e.ids.includes(0))&&(!q||fields(e).includes(q))).sort((a,b)=>(CH104_SORT==="old"?1:-1)*(a.q-b.q||a.i-b.i));
+ return all.filter(e=>(ALF==="all"||e.k===ALF)&&e.w>=w&&(!ALS_||e.st===ALS_)&&(!CH104_YEAR||String(alYear(e.q))===CH104_YEAR)&&(!CH104_PART||e.ids.includes(0))&&(!q||fields(e).includes(q))).sort((a,b)=>(CH104_SORT==="old"?1:-1)*(a.q-b.q||a.i-b.i));
 }
+const ch104Rows1=()=>ch104Filtered(ch104All(),1).length;
 function ch104Stats(all){
  const notable=all.filter(e=>e.w>=2).length,player=all.filter(e=>e.ids.includes(0)).length,states=new Set(all.map(e=>e.st).filter(Boolean)).size;
- return `<div class="c104-stats"><div><strong>${all.length}</strong><span>Retained entries</span></div><div><strong>${notable}</strong><span>Notable / landmark</span></div><div><strong>${player}</strong><span>Involving you</span></div><div><strong>${states}</strong><span>States with tagged events</span></div></div>`;
+ return `<div class="c104-stats"><div><strong>${all.length}</strong><span>entries</span></div><div><strong>${notable}</strong><span>stood out</span></div><div><strong>${player}</strong><span>involve you</span></div><div><strong>${states}</strong><span>states</span></div></div>`;
 }
 function ch104Select(id,label,options,value,handler){
  return `<label for="${id}">${label}<select id="${id}" aria-label="${esc(label)}" onchange="${handler}">${options.map(([v,l])=>`<option value="${esc(String(v))}"${String(v)===String(value)?" selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
 }
 function ch104Controls(){
  const all=ch104All(),years=[...new Set(all.map(e=>alYear(e.q)))].sort((a,b)=>b-a),states=Object.keys(G.S).sort((a,b)=>sn(a).localeCompare(sn(b)));
- return `<section class="c c104-controls" aria-label="Archive filters"><div class="c104-intro"><h3>Historical archive</h3><p>Search the world's retained political record. Older entries summarized by the game are not full searchable records.</p></div>${ch104Stats(all)}
- <div class="c104-filtergrid"><label class="c104-search" for="al-q">Search the archive<input id="al-q" type="search" aria-label="Search the archive" data-k="alq" value="${esc(ALQ)}" placeholder="Names, laws, places, or quarter" oninput="ch104Search(this.value)"></label>
- ${ch104Select("c104-kind","Category",[["all","All categories"],...Object.entries(ALK).map(([k,v])=>[k,v[0]])],ALF,"alSet('f',this.value)")}
- ${ch104Select("al-s","State tag",[["","All states / untagged"],...states.map(s=>[s,sn(s)+(s===G.home?" (home)":"")])],ALS_,"alSet('s',this.value)")}
+ return `<section class="c c104-controls" aria-label="Archive filters"><div class="c104-intro"><h3>Historical archive</h3><p>What the country has done since you started: elections, laws, vetoes and rulings.</p></div>${ch104Stats(all)}
+ <div class="c104-filtergrid"><label class="c104-search" for="al-q">Search<input id="al-q" type="search" aria-label="Search the archive" data-k="alq" value="${esc(ALQ)}" placeholder="Names, laws, places, or quarter" oninput="ch104Search(this.value)"></label>
+ ${ch104Select("al-s","State",[["","All states"],...states.map(s=>[s,sn(s)+(s===G.home?" (home)":"")])],ALS_,"alSet('s',this.value)")}
  ${ch104Select("c104-year","Year",[["","All years"],...years.map(y=>[y,String(y)])],CH104_YEAR,"ch104Filter('year',this.value)")}
+ <details class="c104-more"${ALF!=="all"||ALW>2||CH104_SORT!=="new"||CH104_PART?" open":""}><summary>More filters</summary><div> ${ch104Select("c104-kind","Category",[["all","All categories"],...Object.entries(ALK).map(([k,v])=>[k,v[0]])],ALF,"alSet('f',this.value)")}
  ${ch104Select("c104-weight","Significance",[[1,"All entries"],[2,"Notable and landmark"],[3,"Landmark only"]],ALW,"alSet('w',Number(this.value))")}
  ${ch104Select("c104-sort","Order",[["new","Newest first"],["old","Oldest first"]],CH104_SORT,"ch104Filter('sort',this.value)")}
- <label class="c104-check"><input id="c104-player" type="checkbox" aria-label="Involving me only" ${CH104_PART?"checked":""} onchange="ch104Filter('player',this.checked)"> Involving me only</label>
- <button class="s" id="c104-reset" onclick="ch104Reset()">Clear filters</button></div>
- <p class="c104-tags">State tags show only locations explicitly recorded on events; untagged events remain in the all-states view.</p></section>`;
+ <label class="c104-check"><input id="c104-player" type="checkbox" aria-label="Involving me only" ${CH104_PART?"checked":""} onchange="ch104Filter('player',this.checked)"> Involving me only</label></div></details>
+ <button class="s" id="c104-reset"${ch104Set()?"":" hidden"} onclick="ch104Reset()">Clear filters</button></div></section>`;
 }
-function ch104Reset(){ALF="all";ALQ="";ALS_="";ALW=1;CH104_YEAR="";CH104_PART=false;CH104_SORT="new";CH104_PAGE=0;render()}
+// Whether anything has been narrowed from how the archive opens.
+function ch104Set(){return !!(ALQ||ALS_||CH104_YEAR||CH104_PART||ALF!=="all"||ALW!==2||CH104_SORT!=="new")}
+function ch104Reset(){ALF="all";ALQ="";ALS_="";ALW=2;CH104_YEAR="";CH104_PART=false;CH104_SORT="new";CH104_PAGE=0;render()}
 function ch104Filter(k,v){if(k==="year")CH104_YEAR=v;else if(k==="sort")CH104_SORT=v;else if(k==="player")CH104_PART=v;CH104_PAGE=0;ch104Update()}
 function ch104Search(v){ALQ=v;CH104_PAGE=0;ch104Update()}
 function ch104Move(n){CH104_PAGE+=n;ch104Update(n<0?"c104-prev":"c104-next")}
-function ch104Update(focus){const e=document.getElementById("al-list");if(!e)return;e.innerHTML=ch104List();if(focus){const target=document.getElementById(focus);if(target&&!target.disabled)target.focus({preventScroll:true});else document.getElementById("c104-results")?.focus({preventScroll:true})}}
+function ch104Update(focus){const e=document.getElementById("al-list");if(!e)return;e.innerHTML=ch104List();const cl=document.getElementById("c104-reset");if(cl)cl.hidden=!ch104Set();if(focus){const target=document.getElementById(focus);if(target&&!target.disabled)target.focus({preventScroll:true});else document.getElementById("c104-results")?.focus({preventScroll:true})}}
 function ch104List(){
  const all=ch104All(),rows=ch104Filtered(all),pages=Math.max(1,Math.ceil(rows.length/CH104_SIZE)),page=Math.max(0,Math.min(CH104_PAGE,pages-1)),from=page*CH104_SIZE,shown=rows.slice(from,from+CH104_SIZE),counts={};
  for(const e of rows)counts[e.k]=(counts[e.k]||0)+1;
  const nav=`<div class="c104-pagination"><button class="s" id="c104-prev" onclick="ch104Move(-1)" ${page===0?"disabled":""}>Previous</button><span>Page ${page+1} of ${pages}</span><button class="s" id="c104-next" onclick="ch104Move(1)" ${page===pages-1?"disabled":""}>Next</button></div>`;
  // The global record summary counts only retained rows. No inferred geography or outcomes.
  const chart=`<details class="c104-breakdown"><summary>Category breakdown</summary>${Object.entries(ALK).map(([k,v])=>`<div class="c104-barline"><span>${esc(v[0])}</span><div class="c104-track" aria-hidden="true"><i style="width:${rows.length?100*(counts[k]||0)/rows.length:0}%"></i></div><b>${counts[k]||0}</b></div>`).join("")}</details>`;
- const cards=shown.map(e=>{const k=ALK[e.k]||[e.k,"map"];return `<article class="c104-event w${e.w}" data-event-id="${esc(String(e.i))}"><div class="c104-meta"><time>${esc(alQ(e.q))}</time><span>${esc(k[0])}</span><span>${esc(e.st?sn(e.st):"No state tag")}</span><span>${e.w>=3?"Landmark":e.w===2?"Notable":"Routine"}${e.arc?" · Archived":""}</span></div><p>${esc(e.t)}</p>${e.ids.length?`<div class="c104-people">${e.ids.map(id=>id===0?'<span class="pill">You</span>':who(id)?`<button class="s sm" onclick="openPro(${Number(id)})">${esc(alNm(id))}</button>`:'<span class="m">Former official</span>').join("")}</div>`:""}</article>`}).join("");
+ const cards=shown.map(e=>{const k=ALK[e.k]||[e.k,"map"];return `<article class="c104-event w${e.w}" data-event-id="${esc(String(e.i))}">${e.st&&typeof castState=="function"?`<span class="c104-map" aria-hidden="true">${castState(e.st)}</span>`:`<span class="c104-map" aria-hidden="true">${ic(k[1],26)}</span>`}<div class="c104-meta"><time>${esc(alQ(e.q))}</time><span>${esc(k[0])}</span><span>${esc(e.st?sn(e.st):"National")}</span><span>${e.w>=3?"Landmark":e.w===2?"Notable":"Routine"}${e.arc?" · Archived":""}</span></div><p>${esc(e.t)}</p>${e.ids.length?`<div class="c104-people">${e.ids.map(id=>id===0?'<span class="pill">You</span>':who(id)?`<button class="s sm" onclick="openPro(${Number(id)})">${esc(alNm(id))}</button>`:'<span class="m">Former official</span>').join("")}</div>`:""}</article>`}).join("");
  const sm=alView().sm,smT=sm?Object.keys(sm).sort().map(d=>`${d}s: ${Object.values(sm[d]).reduce((a,b)=>a+b,0)}`).join(", "):"";
- return `<div class="c104-resulthead"><h3 id="c104-results" tabindex="-1" aria-live="polite">${rows.length} matching ${rows.length===1?"entry":"entries"}</h3><span>${rows.length?`Showing ${from+1}–${from+shown.length} of ${rows.length}`:"No matching entries"}</span></div>${chart}${nav}<div class="c104-events">${cards||'<p class="c104-empty">No retained entries match these filters. Clear filters or broaden your search.</p>'}</div>${smT?`<p class="m">Earlier landmarks retained only as summary counts: ${esc(smT)}.</p>`:""}`;
+ return `<div class="c104-resulthead"><h3 id="c104-results" tabindex="-1" aria-live="polite">${rows.length} matching ${rows.length===1?"entry":"entries"}${ALW>1?` that ${ALW>2?"changed the country":"stood out"}`:""}</h3><span>${ALW>1&&ch104Rows1()>rows.length?`<button class="s sm" id="c104-all" onclick="alSet('w',1)">Show all ${ch104Rows1()}</button> `:""}${rows.length?`Showing ${from+1}–${from+shown.length} of ${rows.length}`:"No matching entries"}</span></div>${chart}${nav}<div class="c104-events">${cards||'<p class="c104-empty">Nothing matches. Clear the filters or try another word.</p>'}</div>${smT?`<p class="m">Older landmarks, counted by decade: ${esc(smT)}.</p>`:""}`;
 }
 function ch104HomeDossier(){
  const g=G.gov;
@@ -258,7 +279,9 @@ function alListH(){const L=alRows().slice(0,120);if(!L.length)return`<p class="m
  return h+(smT?`<p class="m">Older landmark entries beyond the 5,000 kept in full are reduced to counts: ${esc(smT)}.</p>`:"")+(alRows().length>120?`<p class="m">Showing the 120 most recent of ${alRows().length}. Narrow with the filters or search to go further back.</p>`:"")}
 function alSet(k,v){if(ch104On())CH104_PAGE=0;if(k=="f")ALF=v;else if(k=="w")ALW=v;else if(k=="s")ALS_=v;render()}
 function alSearch(v){ALQ=v;const e=document.getElementById("al-list");if(e)e.innerHTML=alListH()}
-function alEras(){const A=alView(),by={};for(const e of A.ev){const y=alYear(e.q);(by[y]=by[y]||{law:0,court:0,elect:0,state:0,n:0}).n++;if(by[y][e.k]!=null)by[y][e.k]++}return Object.keys(by).sort().map(y=>({y:+y,...by[y]}))}
+function alEras(){const A=alView(),by={};for(const e of A.ev){const y=alYear(e.q),b=by[y]=by[y]||{law:0,court:0,elect:0,st:new Set(),n:0};b.n++;if(e.st)b.st.add(e.st);if(e.k!="st"&&b[e.k]!=null)b[e.k]++}
+ // a law of another state is kept in that state's lawbook, not among the entries filed as laws
+ for(const st in A.lb||{})if(st!==G.home)for(const x of A.lb[st])if(!["failed","vetoed","statement"].includes(x.r)&&by[alYear(x.q)])by[alYear(x.q)].law++;return Object.keys(by).sort().map(y=>({y:+y,...by[y]}))}
 function vHist0(){const A=alView(),ev=A.ev,you=ev.filter(e=>e.ids.includes(0)).length,sts=Object.keys(G.S).filter(s=>s!=G.home);
  const kinds=[["all","Everything"],...Object.entries(ALK).map(([k,v])=>[k,v[0]])];
  const rec=sts.map(alState).filter(x=>x.m).sort((a,b)=>(b.acts[0]?b.acts[0].q:-1)-(a.acts[0]?a.acts[0].q:-1)).slice(0,10);
@@ -271,8 +294,8 @@ function vHist0(){const A=alView(),ev=A.ev,you=ev.filter(e=>e.ids.includes(0)).l
  <div class="cols"><div><div class="c" id="al-list">${ch104On()?ch104List():alListH()}</div></div>
  <div>${ch104On()&&ALS_===G.home?ch104HomeDossier():sel?alStateH(sel):""}
  ${bl&&bl.l.length?`<div class="c"><h3>${ic("people",14)} Currents in ${esc(CHN[bl.ch]||"the chamber")}</h3><p class="m" style="margin:0 0 6px">Members who care most about the same thing and hold the same view. They are not parties, and they do not always vote together, but they are who a bill on that subject has to win.</p>${bl.l.slice(0,5).map(b=>`<div class="n"><div class="row"><span><b>${BLKN(b.a,b.sd)} bloc</b><br><small class="m">${esc(POL[b.a][1])} · ${b.n} members (${b.d} D, ${b.r} R)${Math.min(b.d,b.r)>=.15*b.n?" — crosses party lines":""}</small></span><button class="s sm" onclick="openPro(${b.lead})">${esc(alNm(b.lead))}</button></div></div>`).join("")}</div>`:""}
- <div class="c"><h3>${ic("map",14)} The other 49 states</h3><p class="m" style="margin:0 0 6px">Recent action. Pick a state above for its governor and legislature.</p>${rec.length?rec.map(x=>`<div class="n"><div class="row"><span><b>${esc(sn(x.st))}</b> ${PB(x.m.p)}<br><small class="m">Gov. ${esc(x.m.nm)} · legislature ${x.L.p} · ${esc(x.acts[0]?x.acts[0].t:"no action yet")}</small></span><button class="s sm" onclick="alSet('s','${x.st}')">Open</button></div></div>`).join(""):`<p class="m">The other states have not acted yet. Advance a few quarters.</p>`}</div>
- ${eras.length?`<div class="c"><h3>${ic("chart",14)} Year by year</h3><table class="t"><tr><th>Year</th><th>Entries</th><th>Laws</th><th>Rulings</th><th>States</th></tr>${eras.map(e=>`<tr><td>${e.y}</td><td>${e.n}</td><td>${e.law}</td><td>${e.court}</td><td>${e.state}</td></tr>`).join("")}</table></div>`:""}</div></div>`}
+ <div class="c"><h3>${ic("map",14)} Latest from other states</h3><p class="m" style="margin:0 0 6px">The ${rec.length} states that acted last. Pick any state above for its governor and legislature.</p>${rec.length?rec.map(x=>`<div class="n"><div class="row"><span><b>${esc(sn(x.st))}</b> ${PB(x.m.p)}<br><small class="m">Gov. ${esc(x.m.nm)} · legislature ${x.L.p} · ${esc(x.acts[0]?x.acts[0].t:"no action yet")}</small></span><button class="s sm" onclick="alSet('s','${x.st}')">Open</button></div></div>`).join(""):`<p class="m">The other states have not acted yet. Advance a few quarters.</p>`}</div>
+ ${eras.length?`<div class="c"><h3>${ic("chart",14)} Year by year</h3><table class="t"><tr><th>Year</th><th>Entries</th><th>Laws</th><th>Rulings</th><th>States</th></tr>${eras.map(e=>`<tr><td>${e.y}</td><td>${e.n}</td><td>${e.law}</td><td>${e.court}</td><td>${e.st.size}</td></tr>`).join("")}</table></div>`:""}</div></div>`}
 function alLawH(st){const B=(alReadOnly()?(G.al?.lb?.[st]||[]):alLaws(st)).slice(0,8);if(!B.length)return"";const R={signed:"signed",override:"passed over a veto",failed:"failed",vetoed:"vetoed",statement:"non-binding resolution"};
  return`<div class="n"><small class="m">Lawbook</small>${B.map(e=>`<div style="margin-top:6px" title="${esc("Authority: "+e.au+". Carried out by: "+e.en+". Affects: "+e.pop+".")}"><b>${esc(e.t)}</b> <small class="m">${alQ(e.q)} · ${R[e.r]||e.r}${e.r!="statement"&&!e.bg?`, ${e.y}–${e.n}`:""}${e.st=="struck"?` · struck down by the courts (sued by ${e.ch?e.ch.by:"opponents"})`:e.st=="repealed"?" · repealed":e.r=="signed"||e.r=="override"?" · in force":""}</small>${e.x?`<br><small class="m">${esc(e.x)}</small>`:""}</div>`).join("")}</div>`}
 function alStateH(x){const m=x.m,pos=posOf(m),sig=signature(m,3);
@@ -282,24 +305,24 @@ function alStateH(x){const m=x.m,pos=posOf(m),sig=signature(m,3);
  ${x.L.sp&&who(x.L.sp)?`<div class="n"><small class="m">Legislative leaders</small><br><b>${esc(who(x.L.sp).nm)}</b> ${PB(who(x.L.sp).p)} Speaker${x.L.mn&&who(x.L.mn)?` · <b>${esc(who(x.L.mn).nm)}</b> ${PB(who(x.L.mn).p)} minority leader`:""}</div>`:""}
  ${alLawH(x.st)}
  <div class="n"><small class="m">Recent record</small>${x.acts.length?x.acts.slice(0,6).map(a=>`<div>${alQ(a.q)} · ${esc(a.t)}</div>`).join(""):"<div>Nothing yet.</div>"}</div>
- <div class="n"><small class="m">Economy</small><br>Unemployment ${f1(x.s.u)}% · homes ${f2(x.s.h)}× income · income tax ${f1(x.s.tx.inc)}% · minimum wage $${f2(x.s.mw)}</div></div>`}
+ <div class="n"><small class="m">Economy</small><br>Unemployment ${f1(x.s.u)}% · a home costs ${f1(x.s.h)} years of income · top income tax rate ${f1(x.s.tx.inc)}% · minimum wage $${f2(x.s.mw)}</div></div>`}
 // ---------- conversation context: what a politician says first comes from what really happened between you ----------
-function ctxLines(m,b,bb){const out=[],q=G.n.q;let best=null,bw=0;
- for(const e of m.mem||[]){if(!e.t||q-e.q>28||e.b&&e.b==b.id&&0)continue;const w=Math.abs(wt(e))*(1+(e.b&&e.b!=b.id?.15:0));if(w>bw){bw=w;best=e}}
- if(best&&bw>=1.6){const v=hn(m.id,best.q+b.id),pos=wt(best)>0,ago=q-best.q<=2?"last quarter":q-best.q<=5?"this past year":"a while back",t=best.t;
-  out.push(pos?[`I haven’t forgotten that ${t}${ago=="a while back"?"":`, ${ago}`}.`,`It counts with me that ${t}.`,`${ago=="last quarter"?"Recently":"Not long ago"}, ${t}. That matters to me.`][Math.floor(v*3)]:[`I still remember that ${t}.`,`I’m not going to pretend ${t} didn’t happen.`,`It sticks with me that ${t}.`][Math.floor(v*3)])}
+function ctxLines(m,b,bb){const out=[],q=G.n.q,told=[];
+ for(const e of m.mem||[]){if(!e.t||q-e.q>28||e.b&&e.b==b.id&&0)continue;if(vxDull(e.t))continue;const w=Math.abs(wt(e))*(1+(e.b&&e.b!=b.id?.15:0));if(w>=1.6&&!told.some(x=>x.e.t===e.t))told.push({e,w})}
+ // the weightiest thing between you that they have not already told you. A story comes round again after four years, not at every meeting.
+ {const best=told.sort((a,c)=>c.w-a.w).slice(0,5).map(x=>x.e).find(e=>!vxTold(m,e.t));if(best){vxTell(m,best.t);out.push(chMemLine(m,best,m.mt||0))}}
  const pv=bx(bb).pv,p=posOf(m),s=salOf(m);let ai=-1,sc=0;for(let a=0;a<POLN;a++){const c=Math.abs(pv[a])*s[a]*(.4+Math.abs(p[a])/2);if(c>sc){sc=c;ai=a}}
- if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8){const side=Math.sign(p[ai])*pv[ai]>0;out.push(side?`On ${POL[ai][1].toLowerCase()} I’ve never hidden where I stand: ${stLab(ai,p[ai]).toLowerCase()}. This bill is on my side of that.`:`On ${POL[ai][1].toLowerCase()} I’ve never hidden where I stand: ${stLab(ai,p[ai]).toLowerCase()}. This bill pulls the other way, and my voters know my record.`)}
+ if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8&&!vxTold(m,"on"+ai+(Math.sign(p[ai])*pv[ai]>0?"+":"-"))){const side=Math.sign(p[ai])*pv[ai]>0;vxTell(m,"on"+ai+(side?"+":"-"));out.push(chStand(m,stArea(ai),stSay(ai,p[ai]),side,ai))}
  return out.slice(0,2)}
 
 // ---- Your record: votes, bills, laws and what they did, promises, relationships and the milestones of your career (the other half of the History tab)
 let HSUB="me";
 function hSet(v){HSUB=v;render()}
-function vHist(){return`<section class="economic-report institutional-report history-report" aria-label="Historical record">${reportMastH("Republic archives",HSUB==="me"?"Personal political record":"National almanac")}<div class="subnav"><button class="${HSUB=="me"?"on":""}" aria-pressed="${HSUB==="me"}" onclick="hSet('me')">Your career</button><button class="${HSUB!="me"?"on":""}" aria-pressed="${HSUB!=="me"}" onclick="hSet('world')">The world</button></div>${HSUB=="me"?vRec():vHist0()}</section>`}
+function vHist(){return`<section class="economic-report institutional-report history-report" aria-label="Historical record">${reportMastH("Federalis archives",HSUB==="me"?"Your record":"National almanac")}<div class="subnav"><button class="${HSUB=="me"?"on":""}" aria-pressed="${HSUB==="me"}" onclick="hSet('me')">Your career</button><button class="${HSUB!="me"?"on":""}" aria-pressed="${HSUB!=="me"}" onclick="hSet('world')">The world</button></div>${HSUB=="me"?vRec():vHist0()}</section>`}
 let VQ="",VT="all",VL=25;const VTS=[["all","All votes"],["1","Yea"],["0","Nay"],["2","Present"],["3","Not Voting"],["split","Against your party"],["own","On your own bills"],["law","Became law"]];
 function vrList(rec=recOf(G.me)){const q=VQ.trim().toLowerCase(),f=rec.filter(r=>(!q||String(r.t).toLowerCase().includes(q))&&(VT=="all"||(VT=="split"?r.u===0:VT=="own"?!!r.own:VT=="law"?r.st=="law":String(r.y)==VT))),sh=f.slice(0,VL);
  if(!rec.length)return"<p class='m'>No roll calls yet. Your votes will be recorded here for as long as you serve.</p>";if(!f.length)return"<p class='m'>No matching votes. Try another title or clear the filters.</p>";
- return sh.map(r=>`<div class="vr"><b class="${r.y==1?"y":"nn"}">${["NAY","YEA","PRESENT","NOT VOTING"][r.y]||"NAY"}</b><span style="flex:1">${esc(r.t)}${r.own?" <small class='m'>(your bill)</small>":""}</span><small class="m">${r.u===0?"against your party · ":""}${r.st=="law"?"became law · ":r.st=="dead"?"failed · ":""}${qlab(r.q)}</small></div>`).join("")+`<small class="m" style="display:block;margin-top:6px">Showing ${sh.length} of ${f.length}${rec.length>f.length?` (${rec.length} recorded)`:""}.</small>${f.length>sh.length?`<button class="s" onclick="VL+=25;vrUpd()">Show more</button>`:""}`}
+ return sh.map(r=>`<div class="vr"><b class="${r.y==1?"y":"nn"}">${["NAY","YEA","PRESENT","NOT VOTING"][r.y]||"NAY"}</b><span style="flex:1">${esc(r.t)}${r.own?" <small class='m'>(your bill)</small>":""}</span><small class="m">${r.u===0?"against your party · ":""}${r.st=="law"?"became law · ":r.st=="dead"?(r.own&&r.y==1&&(G.ms||[]).some(m=>/first bill passed/i.test(m.t)&&m.q===qlab(r.q))?"passed here, died later · ":"did not become law · "):""}${qlab(r.q)}</small></div>`).join("")+`<small class="m" style="display:block;margin-top:6px">Showing ${sh.length} of ${f.length}${rec.length>f.length?` (${rec.length} recorded)`:""}.</small>${f.length>sh.length?`<button class="s" onclick="VL+=25;vrUpd()">Show more</button>`:""}`}
 function vrClear(){
  const search=document.getElementById("vq"),filter=document.getElementById("vt");
  search.value="";filter.value="all";vrSet();search.focus();
@@ -315,16 +338,27 @@ function wordDeadline(d){
  const left=d.due-G.n.q;
  return left<0?"Past due":left===0?"Due this quarter":left===1?"Due next quarter":"Due "+qlab(d.due);
 }
+// What colleagues have promised the player: a vote on the player's bill, or a favor owed. Shown with the member, the state of the promise and the reason it ended.
+function owedH(){
+ const ds=(G.dl||[]).filter(d=>d.by==="them"&&d.t&&(d.k==="vote"||d.k==="favor")).reverse();
+ if(!ds.length)return "";
+ const open=ds.filter(d=>d.st==="open"),closed=ds.filter(d=>d.st!=="open").sort((a,b)=>(b.end??b.q)-(a.end??a.q)).slice(0,5);
+ const row=d=>{const m=d.mid?who(d.mid):null,tone=d.st==="kept"?"up":d.st==="broken"?"dn":"m";
+  const what=d.k==="favor"?`${m?m.nm:"A colleague"} owes you a favor for ${String(d.t).replace(/^return the favor for /,"")}`:`${m?m.nm:"A colleague"} promised a vote on ${d.t}`;
+  return `<div class="word-row"><div><b>${esc(what)}</b><small class="${tone}">${esc(wordStatus(d))}</small></div><small class="m">${esc([qlab(d.q),d.end==null?"":"Closed "+qlab(d.end)].filter(Boolean).join(" · "))}</small>${d.why?`<p>${esc(d.why)}</p>`:""}</div>`};
+ return `<section class="c career-owed"><h3>${ic("quill",14)} Owed to you <small>${open.length} open</small></h3>
+ <p class="m">Votes colleagues promised on your bills and favors they owe. The roll call settles a vote; a favor is collected in conversation.</p>${open.map(row).join("")}${closed.map(row).join("")}</section>`;
+}
 function careerWordH(){
  const mine=(G.dl||[]).filter(d=>d.by==="me"&&d.t).reverse();
- if(!mine.length)return "";
+ if(!mine.length)return owedH();
  const open=mine.filter(d=>d.st==="open").sort((a,b)=>(a.due??Infinity)-(b.due??Infinity));
  const closed=mine.filter(d=>d.st!=="open").sort((a,b)=>(b.end??b.q)-(a.end??a.q));
  const row=d=>{
   const due=wordDeadline(d),urgent=due&&d.due<=G.n.q+1;
   const tone=["won","kept"].includes(d.st)?"up":["lost","broken"].includes(d.st)?"dn":"m";
   const when=[qlab(d.q),d.end==null?"":"Closed "+qlab(d.end)].filter(Boolean).join(" · ");
-  return `<div class="word-row"><div><b>${esc(d.t)}</b><small class="${tone}">${esc(wordStatus(d))}</small></div>
+  return `<div class="word-row"><div><b>${esc(d.t.charAt(0).toUpperCase()+d.t.slice(1))}</b><small class="${tone}">${esc(wordStatus(d))}</small></div>
    <small class="m">${esc(when)}</small>${due?`<strong class="word-due${urgent?" soon":""}">${esc(due)}</strong>`:""}
    ${d.why?`<p>${esc(d.why)}</p>`:""}</div>`;
  };
@@ -332,22 +366,24 @@ function careerWordH(){
  return `<section class="c career-word"><h3>${ic("quill",14)} Your word <small>${open.length} open</small></h3>
  <p class="m">Roll calls decide voting promises. Endorsements affect your relationships and press coverage.</p>
  ${open.map(row).join("")}${closed.slice(0,recent).map(row).join("")}
- ${closed.length>recent?`<details><summary>Earlier outcomes (${closed.length-recent})</summary>${closed.slice(recent).map(row).join("")}</details>`:""}</section>`;
+ ${closed.length>recent?`<details><summary>Earlier outcomes (${closed.length-recent})</summary>${closed.slice(recent).map(row).join("")}</details>`:""}</section>${owedH()}`;
 }
+// A governor or President signs, vetoes and orders; roll calls and attendance belong to a legislator, so they show only when some were cast.
+const vrIn=()=>G.off==1||G.off==2,vrEx=()=>vrIn()||!!((G.me.xr||[]).length&&!(G.me.vs||[]).some(n=>n>0));
 function vRec(){const me=G.me,rec=recOf(me),vs=me.vs||[0,0,0,0],tot=vs[0]+vs[1]+vs[2]+vs[3],vu=me.vu||[0,0],att=tot?Math.round(100*(tot-vs[3])/tot):null,un=vu[0]+vu[1]?Math.round(100*vu[0]/(vu[0]+vu[1])):null;
  const mine=[...G.bills,...G.done,...(G.arch||[])].filter(b=>b.sp&&b.sp.id==0&&!b.req),laws=(me.acc||[]).slice().reverse(),snap=s=>(G.snap||[]).find(x=>x.t==s.t&&x.q==s.q),k=G.rep||{k:0,b:0};
  const tile=(v,l)=>`<div><span class="vrtile-v">${v}</span><small>${l}</small></div>`,off=typeof OFFN=="function"?OFFN():"Legislator";
  const rv=vrList(rec);
- const lw=laws.length?laws.map(a=>{const s=snap(a),r=s&&s.res,ln=r?`Six quarters on: unemployment ${sg(r.du)} points against the national trend, poverty ${sg(r.dp)}, housing costs ${sg(r.dh)}.${s.rx&&s.rx.length?" "+esc(s.rx.join("; "))+".":""}${s.se&&s.se.length?" Side effects: "+esc(s.se.map(x=>x[0].toLowerCase()+" jobs "+(x[1]>0?"up ":"down ")+Math.abs(Math.round(x[1]))+"% against other states").join("; "))+".":""}`:s?`Voters will weigh its effects around ${qlab(s.q+6)}.`:"";return`<div class="n"><b>${esc(a.t)}</b> <small class="m">${qlab(a.q)} · ${CHN[a.ch]||""}</small>${ln&&!(s&&s.lg&&s.lg[6])?`<br><small class="m">${ln}</small>`:""}${lgRows(s)}</div>`}).join(""):"<p class='m'>No bill of yours has become law yet. Bills move when the chair likes them, the leader schedules them and the votes are there.</p>";
+ const lw=laws.length?laws.map(a=>{const s=snap(a),r=s&&s.res,ln=r?`Six quarters on: unemployment ${sg(r.du)} points against the national trend, poverty ${sg(r.dp)}, housing costs ${sg(r.dh)}.${s.rx&&s.rx.length?" "+esc(s.rx.join("; "))+".":""}${s.se&&s.se.length?" Side effects: "+esc(s.se.map(x=>x[0].toLowerCase()+" jobs "+(x[1]>0?"up ":"down ")+Math.abs(Math.round(x[1]))+"% against other states").join("; "))+".":""}`:s?`Voters will weigh its effects around ${qlab(s.q+6)}.`:"";return`<div class="n"><b>${esc(a.t)}</b> <small class="m">${qlab(a.q)} · ${CHN[a.ch]||""}</small>${ln&&!(s&&s.lg&&s.lg[6])?`<br><small class="m">${ln}</small>`:""}${lgRows(s)}</div>`}).join(""):vrIn()?"<p class='m'>No request of yours has become law yet. Send one from Executive, under Legislative program.</p>":vrEx()?"<p class='m'>No request of yours became law while you held that office.</p>":"<p class='m'>No bill of yours has become law yet. Bills move when the chair likes them, the leader schedules them and the votes are there.</p>";
    // Promises are shown with the record that judged them: a vote promise is settled by the roll call on
   // the bill, so the player can see why it was kept, broken or left unresolved.
   const wr=careerWordH();
   const all=CHALL.flatMap(members).filter(m=>!m.P),ally=all.filter(m=>m.rel>15).sort((a,b)=>b.rel-a.rel).slice(0,4),foe=all.filter(m=>m.rel<-15).sort((a,b)=>a.rel-b.rel).slice(0,4);
- const pl=m=>`<button class="k s" onclick="openPro(${m.id})" style="display:flex;gap:9px;align-items:center;margin:3px 6px 3px 0">${portrait(m,34)}<span style="text-align:left"><b>${esc(m.nm)}</b><br><small class="m">${m.p} · ${m.rel>0?"+":""}${Math.round(m.rel)}</small></span></button>`;
- const ms=[...(G.ms||[]).map(x=>[x.q,x.t]),...(me.car||[]).map(x=>[qlab(x.q),x.t])].slice(-14).reverse();
- return`<div class="c"><h3>${ic("quill",14)} ${esc(me.nm)}: your record</h3><p class="m" style="margin:0 0 8px">${esc(off)} · ${Math.floor(G.yrs||0)} year${Math.floor(G.yrs||0)==1?"":"s"} in public life · ${mine.length} bill${mine.length==1?"":"s"} introduced.</p>
- <div class="vrtiles">${tile(laws.length,"laws enacted")}${tile(tot,"roll calls")}${tile(att==null?"–":att+"%","attendance")}${tile(un==null?"–":un+"%","with your party")}${tile(k.k+" / "+k.b,"promises kept / broken")}</div></div>
+ const pl=m=>`<button class="k s" onclick="openPro(${m.id})" style="display:flex;gap:9px;align-items:center;margin:3px 6px 3px 0">${portrait(m,34)}<span style="text-align:left"><b>${esc(m.nm)}</b><br><small class="m">${m.p} · ${sg(m.rel,0)}</small></span></button>`;
+ const ms=[...msTrue(G.ms||[]).map(x=>[x.q,x.t]),...carTrue(me.car).map(x=>[qlab(x.q),x.t])].slice(-14).reverse();
+ return`<div class="c"><h3>${ic("quill",14)} ${esc(me.nm)}: your record</h3><p class="m" style="margin:0 0 8px">${esc(off)} · ${pubYrs()} year${pubYrs()==1?"":"s"} in public life${vrEx()&&!mine.length?"":` · ${mine.length} bill${mine.length==1?"":"s"} introduced`}.</p>
+ <div class="vrtiles">${(()=>{const xr=me.xr||[],n=k=>xr.filter(x=>k.includes(x.k)).length,o=(G.ex&&G.ex.ord||[]).filter(x=>x.by===0).length;return G.off==1||G.off==2||xr.length||o?tile(n("so"),"bills signed into law")+tile(n("vwp"),"vetoes")+tile(o,"orders and rules issued"):""})()}${vrEx()?((r,o)=>tile(r,"of your requests now law")+(o?tile(o,"laws you sponsored"):""))(laws.filter(a=>a.ex).length,laws.filter(a=>!a.ex).length):tile(laws.length,"laws enacted")}${(G.me.cl||[]).length?tile(G.me.cl.length,G.me.cl.length==1?"law you co-sponsored":"laws you co-sponsored"):""}${tot||!vrEx()?tile(tot,"roll calls")+tile(att==null?"–":att+"%","attendance")+tile(un==null?"–":un+"%","with your party"):""}${(k.k||k.b?tile(k.k+" / "+k.b,"promises kept / broken"):tile("None","promises settled yet"))}</div></div>
  <div class="cols"><div>${wr}<div class="c"><h3>Voting record</h3><p class="m" style="margin:0 0 6px">Yeas ${vs[0]}, Nays ${vs[1]}, Present ${vs[2]}, Not Voting ${vs[3]}. The most recent roll calls first.</p>${rec.length?`<div class="row" style="gap:8px;margin-bottom:6px;flex-wrap:wrap"><input id="vq" type="search" placeholder="Search by bill title" value="${esc(VQ)}" oninput="vrSet()" style="flex:1 1 200px;min-width:0" aria-label="Search your votes"><select id="vt" onchange="vrSet()" aria-label="Filter your votes">${VTS.map(x=>`<option value="${x[0]}" ${VT==x[0]?"selected":""}>${x[1]}</option>`).join("")}</select><button class="s" id="vr-clear" onclick="vrClear()">Clear filters</button></div>`:""}<div id="vrl" aria-live="polite">${rv}</div></div>
-   <div class="c"><h3>Laws you sponsored</h3>${lw}</div></div>
+   <div class="c"><h3>${vrEx()?"Your agenda in law":"Laws you sponsored"}</h3>${lw}</div></div>
  <div><div class="c"><h3>Allies and rivals</h3><p class="m" style="margin:0 0 4px">People who would help you, and people who would not. Open a name to see why.</p><b class="m">Allies</b><div style="display:flex;flex-wrap:wrap">${ally.map(pl).join("")||"<small class='m'>None yet. Talk to colleagues about their bills.</small>"}</div><b class="m">Rivals</b><div style="display:flex;flex-wrap:wrap">${foe.map(pl).join("")||"<small class='m'>No one holds a grudge yet.</small>"}</div></div>
  <div class="c"><h3>Career timeline</h3>${ms.length?`<ol class="career-timeline">${ms.map(x=>`<li><time>${esc(String(x[0]))}</time><p>${esc(x[1])}</p></li>`).join("")}</ol>`:"<p class='m'>Your career is just beginning.</p>"}</div></div></div>`}

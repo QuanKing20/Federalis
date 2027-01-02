@@ -1,6 +1,6 @@
 "use strict";
 const path=require("node:path"),assert=require("node:assert/strict"),fs=require("node:fs"),{chromium}=require("playwright");
-const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47995});
+const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31995});
 (async()=>{await server.listen();const b=await chromium.launch({headless:true,args:["--no-sandbox"]});try{
 const p=await b.newPage({viewport:{width:1440,height:900}});const errors=[];p.on("pageerror",e=>errors.push(String(e)));
 await p.goto(server.url);await p.waitForFunction(()=>typeof newGame==="function"&&(typeof SB==="undefined"||!SB.enabled||(SB.ready&&!SB.pending&&!SB.busy)));

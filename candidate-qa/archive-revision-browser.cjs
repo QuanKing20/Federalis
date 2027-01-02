@@ -2,7 +2,7 @@
 // Each run uses two pages in a fresh, isolated browser context.
 const path=require("node:path"),assert=require("node:assert/strict"),{chromium}=require("playwright");
 const root=path.resolve(process.argv[2]||"desktop-preview");
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47973});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31973});
 (async()=>{
  await server.listen();let browser;
  try{

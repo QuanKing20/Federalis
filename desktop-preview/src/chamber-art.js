@@ -142,13 +142,14 @@
    const id=JSON.stringify([x.h,x.b]);if(seen.has(id))return false;
    seen.add(id);
    if(caState.filter==="all")return true;
+   if(!pdCarried(x,pub))return false;
    const text=x.h+" "+x.b;
    if(caState.filter==="national")return caFed.test(text);
    return text.toLowerCase().includes(loc)||text.split(/[^A-Za-z]+/).includes(G.home);
   }).map(x=>({...x,k:nkind(x)}));
  }
  function caRaceLabel(r){return [r.k==="seat"?"Legislative seat":KN[r.k]||r.k,r.yr,r.ph==="pre"?"Hypothetical matchup":pwPhase(r.ph)].map(safe).join(" · ")}
- function caSource(x){return x?`${safe(caFirm(x))} · ${qText(x)}${x.n?" · n="+safe(x.n):""}${Number.isFinite(x.moe)?" · ±"+x.moe+" pts":""}`:"Model estimate · No published poll for this matchup"}
+ function caSource(x){return x?`${safe(caFirm(x))} · ${qText(x)}${x.n?" · n="+safe(x.n):""}${Number.isFinite(x.moe)?" · ±"+x.moe+" points":""}`:"Model estimate · No published poll for this matchup"}
  function caByline(x){return `<span class="ca-tag">${caBeds[x.k]||"News"}</span> <time>${safe(x.q)}</time>`}
  function caMetricButtons(attrs,list,active){
   return list.map(([k,t])=>`<button type="button" data-ca="${attrs}" data-v="${k}" aria-pressed="${active===k}">${safe(t)}</button>`).join("");
@@ -216,7 +217,7 @@
   };
   const compare=ballotSeries&&rows.some(x=>Number.isFinite(x.opp)&&x.f?.length!==1);
   const delta=valid.at(-1)[metric]-valid[0][metric];
-  const change=delta===0?"Unchanged":(delta>0?"+":"−")+Math.abs(delta)+(Math.abs(delta)===1?" pt":" pts");
+  const change=delta===0?"Unchanged":(delta>0?"+":"−")+Math.abs(delta)+(Math.abs(delta)===1?" point":" points");
   return `<section class="ca-chart">
    <div class="ca-chart-head"><h3>${title}</h3><b>${change}</b></div>
    <svg role="img" aria-label="${title}, ${qText(valid[0])} to ${qText(valid.at(-1))}, ${fmt(valid[0][metric])} to ${fmt(valid.at(-1)[metric])}" viewBox="0 0 500 176">
@@ -255,7 +256,7 @@
   return `${caPollHeadline()}${caPollTabs()}<div class="ca-poll-grid ca-poll-folio">${caBallotH(d)}${trend}</div>${caFactsH(d)}${foot}`;
  }
  function caPollRecords(d,mode){
-  const row=x=>`<tr><th scope="row">${qText(x)}</th><td>${safe(caFirm(x))}<small>${safe(x.n||"—")} likely voters${Number.isFinite(x.moe)?" · ±"+x.moe+" pts":""}</small></td><td>${safe(x.sc||"")} · ${safe(KN[x.k]||x.k)} ${safe(x.yr)} ${x.ph==="pre"?"pre-campaign":safe(pwPhase(x.ph))}<small>${x.f?.length?x.f.map(c=>safe(c[0])+" "+fmt(c[2])).join(" · "):fmt(x.you)+" vs "+fmt(x.opp)}</small></td><td>${fmt(x.und)}</td><td>${fmt(x.nid)}</td></tr>`;
+  const row=x=>`<tr><th scope="row">${qText(x)}</th><td>${safe(caFirm(x))}<small>${safe(x.n||"—")} likely voters${Number.isFinite(x.moe)?" · ±"+x.moe+" points":""}</small></td><td>${safe(x.sc||"")} · ${safe(KN[x.k]||x.k)} ${safe(x.yr)} ${x.ph==="pre"?"pre-campaign":safe(pwPhase(x.ph))}<small>${x.f?.length?x.f.map(c=>safe(c[0])+" "+fmt(c[2])).join(" · "):fmt(x.you)+" vs "+fmt(x.opp)}</small></td><td>${fmt(x.und)}</td><td>${fmt(x.nid)}</td></tr>`;
   const table=(data,title)=>`<h3>${title} · ${data.length}</h3>${!data.length?'<p class="ca-note">No published polls in this group.</p>':`<div class="ca-table-wrap"><table><thead><tr><th>Quarter</th><th>Pollster</th><th>Field</th><th>Undecided</th><th>Name ID</th></tr></thead><tbody>${data.slice().reverse().map(row).join("")}</tbody></table></div>`}`;
   const old=d.polls.filter(x=>!d.here.includes(x));
   return `${caPollHeadline()}${caPollTabs()}<div class="ca-archive ${mode==="D"?"ca-archive-folio":""}">${table(d.here,"Current matchup")}${old.length?`<details><summary>Earlier polls of other races (${old.length})</summary>${table(old,"Earlier polls")}</details>`:""}</div>`;
@@ -277,7 +278,7 @@
   const count=items.length;
   return `<section class="ca-index ${mode==="D"?"ca-index-folio":""}">
    <div class="ca-index-head"><h3>${mode==="D"?"The order paper":"In this edition"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
-   ${caState.filter==="home"||caState.filter==="national"?'<p class="ca-note">Matched by mentions in the headline or report. Coverage can overlap.</p>':""}
+   ${caState.filter==="home"||caState.filter==="national"?'<p class="ca-note">Stories this paper has run that mention the subject.</p>':""}
    ${items.slice(0,caState.limit).map((x,i)=>`<button type="button" class="ca-story" data-ca="story" data-v="${i}" aria-pressed="${i===caState.index}"><span class="ca-story-no">${String(i+1).padStart(2,"0")}</span><span><span class="ca-kicker">${caByline(x)}</span><strong>${safe(framed(x,caPub()).h)}</strong></span></button>`).join("")}
    ${count>caState.limit?`<button type="button" class="ca-more" data-ca="more">Show more ↓</button>`:""}
   </section>`;
@@ -294,9 +295,8 @@
   if(!x){
    return `${scope}<div class="ca-panel ca-empty"><h3>${G.news.length?"No matching reports":"No news yet"}</h3><p>${G.news.length?"This selection has no matching reports in the current news archive.":"Advance the simulation to follow new developments."}</p>${G.news.length?'<button type="button" data-ca="filter" data-v="all">Browse all stories →</button>':""}</div>${caNotebookH()}`;
   }
-  const line=framed(x,pub),person=actorOf(x);
-  const face=person?`<figure class="ca-lead-face">${portrait(person,208,"priority")}<figcaption>${safe(person.nm)} · ${safe(person.p)}</figcaption></figure>`:"";
-  const lead=`<article class="ca-lead"><div class="ca-lead-copy"><div class="ca-kicker">${caByline(x)}</div><h3 tabindex="-1" id="ca-headline">${safe(line.h)}</h3><p>${safe(x.b)}${safe(line.d)}</p></div>${isGallery?face:""}</article>`;
+  const line=framed(x,pub);
+  const lead=`<article class="ca-lead"><div class="ca-lead-copy"><div class="ca-kicker">${caByline(x)}</div><h3 tabindex="-1" id="ca-headline">${safe(line.h)}</h3>${isGallery?pdPicture(x,pub):""}<p>${safe(line.b)}</p></div></article>`;
   const comment=`<aside class="ca-opinion"><b>${isGallery?"From the editors":"Analysis"} · ${safe(OUT[pub].n)}</b><p>${safe(opinion(pub,x).replace(/^On today’s lead: /,""))}</p></aside>`;
   const pollBrief=`<section class="ca-poll-brief ${isGallery?"ca-panel":""}"><div class="ca-row"><h3>Poll Watch</h3>${jump}</div><p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>${isGallery?caChartH(d,pwJob()?"job":"nid",true):caBallotH(d)}</section>`;
   if(isGallery){

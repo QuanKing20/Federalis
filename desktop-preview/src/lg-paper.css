@@ -258,7 +258,7 @@ main.view .lgs.lgs-M2 .bc .path .pk { color:#493b23 !important; }
 body[data-shell] { --sh-acc: #b9c3cf; --sh-acc-ink: #10151b; --sh-acc-dim: #b9c3cf24; --sh-line: #34404d; --sh-text: #e6ebf1; --sh-mute: #a9b6c3; }
 body[data-shell][data-off="0"], body[data-shell][data-off="3"] { --sh-acc: #7fcfa9; --sh-acc-dim: #7fcfa926; }   /* state chamber: green baize */
 body[data-shell][data-off="4"], body[data-shell][data-off="5"] { --sh-acc: #94b8f2; --sh-acc-dim: #94b8f226; }   /* Congress: marble blue */
-body[data-shell][data-off="1"] { --sh-acc: #eba08b; --sh-acc-dim: #eba08b26; }                                   /* governor: mansion brick */
+body[data-shell][data-off="1"] { --sh-acc: #d2bf98; --sh-acc-dim: #d2bf9826; }                                   /* governor: mansion oak; brick red read as a warning */
 body[data-shell][data-off="2"] { --sh-acc: #f0c46c; --sh-acc-dim: #f0c46c26; }                                   /* president: Oval gold */
 
 /* ---- shared mechanics: kill the 14 px hairline labels, keep one minimum text size of 12 px ---- */
@@ -277,7 +277,7 @@ body[data-shell] .dossier-metric:focus-visible,
 body[data-shell] .dossier-guide:focus-visible { outline: 2px solid var(--sh-acc); outline-offset: 2px; }
 
 /* the active destination wears the role accent: these selectors out-rank the older `.shell .rail .nv.on` (grey plate, gold edge) */
-body[data-shell="a"] .shell .rail .nv.on { background: var(--sh-acc-dim); color: #fff; border-left-color: transparent; box-shadow: inset 3px 0 0 var(--sh-acc); font-weight: 650; }
+body[data-shell="a"] .shell .rail .nv.on { background: var(--sh-acc-dim); color: #fff; border-left-color: transparent; box-shadow: none; font-weight: 650; }
 body[data-shell="a"] .shell .rail .nv.on .ic { color: var(--sh-acc); }
 body[data-shell="b"] .shell .rail .nv.on { background: var(--sh-acc); color: var(--sh-acc-ink); border-left-color: transparent; box-shadow: 0 0 0 1px #ffffff40 inset; font-weight: 700; }
 body[data-shell="b"] .shell .rail .nv.on .ic { color: var(--sh-acc-ink); }
@@ -317,7 +317,7 @@ body[data-shell="a"] .rail .ng:first-child { margin-top: 3px; }
 body[data-shell="a"] .nv { min-block-size: 30px; padding: 4px 8px; gap: 9px; border: 0; border-radius: 3px; color: #c3cdd7; font: 500 13.5px/1.2 var(--sans); position: relative; }
 body[data-shell="a"] .nv .ic, body[data-shell="a"] .nv svg { width: 17px; height: 17px; flex: none; }
 body[data-shell="a"] .nv:hover { background: #ffffff0f; color: #fff; }
-body[data-shell="a"] .nv.on { background: var(--sh-acc-dim); color: #fff; font-weight: 650; box-shadow: inset 3px 0 0 var(--sh-acc); }
+body[data-shell="a"] .nv.on { background: var(--sh-acc-dim); color: #fff; font-weight: 650; box-shadow: none; }
 body[data-shell="a"] .nv.on svg { color: var(--sh-acc); }
 body[data-shell="a"] .nv[data-key]:not([data-key=""])::after { content: attr(data-key); margin-left: auto; font: 600 11px/1 var(--sans); color: #8d9bab; border: 1px solid #3a4655; border-radius: 3px; padding: 2px 5px; }
 body[data-shell="a"] .nv .nb { margin-left: auto; background: var(--sh-acc); color: var(--sh-acc-ink); }

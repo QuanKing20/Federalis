@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),crypto=require("node:crypto"),{chromium}=require("playwright");
 const root=path.resolve(process.argv[2]||"desktop-preview"),out=path.resolve(process.argv[3]||"ch152-shots");
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:48026});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:32026});
 const digest=s=>crypto.createHash("sha256").update(s).digest("hex");
 const configs=[{w:1280,h:720,sc:100,ts:100},{w:1280,h:720,sc:100,ts:125},{w:1280,h:720,sc:125,ts:125},{w:1440,h:900,sc:125,ts:125},{w:1920,h:1080,sc:100,ts:125}];
 async function settle(p,screen){await p.evaluate(async t=>{
@@ -39,13 +39,13 @@ async function capture(p,screen,mode,cfg){
   assert.equal(after.saveHash,before.saveHash,label+" save bytes");assert.equal(after.rng,before.rng,label+" RNG");assert.deepEqual(after.controls,before.controls,label+" controls");assert.equal(after.textHash,before.textHash,label+" text");
   assert.ok(after.mainOverflow<=2,label+" no horizontal overflow "+after.mainOverflow);assert.equal(after.opacity,1,label+" stable opacity");
   if(screen==="Office"&&cfg.h<=900){
-   assert.ok(after.office.h<before.office.h,label+" compact hero");
+   assert.ok(after.office.h<=300,label+" compact hero (portrait hero, at most 300px) "+after.office.h);
    assert.ok(after.actions.length>0,label+" real desk controls");
    assert.ok(after.actions[0].top<before.actions[0].top-20,label+" bring actions up");
    if(cfg.sc===100)assert.ok(after.fullActions>0,label+" visible action above bar");
   }
   if(screen==="Energy"||screen==="Economy"){
-   assert.ok(after.hero.visible&&after.title.visible&&after.image.visible&&after.natural>0,label+" actual masthead art/title");
+   assert.ok(after.hero.visible&&after.title.visible&&after.natural>0,label+" masthead title and loaded painting (the painting is the page background since the graphics pass)");
    assert.equal(after.scene,screen==="Energy"?"power-grid":"economic-office",label+" appropriate scene");
    assert.ok(after.period.visible&&!after.dat.visible,label+" single masthead with period");
    assert.ok(after.hero.overflow<=2,label+" header no overflow");
@@ -63,7 +63,7 @@ async function capture(p,screen,mode,cfg){
   }
   if(screen==="Laws"){
     assert.ok(after.receipt.visible&&after.receipt.overflow<=2,label+" visible applied receipt");
-    assert.match(after.receiptText,/Last activation: 0 dollars per hour/,label+" real clipped law receipt");
+    assert.match(after.receiptText,/Latest change: none/,label+" real clipped law receipt");
     const normal=p.locator(".ch67-row").filter({hasText:"raise minimum wage by $10"}).filter({hasNotText:"for 2 quarters"});await normal.click();
     assert.equal(await p.locator(".ch67-detail:not([hidden]) .law-record-applied").count(),0,label+" ordinary law has no invented receipt");
     await p.evaluate(()=>CH67.setLaws("B"));await settle(p,"Laws");
@@ -71,7 +71,7 @@ async function capture(p,screen,mode,cfg){
     assert.equal(await clipped.count(),1,label+" statute-book variant law");
     if(!await clipped.evaluate(e=>e.open))await clipped.locator("summary").click();
     const note=clipped.locator(".law-record-applied");assert.ok(await note.isVisible(),label+" statute-book variant receipt");
-    assert.match(await note.textContent(),/Last activation: 0 dollars per hour/);
+    assert.match(await note.textContent(),/Latest change: none/);
     assert.equal(digest(await p.evaluate(()=>saveText())),after.saveHash,label+" variants preserve save bytes");
     assert.equal(await p.evaluate(()=>R),after.rng,label+" variants preserve RNG");
     await p.evaluate(()=>CH67.setLaws("A"));

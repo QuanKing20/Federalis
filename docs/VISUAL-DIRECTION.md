@@ -1,28 +1,59 @@
-# Republic visual direction — one existing identity
+# Republic visual direction
 
-Owner clarification Dec 5: the newer painted portraits and newer painted office/background images are the visual anchors. Do not change styles, restart the portrait catalog, replace these assets with unrelated references, or apply a global recolor to screens that already work. The issue is unfinished legacy visual elements left over from early development. This supersedes the previous proposed 18-scene production plan as a priority order, not as an approved asset order.
+Rewritten 2026-12-28 at the owner's request. The December 5 version described painted portraits as the look of the game; that is no longer true. The older text is in the file's Git history. This file says how the game looks now. Scores and faults per screen are in `docs/SCREEN-CHECKLIST.md`.
 
-## Actual reference assets reviewed
-- assets/scenes/citizen-office.webp: brush-painted contemporary civic workspace, warm desk lamp and window light, subdued charcoal/slate shadows, subtle textures, credible proportions, quiet negative space.
-- assets/scenes/legislative-office.webp: corresponding mature painted institutional interior, warm brass/wood and daylight, subdued shadows, real architectural depth.
-- assets/portraits/unique05c.webp: natural proportions, expressive individual face, soft textured paint and restrained earth colors. The existing permanent portrait identity and five age stages must be preserved. This is one sampled portrait, not approval of every catalog entry.
+## People are angular illustrations
 
-These existing project assets, not unrelated web examples, are the primary art references. New art should feel painted by the same studio. Use external games only to research interaction, information hierarchy and composition; never copy art. No photorealistic pivot, glossy 3D, cartoon vector decoration, generic fantasy art or random style changes.
+Since 2027-01-01 everybody has a new drawing: flat angular planes, few tones, simple hair shapes, on a blue wall. It replaces the campaign posters of 2026-12-28. Details and rules: `docs/research/new-portraits.md`.
 
-## Targeted migration inventory
-1. Title, load/settings and creation: confirmed src/menu.js still calls original skySvg() seven times. This candidate removes those calls from menu surfaces, uses the existing legislative painting provisionally on the title only, quiet neutral surfaces on other menu panels, and retains the existing portrait-first creator. No new painting is claimed. Review actual title/creator screenshots; later commission or generate a dedicated title painting based on the two newer office references rather than repeating the office art indefinitely.
-2. Election-night/campaign, courts, history and other legacy screens: source inspection shows several call sceneH(), but the newer decorativeSceneH whitelist supplies no distinct art for these. This is a gap, not a finding that every screen is unattractive. Capture real screenshots before changing anything; design targeted fixes against the existing art, only where justified.
-3. Legislative seating and state/election maps: preserve functional SVG and live political data. Evaluate chart, type and interaction clarity, not whether the map is a raster painting.
-4. Inspect all nested dialogs, drafting and policy screens, relationship profiles and notices. Mark KEEP / ALIGN / REPLACE after reviewing actual rendered screenshots. Do not replace new assets or good UI just to increase the number of changes.
-5. Neutral or deliberately plain surfaces are acceptable; do not fill every screen with the same office art. Distinct new scenes only when they serve a real gameplay moment.
+- The drawing has no party color. The name plate, the party badge and the edge of a card carry it: blue for Democrats, red for Republicans, plum for independents, judges, constituents, staff, company heads, gray for a new character who has no party yet.
+- All drawings are framed alike. A wide slot cuts from the bottom, never from the head. At the size of a coin only the face is shown.
+- Someone with no portrait yet gets a pale initials card in flat party colors, never a dark plate.
+- The original paintings stay in the package behind Settings, "Portrait style". Everybody keeps the same face in both, and old careers keep every face they have.
+- No portraits are generated or trained unless DQuann asks.
 
-## Acceptance
-Compare exact candidate and baseline at same state, viewport and actions; check both desktop and narrow layout. Use real screenshot evidence and owner taste, not a neural score as sole authority. Preserve existing artwork and hashes, all game controls, saves and offline functionality. Existing CI/style gates continue to apply; extend the four-scene reference sets deliberately if genuinely new scenes are approved. No extra spending or concurrent heavy GPU work.
+## Background pictures are real places
 
-This isolated candidate restores the painted QA baseline gameplay CSS (the previous broad editorial experiment remains on its own branch), adds only scoped menu/creator presentation changes and keeps exact-revision launch enforcement. It is unreviewed until actual browser proof.
+DQuann, 2026-12-29: the old painted backgrounds "look ai a bit still like the one with the book", but the layouts are liked. All 20 were replaced. Each picture is now drawn by hand as flat shapes, like the pictures on "Life before politics", with a photograph of a real American place as the model (`tools/scenes/draw.js` and `draw-rooms.js`; no image generator, no photo filter). One palette of 15 colors serves all of them. Research, rubric and scores: `docs/research/scene-pictures.md`.
 
-## Owner screenshot priorities — Dec 5
-Replace the old boxed top status strip first with one integrated political dossier: existing portrait and identity, true voter name recognition (or job approval when in office), remaining quarter actions, separated public office budget/staff and campaign cash, guide as utility. Preserve metrics, tooltip and guide behavior. No invented geographic recognition scope or fabricated status. Keep the painted office/header, legislative seating, state map and newspaper identity. Next review story/opportunity text density and disabled-action contrast, campaign office-choice hierarchy and map legends. Target components selectively rather than recoloring the game. Existing browser art preview checks ribbon values against live state, available schedule markers, viewport fit and guide round trip for citizen, legislator, governor and president at both widths. Actual rendered review required.
+- The picture stands at the top right of the page, large enough to recognize, and fades into the page color. It is never stretched behind the cards, and words never sit on it without a dark ground.
+- The picture belongs to the page: a president sees the White House, a member of Congress the Capitol.
+- Do not repeat one place on every page, and do not add a picture only to fill space.
+- No recognizable living people, no readable signs, no company names.
+- A new or changed picture needs its line in `tools/scenes/photos.json` (photograph, page) and its entry in `desktop-preview/assets/scenes/accuracy.json` (place, link, rights, what matches, what does not).
 
-## Targeted legacy screen pass
-Keep paper case files, painted scenes and existing data. Remove only exact duplicate decision introductions; group full decision choices with readable lock reasons. Campaign office cards retain inspection even when unavailable and show actual eligibility/timing reasons directly. Nation map adds a labeled relative color scale and home-state key without altering simulation values or state geometry. Existing art preview now captures controlled Stories, Elections and Nation screens. Review rendered evidence before acceptance.
+## Pages and papers
+
+- Dark panels (about `#0a111a` at 88%) for the desk, lists and figures.
+- Cream paper (`#fffaf0`, border `#a8935f`) for real documents: bills, letters, newspapers, decision cards. Paper needs dark ink (`#2a2218`, or `#443a28` for lesser text). Cream words on cream paper are the most common fault this project has had, so check every message, empty state and button on paper.
+- Gold marks one main action or the chosen item, green moves time or means yes (`#1f6b3f` on paper), red means no or loss (`#a32a22` on paper). Blue and red also mean party, so always add a word or a letter to them.
+- Serif for headings and names, sans serif for figures and controls.
+- Text contrast at least 4.5 to 1. No text under 12 px.
+
+## What a finished screen does
+
+- The first view at 1280x720 shows what the page is for and the next thing to do. A banner may not push that out of sight.
+- After a click, the result is visible without scrolling.
+- An empty page says why it is empty and offers one next step.
+- A chart with nothing to show is replaced by a sentence.
+- Words are for a player: no version numbers, code names or programmer notes.
+- Lists line up with what they describe. No half page is left blank beside a long column.
+
+## Screens to match
+
+**The standard is the Background step of a new career, "Life before politics"** (DQuann, 2026-12-28: match its pictures, spacing and simple wording on every other screen). What makes it work:
+
+- One large serif title, one short sentence under it, then the choices. Nothing else competes.
+- Even gaps, few boxes, short words. Each card has a name and at most two or three plain facts.
+- Flat poster pictures in the campaign poster colors (navy, blue, pale blue, cream), used where they help the player choose, not on every screen.
+- The chosen card turns cream with a gold edge. One gold button moves on.
+- A page of figures stays clean and easy to read, with no pictures added.
+- Nothing ever covers content ("More below" included). Bars that are compared share one scale. A color that means something is explained. Plum means Independent.
+
+Also good: the Portrait step of a new career, the title screen, election night with a result, and the signing sheets a governor or President gets.
+
+## Checking a change
+
+Open the real launcher and look at 1440x900 and 1280x720, and at 1706x919, which is DQuann's own window. Take the before and after pictures from the same career. `tools/qa/screens/tour.js` photographs every view.
+
+Changes to shared style go at the end of `desktop-preview/src/ui4.css`, scoped to one page. Only one person edits shared style files at a time.

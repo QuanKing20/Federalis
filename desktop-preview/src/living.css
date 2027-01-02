@@ -1,0 +1,31 @@
+/* People you remember (living.js): the earned name, the line about the player, what they want. */
+.lv-card{display:grid;gap:3px;min-width:0;text-align:left;white-space:normal}
+.lv-nick{font-family:var(--ch-serif,Georgia,serif);font-style:italic;font-weight:600;font-size:15px;line-height:1.25;color:#e3c070}
+.lv-line{font-size:14px;line-height:1.4;color:#e6dfcd}
+.lv-want{font-size:13px;line-height:1.4;color:#b5c0cb}
+.lv-want b{font-weight:600;color:#d8c9a0;margin-right:3px}
+.r80-row>.lv-card{grid-column:2/-1;padding:0 0 8px}
+html body .r80-row>.lv-card .lv-line{font-weight:500!important;font-size:14.5px!important;color:#f0e7d0!important}
+html body .r80-row>.lv-card .lv-want{font-weight:400!important}html body .r80-row>.lv-card .lv-want b{font-weight:600!important}
+.person-card>.lv-card{padding-top:6px}
+.lv-file{margin:14px 0;padding:12px 14px;border-left:3px solid #c9a45c;background:#ffffff08;border-radius:0 6px 6px 0}
+.lv-file p.lv-line{margin:0;font-family:var(--ch-serif,Georgia,serif);font-size:17px}
+.lv-file dl{margin:0;display:grid;gap:2px}.lv-file dt{margin-top:10px;font-size:13px;color:#d8c9a0}.lv-file dd{margin:0;font-size:14.5px;line-height:1.45}
+.meeting-fact .lv-card{margin-top:6px}
+.lv-file dt:first-child{margin-top:0}
+/* A roster too narrow for columns: the name gets a line of its own and no word is broken. */
+@container roster (max-width:430px){
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row{grid-template-columns:76px minmax(0,1fr) 28px!important;align-items:start;row-gap:4px}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-face{grid-column:1;grid-row:1/4;align-self:start}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-who{grid-column:2;grid-row:1}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-party{grid-column:3;grid-row:1}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-role{grid-column:2/-1;grid-row:2}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-rel{grid-column:2/-1;grid-row:3}
+ html[data-ch80][data-ch79="on"][data-ch92] .r80-ws .r80-row.r80-row :is(b,small,.r80-role,.r80-badge,.r80-dim,.r80-rel){overflow-wrap:break-word!important;word-break:normal}
+ html[data-ch80][data-ch92] .r80-ws .r80-cols.r80-cols{display:flex;flex-wrap:wrap;gap:4px 14px}
+}
+/* No room for the file beside the roster: the file goes above it. */
+@container roster-shell (max-width:600px){
+ html[data-ch80][data-ch92] main.view[data-screen="People"] .r80-ws .r80-grid.r80-grid.r80-grid.r80-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"dossier" "list" "rail"!important;grid-template-rows:auto!important}
+}
+.lv-file .lv-line+dl{margin-top:10px}

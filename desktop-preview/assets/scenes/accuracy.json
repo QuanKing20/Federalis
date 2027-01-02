@@ -1,0 +1,812 @@
+{
+ "schema": 1,
+ "rule": "No painted scene ships without an entry here: the real place it was compared with, links, what matches, what does not. status is matches (compared with a real place; links required), generic (not a real place, a reason is required), simplified (a deliberate, documented abstraction) or repaint-queued (known mismatch with the item in art-plan/PAINTING-SHOT-LIST.md that replaces it). tests/scene-accuracy.test.js fails when a scene has no entry.",
+ "scenes": {
+  "president-office": {
+   "real": "The south front of the White House, Washington, D.C.",
+   "links": [
+    "https://www.loc.gov/item/2010630940/"
+   ],
+   "photo": "LC-DIG-highsm-04961",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "South front: curved portico with columns, two wings, balustrade, lawn"
+   ],
+   "gaps": [
+    "Fewer windows than the building has; no flag on the roof; the Oval Office itself is not shown",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "governor-office": {
+   "real": "A desk in the Lilly House, Indianapolis Museum of Art, Indiana",
+   "links": [
+    "https://www.loc.gov/item/2016631971/"
+   ],
+   "photo": "LC-DIG-highsm-41153",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A writing desk between two lamps in front of a tall window"
+   ],
+   "gaps": [
+    "A house museum, not a governor's real office; each state's differs",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "legislative-office": {
+   "real": "The New Hampshire State House in Concord, seen through the window",
+   "links": [
+    "https://www.loc.gov/item/2017884898/"
+   ],
+   "photo": "LC-DIG-highsm-48268",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Gold dome on a drum, pediment and columned portico, two side wings, as photographed"
+   ],
+   "gaps": [
+    "The room itself is made up: a typical desk, bookcase, lamp and certificates, not a particular legislator's office",
+    "Fewer windows and columns than the building has; the flags on its roof are left out; it is shown for every state",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "house-office": {
+   "real": "The United States Capitol, Washington, D.C.",
+   "links": [
+    "https://www.loc.gov/item/2010630189/"
+   ],
+   "photo": "LC-DIG-highsm-04194",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "The Capitol dome and front with steps"
+   ],
+   "gaps": [
+    "Fewer columns and windows than the building has; the statue is only a shape",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "senate-office": {
+   "real": "The United States Capitol, Washington, D.C., seen from the grounds",
+   "links": [
+    "https://www.loc.gov/item/2010641918/"
+   ],
+   "photo": "LC-DIG-highsm-10107",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "The Capitol dome over trees at dusk"
+   ],
+   "gaps": [
+    "Fewer columns and windows than the building has; the statue is only a shape",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "citizen-office": {
+   "real": "A Victorian cottage in Stoystown, Pennsylvania",
+   "links": [
+    "https://www.loc.gov/item/2019690721/"
+   ],
+   "photo": "LC-DIG-highsm-58297",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Gabled wooden house with a front porch"
+   ],
+   "gaps": [
+    "The sign on the real porch is left out",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "campaign-hq": {
+   "real": "A block on the Carroll County Courthouse square, Delphi, Indiana",
+   "links": [
+    "https://www.loc.gov/item/2016631539/"
+   ],
+   "photo": "LC-DIG-highsm-40721",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A block of brick storefronts with arched windows and cornices"
+   ],
+   "gaps": [
+    "Awnings, bunting and the lit shop windows are added; no signs are drawn",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "legislative-chamber": {
+   "real": "The Senate chamber of the South Dakota Capitol, Pierre",
+   "links": [
+    "https://www.loc.gov/item/2021757541/"
+   ],
+   "photo": "LC-DIG-highsm-69320",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Raised rostrum under a pediment, columns, gallery above, desks in rows with an aisle"
+   ],
+   "gaps": [
+    "Fewer desks and columns than the room has; the flags hang furled and plain, with no stars or stripes drawn",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "judicial-chamber": {
+   "real": "The 1933 conference room, furnished as a courtroom, of the James R. Browning U.S. Court of Appeals Building, San Francisco",
+   "links": [
+    "https://www.loc.gov/item/2010719371/"
+   ],
+   "photo": "LC-DIG-highsm-10514",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A long paneled bench with a row of chairs, a columned frame behind, a rail in front"
+   ],
+   "gaps": [
+    "The scales emblem and the number of chairs (seven) are ours; courts sit in other numbers too",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "justice-institution": {
+   "real": "The lobby of the U.S. Courthouse, Tallahassee, Florida",
+   "links": [
+    "https://www.loc.gov/item/2010719068/"
+   ],
+   "photo": "LC-DIG-highsm-03477",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Curved stair with an iron rail, tall arched window, marble floor"
+   ],
+   "gaps": [
+    "The bronze doors and the bench are moved together to fit one view",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "news-room": {
+   "real": "A radio station studio, place not named by the photographer",
+   "links": [
+    "https://www.loc.gov/item/2011634401/"
+   ],
+   "photo": "LC-DIG-highsm-16208",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Microphone on a boom arm, mixing desk, headphones, control-room window"
+   ],
+   "gaps": [
+    "Generic equipment, no maker or station; the clock is added",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "press-desk": {
+   "real": "The office of the Saguache Crescent, a weekly newspaper in Saguache, Colorado",
+   "links": [
+    "https://www.loc.gov/item/2017885037/"
+   ],
+   "photo": "LC-DIG-highsm-48407",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Rollers, type cases, finished sheets"
+   ],
+   "gaps": [
+    "Machine simplified; the hanging sheets carry bars instead of words",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "economic-office": {
+   "real": "The container port at Norfolk, Virginia",
+   "links": [
+    "https://www.loc.gov/item/2020724325/"
+   ],
+   "photo": "LC-DIG-highsm-61123",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Rail cranes, stacked containers and a quay"
+   ],
+   "gaps": [
+    "Fewer cranes; the containers are plain, with no company names",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "power-grid": {
+   "real": "Electrical transmission towers in Van Zandt County, Texas",
+   "links": [
+    "https://www.loc.gov/item/2015630228/"
+   ],
+   "photo": "LC-DIG-highsm-29991",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A line of lattice towers over trees and fields"
+   ],
+   "gaps": [
+    "Tower bracing and wire count simplified; the low sun is ours",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "national-atlas": {
+   "real": "An Amish farm outside Kalona, Iowa",
+   "links": [
+    "https://www.loc.gov/item/2016630611/"
+   ],
+   "photo": "LC-DIG-highsm-39793",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Red barn, silo, white outbuilding and crop rows"
+   ],
+   "gaps": [
+    "One farm stands for the whole country; buildings are moved together",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "archives": {
+   "real": "The library stacks of the Kansas Capitol, Topeka",
+   "links": [
+    "https://www.loc.gov/item/2020741984/"
+   ],
+   "photo": "LC-DIG-highsm-67063",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A narrow aisle between tall metal shelves"
+   ],
+   "gaps": [
+    "The volumes are drawn as labeled boxes, and the lit doorway at the end is added",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "law-library": {
+   "real": "The library of the Kansas Capitol, Topeka",
+   "links": [
+    "https://www.loc.gov/item/2020741840/"
+   ],
+   "photo": "LC-DIG-highsm-67065",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Shelves of bound volumes, an iron stair, globe lamps, a reading table"
+   ],
+   "gaps": [
+    "Shelf count and stair direction are simplified; the green desk lamp is added",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "drafting-room": {
+   "real": "The historic library in the North Carolina Capitol, Raleigh",
+   "links": [
+    "https://www.loc.gov/item/2017880767/"
+   ],
+   "photo": "LC-DIG-highsm-43863",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A library table with papers, ledgers, a top hat and a globe lamp, bookshelves behind"
+   ],
+   "gaps": [
+    "The copying press is left out; the quill and the window are added",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "people-hall": {
+   "real": "A hallway of the New York Capitol, Albany",
+   "links": [
+    "https://www.loc.gov/item/2018700473/"
+   ],
+   "photo": "LC-DIG-highsm-52397",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Round arches, stone columns, tall windows and globe lamps"
+   ],
+   "gaps": [
+    "The plants and the plain red floor are ours",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "situation-room": {
+   "real": "A conference room of the Interior Department Building, Washington, D.C.",
+   "links": [
+    "https://www.loc.gov/item/2013634087/"
+   ],
+   "photo": "LC-DIG-highsm-18490",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A long table with high-backed chairs in a wood-paneled room"
+   ],
+   "gaps": [
+    "The wall screen with a storm map is added; the real White House room is not public and is not shown",
+    "Drawn by hand as flat shapes with the photograph as the model, in the game's own colors (tools/scenes/draw.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2026-12-29"
+  },
+  "wide-campaign": {
+   "real": "A campaign headquarters in Appleton, Wisconsin, photographed inside",
+   "links": [
+    "https://www.loc.gov/pictures/item/2023696180/"
+   ],
+   "photo": "LC-DIG-ppbd-01641",
+   "credit": "Library of Congress, Prints and Photographs Division",
+   "matches": [
+    "Tables covered in papers, maps on the wall, a flag and campaign signs about the room"
+   ],
+   "gaps": [
+    "The street front, the sign, the bunting and the people are made up; the signs show no name and no party",
+    "The real room is a plain shop space; ours is seen through its window at dusk",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-02",
+   "rights": "CC BY-NC-ND on the photograph; it was only looked at, nothing of it is in the game"
+  },
+  "wide-archive": {
+   "real": "The historic library of the North Carolina Capitol, Raleigh",
+   "links": [
+    "https://www.loc.gov/item/2017880767/"
+   ],
+   "photo": "LC-DIG-highsm-43863",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "matches": [
+    "Tall wooden cases of bound volumes along the whole wall, papers worked on at a wooden table"
+   ],
+   "gaps": [
+    "The ladder, the record boxes and the arched window are ours",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-02",
+   "rights": "No known restrictions on publication."
+  },
+  "wide-district": {
+   "real": "Houses in the Third Street Residential District (Library of Congress photograph 32586)",
+   "links": [
+    "https://www.loc.gov/item/2015632601/"
+   ],
+   "photo": "LC-DIG-highsm-32586",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "matches": [
+    "Small detached houses with pitched roofs, one chimney, an open front lawn and a sidewalk"
+   ],
+   "gaps": [
+    "The houses are simpler than the real ones: no porches, hedges or railings",
+    "Yard signs, lamps and hills are added; the signs carry no name",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-02",
+   "rights": "No known restrictions on publication."
+  },
+  "wide-cabinet": {
+   "real": "The Cabinet Room of the White House, 1967, with members of the Kerner Commission",
+   "links": [
+    "https://www.loc.gov/pictures/item/2015651655/"
+   ],
+   "photo": "LC-DIG-ds-08051",
+   "credit": "Library of Congress, Prints and Photographs Division",
+   "matches": [
+    "High-backed upholstered chairs at a long dark table, drapes to the floor, flags against the wall"
+   ],
+   "gaps": [
+    "Ours is a state's room: the green walls, the wood panels and the portraits are ours, and the portraits look like no governor",
+    "The blue flag with a gold disc is the flag of no state",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-02",
+   "rights": "No known restrictions on publication."
+  },
+  "wide-chamber": {
+   "real": "The Senate chamber of the South Dakota Capitol, Pierre",
+   "links": [
+    "https://www.loc.gov/item/2021757541/"
+   ],
+   "matches": [
+    "Raised rostrum under a pediment, columns, a gallery above, desks in rows with an aisle"
+   ],
+   "gaps": [
+    "The wall is drawn much longer than the room is, so that it fills the width of the window; the blue drapes between the columns are invented",
+    "The flags hang furled: the U.S. flag shows its union and stripes, but the stars and the number of stripes cannot be counted",
+    "The people in the gallery and at the rostrum are made up and look like no officeholder",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-address": {
+   "real": "The chamber of the House of Representatives during the annual address, U.S. Capitol",
+   "links": [
+    "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building/house-wing/house-chamber",
+    "https://www.everycrsreport.com/reports/98-396.html"
+   ],
+   "matches": [
+    "Black marble columns with white capitals frame the wall behind the rostrum, and the U.S. flag hangs at its center, as the Architect of the Capitol describes",
+    "Walnut lower walls and a tiered rostrum",
+    "A second seat is added beside the Speaker for the Vice President at a joint session, so two people sit behind the lectern",
+    "The flag has 13 stripes and 50 stars, with the union at the viewer's upper left"
+   ],
+   "gaps": [
+    "Two columns stand for the whole frontispiece; the bronze fasces beside the flag and the visitors' gallery are left out",
+    "A second U.S. flag on a pole is added at the left",
+    "The two people are made up and look like no officeholder",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-court": {
+   "real": "The courtroom of the Supreme Court of the United States",
+   "links": [
+    "https://www.supremecourt.gov/about/buildingfeatures.aspx",
+    "https://www.scotusblog.com/2015/11/a-view-from-the-courtroom-lets-do-the-time-warp-again/"
+   ],
+   "matches": [
+    "A raised wood bench, marble columns, red hangings behind the judges and a clock above their heads"
+   ],
+   "gaps": [
+    "The same picture stands behind state and federal courts, whose rooms differ",
+    "Nine justices sit on the real bench; seven chairs are drawn, and the page's own cards give the true number of judges",
+    "The real bench is winged; this one is straight, and the green lamps are ours",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-justice": {
+   "real": "A cellblock of the West Virginia State Penitentiary, Moundsville, closed in 1995",
+   "links": [
+    "https://www.loc.gov/item/2015631909/"
+   ],
+   "photo": "LC-DIG-highsm-31834",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A long row of barred cells opening on one shared walk, seen down its length"
+   ],
+   "gaps": [
+    "The photograph shows one level on one side; three levels on both sides and the glass roof are ours",
+    "The open door, the hills and road outside, the man walking out (seen from behind) and the people in the cells are ours; all are made up",
+    "Cleaner and wider than the real place, which stood empty when photographed",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-economy": {
+   "real": "Downtown Athens, Alabama, and a downtown block of Valparaiso, Indiana",
+   "links": [
+    "https://www.loc.gov/item/2010640839/",
+    "https://www.loc.gov/item/2016631501/"
+   ],
+   "photo": "LC-DIG-highsm-09026, LC-DIG-highsm-40683",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Two- and three-story brick fronts in different colors, flat roofs with cornices, green awnings over shop windows, cars along the street"
+   ],
+   "gaps": [
+    "The factory, its stacks and the crane are set beside the shops to stand for work of every kind",
+    "No shop carries a name",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-street": {
+   "real": "Row houses in Georgetown and on Maryland Avenue NE, Washington, D.C.",
+   "links": [
+    "https://www.loc.gov/item/2011630567/",
+    "https://www.loc.gov/item/2010641650/"
+   ],
+   "photo": "LC-HS503-1109, LC-DIG-highsm-09837",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Attached brick houses in different colors, sash windows, pale door frames, steep roofs with a chimney"
+   ],
+   "gaps": [
+    "Shutters, railings and front gardens are left out",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-power": {
+   "real": "Electrical transmission towers in Van Zandt County, Texas",
+   "links": [
+    "https://www.loc.gov/item/2015630228/"
+   ],
+   "photo": "LC-DIG-highsm-29991",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A line of lattice towers getting smaller with distance, with cross arms and hanging insulators"
+   ],
+   "gaps": [
+    "Bracing and wire count simplified; the hills, the dusk and the town lights are ours",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-plant": {
+   "real": "The old powerhouse in the Old Mill District, Bend, Oregon",
+   "links": [
+    "https://www.loc.gov/item/2018698208/"
+   ],
+   "photo": "LC-DIG-highsm-50006",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Three tall stacks of different heights in a row over a low works building"
+   ],
+   "gaps": [
+    "The real stacks are pale metal; ours are brick, and they smoke",
+    "The saw-tooth roof, the gate and the people waiting are ours",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-river": {
+   "real": "The western crossing of the San Francisco-Oakland Bay Bridge",
+   "links": [
+    "https://www.loc.gov/item/2011630612/"
+   ],
+   "photo": "LC-HS503",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Steel towers standing on piers in open water, cables hung between them, and a deep deck carried under the cables, with hills behind"
+   ],
+   "gaps": [
+    "Two towers stand for four, and the cross bracing in the towers is simplified",
+    "It stands for any large bridge and is not named in the game",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-race": {
+   "real": "The Republican National Convention of 2008, St. Paul, Minnesota",
+   "links": [
+    "https://www.loc.gov/item/2010719279/"
+   ],
+   "photo": "LC-DIG-highsm-03807",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A packed floor in front of the stage, with raised hands above the crowd"
+   ],
+   "gaps": [
+    "The blue half, the red half, the banners and the lights are ours; the signs held up in the photograph are left out",
+    "No person in the crowd is drawn from a photograph",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-home": {"real": "A front room in a house; no single building", "links": [], "matches": ["A shelf with books and a photograph, a window on a street of houses, coat hooks and a lamp, which are common furnishings"], "gaps": ["No particular house or street is shown, and the photograph on the shelf shows nobody real"], "status": "generic", "reason": "It stands for the home of a player who holds no office, in any of the fifty states", "checked": "2027-01-01"},
+  "wide-legislator": {
+   "real": "The New Hampshire State House in Concord, seen through the window",
+   "links": [
+    "https://www.loc.gov/item/2017884898/"
+   ],
+   "photo": "LC-DIG-highsm-48268",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "A gold dome on a drum over a pediment and columns"
+   ],
+   "gaps": [
+    "The office itself is made up: a bookcase, a map, certificates, a flag and a lamp",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-draft": {
+   "real": "The historic library of the North Carolina Capitol, Raleigh",
+   "links": [
+    "https://www.loc.gov/item/2017880767/"
+   ],
+   "photo": "LC-DIG-highsm-43863",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Wooden shelves of bound volumes from floor to ceiling around a working room"
+   ],
+   "gaps": [
+    "The window with a dome, the bust and the round emblem are ours; the emblem is not the seal of any state",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-law": {
+   "real": "The historic library of the North Carolina Capitol, Raleigh",
+   "links": [
+    "https://www.loc.gov/item/2017880767/"
+   ],
+   "photo": "LC-DIG-highsm-43863",
+   "credit": "Carol M. Highsmith, Library of Congress, Prints and Photographs Division",
+   "rights": "No known restrictions on publication.",
+   "matches": [
+    "Tall wooden cases of bound volumes and a reading table with a lamp"
+   ],
+   "gaps": [
+    "The real lamp is a white globe; ours is a green desk lamp",
+    "The arched window and the open book are ours",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-president": {
+   "real": "The Oval Office of the White House, Washington, D.C.",
+   "links": [
+    "https://en.wikipedia.org/wiki/Oval_Office",
+    "https://georgewbush-whitehouse.archives.gov/president/oval-office.html",
+    "https://clintonwhitehouse6.archives.gov/1993/11/1993-11-22-press-information-on-white-house-restorations.html"
+   ],
+   "matches": [
+    "Three large windows stand behind the desk, with the U.S. flag and the President's flag beside them",
+    "Gold draperies, as installed in 1993"
+   ],
+   "gaps": [
+    "Each president chooses the draperies and pictures; ours are one choice among many",
+    "The portrait shows no real president, and the eagle on the President's flag is only a mark",
+    "The curve of the wall is left out because the strip is so wide",
+    "Drawn by hand as flat shapes in the game's own colors (tools/scenes/wide-places.js); it stands for a kind of place and is never captioned as the player's own"
+   ],
+   "status": "simplified",
+   "checked": "2027-01-01"
+  },
+  "wide-governor": {
+   "real": "A wood-paneled office; no single building",
+   "links": [],
+   "matches": [
+    "Paneled walls, tall windows, a desk lamp and a flag, which are common office furnishings"
+   ],
+   "gaps": [
+    "No particular state's office is shown; the flag is plain blue and is no state's flag"
+   ],
+   "status": "generic",
+   "reason": "Every state furnishes its governor's office differently, so a plain paneled room stands for all fifty",
+   "checked": "2027-01-01"
+  },
+  "wide-hall": {
+   "real": "A town hall set for a speech; no single building",
+   "links": [],
+   "matches": [
+    "A stage with curtains, a lectern with microphones, bunting and rows of seated people"
+   ],
+   "gaps": [
+    "Made up throughout; the flag on the pole is folded, so its stars and stripes are not counted"
+   ],
+   "status": "generic",
+   "reason": "The same picture stands for speeches in towns of every state, so it copies no real hall",
+   "checked": "2027-01-01"
+  },
+  "wide-corridor": {
+   "real": "A corridor in a public building; no single building",
+   "links": [],
+   "matches": [
+    "Columns along both walls, a checkered stone floor and a tall window at the end"
+   ],
+   "gaps": [
+    "Made up throughout"
+   ],
+   "status": "generic",
+   "reason": "It stands for the hallways of any capitol, statehouse or city hall, so it copies none of them",
+   "checked": "2027-01-01"
+  },
+  "wide-press": {
+   "real": "A newsroom at night; no single newspaper",
+   "links": [],
+   "matches": [
+    "A desk with a typewriter, front pages on the wall and a city outside"
+   ],
+   "gaps": [
+    "The city skyline is no real city; typewriters are kept as a sign for news although newsrooms now use computers"
+   ],
+   "status": "generic",
+   "reason": "The newspapers in the game are made up, so their office is too",
+   "checked": "2027-01-01"
+  },
+  "wide-atlas": {
+   "real": "A mapmaker's wall; no single room",
+   "links": [],
+   "matches": [
+    "A framed map, rolled charts in a pot, a globe and a lamp"
+   ],
+   "gaps": [
+    "The framed map and the lands on the globe are simple shapes, not real coasts"
+   ],
+   "status": "generic",
+   "reason": "It is a quiet strip above the real map on the page and stands for no real place",
+   "checked": "2027-01-01"
+  },
+  "wide-sea": {
+   "real": "Navy ships at sunset; no single ship or sea",
+   "links": [],
+   "matches": [
+    "Gray ships with a raised bow, stepped decks and a tall mast"
+   ],
+   "gaps": [
+    "No ship class is copied, no hull number is shown, and the coast is made up"
+   ],
+   "status": "generic",
+   "reason": "It opens stories about many places, so neither the ships nor the coast are real ones",
+   "checked": "2027-01-01"
+  },
+  "wide-desk": {
+   "real": "A wooden desk top",
+   "links": [],
+   "matches": [
+    "Boards with a faint grain"
+   ],
+   "gaps": [
+    "Nothing to compare"
+   ],
+   "status": "generic",
+   "reason": "Plain boards used under papers on the page; it shows no place",
+   "checked": "2027-01-01"
+  },
+  "wide-paper": {
+   "real": "A sheet of paper",
+   "links": [],
+   "matches": [
+    "Cream paper with a faint texture"
+   ],
+   "gaps": [
+    "Nothing to compare"
+   ],
+   "status": "generic",
+   "reason": "Plain paper used under text on the page; it shows no place",
+   "checked": "2027-01-01"
+  }
+ }
+}
