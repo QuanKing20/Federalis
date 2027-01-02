@@ -59,3 +59,5 @@ Before the change, on the same joined copy and the first 16 of the same careers,
 A slower script (starts as a citizen, waits for good openings) became President in 1 of 16 careers. It was 2 of 8 before. It seldom tries: 8 tries for President in 16 careers.
 
 What this does not show: a script campaigns every quarter without tiring, but it does not read the race, pick its moment or repair a weakness the defeat card names. A careful person may do better and a casual one will do worse. With 48 careers, 54% could honestly be anything from about 40% to 68%.
+
+The first set was played again after the correction for a party's own sitting president: 12 of 24 again.
