@@ -1969,7 +1969,7 @@
   "assets/scenes/economic-office.webp": "7d7e7a734f08c459b17248fdc0872908adb540d1261a36764dc22f8fb038f29b",
   "assets/scenes/governor-office.webp": "b13c966ca6072f9c27c81e7a3da97ad4e8ab5f4ce7770b9c6c4ebfee4d99670e",
   "assets/scenes/house-office.webp": "fcb4af79945825f9cdcb3e7440b16ff317bae46ec6fe8e6aaf4e13dd9a17d612",
-  "assets/scenes/index.js": "dd076fc8a29fd171320bcca24f78003b461482e0e5f684787152293b2bbde5ed",
+  "assets/scenes/index.js": "5d06a3e48e431a494a6be108dcffe5ccab80771883e2b2b65159474838994a76",
   "assets/scenes/judicial-chamber.webp": "9c064224cc037d0ed983fd94a4d281135b97c0b74e7b64400c87bed6475bc449",
   "assets/scenes/justice-institution.webp": "19b06505517786a5d1cad6037ecd8eec54202575381bd6aacdfbb4e932ff8ea8",
   "assets/scenes/law-library.webp": "17687a7941c2a8b0b83c879e2765647cd49fed8263686a7c33da7396cc6ff6d7",
@@ -4215,7 +4215,7 @@
   "assets/scenes/wide-sea.webp": "314beb4f5a596fb8b2ad66163e19effb5f183f43cf0d3677a9424bc892dd2441",
   "assets/scenes/wide-street.webp": "a966f25d7c653802cb274f00207a1e8b1decb9836e4fbb98d7882ea2a7707b77",
   "src/handpaint.js": "788880b63de77dc85319b4ff2d1156d5e8354642c28351d8f8415bc0469a6ae7",
-  "src/start.css": "62ee185bf7797a7bb4433dc95d8eec3b651bdb8045050215b1b378d403f3028a",
+  "src/start.css": "a8d08f3503ce431ae555d6858071e13cee19fdc42951fc332da237f271e52154",
   "src/startart.js": "1977f98420d5d9db9a84f6b9c7d6b326412b8a7c27d32813cd464ee1f421e8fb",
   "assets/hand-font/HomemadeApple-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "assets/hand-font/HomemadeApple.woff2": "02fbd0f5f38f6c0bba82fd0c6cb04b23707ff6cff80f984e1b26e77965859600",
@@ -4225,5 +4225,5 @@
   "assets/scenes/start-desk.webp": "41ae0490c1a172ac8380a7bdb5edc3038e8ce7d2d650977906604ce34918b54e",
   "assets/scenes/start-hall.webp": "b10878c7366ecff2d8fc6fd9a1a2f472c08b78bcd1a98735c7e925a4a43f943c",
   "assets/scenes/start-office.webp": "1bc8aa7ce20647272bf3a9af817324658d41035222f86da19dcadf23cf136de5",
-  "assets/scenes/start-street.webp": "4d17b44a17cdf12e3338f4e844aacd9e22052d47b47e7d55e27cef6a254912a9"
+  "assets/scenes/start-street.webp": "dd8a72c583d06939270d56087756b807b5d024d1cbc31f21d94a10d37359790a"
 }
