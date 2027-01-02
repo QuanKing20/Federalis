@@ -13,7 +13,7 @@ test("the game calls itself Federalis wherever a player reads its name", () => {
 test("careers saved under the old name still open, and keep the mark older copies look for", () => {
   const { run } = newGame("MI", "D", 5);
   assert.equal(run("saveSnap().app"), "republic");
-  assert.match(read("src/save-store.js"), /name="republic-careers-v1"/);
+  assert.match(read("src/save-store.js"), /"federalis-careers-v1":"republic-careers-v1"/); // an existing store is used where it stands
   assert.equal(run("(()=>{const t=saveText(),n=G.me.nm;loadText(t);return G.me.nm===n})()"), true);
 });
 test("a Michigan place reads as a place inside a sentence", () => {
