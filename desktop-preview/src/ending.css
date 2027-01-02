@@ -88,9 +88,10 @@ html body .subnav .ep-link,html body .nv-tabs .ep-link{background:none!important
 @media(max-width:860px){
  html body .op .ep{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,26%) minmax(0,1fr) auto;grid-template-areas:"poster" "page" "bar"}
  .ep .pr-room{left:0}
- .ep-face{-webkit-mask:none;mask:none;left:auto;width:232px}
+ /* the face on the left: the launcher prints its Build label at the top right */
+ .ep-face{-webkit-mask:none;mask:none;right:auto;width:232px}
  html body .op .ep .ep-face>:is(img,svg){object-position:50% 14%}
- .ep-plate{inset:0 42% 0 0;justify-content:center;padding:14px 18px 14px 22px;background:none}
+ .ep-plate{inset:0 0 0 232px;justify-content:center;padding:14px 18px 14px 24px;background:none}
  .ep-two{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:620px){.ep-bar{flex-wrap:wrap}html body .op .ep .ep-go{width:100%;margin:0;order:-1}html body .op .ep .ep-opt{grid-template-columns:96px minmax(0,1fr)}.ep-road ol{flex-wrap:wrap;gap:10px 3px}}

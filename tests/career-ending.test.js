@@ -116,3 +116,8 @@ test("worlds run by tick() alone never end, and drawing the pages changes nothin
   const g = start({ age: 90 }); g.run("for(let i=0;i<60;i++)tick(1)"); assert.equal(g.run("epOver()"), false); assert.equal(g.run("!!(G.epx&&G.epx.hp)"), false);
   g.run("epDo('now')"); const a = g.run("JSON.stringify(G)"); g.run("epScreen();epScreen()"); assert.equal(g.run("JSON.stringify(G)"), a);
 });
+
+test("serving out a term: a member keeps a vote, a governor and a President have powers and no vote", () => {
+  const g = start(); assert.match(g.run("epAskH()"), /your staff and your vote stay yours/);
+  for (const o of [1, 2]) { const h = g.run(`(()=>{const was=G.off;G.off=${o};try{return epAskH()}finally{G.off=was}})()`); assert.match(h, /your staff and your powers stay yours/); assert.doesNotMatch(h, /your vote stay/); }
+});
