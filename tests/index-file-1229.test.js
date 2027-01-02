@@ -54,7 +54,11 @@ test("a career moved from PLAY-FEDERALIS by Export and Import shows the same 15 
       // small drawn pictures are painted a moment after they are drawn (handpaint.js): compare the finished page
       await p.waitForFunction(() => typeof hpBusy === "undefined" || !hpBusy, null, { timeout: 30000 });
       await p.waitForFunction(() => [...document.querySelectorAll("[data-chx]")].every(e => e.dataset.done || !e.offsetParent), null, { timeout: 30000 });
-      return p.evaluate(() => {
+      return p.evaluate(async () => {
+        // the game can draw the page again by itself (the automatic save does), and several pages are then rebuilt just before the next frame:
+        // read after two frames, and only once two readings in a row agree, so that half-built page is never compared
+        const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        let was = null; for (let i = 0; i < 100; i++) { await frames(); const now = document.querySelector("main.view").innerHTML; if (now === was) break; was = now; if (i === 99) throw new Error("the page never came to rest"); }
         const v = document.querySelector("main.view");
         return { html: v.innerHTML.replace(/ chx-r"/g, '"')/* room kept for an answer not read yet when drawn: a matter of time, not of build */.replace(/\b(id|for|aria-labelledby|aria-describedby)="[^"]*"/g, "").replace(/(http|file):\/\/[^"')]*?\/(assets|src)/g, "$2").replace(/url\([^)]*\)/g, ""),
           data: Object.entries(document.documentElement.dataset).sort().join(" "), boxes: [...v.querySelectorAll("*")].slice(0, 80).map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }).join(" ") };
