@@ -298,15 +298,15 @@ const SCENE_PAINT = {
     "file": "start-chamber.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 72992,
-    "sha256": "788963258e6476d6978bfb44e9d84d42cd954c7cf419450cf7b7d85bc404ffe9"
+    "bytes": 71718,
+    "sha256": "9aa2ec06bd33aa097c81149f6edb2d90fe85d5d4d9dbcf1307de059438050b25"
   },
   "start-hall": {
     "file": "start-hall.webp",
     "width": 1920,
     "height": 1034,
-    "bytes": 61686,
-    "sha256": "a6015e7556c4612cabbb979c32f9e483e3812dad60f7a4d45e41d872ddaef628"
+    "bytes": 65570,
+    "sha256": "b39cbd7fa2e4cae1371110eb37743d92034a50a64d10db373aa5da4fc049a69c"
   },
   "start-desk": {
     "file": "start-desk.webp",

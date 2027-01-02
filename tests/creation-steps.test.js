@@ -57,7 +57,7 @@ test("drawing the pages changes nothing: no seeded random draw, no change to an 
   assert.equal(run("JSON.stringify(G)===before&&JSON.stringify(NG)===ng"), true);
 });
 test("shares on the Home state page are the state's own largest, in order, in every state", () => {
-  const run = wiz(); for (const st of J(run, "Object.keys(LEGSPLIT)")) { run(`NG.st="${st}"`); const L = [...run("pzHome()").matchAll(/<p class="pz-say"><b>(Most work in|Most live in)<\/b> ([^]*?)<\/p>/g)]; assert.deepEqual(L.map(m => m[1]), ["Most work in", "Most live in"], st);
+  const run = wiz(); for (const st of J(run, "Object.keys(LEGSPLIT)")) { run(`NG.st="${st}"`); const L = [...run("pzHome()").replace(/<span class="pz-2nd">s<\/span>/g, "").matchAll(/<p class="pz-say"><b>(Largest field|Largest area)<\/b> ([^]*?)<\/p>/g)]; assert.deepEqual(L.map(m => m[1]), ["Largest field", "Largest area"], st);
     for (const m of L) { const v = [...m[2].matchAll(/<b>(\d+)%<\/b>/g)].map(x => +x[1]); assert.equal(v.length, 2, st + " " + m[2]); assert.ok(v[0] >= v[1] && v[1] > 0 && v[0] + v[1] <= 100, st + " " + m[2]); }
     assert.equal([...L[0][2].matchAll(/<b>(\d+)%/g)][0][1], run(`Math.round(ngEcon("${st}").ind[0][1]*100)`) + "", st); }
 });
