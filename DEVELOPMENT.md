@@ -1,3 +1,10 @@
+## Winning the presidency is earned (2027-01-02)
+
+- Finding: a script that always runs for the next office up became President in every career measured (12 of 12 here, 15 of 15 in the finish-line check). Causes: rivals in the player's Senate and presidential primaries were unknowns with no money, backers or record; momentum from one race carried into the next; a strong public record gave votes while an opponent's record gave nothing.
+- Change (`desktop-preview/src/contest.js`): known rivals in Senate primaries (`senateRivals`), home-state and party backing for both sides (`homeBacking`, `partyUnites`), "Opponent's record" as a vote term (`rivalRecord`), rivals hold their own town halls (`RIVMEET`), momentum belongs to one race. The defeat card names what hurt most and what the player could do better (`lossWhy` in `career.js`).
+- Measured after: President in 26 of 48 careers; 27% of tries for President won; a sitting President won again 11 of 22 times. Rules, sources, simplifications and the full table: `docs/research/road-to-the-presidency.md`. Tests: `tests/road-to-presidency.test.js`.
+- Known limits: the sizes of these terms are set by measurement, not by a source; the slower script won in only 1 of 16 careers.
+
 ## Fewer repeated lines (2027-01-01)
 - In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
 - **Open.** The player's own legislature still reuses the same few bill titles (`BL`, politics.js), and "Passed the State House on third reading" is always the same sentence.
