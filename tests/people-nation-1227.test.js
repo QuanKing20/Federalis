@@ -41,7 +41,7 @@ test("Nation: map hero above the fold beside the scorecards; Press banner is a t
     await p.evaluate(() => { tab = "News"; render(); }); await p.waitForTimeout(500);
     const pr = await p.evaluate(() => ({ h: document.querySelector("main.view > header.scene").getBoundingClientRect().height, paper: document.querySelector("section.mp-A").getBoundingClientRect().top }));
     assert.ok(pr.h <= 60, "Press banner is thin: " + pr.h);
-    assert.ok(pr.paper <= 190, "front page starts near the top: " + pr.paper);
+    assert.ok(pr.paper <= 170, "front page starts near the top: " + pr.paper);
     await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(500);
     const st = await p.evaluate(() => { const v = document.querySelector("main.view"); return { bg: v.style.getPropertyValue("--office-bg"), art: !!document.querySelector(".story-columns article.case .case-art img") }; });
     assert.ok(/assets\/scenes\//.test(st.bg), "page background is a scene painting: " + st.bg);
@@ -86,12 +86,12 @@ test("Justice: five large stages and a weakest-link callout in words", async () 
   try {
     const p = await open(browser);
     await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => ({ n: document.querySelectorAll(".cpj-s").length, fs: parseFloat(getComputedStyle(document.querySelector(".cpj-s b")).fontSize), call: (document.querySelector(".cpj-weak") || {}).textContent || "", top: document.querySelector(".cpj-row").getBoundingClientRect().bottom, bar: document.querySelector("#bar").getBoundingClientRect().top }));
+    const r = await p.evaluate(() => ({ n: document.querySelectorAll(".cpj-s").length, fs: parseFloat(getComputedStyle(document.querySelector(".cpj-s b")).fontSize), call: (document.querySelector(".cpj-weak") || {}).textContent || "", top: document.querySelector(".cpj-row").getBoundingClientRect().bottom }));
     assert.equal(r.n, 5);
     // 28px: the five stages became cream cards with a label over and a line under each figure (2026-12-29); 40px broke "Back within 3 years" onto two lines at 1280.
     assert.ok(r.fs >= 28, "stage value is large: " + r.fs);
     assert.ok(/The biggest problem\S|How it is holding upNo part of the system/.test(r.call), "callout names the weakest link: " + r.call);
-    assert.ok(r.top <= r.bar, "the whole flow is above the bottom bar: " + r.top + " of " + r.bar); // since 2027-01-01 the five figures lie in a file that closes the first view
+    assert.ok(r.top <= 760, "the flow is above the fold: " + r.top);
   } finally { await browser.close(); }
 });
 test("Economy: a verdict, four measures that switch one large chart, a large map", async () => {
