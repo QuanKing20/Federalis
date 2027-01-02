@@ -341,3 +341,15 @@ test("desktop preview uses only reported votes to scale election night", () => {
   const later = g.run("(()=>{const f=G.en.fr.slice();try{G.en.fr=f.map((r,i)=>i<3?r:{...r,D:100,R:0,I:0});return nightH()}finally{G.en.fr=f}})()");
   assert.ok(later.includes(chart), "unreported frames cannot affect the trend scale");
 });
+
+// Found 2027-01-02: Illinois was called Republican at 49.98% Democratic, and the result page then said "D by 0.0", because it read the rounded note.
+test("desktop preview names the real winner of a state decided by a hair", () => {
+  const { g } = runToNight(1, "OH", "D", "pres", "strong");
+  setVariant(g, "A");
+  g.run(fs.readFileSync(path.join(__dirname, "../desktop-preview/src/nightview.js"), "utf8"));
+  g.run("render=function(){};enSkip();G.en.res.IL={w:'R',sh:49.9785};G.en.res.VA={w:'D',sh:50.021};G.en.res.GA={w:'R',sh:48.1};G.en.close=['IL 50.0','VA 50.0','GA 48.1']");
+  const h = g.run("nightH()"), line = h.match(/<p class="nva-close">([\s\S]*?)<\/p>/)[1];
+  assert.match(line, /Illinois \(R by under 0\.1\)/);
+  assert.match(line, /Virginia \(D by under 0\.1\)/);
+  assert.match(line, /Georgia \(R by 3\.8\)/);
+});
