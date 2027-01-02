@@ -18,7 +18,7 @@ const prChosen=()=>PR_PEOPLE.find(x=>x.k===NG.prm&&x.nm===NG.nm);
 // The four stand in front of the capitol, cut out of their plain backdrops by stCut (startart.js); where that cannot be done they keep their framed picture.
 function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>o.e);if(!pfOn()||!L.length)return"";
  return `<div class="pr-people st-cast" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" data-pa="${x.pa}" onclick="prStart('${x.k}')"><span class="st-fig">${pfThumb(e,x.age,420,x.pa).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager" data-cut')}</span>
-  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em><q class="st-runs"><i>Running on</i> ${esc(x.pri.map(k=>CATS[k]).join(" and "))}</q></span></button>`).join("")}</div>`}
+  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}<span class="pr-st">, </span><span>${esc(sn(x.st))}</span></small><em><span>${esc(x.hook)}</span></em><q class="st-runs"><i>Running on</i> ${esc(x.pri.map(k=>CATS[k]).join(" and "))}</q></span></button>`).join("")}</div>`}
 // ---- the room behind the page
 const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${/^(start|wide)-/.test(k)?stScene(k):scenePaintH(k,"pr-paint")}</div>`;
 // ---- title
@@ -46,7 +46,7 @@ function prChoiceH(o){const c=lastCfg(),hint=typeof keptHint==="function"?keptHi
   <section class="pr-pitch"><h2>Who will you be?</h2><div class="op-play">${post("startFresh()","st-new",stMany(),"Create a new character","A new face, a blank name, your own beliefs")}${c?post("startReuse()","pr-reuse",metaPort({app:c.app,age:c.age,nm:c.nm,p:c.cp||c.pa},420),`Play ${esc(c.nm||"your last character")} again`,`${[c.pa==="I"?"Independent":c.pa==="R"?"Republican":"Democrat",c.age,c.st&&typeof sn==="function"?esc(sn(c.st)):""].filter(Boolean).join(", ")}. Change anything you like.`):""}</div></section>
   ${people?`<section class="pr-ready"><h2>Or play one of these four</h2>${people.replace("st-cast","st-hang").replaceAll(" data-cut","")}</section>`:""}</main>`}
 // ---- what a choice changes (the bar above the buttons). Goodwill is exactly what newGame() gives: the profession's ties plus the ties that follow from beliefs.
-function prGoodwill(){const g=grpOf(NG.pos),b=(BGS.find(x=>x.id===NG.bg)||BGS[0]).g,cl=x=>Math.max(-100,Math.min(100,x)),o={};for(const [k] of GROUPS)o[k]=cl((b[k]||0)+(g[k]||0));
+function prGoodwill(bg=NG.bg){const g=grpOf(NG.pos),b=(BGS.find(x=>x.id===bg)||BGS[0]).g,cl=x=>Math.max(-100,Math.min(100,x)),o={};for(const [k] of GROUPS)o[k]=cl((b[k]||0)+(g[k]||0));
  if(NG.start==="organizer"){const pk=NG.pri.map(x=>OOG[x]).filter(Boolean)[0]||"lab";o[pk]=cl(cl((b[pk]||0)+14)+(g[pk]||0))}
  return GROUPS.map(([k,n])=>[n,o[k],k]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
 const prChip=(t,v)=>`<li>${t}${v==null?"":` <b class="${v<0?"neg":"pos"}">${v<0?"−":"+"}${Math.abs(v)}</b>`}</li>`;
@@ -89,7 +89,7 @@ function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels()
  <nav class="op-route" aria-label="Character creation">${L.map((t,n)=>`<button onclick="wzSet(${n})" data-k="op-step${n}" ${n===i?'aria-current="step"':""} class="${n<i?"done":""}" ${wzAllowed(n)!==n?"disabled":""}><i aria-hidden="true"></i>${t}</button>`).join("")}${o.switcher}</nav>
  <section id="stp" tabindex="-1" aria-label="${L[i]}">${o.step()}</section>
  ${i?`<button type="button" id="pz-down" tabindex="-1" aria-hidden="true" hidden onclick="pzDown()">More<span> below</span> ↓</button>`:""}<div id="prfx" class="pr-fx" ${i===3?"":'role="status" aria-label="What this changes"'}>${prFxH()}</div>
- <footer id="wnav">${o.nav()}</footer></main>`}
+ <footer id="wnav">${o.nav()}</footer>${i===5?`<div id="pz-seed">${pzSeed(1)}</div>`:""}</main>`}
 // Every small update of the wizard already calls pvUp(); the bar follows it.
 {const up=pvUp;window.pvUp=()=>{up();const e=$("prfx");if(e&&!(MN.step===3&&pzPledgeUp()))e.innerHTML=prFxH()}}
 // Pointing at a face (or reaching it with the arrow keys) shows it large before it is chosen, with that person's own ages, colors and similar faces.
