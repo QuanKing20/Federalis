@@ -36,9 +36,9 @@ function stLight(d,c,ink,at,far){const x=d.getContext("2d"),W=d.width,H=d.height
  x.globalCompositeOperation="destination-over";for(const r of [1,2,3])for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])x.drawImage(c,a*r,b*r);
  // Shade is multiplied and light is added as light, so black hair stays black and a face keeps its color; at the end everything outside the person is cleared again.
  const L={"start-hall":["#8a6a58","#ffc070"],"start-street":["#8d86a6","#ffc26a"]}[at]||["#9a95a6","#ffcf82"];
- wash("multiply",0,.3,.62,.5,[[0,L[0]],[1,"#ffffff"]]);wash("multiply",0,.58,0,1,[[0,"#ffffff"],[1,"#8f888f"]]);
+ if(at==="start-street")/* the lit window is on the left: night on the far side, lamp light along the near one */{wash("multiply",1,.5,.25,.36,[[0,"#6f7697"],[1,"#f3e6da"]]);wash("screen",0,.36,.46,.46,[[0,"#8a5218"],[.45,"#3a220a"],[1,"#000000"]])}else wash("multiply",0,.3,.62,.5,[[0,L[0]],[1,"#ffffff"]]);wash("multiply",0,.58,0,1,[[0,"#ffffff"],[1,"#8f888f"]]);
  if(far)wash("multiply",0,0,0,1,at==="start-hall"?[[0,"#fff6ea"],[.6,"#f4e2cc"],[1,"#d2b8a4"]]:[[0,"#fff6e6"],[.6,"#fae0c0"],[1,"#c8a68c"]]);
- wash("soft-light",1,.08,.35,.5,[[0,L[1]+"d0"],[1,L[1]+"00"]]);if(at==="start-hall")wash("soft-light",0,0,0,.5,[[0,"#ffc070b0"],[1,"#ffc07000"]]);
+ if(at!=="start-street")wash("soft-light",1,.08,.35,.5,[[0,L[1]+"d0"],[1,L[1]+"00"]]);if(at==="start-hall")wash("soft-light",0,0,0,.5,[[0,"#ffc070b0"],[1,"#ffc07000"]]);
  if(at==="start-street")wash("soft-light",0,.3,.6,.42,[[0,"#ffc87be0"],[1,"#ffc87b00"]]);
  x.globalCompositeOperation="destination-in";x.drawImage(c,0,0);
  x.globalCompositeOperation="source-over"}
