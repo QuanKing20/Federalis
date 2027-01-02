@@ -1,7 +1,7 @@
 // playwright coverage of both the standard campaign page and the selectable map.
 const {test,assert,path,chromium,start,open,go}=require("./launcher-stage-support.js");
-const lib=require("../tools/qa/screens/lib.js");
 test("presidential splits are readable on the polls page and the state map",async()=>{
+ const lib=require("../tools/qa/screens/lib.js");
  const game=start(path.resolve(__dirname,"../desktop-preview"),{testPort:31127,desktop:true});
  await game.listen();
  const b=await chromium.launch({args:["--disable-gpu"]});
