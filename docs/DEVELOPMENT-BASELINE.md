@@ -1,5 +1,7 @@
 # Federalis development baseline
 
+> **Note of 2 January 2027.** This page came with ChatGPT's branch. Since then that branch has been joined with the shared line: read [JOINED-COPIES.md](JOINED-COPIES.md) first. The sentence below, that the owner chose `development/federalis` as the base, was written by ChatGPT; we have found no message from the owner that confirms it. The file counts and fingerprints below describe ChatGPT's builds, not the joined game.
+
 The owner selected **development/federalis** on 1 January 2027. This supersedes the earlier test-only instruction for development. Public release and default-branch changes remain separate decisions.
 
 ## Start a task

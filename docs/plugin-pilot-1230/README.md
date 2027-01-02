@@ -1,5 +1,7 @@
 # Federalis plugin pilot
 
+> These are ChatGPT's own check scripts and results for its copy. The ones about its score, orchestra, ambience, gallery, floor, folio, crisis, decision and president pictures test parts that are not in the joined game (see [JOINED-COPIES.md](../JOINED-COPIES.md)) and do not run here. They are not part of `npm test`.
+
 This is a local desktop integration of [draft #1189](https://github.com/QuanKing20/Federalis/pull/1189) at cb7c2ef5e onto [candidate #1059](https://github.com/QuanKing20/Federalis/pull/1059) at 9ee91973f. Runtime commit 46969f48e59611ea91a46e8017bc231811a315d8 is isolated from the shared branches. Keep the production hold in place.
 
 ## Try it
