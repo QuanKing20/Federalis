@@ -880,7 +880,7 @@ html body .op .pr #stp .pz .pz-sesay{margin:clamp(6px,1.2vh,12px) 0 0;font:400 .
  /* a job that is chosen wears a tick */
  html body .op .pr #stp .pz .pz-job.on:after{content:"✓";position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#1d1a14;font:700 14px/24px var(--sans);text-align:center;box-shadow:0 2px 6px #0007}
  /* the flyer is paper */
- html body .op .pr #stp .pz .pz-fly:is(article,#_#_#){rotate:-.35deg;background-image:linear-gradient(100deg,#0000 49.8%,#8f7d6226 50%,#fff5 50.25%,#0000 50.8%),linear-gradient(168deg,#fff6,#0000 40%,#a88f6430)}
+ html body .op .pr #stp .pz .pz-fly:is(article,#_#_#){rotate:-.35deg;background-image:linear-gradient(168deg,#fff6,#0000 40%,#a88f6430)}
  html body .op .pr #stp .pz .pz-s-bel:is(section,#_#_#_){padding-bottom:16px}
  html body .op .pr.op-step-5 #stp .wz-adv:not([open]):is(details,#_#_#_){align-self:flex-start;margin-left:23rem}
  html body .op .pr.op-step-5 #stp .wz-adv:not([open]):is(details,#_#_#_)>summary{background:none;padding:5px 0;color:#cdbf9f;font-weight:500}
@@ -1327,7 +1327,7 @@ html body .op .pr #pv .pr-kit svg:not(.pz-badge){width:clamp(32px,3vw,52px);heig
 html body .op .pr #pv .pr-kit svg:not(.pz-badge) path{fill:#f4ead3a6;stroke:none}
 @media(max-width:1000px){html body .op .pr #pv .pr-kit{display:none}}
 @media(min-width:1400px) and (min-height:801px){
- html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"])>.pz-post:is(svg,#_#_#_){display:block;width:calc(100% + 20px);margin:-11px -10px 5px;height:clamp(64px,8.4vh,84px);border-radius:2px 2px 0 0;max-width:none}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"])>.pz-post:is(svg,#_#_#_){display:block;width:calc(100% + 20px);margin:-11px -10px 5px;height:auto;aspect-ratio:160/84;max-height:10.3vh;border-radius:2px 2px 0 0;max-width:none}
  html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_)>.pz-badge{display:none}
  html body .op .pr #stp .pz .pz-l2r:is(p,#_#_){position:relative}
 }
@@ -1382,3 +1382,35 @@ html body .op .pr #pv .pr-kit small{display:none}
 @media(min-width:1201px) and (max-width:1499px),(min-width:1201px) and (max-height:800px){html body .op .pr-new.st .st-cast .pr-ppt:is(span,#_#_#_#_#_#_#_#_#_){translate:0 -54px}}
 @media(min-width:1001px) and (max-width:1200px){html body .op .pr-new.st .st-cast .pr-ppt:is(span,#_#_#_#_) small:not(.pr-hard){font-size:.74rem;letter-spacing:-.02em}}
 html body .op .pr-new .op-play .op-act small{text-wrap:balance}
+/* ---- nineteenth round: whole shoulders, a scale that stands over its cards, cream for the home state */
+#st-arr .st-pad:is(canvas,#_#_#_#_#_){width:136%!important;max-width:none!important;margin-left:-18%!important;clip-path:none!important;object-fit:fill!important}
+html body .op .pr #stp .pz .pz-l2r:is(p,#_#_#_){display:block;flex:none}
+html body .op .pr #stp .pz .pz-scale{display:none}
+html body .op .pr #pv .pr-kit svg:not(.pz-badge) path{fill:#f4ead3}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-scale{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;align-items:center;justify-items:center;height:14px;margin:1px 0 3px;background:linear-gradient(#d9d0bf99,#d9d0bf99) 50% 50%/calc(100% - 100%/var(--n)) 2px no-repeat}
+ html body .op .pr #stp .pz .pz-scale u{width:9px;height:9px;border-radius:50%;background:#d9d0bf;box-shadow:0 0 0 3px #10203c}
+ html body .op .pr #stp .pz .pz-scale u.on{width:14px;height:14px;background:var(--accent)}
+}
+@media(min-width:1001px) and (min-aspect-ratio:3/2){
+ #st-arr:has([data-scene="start-hall"]) .st-fig:is(div,#_#_){height:min(86vh,66vw)}
+ #st-arr:has([data-scene="start-hall"]) .st-town .st-mate:is(div,#_#_#_){height:68vh;bottom:1vh}
+}
+#st-arr:has([data-scene="start-street"]) .st-place:is(div,#_#_#_#_#_):after{background:linear-gradient(90deg,#0a1222c4 0,#0a1222bd 24%,#0a1222a8 32%,#0a122280 40%,#0a12224d 48%,#0a122220 56%,#0a122200 66%)}
+/* the folder's words and its button stand together */
+@media(min-width:1101px){html body .op-load:has(.pr-room) .mn .slotc.lead:is(div,#_#_#_#_#_){grid-template-rows:minmax(0,1.9fr) minmax(0,1fr)}html body .op-load:has(.pr-room) .slotc.lead .t:is(div,#_#_#_#_){align-self:end;padding:0 0 14px}html body .op-load:has(.pr-room) .slotc.lead .t~span:is(span,#_#_#_){align-self:start}}
+/* job pictures take the room the words leave */
+@media(min-width:1500px) and (min-height:801px){html body .op .pr #stp .pz .pz-job:is(button,#_#_#_#_#_#_#_#_#_#_)>.pa{height:clamp(120px,18.4vh,190px)!important}}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_):not([data-v="custom"])>b:is(b,#_#_#_#_#_#_#_#_#_){min-height:1.15em}
+ html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_){margin-top:8px}
+ html body .op .pr #stp .pz .pz-stwrap .pz-hw:is(div,#_#_#_){margin:0 0 4px}
+ html body .op .pr #stp .pz .pz-sty:is(div,#_#_#_){margin-top:0}
+}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-hr:is(div,#_#_#_){margin-top:4px}
+ html body .op .pr #stp .pz .pz-scale:is(div,#_#_#_){margin:-11px 0 -9px}
+ html body .op .pr #stp .pz .pz-stwrap .pz-hw:is(div,#_#_#_#_){margin:0 0 -9px}
+}
+/* "Or play one of these four" stands level with the four name plates */
+@media(min-width:1400px) and (min-height:801px){html body .op .pr-new.st .pr-ready>h2{translate:0 -5.3vh}}
