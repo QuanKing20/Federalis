@@ -113,7 +113,7 @@
   // ---- Stories B: one story at a time, like the Office. The list stands on the left; the chosen story is told on the right: what happened, who is in it, what is at stake.
   // A decision that waits on the Office desk is answered there (or here, behind one press), so the two pages do not show the same answers twice.
   let pickQ = null, lastSx = null;
-  const lead = s => { const pc = Object.values(s.cast || {}).find(c => c.k === "p" && who(c.id)); return pc ? who(pc.id) : null; };
+  const lead = s => { const pc = Object.values(s.cast || {}).find(c => c.k === "p" && who(c.id) && (who(c.id) !== G.me || ["out", "gre", "spe", "sig"].includes(s.k))); return pc ? who(pc.id) : null; };
   const onDesk = s => G.off >= 0 && officeWork().dec.includes(s);
   const relSay = e => { const r = e.o && !(e.o.out !== undefined && e.o.beat && !e.o.met && G.off < 0 && !(G.me.held)) ? relLbl(e.o) : ""; return !r || /^has not dealt/.test(r) ? "" : "Toward you: " + r.replace(/ (to|toward|of|by) you$/, ""); };
   // Everybody in the story except the person already shown large, and not an office beside the person who holds it.
@@ -323,7 +323,7 @@
     }
     ws.querySelector("#ch67-q").addEventListener("input", e => { LQ = e.target.value; apply(); });
     for (const b of ws.querySelectorAll(".ch67-fc")) b.addEventListener("click", () => { LF = LF === b.dataset.f && b.dataset.f !== "all" ? "all" : b.dataset.f; apply(); });
-    for (const r of rows) if (r.matches("button")) r.addEventListener("click", () => { selL = ws.classList.contains("ch67-la") && String(selL) === r.dataset.law ? null : r.dataset.law; apply(); if (selL != null && typeof bringIn === "function" && ws.classList.contains("ch67-la") && r.getBoundingClientRect().bottom > innerHeight - 260) bringIn(r); /* a law low on the page opens where it can be read */ });
+    for (const r of rows) if (r.matches("button")) r.addEventListener("click", () => { selL = ws.classList.contains("ch67-la") && String(selL) === r.dataset.law ? null : r.dataset.law; const y0 = r.getBoundingClientRect().top; apply(); { const v = r.closest(".main"), dy = r.getBoundingClientRect().top - y0; if (v && Math.abs(dy) > 1) v.scrollTop += dy; } /* the law closed above this row must not pull the row away */ if (selL != null && typeof bringIn === "function" && ws.classList.contains("ch67-la") && r.getBoundingClientRect().bottom > innerHeight - 260) bringIn(r); /* a law low on the page opens where it can be read */ });
     for (const r of rows) if (r.matches("details")) r.addEventListener("toggle", () => { if (r.open) { selL = r.dataset.law; for (const x of rows) if (x !== r && x.matches("details") && x.open) x.open = false; } });
     apply();
   }

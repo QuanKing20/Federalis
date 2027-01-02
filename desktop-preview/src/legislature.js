@@ -224,7 +224,7 @@ const LGX = (() => {
     if (b.st !== "calendar") return "";
     const x = bv(b, b.ver[st.ch] || b.p), seen = m => { try { return pfOn() && !!pfPick(m); } catch (e) { return false; } };
     const all = members(st.ch).filter(m => !m.P).map(m => [m, Math.abs(V(m, x))]).filter(z => z[1] <= .12), more = all.length - 3, L = all.sort((p, q) => seen(q[0]) - seen(p[0]) || p[1] - q[1] || p[0].id - q[0].id).slice(0, 3);
-    return L.length ? `<div class="lgx-swing"><b>Undecided</b>${L.map(([m], i) => `<button type="button" onclick="openPro(${m.id})" aria-label="Meet ${E(m.nm)}, undecided on ${E(b.t)}">${portrait(m, 48)}<span>${E(m.nm)}<small>${m.aff === "I" ? "Independent" : m.p === "D" ? "Democrat" : "Republican"} · ${E(FNAME(m.fac))}</small></span></button>`).join("")}${more > 0 ? `<span>The other ${more} sit in the hollow seats.</span>` : ""}</div>` : "";
+    return L.length ? `<div class="lgx-swing"><b>Undecided</b>${L.map(([m], i) => `<button type="button" onclick="openPro(${m.id})" aria-label="Meet ${E(m.nm)}, undecided on ${E(b.t)}">${portrait(m, 48)}<span>${E(m.nm)}<small>${FNAME(m.fac) ? E(FNAME(m.fac)) : m.aff === "I" ? "Independent" : m.p === "D" ? "Democrat" : "Republican"}</small></span></button>`).join("")}${more > 0 ? `<span>The other ${more} sit in the hollow seats.</span>` : ""}</div>` : "";
   }
   function seatingPanel(st, mode, b) {
     return `<section class="lgx-panel lgx-seating" aria-labelledby="lgx-seating-title">

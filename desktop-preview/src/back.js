@@ -165,16 +165,39 @@ function bkExec(m) {
 // Press: the front page carries a picture of what its first story is about, printed in newspaper ink.
 function bkPress(m) {
   bkPlace(m, "press", m.querySelector("header.scene"), 92, 1);
+  { const hd = m.querySelector(".mp-A #mp-headline"); if (hd) for (const x of m.querySelectorAll(".mp-A .mp-index>button")) { const t = x.querySelector("strong"); if (t && t.textContent.trim() === hd.textContent.trim()) x.classList.add("bk-open"); } } // the story on the front page is one small line in the list beside it
   const c = m.querySelector(".mp-A .mp-lead .pd-body"), h = m.querySelector("#mp-headline"), t = m.querySelector(".mp-lead .mp-tag"); if (!c || !h || c.querySelector(".bk-cut")) return;
   const k = /econom/i.test(t ? t.textContent : "") ? "factory" : stgArtOf(h.textContent, t ? t.textContent : ""), f = document.createElement("i"); f.className = "bk-cut"; f.setAttribute("aria-hidden", "true"); f.innerHTML = paArt(k) + (k === "factory" ? `<svg class="bk-shift" viewBox="0 0 240 150">${[[40, 152, 1.5, 1], [99, 153, 1.72, 0], [166, 152, 1.56, 2]].map(([x, y, k, n]) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="#1b1814" d="M-19 0q0-22 11-27l6-2h7l6 2q10 5 10 27z"/><path fill="#5f5949" d="M-19 0q0-22 11-27l4-1 4 12-5 16z"/><path fill="#d8ceb3" d="M-6-29l6 9 6-9-2-5h-8z"/><path fill="#8d8470" d="M-3.500-38h8v6l-3.500 5-4.500-5z"/><path fill="#d9cfb5" d="M-7.500-52q0-5 7.500-5t8 5l-.5 8q-1 5-4.500 7.500H-2q-4-2.500-5-7.500z"/><path fill="#a0967f" d="M2-57q6 0 6 5l-.5 8q-1 5-4.500 7.500H1q3-4 2.500-9-2-5-1.500-11.500z"/><path fill="#a0967f" d="M0-49l-1.800 5 2.300.6z"/><path fill="#1b1814" d="M-6-50.600q2-1.300 4.200-.3l-.2 1q-2-.7-4 .2zM2.400-50.900q2-1 4.200.3v.9q-2-.9-4-.2z"/><path fill="#1b1814" d="M-5.200-48.300q1.600-1.200 3.200 0-1.600 1-3.200 0zM3-48.300q1.600-1.200 3.200 0-1.600 1-3.200 0z"/><path fill="none" stroke="#4a4436" stroke-width=".8" stroke-linecap="round" d="${n ? "M-2.600-40.300q2.800 1.600 5.600-.2" : "M-2.600-40.400h5.400"}"/>${n === 2 ? '<path fill="#1b1814" d="M-8.400-47q-2.600-13 8.400-13.500 11.500 0 9 13.500l-1.600-5q-4-.5-6.400-3-3 3-7.400 3z"/><path fill="#1b1814" d="M-8.400-50q-3 9 0 15l3.400 2q-3-8-2-16zM8.800-50q2.600 9-.6 15l-3 2q3-8 2-16z"/>' : '<path fill="#1b1814" d="M-8-53h1.300v6zM8.400-53H7v6z"/><path fill="#efe6cf" d="M-8.600-53q-.4-10 8.800-10.300Q9.400-63 9-53z"/><path fill="#a99f88" d="M2-63.200q7.400 1 7 10.200H3.500q1-5-1.500-10.200z"/><path fill="#efe6cf" d="M-11-53.600q11-2.600 22 0l.3 1.700q-11.300-2-22.600 0z"/><path fill="#1b1814" opacity=".5" d="M-8-51.900q8-1.200 16.400 0l-.3 1q-8-1.100-15.900 0z"/>'}</g>`).join("")}</svg>` : ""); c.prepend(f); c.classList.add("bk-news");
+}
+// Elections before and during a race: the home district when two names stand side by side, the campaign office when the next step is the whole story.
+function bkElect(m) {
+  if (m.querySelector(".pc-ev")) return bkRace(m);
+  const vs = m.querySelector(".el-vs"), nx = m.querySelector(".rk-next");
+  if (vs) { bkPlace(m, "district", vs, 0); m.querySelector(":scope>.bk").classList.add("bk-vs"); return; }
+  bkPlace(m, "campaign", nx, 40);
+  const figs = m.querySelector(".el-hero .elh-figs"), to = nx.querySelector(".rk-next-go");
+  if (figs && figs.children.length && to) { const c = figs.cloneNode(true); c.classList.add("bk-figs"); to.after(c); m.querySelector(".el-hero").classList.add("bk-off"); }
+}
+// History: the record lies open on a table in the archive; a row of five zeros says nothing yet.
+function bkPast(m) {
+  bkPlace(m, "archive", m.querySelector(".economic-report .subnav"), 62, 1);
+  const t = [...m.querySelectorAll(".vrtile-v")]; if (m.querySelector(".cp-first") && t.length && t.every(e => /^(0|None|No .*|—)$/.test(e.textContent.trim()))) m.querySelector(".vrtiles").closest(".c").classList.add("bk-off");
+}
+// The cabinet room: the department the headline names is the one marked on the table.
+function bkCab(m) {
+  bkPlace(m, "cabinet", m.querySelector(".xhero"), 12, 1);
+  const L = [...m.querySelectorAll(".xm-card")].map(c => [c, parseFloat((c.querySelector(".xg-perf b") || {}).textContent)]).filter(x => Number.isFinite(x[1])); if (L.length < 2) return;
+  for (const [c] of L) if (/^strong$/i.test(((c.querySelector(".xm-perf em") || {}).textContent || "").trim())) c.classList.add("bk-high");
+  const lo = Math.min(...L.map(x => x[1])), low = L.filter(x => x[1] === lo); if (low.length === 1) low[0][0].classList.add("bk-low");
 }
 const bkRep = (k, pad) => m => bkPlace(m, k, m.querySelector(".economic-report .subnav"), pad);
 // Pages mount their parts after the first drawing, so the place is put in when they stand, and again when the open story changes. What it needs is there before the window is painted.
 const BK_AT = { Office: [".dk-triage", bkOffice], Stories: [".sty-pane [data-sk]", bkStory], Energy: [".economic-report", bkEnergy], Justice: [".economic-report", bkJustice], Economy: [".economic-report", bkRep("economy", 470)],
-  Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev", bkRace],
+  Courts: [".court-report", m => bkPlace(m, "court", m.querySelector(".ct-lead") || m.querySelector(".court-nav"), 90)], Laws: [".ch67-la", m => bkPlace(m, "law", m.querySelector(".ch67-la>.bst") || m.querySelector(".ch67-bar"), 60)], Elections: [".pc-ev,.el-vs,.rk-next", bkElect],
   Legislature: [".cir-mast", m => bkPlace(m, "chamber", m.querySelector(".cir-mast"), 2, 1)],
-  Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now", bkExec],
-  Draft: [".draft-workspace", bkDraft], State: [".nation-map-caption", bkNation], News: [".mp-spread,.mp-A", bkPress] };
+  Executive: [".xg-wrap .xg-tl,.xg-wrap .xg-now,.xm-chief", m => m.querySelector(".xm-chief") && !m.querySelector(".xg-wrap .xg-tl,.xg-wrap .xg-now") ? bkCab(m) : bkExec(m)],
+  People: [".bst-people", m => bkPlace(m, "corridor", m.querySelector(".bst-people"), 6)],
+  Draft: [".draft-workspace", bkDraft], History: [".history-report", bkPast], State: [".nation-map-caption", bkNation], News: [".mp-spread,.mp-A", bkPress] };
 let bkFor = null;
 function bkGo() {
   try {

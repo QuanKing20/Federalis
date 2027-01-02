@@ -15,7 +15,7 @@ const dk89Icon=t=>ic(({"Interest group":"handshake","Constituent":"people","Inte
 function dkUrl(){if(DKU)return;DKU=1;try{if(typeof location!=="undefined"&&location.search){const v=new URLSearchParams(location.search).get("ofx");if(v!=null&&/^[0123]$/.test(v))ST.ofx=+v}}catch(e){}}
 const dkOn=()=>{if(typeof ST==="undefined")return 0;dkUrl();return ST.ofx>0&&ST.ofx<=3?ST.ofx|0:0};
 // The first person in a story, so the list shows the same face as the Stories page.
-const dkWho=s=>{const c=Object.values(s.cast||{}).find(c=>c.k==="p"&&who(c.id));return c?who(c.id):["out","gre","spe","vac","chr"].includes(s.k)?G.me:null};
+const dkWho=s=>{const c=Object.values(s.cast||{}).find(c=>c.k==="p"&&who(c.id)&&who(c.id)!==G.me/* a story about a plant or a storm is not told with the player's own face */);return c?who(c.id):["out","gre","spe","vac","chr"].includes(s.k)?G.me:null};
 const dkCit=()=>G.off<0&&G.me.cit&&!G.me.held;
 function dkPick(orig){const v=dkOn();return v&&G&&G.me&&!dkCit()?()=>dkRoot(v):orig}
 // The list can be longer than the window: after a pick, the item's card must be on screen, or the click looks as if it did nothing.
