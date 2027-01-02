@@ -267,7 +267,10 @@
     const frames = env.fr.slice(0, env.T);
     const W = wide ? 640 : 340, H = wide ? 130 : 156, L = 34, R = 12, TOP = 10, BOT = 24;
     const px = function(p){ return L + (clampPct(p) / 100) * (W - L - R); };
-    const py = function(v){ return TOP + (1 - clampPct(v) / 100) * (H - TOP - BOT); };
+    // The scale runs from just under the lowest share to just over the highest, always with the 50% line in it: on a scale from 0 to 100 every race looked like two flat lines.
+    const seen = []; frames.forEach(function(f){ list.forEach(function(c){ const v = f && num(f[c.p]); if (v != null) seen.push(v); }); });
+    const lo = Math.max(0, Math.floor((Math.min.apply(null, seen.concat(50)) - 2) / 5) * 5), hi = Math.min(100, Math.ceil((Math.max.apply(null, seen.concat(50)) + 2) / 5) * 5);
+    const py = function(v){ return TOP + (1 - (clampPct(v) - lo) / (hi - lo)) * (H - TOP - BOT); };
     const colors = { D: "#82b5ee", R: "#e9968f", I: "#dcc38d" };
     const parties = list.map(function(c){ return c.p; }).filter(function(p){ return frames.some(function(f){ return f && num(f[p]) != null; }); });
     if (!parties.length) return '<div class="nva-chart-empty"><span>Trend</span><p>The line starts with the first report.</p></div>';
@@ -282,7 +285,8 @@
     const ariaPts = series.map(function(s){ return (PARTY[s.p] || s.p) + " from " + f1H(s.pts[0][2]) + "% to " + f1H(s.pts[s.pts.length - 1][2]) + "%"; }).join(", ");
     const svg = '<svg class="nva-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Vote-share trend by reporting progress: ' + escH(ariaPts) + '">' +
       '<line x1="' + L + '" y1="' + py(50) + '" x2="' + (W - R) + '" y2="' + py(50) + '" class="nva-chart-mid"/>' +
-      '<text x="' + (L - 4) + '" y="' + (py(50) + 3) + '" text-anchor="end" class="nva-axis">50</text>' +
+      '<text x="' + (L - 4) + '" y="' + (py(50) + 3) + '" text-anchor="end" class="nva-axis">50%</text>' +
+      (py(50) - TOP > 12 ? '<text x="' + (L - 4) + '" y="' + (TOP + 6) + '" text-anchor="end" class="nva-axis">' + hi + '%</text>' : '') + (H - BOT - py(50) > 12 ? '<text x="' + (L - 4) + '" y="' + (H - BOT) + '" text-anchor="end" class="nva-axis">' + lo + '%</text>' : '') +
       '<line x1="' + L + '" y1="' + TOP + '" x2="' + L + '" y2="' + (H - BOT) + '" class="nva-axis-line"/>' +
       '<line x1="' + L + '" y1="' + (H - BOT) + '" x2="' + (W - R) + '" y2="' + (H - BOT) + '" class="nva-axis-line"/>' +
       '<text x="' + L + '" y="' + (H - 7) + '" class="nva-axis">0%</text><text x="' + (W - R) + '" y="' + (H - 7) + '" text-anchor="end" class="nva-axis">100% reported</text>' +
