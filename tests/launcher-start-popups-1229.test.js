@@ -18,7 +18,7 @@ test("start menu: an empty Load page says so and starts a career; Settings names
   await p.evaluate(() => { SETADV = 1; mnGo("set"); });
   const r = await p.evaluate(() => ({ elx: $("elx-view").selectedOptions[0].text, ofx: $("ofx-view").selectedOptions[0].text }));
   assert.match(r.elx, /standard/, "Settings said the first design was on while the game used the race board"); assert.match(r.ofx, /standard/);
-  await p.evaluate(() => { SETADV = 0; mnGo("load"); }); await p.locator(".load-none button").click(); assert.equal(await p.evaluate(() => MN.v), "new");
+  await p.evaluate(() => { SETADV = 0; mnGo("load"); }); await p.locator(".load-none button:not(.s)").click(); assert.equal(await p.evaluate(() => MN.v), "new");
 }));
 test("save and load: the autosave is not a slot to save into, and replacing a career shows both careers", () => game(async p => {
   await career(p); await p.evaluate(() => { sv("1"); }); await p.waitForTimeout(900); await p.evaluate(() => { G.me.nm = "Later Name"; sv("A", 1); }); await p.waitForTimeout(900);

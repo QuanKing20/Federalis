@@ -1534,3 +1534,58 @@ html body .op .pr #prfx .pz-pledge:before,html body .op .pr .pz-pledge:before{co
  html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_#_){justify-content:flex-start}
  html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_#_#_)>small:is(small,#_#_#_#_#_){order:-1;margin:6px 0 0}
 }
+@media(min-width:1600px) and (min-height:900px){html body .op .pr #stp .pz .pz-sty .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_){min-height:80px;grid-template-columns:118px minmax(0,1fr)}html body .op .pr #stp .pz .pz-sty .pz-c>.pz-post:is(svg,#_#_#_#_){width:118px}html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_#_#_#_){margin-top:14px}}
+/* ---- twenty-third round: the identities are one printed sheet, the chosen one inked in the party's color */
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row:is(div,#_#_#_#_#_#_#_#_#_#_#_){gap:0;position:relative;background:#efe5d2;border-radius:3px;box-shadow:0 14px 28px #0007}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:none!important;border:0;border-radius:0;box-shadow:inset 1px 0 0 #a8986e66!important;color:#1d1a14;margin:0;transform:none}
+ html body .op .pr #stp .pz .pz-row .pz-c:first-child:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){box-shadow:none!important}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b:is(b,#_#_#_#_#_#_#_#_#_#_){color:#1d1a14!important}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>small:is(small,#_#_#_#_#_#_#_#_#_#_){color:#4a4336!important}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"],.on):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):hover{background:#fff8ea!important}
+ html body .op .pr #stp .pz .pz-row .pz-c.on:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:var(--t1)!important;box-shadow:0 0 0 3px var(--accent),0 12px 22px #0008!important;border-radius:2px;z-index:2}
+ html body .op .pr #stp .pz .pz-row .pz-c.on:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>:is(b,small):is(b,small,#_#_#_#_#_#_#_#_#_#_#_){color:#fff4d9!important}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"])>.pz-post:is(svg,#_#_#_#_){border-radius:0}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){position:absolute;right:0;bottom:calc(100% + 26px);width:max-content;max-width:none;min-height:0;margin:0;padding:3px 4px;border:0;border-radius:0;background:none!important;box-shadow:none!important;gap:8px}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>.pz-badge{display:none}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b{font-size:1.02rem;color:#f4cd85}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>small{color:#d9d0bf!important}
+ html body .op .pr #stp .pz .pz-row [data-v="custom"].on:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b{text-decoration-thickness:2px;text-decoration-color:#f4cd85}
+ .pr:has(.pz-party.on[data-v="I"]) #stp .pz .pz-row [data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){bottom:auto;top:calc(100% + 8px)}
+ html body .op .pr #stp .pz .pz-stwrap:is(div,#_#_#_#_#_#_){margin-top:22px}
+ .pr:has(.pz-party.on[data-v="I"]) #stp .pz .pz-stwrap:is(div,#_#_#_#_#_#_#_){margin-top:42px}
+}
+@media(min-width:1600px) and (min-height:900px){
+ html body .op .pr #stp .pz .pz-parties:not(.pz-nop) .pz-party:is(button,#_#_#_#_#_#_#_){height:8.4vh}
+ html body .op .pr #stp .pz .pz-hr:is(div,#_#_#_#_#_){margin-top:20px}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_){min-height:88px;grid-template-columns:132px minmax(0,1fr)}
+ html body .op .pr #stp .pz .pz-sty .pz-c>.pz-post:is(svg,#_#_#_#_){width:132px}
+ html body .op .pr #stp .pz .pz-sty .pz-c>small:is(small,#_#_#_#_#_#_#_#_#_){font-size:.92rem;line-height:1.35}
+ html body .op .pr #stp .pz .pz-sty .pz-c>b:is(b,#_#_#_#_#_#_#_#_#_){font-size:1.2rem}
+}
+/* the flyer's three columns start on one line, and the promises are the large part */
+html body #stp .pz .pz-s .wz-office p:is(p,#_#_#_){margin:0!important}
+html body .op .pr #stp .pz .pz-s .wz-office p:is(p,#_#_#_)+p{margin-top:5px!important}
+/* a folder's words start level with its photograph and its button ends level with it */
+@media(min-width:1500px) and (min-height:801px){
+ html body .op-load:has(.pr-room) .mn .slotc.lead:is(div,#_#_#_#_#_#_#_){grid-template-rows:minmax(0,1fr) auto}
+ html body .op-load:has(.pr-room) .slotc.lead .t:is(div,#_#_#_#_#_){align-self:start;padding:6px 0 0}
+ html body .op-load:has(.pr-room) .slotc.lead .t~span:is(span,#_#_#_#_){align-self:end;padding-bottom:6px}
+ html body .op-load:has(.pr-room) .slotc.lead .t .slot-nx:is(small,#_#_#_#_#_#_#_){font-size:1.2rem;margin-top:30px}
+ html body .op-load:has(.pr-room) .load-none>b:is(b,#_#_#){font-size:2.1rem}
+ .slot-open span:nth-child(2):is(span,#_#_#_#_#_){top:31%}.slot-open span:nth-child(3):is(span,#_#_#_#_#_){top:62%}
+}
+#st-arr:has([data-scene="start-chamber"]) .st-place:is(div,#_#_#_#_#_):after{opacity:.8}
+html body .op .pr #stp .pz .pz-coast path{stroke:#3a3324!important;stroke-width:1.2}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row:is(div,#_#_#_#_#_#_#_#_#_#_#_){padding:0!important;margin-inline:0}
+ html body .op .pr #stp .pz .pz-sty:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){gap:0!important;background:#efe5d2;border-radius:3px;box-shadow:0 14px 28px #0007;overflow:visible}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:none!important;border:0!important;border-radius:0!important;box-shadow:inset 1px 0 0 #a8986e66!important;margin:0!important;transform:none!important}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>b:is(b,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){color:#1d1a14!important}html body .op .pr #stp .pz .pz-sty .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>small:is(small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){color:#4a4336!important}
+ html body .op .pr #stp .pz .pz-sty .pz-c:not(.on):is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):hover{background:#fff8ea!important}
+ html body .op .pr #stp .pz .pz-sty .pz-c.on:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:var(--t1)!important;box-shadow:0 0 0 3px var(--accent),0 12px 22px #0008!important;border-radius:2px!important;z-index:2}
+ html body .op .pr #stp .pz .pz-sty .pz-c.on:is(button,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)>:is(b,small):is(b,small,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){color:#fff4d9!important}
+}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),html body .op .pr #stp .pz .pz-sty:is(div,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){padding:0!important;margin-inline:4px!important}
+}
