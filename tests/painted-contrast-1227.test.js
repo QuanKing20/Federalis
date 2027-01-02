@@ -78,6 +78,8 @@ test("The same rule in the game as it ships, through its own launcher", async ()
     await Promise.all([0, 1, 2].map(async k => { for (const t of T.filter((x, i) => i % 3 === k)) {
       const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); await p.goto(l.url); await p.waitForFunction(() => typeof newGame === "function" && typeof MN === "object");
       await p.evaluate(t => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } if (G.en) enClose(); G.mm = []; QREP = null; tab = t; render(); }, t); await p.waitForTimeout(600);
+      // an answer's forecast replaces its waiting line; measure the page once it has settled
+      await p.waitForFunction(() => ![...document.querySelectorAll("[data-chx]:not([data-done])")].some(e => e.offsetParent), null, { timeout: 30000 });
       const f = await contrastFails(b, p, t); if (f.length) all.push(t + ": " + f.slice(0, 4).join(" | ")); await p.context().close(); } }));
   } finally { await b.close(); await l.close?.(); }
   assert.deepEqual(all, []);
