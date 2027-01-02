@@ -438,6 +438,7 @@
     for (const c of [...main.children]) if (c !== scene && !c.classList.contains("rec-Stories") && !notice(c)) orig.append(c);
     let ws; try { ws = fn(main, orig); } catch (e) { if (console.warn) console.warn("CH67 failed; V8.4.4 shown.", e); for (const c of [...orig.children]) main.append(c); return; }
     main.append(ws, orig);
+    const files = main.querySelector(":scope > .rec-Stories"); if (files) main.append(files); // the register of all stories stands after the stories themselves
   }
   function decorate() {
     if (obs) obs.disconnect();
