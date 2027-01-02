@@ -435,8 +435,7 @@ test("the last resort for a new chair is the painting of a minor figure gone 15 
 });
 test("a painting passes on only when a quarter goes by: opening a career, a page or a person's file changes no face, and a reloaded career goes on the same", () => {
   const run = game(2, 2);
-  run(`(()=>{${minorFigures}const ch=who(G.cm.SS.map(c=>c.chair).find(id=>id>0&&(lookOf(who(id)).g||0)===2)||G.cm.USH.map(c=>c.chair).find(id=>id>0&&(lookOf(who(id)).g||0)===2));globalThis.CHR=ch.id;delete C.f[ch.id];delete C.old[ch.id];delete C.pin[ch.id];const h=new Set(Object.values(C.f));for(const e of PFL)if(!h.has(e.i))C.rel[e.i]=[80,0,60,-1];globalThis.MIN=L.map(m=>m.id);
-   /* a seat never stays empty in play, and a save with empty seats is refused: nine newcomers sit where the nine retired */L.forEach((m,i)=>G.sen.push({...JSON.parse(JSON.stringify(m)),id:90001+i,out:undefined,car:[]}))})()`);
+  run(`(()=>{${minorFigures}const ch=who(G.cm.SS.map(c=>c.chair).find(id=>id>0&&(lookOf(who(id)).g||0)===2)||G.cm.USH.map(c=>c.chair).find(id=>id>0&&(lookOf(who(id)).g||0)===2));globalThis.CHR=ch.id;delete C.f[ch.id];delete C.old[ch.id];delete C.pin[ch.id];const h=new Set(Object.values(C.f));for(const e of PFL)if(!h.has(e.i))C.rel[e.i]=[80,0,60,-1];globalThis.MIN=L.map(m=>m.id)})()`);
   assert.equal(run("members('SS').length"), 33); const faces = r => r("JSON.stringify(G.cast.f)"), before = faces(run), text = run("saveText()"), id = run("CHR"), min = J(run, "MIN");
   run(`for(const t of["Office","People","Legislature","Stories","History"]){tab=t;render()}proH(who(MIN[8]));proH(who(CHR))`); assert.equal(faces(run), before, "looking changes nothing");
   const two = game(2, 2); assert.equal(two(`loadText(${JSON.stringify(text)})`), true); assert.equal(faces(two), before, "opening the career changes nothing");
