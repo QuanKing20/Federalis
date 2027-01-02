@@ -564,7 +564,7 @@ html body .op-load:has(.pr-room) .pane>p.m:is(p,#_#_#_#_){max-width:min(36em,46v
 /* ---- seventh review: one decision at a time, and words that sound like people */
 @font-face{font-family:"Federalis Hand";src:url("../assets/hand-font/HomemadeApple.woff2") format("woff2");font-weight:400;font-display:block}
 /* the name is signed */
-html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_):not(:placeholder-shown){font:400 calc(clamp(1.3rem,calc(var(--u)*35),2.4rem)*var(--nm,1))/1.7 "Federalis Hand",var(--serif)!important;padding:10px 2px 0!important}
+html body .op .pr #stp .pz-sign #ng-nm:is(input,#_#_#_):not(:placeholder-shown){font:400 calc(clamp(1.4rem,calc(var(--u)*45),3.1rem)*var(--nm,1))/1.45 "Federalis Hand",var(--serif)!important;padding:10px 2px 0!important}
 html body .op .pr #stp .pz-sign{grid-template-rows:auto auto;row-gap:12px}
 html body .op .pr #stp .pz-sign .pz-ballot{grid-column:1;grid-row:1}
 html body .op .pr #stp .pz-sign .pz-when{grid-column:2;grid-row:1}
@@ -1245,3 +1245,73 @@ html body .op .pr #stp .pz .pz-mar:after{content:"";position:absolute;left:50%;t
  html body .op .pr-new.st .st-cast .pr-ppt b:is(b,#_#_#_){position:static}
  html body .op .pr-new.st .st-cast .pr-ppt b:is(b,#_#_#_):after{position:absolute;left:auto!important;right:10px!important;top:8px!important;width:auto;height:auto;margin:0;transform:none;font-size:1.05rem;line-height:1.2;background:none}
 }
+/* ---- seventeenth round: one row from left to right, a map that fills its sheet, seats with figures */
+html body .op .pr #stp .pz .pz-l2r:is(p,#_){display:flex;flex:1;align-items:center;gap:10px;font-size:.84rem}
+html body .op .pr #stp .pz .pz-l2r i{flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,#d9d0bf,#d9d0bf55 50%,#d9d0bf)}
+html body .op .pr #stp .pz .pz-pts{font:600 .84rem/1 var(--sans);font-style:normal;color:#e9dfcb;text-align:right;white-space:nowrap}
+html body .op .pr #stp .pz .pz-seats .pz-c.on .pz-pts{color:#1d1a14}
+html body .op .pr #stp .pz .pz-seats .pz-c:is(button,#_#_) .pz-mar{background:linear-gradient(90deg,#8fb8de 0 var(--m),#50627f var(--m))}
+html body .op .pr #stp .pz .pz-seats .pz-c.on:is(button,#_#_) .pz-mar{background:linear-gradient(90deg,#265482 0 var(--m),#b9ab8d var(--m))}
+html body .op .pr #stp .pz .pz-map .sel~text,html body .op .pr #stp .pz .pz-map text.on{fill:#fff}
+.pr-next{margin:2px 0 0;color:#f0cd84;font:500 1rem/1.35 var(--sans)}
+html body .op #stp .cw-k:is(span,#_#_){right:5px;top:5px;bottom:auto;min-width:22px;height:22px;padding:0 6px;border-radius:3px;background:#fff4d9;color:#1d2b44;font:700 12px/22px var(--sans);text-align:center;box-shadow:2px -2px 0 -0px #8fa6c4}
+@media(min-width:1001px){
+ html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:is(button,#_#_#_#_#_#_#_#_#_){grid-template-columns:minmax(max-content,44%) minmax(0,1fr) 2.5em}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(.pz-c,#_#_#_#_#_#_#_#_#_){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:10px;align-items:center;padding-inline:10px 8px}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(.pz-c,#_#_#_#_#_#_#_#_#_)>.pz-badge{grid-row:1/3;width:clamp(26px,calc(var(--u,1px)*42),44px)}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(.pz-c,#_#_#_#_#_#_#_#_#_)>:is(b,small){grid-column:2;margin:0}
+ html body .op .pr #stp .pz .pz-map:is(div,#_#_#_#_#_#_#_)>small:is(small,#_#_#_){order:-1;margin:0 0 4px}
+}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row:is(div,#_#_#_#_#_#_#_#_#_#_){grid-template-columns:repeat(var(--n),minmax(0,1fr))!important;grid-auto-rows:auto;gap:10px}
+ html body .op .pr #stp .pz .pz-row .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_){display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px 11px 12px;height:100%}
+ html body .op .pr #stp .pz .pz-row .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_)>.pz-badge{width:clamp(48px,calc(var(--u,1px)*64),74px);align-self:flex-start;margin-bottom:3px}
+ html body .op .pr #stp .pz .pz-row .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_)>b:is(b,#_#_#_#_#_#_#_#_){white-space:normal;min-height:2.3em;align-self:stretch;font-size:clamp(.9rem,calc(var(--u,1px)*18),1.2rem);line-height:1.15}
+ html body .op .pr #stp .pz .pz-row .pz-c[data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_){grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:7px 12px;height:auto}
+ html body .op .pr #stp .pz .pz-row .pz-c[data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_)>.pz-badge{width:32px;margin:0;align-self:center}
+ html body .op .pr #stp .pz .pz-row .pz-c[data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_)>b:is(b,#_#_#_#_#_#_#_#_){min-height:0;align-self:center}
+ html body .op .pr #stp .pz .pz-row .pz-c[data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_)>small:is(small,#_#_#_#_#_#_#_#_#_){align-self:center}
+}
+/* the flyer stays a flyer: the word Change comes up where you point; a keyboard shows it too */
+@media(hover:hover) and (min-width:1001px){
+ html body .op .pr #stp .pz-fly :is(.pz-s>header>button,.pz-tc):is(button,#_#_#_#_){opacity:0;transition:opacity .15s}
+ html body .op .pr #stp .pz-fly :is(.pz-s:hover>header>button,.pz-s:focus-within>header>button,.pz-top:hover .pz-tc,.pz-tc:focus-visible):is(button,#_#_#_#_){opacity:1}
+}
+/* the evening street: clear of the words, with a fence in front */
+#st-arr:has([data-scene="start-street"]) .st-place:is(div,#_#_#_):after{background:linear-gradient(90deg,#0a1222f2 0,#0a1222e6 26%,#0a1222cc 34%,#0a122280 41%,#0a122226 50%,#0a122200 58%)}
+@media(min-width:1101px){#st-arr:has([data-scene="start-street"]) .st-words{width:min(27vw,560px)}#st-arr:has([data-scene="start-street"]) h2:is(h2,#_){font-size:clamp(2.1rem,3.7vw,4.3rem)}}
+#st-arr .st-town .st-mate:is(div,#_#_) canvas:is(canvas,#_#_){filter:brightness(1.02) saturate(1)!important}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row .pz-c[data-v="custom"]:is(button,#_#_#_#_#_#_#_#_#_#_#_#_){min-height:0!important;max-height:54px}
+ html body .op .pr #stp .pz .pz-row:is(div,#_#_#_#_#_#_#_#_#_#_){grid-template-rows:auto auto!important;align-content:start}
+}
+#st-arr .st-mate b:is(b,#_#_){left:14%}
+/* job cards: a friend is one line on every card */
+@media(min-width:1500px){
+ html body .op .pr #stp .pz .pz-job .pz-ties:is(span,#_#_#_#_#_#_#_#_#_)>span{display:block;white-space:nowrap;letter-spacing:-.012em;font-weight:500;font-size:clamp(.7rem,calc(var(--u,1px)*12.6),.86rem)}
+}
+@media(min-width:1001px) and (max-width:1200px){html body .op .pr #stp .pz .pz-job .pz-ties:is(span,#_#_#_#_#_#_#_#_#_#_)>span:nth-child(2){display:none}}
+.slot-nx{display:none!important}
+@media(min-width:1101px){
+ html body .op-load:has(.pr-room) .slotc.lead .slot-nx{display:block!important;margin-top:20px;font:400 1.3rem/1.5 "Federalis Hand",var(--serif)!important;color:#5b4222!important}
+ html body .op-load:has(.pr-room) .slotc.lead .t:has(.slot-nx):after{display:none}
+}
+html body .op .pr-has .op-play .op-act small:is(small,#_#_#_){font-weight:400;opacity:.86}
+@media(min-width:1400px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_#_):not([data-v="custom"]){padding:11px 10px 9px;gap:3px}
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_)>.pz-badge{width:clamp(44px,calc(var(--u,1px)*56),66px)}
+}
+@media(min-width:1400px) and (max-width:1560px) and (min-height:801px){
+ html body .op .pr #stp .pz .pz-row .pz-c:not([data-v="custom"]):is(button,#_#_#_#_#_#_#_#_#_#_#_#_)>.pz-badge{width:46px}
+ html body .op .pr #stp .pz .pz-row .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_#_#_)>small:is(small,#_#_#_#_#_#_#_#_){font-size:.85rem;line-height:1.28}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(.pz-c,#_#_#_#_#_#_#_#_#_)>small{display:none}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(.pz-c,#_#_#_#_#_#_#_#_#_){grid-template-rows:auto;min-height:44px;padding-block:5px}
+ html body .op .pr #stp .pz .pz-sty .pz-c:is(.pz-c,#_#_#_#_#_#_#_#_#_)>.pz-badge{grid-row:1;width:30px}
+ html body .op .pr #stp .pz .pz-stsay:is(p,#_#_#_#_#_){display:block}
+}
+@media(min-width:1001px) and (max-height:800px){html body .op .pr #stp .pz .pz-sesay:is(p,#_#_#_#_#_#_#_){display:none}}
+@media(min-width:1101px){html body .op-load:has(.pr-room) .slotc.lead .t small.slot-nx:is(small,#_#_){margin-top:26px;font-size:1.45rem!important;letter-spacing:.01em}}
+@media(min-width:1001px) and (max-width:1200px){html body .op .pr #stp .pz .pz-you .pz-seats .pz-c:is(button,#_#_#_#_#_#_#_#_#_#_){grid-template-columns:minmax(max-content,44%) minmax(0,1fr) 2.4em;gap:8px}}
+#st-arr:has([data-scene="start-street"]) .st-fig canvas:is(canvas,#_#_#_){filter:brightness(1.13) saturate(1.08)}
+@media(min-width:1001px){html body .op .pr-choice.st .st-hang .pr-pp:is(button,#_#_#_){grid-template-columns:minmax(0,42%) minmax(0,1fr)}html body .op .pr-choice.st .st-hang .pr-ppt:is(span,#_#_#_){padding-right:16px;padding-bottom:14px}}
+@media(min-width:1400px) and (min-height:801px){html body .op .pr #stp .pz .pz-nop:is(div,#_#_#_){margin-top:10px}}

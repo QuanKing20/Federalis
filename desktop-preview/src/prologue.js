@@ -30,7 +30,7 @@ function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&t
  if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null&&m.ap!==50/* every career opens at 50: no news */?m.ap+"% approval":""].filter(Boolean).join(" · ");
   return `<main class="pr-title pr-has st">${prRoomH(/^President/.test(m.off||"")?"president-office":"start-dawn")}${brand}
   <section class="pr-hero" aria-label="Your career"><div class="pr-heroface st-fig">${metaPort(m,640).replace("<img ","<img data-cut ")}</div>
-   <div class="pr-herotext"><small class="pr-kick">${esc(m.when||"Your career")}</small><h2>${esc(m.nm)}</h2><p class="pr-off">${esc(m.off||"")}</p><p class="pr-facts">${facts}</p>
+   <div class="pr-herotext"><small class="pr-kick">${esc(m.when||"Your career")}</small><h2>${esc(m.nm)}</h2><p class="pr-off">${esc(m.off||"")}</p><p class="pr-facts">${facts}</p>${m.ny?`<p class="pr-next">Next: the November ${+m.ny} election</p>`:""}
    <div class="op-play">${prAct(G?"Resume career":"Continue",G?"mnClose()":typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":`mnLoad('${b[0]}')`)}${wip}${prAct("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${load}</div>${notes}</div></section>${foot}</main>`}
  const people=prPeopleH();
  return `<main class="pr-title pr-new st">${prRoomH("start-dawn")}${brand}
