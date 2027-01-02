@@ -21,16 +21,20 @@ A line counts as already read if, in the same 10-year career, the player has rea
 
 | | before | after |
 |---|---|---|
-| Letters on the desk | 43.5% | 16.7% |
-| Lead paper | 44.8% | 15.0% |
-| The Herald | 42.5% | 12.9% |
-| The Dispatch | 44.2% | 15.3% |
+| Letters on the desk | 43.5% | 15.8% |
+| Lead paper | 44.8% | 15.7% |
+| The Herald | 42.5% | 11.8% |
+| The Dispatch | 44.2% | 13.3% |
 
 This is a new and stricter measure than the one in `tools/ailook/run.js`, which reads the game's record and not the printed page. Both columns use the new one.
 
 ## Limits
-- The aim was 10%. We stopped at 13% to 17%. What is left is mostly plain fact ("Unemployment should stay near 3%"), where a fourth or fifth way to say it reads worse than the repeat.
+- The aim was 10%. We stopped at 12% to 16%, measured on the joined game. What is left is mostly plain fact ("Unemployment should stay near 3%"), where a fourth or fifth way to say it reads worse than the repeat.
 - Explanations behind the fold are not counted as read.
 - The measure sees the shape of a sentence, not its idea. Two different sentences about the same kind of event still tell the same story.
 - Careers begun before this change keep the old words in reports already written, and careers begun before 2027-01-01 keep the old bill names.
 - Bill names are ours, in the style real legislatures use. They are not copies of particular laws.
+
+## Two fresh readers (2027-01-02)
+
+Each read three careers' letters and papers without seeing our notes, and scored the Writing part of `docs/AI-LOOK-REVIEW.md`. First: letters 2, newspapers 2, 37 faults. Second, after fixes: letters 2, newspapers 2.5, 27 faults. Most of those are fixed; the corrected text has not been scored again. Vote counts in other states' stories are printed at the real size of that state's legislature (`SIZES`, data.js); the result of each vote is unchanged.

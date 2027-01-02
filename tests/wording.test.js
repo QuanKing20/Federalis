@@ -72,7 +72,7 @@ test("the record’s shorthand never reaches the finished newspaper line", () =>
   assert.equal(N("Michigan Supreme Court upholds the lender rule in full."), "The Michigan Supreme Court upholds the lender rule in full.");
   assert.equal(N("The Michigan Supreme Court upholds it."), "The Michigan Supreme Court upholds it.");
   assert.equal(N("Rita Collins leaves at 72. The justice was appointed by a D president."), "Rita Collins leaves at 72. The justice was appointed by a Democratic president.");
-  assert.equal(N("0.6 GW of natural gas."), "It can supply up to 0.6 GW from natural gas.");
+  assert.equal(g(`wdTidy("0.6 GW of natural gas.")`), "It can supply up to 0.6 GW from natural gas.");
   assert.match(N("The caucus voted 172–55 to keep the leader. Colleagues pointed to the caucus has lost seats on their watch."), /gave the reason: the caucus has lost seats/);
 });
 test("a court story never prices a school rule in points of business regulation", () => {

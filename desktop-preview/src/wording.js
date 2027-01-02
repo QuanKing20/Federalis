@@ -41,6 +41,19 @@ const wdAnd = L => L.length > 1 ? L.slice(0, -1).join(", ") + " and " + L[L.leng
 // Which chamber kept a veto alive: a 27–9 vote looks like plenty until the reader is told that the other chamber fell short.
 const wdShort = (C, need) => { if (C.length < 2 || !/^two-thirds of the members elected/.test(need)) return ""; const L = C.filter(c => { const k = Object.keys(CHN).find(k => CHN[k] === c[1]), n = k ? members(k).length : 0; return n && +c[2] < Math.ceil(n * 2 / 3); }).map(c => c[1]); return L.length === 1 ? ` The ${L[0]} fell short.` : ""; };
 const WDP = [
+  // -- the lines the count of a whole career still found most often (tools/ailook/career.js)
+  [/The vote for the ([^.]+?) was (\d+–\d+)\. It ([^.]*(?:\.\d[^.]*)*)\./, ["$2 was the count on the $1, which $3.", "Lawmakers approved the $1 by $2. It $3.", "It was $2 when the votes were counted for the $1. The law $3.", "With $2, lawmakers backed a law that $3.", "The $1 had $2 behind it. It $3.", "Called the $1, it $3. The vote was $2.", "Lawmakers said yes, $2, to a law that $3.", "The roll call ended $2, and the state has a law that $3."]],
+  [/The ([^.]+?), which passed (\d+–\d+), ([^.]*(?:\.\d[^.]*)*)\./, ["A $2 vote made the $1 law. It $3.", "The $1 got through, $2. It $3.", "By $2, lawmakers passed a law that $3.", "$2 for the $1, and now the state $3.", "Under the $1, passed $2, the state $3."]],
+  [/With a (\d+–\d+) vote and the signature of Gov\. ([^,]+), (a [A-Z][a-z]+|an independent), the state has a law that ([^.]*(?:\.\d[^.]*)*)\./, ["Gov. $2, $3, signed it after a $1 vote. It $4.", "It went through $1, and Gov. $2, $3, put a name to it. The law $4.", "The count was $1, and Gov. $2, $3, did not object. The law $4.", "Lawmakers sent Gov. $2, $3, a bill that $4, by $1. It is signed.", "A bill that $4 passed $1. Gov. $2, $3, made it law."]],
+  [/The ([^.]+? Act) ([a-z][^.]*(?:\.\d[^.]*)*)\. Gov\. ([^,]+), (a [A-Z][a-z]+|an independent), signed it\./, ["Gov. $3, $4, signed the $1, which $2.", "Signed by Gov. $3, $4: the $1. It $2.", "Gov. $3, $4, wanted this one. The $1 $2."]],
+  [/The ([^.]+? Act) ([a-z][^.]*(?:\.\d[^.]*)*)\. (?:It|Lawmakers) passed (?:it )?(\d+–\d+)\./, ["Lawmakers passed the $1, $3. It $2.", "On a $3 vote the $1 became law. It $2.", "The $1 cleared the floor $3. What it does is simple: it $2.", "It took a $3 vote to pass the $1, which $2."]],
+  [/Lawmakers voted (\d+–\d+) for a law that ([^.]*(?:\.\d[^.]*)*)\./, ["A law that $2 passed by $1.", "The state now $2. The vote was $1.", "There were enough votes, $1, for a law that $2."]],
+  [/(?:The s|S)tatewide mood \(([^)]+)\) favored the (Democrats|Republicans)\./, ["The state’s numbers ($1) helped the $2.", "Voters went in with this on their minds: $1. It helped the $2.", "The year’s figures were good to the $2: $1.", "With $1, the $2 had the easier argument.", "The economy ($1) was on the side of the $2."]],
+  [/The ([^.]+?) caucus voted (\d+–\d+) to keep the leader\./, ["The leader survives: the $1 caucus voted $2.", "By $2, the $1 caucus chose to change nothing at the top.", "It was $2 in the $1 caucus, and the leader stays.", "Members of the $1 caucus stood by their leader, $2."]],
+  [/It can supply up to ([\d.]+) GW from ([a-z ]+)\./, ["At full power it makes $1 GW from $2.", "The grid gains up to $1 GW of $2.", "Its full output is $1 GW, from $2."]],
+  [/([A-Z][^.,]+?), (a [A-Z][a-z]+|an independent), sent it back\./, ["It came back unsigned from $1, $2.", "$1, $2, would not sign.", "$1, $2, used the veto."]],
+  [/Somebody finally said no to more spending\./, ["", "A veto is one way to hold down a budget.", ""]],
+  [/There was no confirmation vote\./, ["", "No chamber had to vote on it.", ""]],
   // -- a law, and who voted for it
   [/The ([A-Z][^.]*?), sponsored by ([^()]+?) \((\w)\), is law\. It will ([^.]*(?:\.\d[^.]*)*)\./, (T, s, p, w) => [`${s}, ${wdOf(p)}, has a new law to show for the session. The ${T} will ${w}.`, `It is now law: the ${T} will ${w}. The sponsor was ${s} (${p}).`, `The ${T} has finished its trip through the chambers. Introduced by ${s} (${p}), it will ${w}.`,
     `A bill from ${s}, ${wdOf(p)}, has become law. What it does: ${w}. Its name is the ${T}.`, `Out of committee, past both votes and into the statute book goes the ${T}. It will ${w}. ${s} (${p}) carried it.`, `The new law will ${w}. ${s} (${p}) introduced it as the ${T}.`, `${s} (${p}) started the session with a bill and ends it with a law. Under the ${T}, the plan is to ${w}.`, `Here is what changes: the ${T}, now law, will ${w}. ${s} (${p}) put it forward.`]],
@@ -160,7 +173,7 @@ const WDP = [
   [/With debt at (\d+%) of GDP and borrowing costs rising, leaders trade higher taxes for trims to defense and domestic programs\./, ["Debt stands at $1 of GDP and costs more to carry. Taxes go up; defense and domestic programs are trimmed.", "Both sides gave something up: taxes rise, and defense and domestic programs are trimmed. Debt is at $1 of GDP."]],
   [/There was no confirmation vote\./, ["", "Nobody held a confirmation vote.", ""]],
   [/Lawmakers can now say yes\./, ["", ""]],
-  [/It goes on the public record, where friends and rivals will both find it\./, ["", "Rivals will read it closely.", "", "Anyone can look it up now."]],
+  [/It goes on the public record, where friends and rivals will both find it\./, ["", "", "Rivals will read it closely.", "", "", "Anyone can look it up now.", ""]],
   [/The (State Senate|State House|U\.S\. House|U\.S\. Senate|State Assembly|House of Delegates) members, both (Democrats|Republicans) but of rival wings, are in a public feud over (.+?)\./, ["They are both $2 in the $1, from opposite wings of the party, and $3 has set them against each other.", "Same party, same chamber, different wings: the two $2 in the $1 are fighting over $3.", "The subject is $3. The two $2 come from rival wings in the $1."]],
   [/(?<=\. |^)([^.]+?) \((\w)\) will name a successor\./, ["The next choice belongs to $1 ($2).", "$1 ($2) gets to pick who comes next."]],
   [/The governor was returned with (\d+%) approval, a narrow escape, helped by a divided opposition\./, ["With $1 approval, the governor barely held on. A divided opposition helped.", "It was close: $1 approval, and an opposition that could not agree."]],
@@ -172,7 +185,7 @@ const WDP = [
   [/The bill for the overcharging, (.+?), falls on taxpayers\./, ["Taxpayers were overcharged $1."]],
   [/No statute covers it; the order rests on the powers of the office alone\./, ["No law provides for it. The office acted on its own powers."]],
   [/The judges were not persuaded\./, ["It did not convince the court.", ""]],
-  [/([A-Z][^.,]+?), the (Democratic|Republican) leader in the (.+?), voted no\./, ["One of the no votes came from $1, who leads the $2 side in the $3.", "", "$1, $2 leader in the $3, was against it.", "", "The $2 leader in the $3, $1, would not go along."]],
+  [/([A-Z][^.,]+?), the (Democratic|Republican) leader in the (.+?), voted no\./, ["One of the no votes came from $1, who leads the $2 side in the $3.", "", "$1, $2 leader in the $3, was against it.", "", "The $2 leader in the $3, $1, would not go along.", "", "$1 tried to hold the $2 side of the $3 against it.", "", "It passed without the vote of $1, who leads the $2 side of the $3."]],
   [/Out: ([^.]+)\./, ["Gone: $1.", "Leaving office: $1."]],
   [/Credit has eased and firms are hiring again\./, ["Loans are easier to get, and firms are hiring.", ""]],
   [/A mortgage now costs ([\d.]+%), and the Fed’s rate is ([\d.]+%)\./, ["The Fed’s rate stands at $2 and a mortgage at $1."]],
@@ -237,10 +250,10 @@ const WDPH = [
   [/^Gov\. (.+?) is out$/, ["Gov. $1 resigns", "$1 gives up the governor’s office"]],
   [/^Ground is broken for (.+)$/, ["The first shovel goes in at $1", "$1: construction begins", "Crews start on $1"]],
   [/^More power on the grid as (.+) opens$/, ["$1 is open", "$1 starts sending out power", "New supply: $1 is running"]],
-  [/^Override fails; the (.+) stays vetoed$/, ["The $1 dies for good after the override vote", "No second life for the $1"]],
+  [/^Override fails; the (.+) stays vetoed$/, ["The $1 dies for good after the override vote", "No second life for the $1", "The votes to revive the $1 are not there", "The $1 loses its last vote", "A veto settles it for the $1", "Nothing left to try for the $1"]],
   [/^(.+) and (\d+) Republicans$/, ["$1 and $2 Republicans"]],
   [/^(\d+) to (\d+): how the parties now divide the (.+)$/, ["The $3, $1 to $2", "$1 to $2 in the new $3", "$3 settles at $1 to $2"]],
-  [/^The (.+) now stands at (\d+) Democrats, (\d+) Republicans$/, ["Seats in the $1: Democrats $2, Republicans $3", "$2 Democrats and $3 Republicans make up the new $1"]],
+  [/^The (.+) now stands at (\d+) Democrats, (\d+) Republicans$/, ["Seats in the $1: Democrats $2, Republicans $3", "$2 Democrats and $3 Republicans make up the new $1", "After the count, the $1 is $2 Democrats to $3 Republicans", "The new $1 has $2 Democrats and $3 Republicans", "The $1 after the vote: Democrats $2, Republicans $3"]],
   [/^“(.+)”: the name that stuck to (.+)$/, ["Why they call $2 “$1”", "$2, better known as “$1”", "In the cloakroom, $2 is “$1”"]],
   [/^Colleagues give (.+) a name: “(.+)”$/, ["A nickname for $1: “$2”", "$1 picks up a nickname, “$2”", "“$2” is what colleagues call $1 now"]],
   [/^How (.+) became “(.+)”$/, ["$1 earns a nickname: “$2”", "The story behind “$2”, also known as $1"]],
@@ -281,12 +294,12 @@ function wdSay(t, R, n) {
 // Figures of zero, model numbers and desk labels are not news.
 const wdTidy = t => t.replace(/(?:, | and )housing costs [−+]?0\.0\.?(?=$| |\.)\.?/g, a => (a[0] === "," ? ", and" : " and") + " housing costs did not change.").replace(/poverty moved [−+]?0\.0 points/, "poverty did not change").replace(/, poverty [−+]?0\.0(?=,)/, ", poverty unchanged")
   .replace(/Statewide mood [+−]?[\d.]+ \(/, "The statewide mood (").replace(/\b(?:[Tt]he )?(Revised rule|Rule): ([A-Z])/g, (a, k, x, i, all) => (i && !/[.!?:] $/.test(all.slice(0, i)) ? "the " : "The ") + (k[0] === "R" && k.length > 4 ? "revised " : "") + x.toLowerCase())
-  .replace(/\b(Realtors & Builders) gets\b/, "$1 get");
+  .replace(/\b(Realtors & Builders) gets\b/, "$1 get")
+  .replace(/^([\d.]+) GW of ([a-z ]+?)(?:, (\d+)% over budget)?\.$/, (a, g, s, o) => `It can supply up to ${g} GW from ${s}${o ? `, and it cost ${o}% more than planned` : ""}.`);
 // The last look at a story: the record’s shorthand that a newspaper would not print.
 const wdNews = t => t.replace(/\b(upholds|strikes down|suspends) (?=[A-Z][\w’ -]* Act\b)/g, "$1 the ").replace(/(^|[.!?] )((?:[A-Z][a-z]+ ){1,2}Supreme Court) /g, (a, b, c) => /^(?:The|U) /.test(c) ? a : `${b}The ${c} `)
   .replace(/appointed by a ([DR]) (president|governor)/, (a, p, o) => `appointed by a ${p === "D" ? "Democratic" : "Republican"} ${o}`).replace(/(against a normal [\d.]+%): ([a-z])/, (a, b, c) => `${b}. ${c.toUpperCase()}`)
-  .replace(/Colleagues pointed to (?=the caucus)/, "Colleagues gave the reason: ").replace(/The (.+?) member leaves after the ethics probe found the donor ties were concealed\./, "The $1 member is leaving after an ethics inquiry found hidden ties to donors.")
-  .replace(/^([\d.]+) GW of ([a-z ]+?)(?:, (\d+)% over budget)?\.$/, (a, g, s, o) => `It can supply up to ${g} GW from ${s}${o ? `, and it cost ${o}% more than planned` : ""}.`);
+  .replace(/\bAnother 1 did not run/, "One more did not run").replace(/Colleagues pointed to (?=the caucus)/, "Colleagues gave the reason: ").replace(/The (.+?) member leaves after the ethics probe found the donor ties were concealed\./, "The $1 member is leaving after an ethics inquiry found hidden ties to donors.");
 // The finished line of a newspaper. n: how many stories of this kind came before; each paper starts at a different place in the list.
 function wdPaper(t, c, o, head) {
   const p = wdPick(c, o); t = wdTidy(t); if (p.old) return t; const s = wdSay(t, head ? WDPH : WDP, p.n + (head ? 0 : { led: 0, her: 2, dis: 4 }[o]));
@@ -297,6 +310,13 @@ function wdPaper(t, c, o, head) {
 // Explanations of how the game works. Each is worth reading once; after that it waits behind “Why it matters” on the card and the letter gets to the point.
 const WDT = [/^Each step you take is remembered/, /^In about two years the record/, /^No plan wins a seat by itself/, /^Each one leaves you stronger/, /^It takes one slot every quarter/, /^Anything else you pick now is extra/, /^The people who show up will remember who spoke/, /^A Present vote counts like a Nay/, /^Your vote is about your record/, /^No sitting official is in the way/, /^Each schedule slot spent collecting/, /^Once you have started collecting/, /^If you win, your lawyers keep the same line/, /^Standing comes from neighbors/, /^Whatever you build this year/, /^What you do this year decides/, /^Door-knocking, the column and meetings/, /^An endorsement sends a signal/, /^(?:The )?[A-Z][\w ]+ writes for /, /^Send it the numbers you want/, /^The House needs a majority and the Senate/, /^Department heads have sent/, /^The legislature controls the money/, /^You can name one issue the priority/, /^Voters and members will hear more about it/, /^Each nominee needs confirmation/, /^The sessions that matter happen over dinner/, /^The next election is the next chance/, /^The people who count in your party remember/, /^The law also asks you to consult Congress/, /^Customers want /, /^A legislator becomes known for one issue/];
 const WDL = [
+  [/^Floor vote next quarter: (.+)$/, ["Next quarter you vote on the $1", "On the calendar: $1", "The $1 reaches the floor", "$1: the vote is set", "Coming up for a vote: $1", "The $1 gets its vote next quarter"]],
+  [/^Close vote next quarter: (.+)$/, ["The $1 could go either way", "Too close to call: $1", "A few votes will decide the $1", "$1: every vote counts", "The $1 is on a knife edge"]],
+  [/^Campaign season: (\d+) (.+?) election$/, ["Your $1 campaign: $2", "The $1 race begins", "$1: you are on the ballot again", "Campaigning starts for $1"]],
+  [/You are county party chair\./, ["You chair the county party.", "The county party is yours to run.", "You still run the county party.", ""]],
+  [/Will you do anything about it\?”/, ["Can you do something?”", "I would like to know where you stand.”", "Is anybody working on this?”"]],
+  [/You work with the ([^.]+?)\./, ["The $1 counts you as a partner.", "You are still working with the $1.", ""]],
+  [/Getting on the ballot takes ([\d,]+) valid petition signatures\./, ["The ballot asked for $1 valid signatures.", "You needed $1 valid signatures."]],
   [/^Your year out of office$/, ["Your year out of office: what is it for?", "Your year out of office: another start", "Your year out of office: where the time goes", "Your year out of office: who still calls", "Your year out of office: twelve more months"]],
   [/^Your plan for the year$/, ["What will you work on this year?", "Twelve months: where will you put your time?", "A new year, and the same few hours in it", "Choosing this year’s work"]],
   [/^A neighborhood meeting you could shape$/, ["Folding chairs, a microphone and your name on the list", "The neighborhood meets next week", "A seat at a neighborhood meeting", "Neighbors want to talk. Will you be there?", "A meeting down the street", "The next neighborhood meeting"]],
