@@ -3,7 +3,7 @@
 const SND=(()=>{
 const DIR="assets/audio/";
 // name: [start, length] in seconds inside effects.ogg (printed by tools/sound/effects.py)
-const FX={tap:[0,.2756],page1:[.3356,.7113],page2:[1.1068,.4749],page3:[1.6418,.2523],on:[1.9541,.2861],off:[2.3002,.2858],no:[2.646,.7],alert:[3.406,1.5],good:[4.966,1.9],bad:[6.926,1.9],vote:[8.886,1.45],quarter:[10.396,2.2],sign:[12.656,2.5],gavel:[15.216,1.2578],applause:[16.5338,6.664],sworn:[23.2578,11.1916],honor:[34.5093,7.3359],farewell:[41.9052,14.0575]};
+const FX={tap1:[0,0.2346],tap2:[0.2946,0.2387],tap3:[0.5934,0.2311],page1:[0.8844,0.744],page2:[1.6884,0.9401],page3:[2.6885,0.8439],on:[3.5924,0.1341],off:[3.7865,0.1403],no:[3.9869,0.2913],alert:[4.3381,1.0499],good:[5.448,2.274],bad:[7.782,2.5584],vote:[10.4003,1.5979],quarter:[12.0583,1.3401],sign:[13.4583,3.2],gavel:[16.7183,1.1251],applause:[17.9034,6.5126],sworn:[24.476,9.3199],honor:[33.8558,6.2549],farewell:[40.1707,14.0575]};
 // sounds that carry news: the music steps back for them, and one at a time is enough
 const NEWS={sworn:10,farewell:10,honor:6,gavel:9,sign:8,bad:7,good:6,vote:5,alert:4,quarter:3,applause:9};
 // which piece belongs to which screen
@@ -26,11 +26,13 @@ function boot(){ // browsers allow sound only after the first click or key
  if(!ac){ac=new has({latencyHint:"interactive"});const g=()=>ac.createGain(),lim=ac.createDynamicsCompressor();
   lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=16;lim.attack.value=.002;lim.release.value=.12;
   out=g();musBus=g();duckBus=g();fxBus=g();amBus=g();out.gain.value=0;duckBus.connect(musBus);for(const b of[musBus,fxBus,amBus])b.connect(out);out.connect(lim);lim.connect(ac.destination);levels(1);
-  load("effects").then(b=>{fxBuf=b})}
+  ready()}
  if(ac.state==="suspended"&&on()&&!document.hidden)ac.resume().catch(()=>{});step();if(!timer)timer=setInterval(step,500)}
-function load(n){if(buf.has(n)){const p=buf.get(n);buf.delete(n);buf.set(n,p);return p} // keep the last six recordings ready and let older ones go
- loads++;const p=fetch(DIR+n+".ogg").then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).catch(()=>{buf.delete(n);return null});
- buf.set(n,p);for(const k of buf.keys()){if(buf.size<=7)break;if(k!=="effects")buf.delete(k)}return p}
+const miss={}; // a recording that could not be loaded is asked for again after 5 seconds, then 10, and so on up to a minute
+const ready=()=>load("effects").then(b=>{fxBuf=b||fxBuf});
+function load(n){if(miss[n]&&Date.now()<miss[n].t)return Promise.resolve(null);if(buf.has(n)){const p=buf.get(n);buf.delete(n);buf.set(n,p);return p} // keep the last four recordings ready and let older ones go
+ loads++;const p=fetch(DIR+n+".ogg").then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>(ac||new OfflineAudioContext(2,1,48000)).decodeAudioData(b)).then(b=>{delete miss[n];return b}).catch(()=>{buf.delete(n);const k=miss[n]?miss[n].k+1:0;miss[n]={k,t:Date.now()+Math.min(60,5*2**k)*1000};return null});
+ buf.set(n,p);for(const k of buf.keys()){if(buf.size<=5)break;if(k!=="effects")buf.delete(k)}return p}
 function levels(now){if(!ac)return;if(ac.direct){if(cur&&cur.el)cur.el.volume=on()?Math.min(1,vol("musv")*cur.g):0;if(!on()&&cur&&cur.el)cur.el.pause();return}
  const s=now?0.01:.15;ramp(out.gain,on()?1:0,s);ramp(musBus.gain,vol("musv"),s);ramp(fxBus.gain,1.7*vol("fxv"),s);ramp(amBus.gain,1.5*vol("amv"),s)}
 // ---- what should be playing now
@@ -85,26 +87,28 @@ function fx(n,late=0,soft=0){if(!ac||!on()||!FX[n]||!vol("fxv")||typeof document
  if(t-(lastFx[n]||0)<(NEWS[n]?900:70))return false;
  if(NEWS[n]){if(t-busy.t<1100&&NEWS[busy.n]>=NEWS[n])return false;busy={n,t}}lastFx[n]=t;
  const[a,d]=FX[n];if(ac.direct){const e=new Audio(DIR+"effects.ogg");e.volume=Math.min(1,vol("fxv"));e.currentTime=a;e.play().catch(()=>{});setTimeout(()=>e.pause(),d*1000);return true}
- if(!fxBuf)return false;const at=ac.currentTime+late,s=ac.createBufferSource();s.buffer=fxBuf;s.connect(fxBus);s.start(at,a,d);SND.log.push(n);if(SND.log.length>50)SND.log.shift();
+ if(!fxBuf){load("effects").then(b=>{fxBuf=b||fxBuf});return false}const at=ac.currentTime+late,s=ac.createBufferSource();s.buffer=fxBuf;s.connect(fxBus);s.start(at,a,d);SND.log.push(n);if(SND.log.length>50)SND.log.shift();
  if(NEWS[n]&&!soft){const g=duckBus.gain;g.cancelScheduledValues(at);const tune=NEWS[n]===10||n==="honor";g.setTargetAtTime(tune?.04:.5,at,tune?.25:.06);g.setTargetAtTime(1,at+(tune?d-2.5:Math.min(d,2.2)),tune?1.2:.5)/* a tune needs the floor to itself */}return true}
 // ---- notice what changed in the game since the last time the page was drawn
-function look(){const g=G,me=g.me||{},x=me.xr||[],mine={};for(const b of g.bills||[])if(b.sp&&b.sp.id===0)mine[b.id]=b.st+"/"+b.ch;
- return{g,q:g.n&&g.n.q,vote:(me.vr||[]).length+":"+((me.vr||[]).at(-1)||{}).q+((me.vr||[]).at(-1)||{}).t,x:x.length,xk:(x.at(-1)||{}).k,ord:((g.ex&&g.ex.ord)||[]).filter(o=>o.by===0).length,mine,off:g.off,en:g.en,seen:g.en&&g.en.seen,mm:String((g.mm&&g.mm[0]||{}).k||""),ask:(g.inbox||[]).filter(i=>i.st==="open"&&i.urg).map(i=>i.id)}}
+function look(){const g=G,me=g.me||{},x=me.xr||[],mine={};// a bill that became law or died has already moved to G.done when the page is drawn
+ for(const b of[...g.done||[],...g.bills||[]])if(b.sp&&b.sp.id===0)mine[b.id]=(/^You withdrew/.test(b.why||"")?"withdrawn":b.st)+"/"+b.ch;
+ return{g,q:g.n&&g.n.q,vote:(me.vr||[]).length+":"+((me.vr||[]).at(-1)||{}).q+((me.vr||[]).at(-1)||{}).t,x:x.length,xk:(x.at(-1)||{}).k,ord:((g.ex&&g.ex.ord)||[]).filter(o=>o.by===0).length,mine,off:g.off,en:g.en,seen:g.en&&g.en.seen,mm:String((g.mm&&g.mm[0]||{}).k||""),ask:(g.inbox||[]).filter(i=>i.st==="open"&&i.pri>=3).map(i=>i.id)}}
 function news(){if(typeof G==="undefined"||!G||!G.me){last=null;return}const a=last,b=last=look();if(!a||a.g!==b.g)return; // a career that was just opened is not news
  if(b.en&&!b.en.none&&!b.seen)return; // election night has its own music, and nothing here may hint at the result
  if(a.en===b.en&&!a.seen&&b.seen&&!b.en.none&&b.en.mine&&b.en.w===G.me.nm)return Date.now()-(lastFx.applause||0)>6e4&&fx("applause");
  if(b.mm&&b.mm!==a.mm){const m=MOMENT.find(m=>m[0].test(b.mm));if(m)return fx(m[1])}
- if(b.x!==a.x&&b.x>a.x&&/[sovwp]/.test(b.xk||""))return fx(b.xk==="s"||b.xk==="o"?"sign":"gavel");if(b.ord>a.ord)return fx("sign");
+ if(b.x!==a.x&&b.x>a.x&&/[sovwpu]/.test(b.xk||""))return fx(b.xk==="s"||b.xk==="o"?"sign":"gavel");if(b.ord>a.ord)return fx("sign");
  let w="";for(const k in b.mine){const o=a.mine[k],n=b.mine[k];if(!o||o===n)continue;const st=n.split("/")[0],os=o.split("/")[0];if(st===os&&o.split("/")[1]===n.split("/")[1])continue;
   if(st==="law"&&os!=="law")w="good";else if(st==="dead"&&os!=="dead"&&w!=="good")w="bad";else if(!w&&(st==="exec"||o.split("/")[1]!==n.split("/")[1]))w="gavel"}
+ if(!w&&b.mm!==a.mm&&/^law/.test(b.mm))w="good"; // your idea became law in a colleague's bill
  if(w)return fx(w);if(b.vote!==a.vote)return fx("vote");
  if(b.ask.some(i=>!a.ask.includes(i)))return fx("alert");if(b.q!==a.q)return fx("quarter")}
-let leafN=0;
+let leafN=0,tapN=0;
 function click(e){const el=e.target&&e.target.closest&&e.target.closest("button,a[href],summary,select,[role=button],[role=switch],[role=tab],[role=radio],input[type=checkbox],input[type=radio]");if(!el)return;
  if(el.id==="snd-b"||el.dataset&&el.dataset.snd)return;
- if(el.disabled||el.getAttribute("aria-disabled")==="true")return fx("no");
+ if(el.disabled)return;if(el.getAttribute("aria-disabled")==="true")return fx("no");
  if(el.getAttribute("role")==="switch")return fx(el.getAttribute("aria-checked")==="true"?"off":"on");
- if(el.classList.contains("nv")||el.getAttribute("role")==="tab"||el.tagName==="SUMMARY"||el.classList.contains("menu-action"))return fx("page"+(1+leafN++%3));fx("tap")}
+ if(el.classList.contains("nv")||el.getAttribute("role")==="tab"||el.tagName==="SUMMARY"||el.classList.contains("menu-action"))return fx("page"+(1+leafN++%3));fx("tap"+(1+tapN++%3))}
 function sync(){btn();if(!has)return;news();step()}
 // ---- the speaker button
 const ICO=y=>`<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/>${y?'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
@@ -117,7 +121,10 @@ function set(){if(!ac)return;if(!ac.direct&&on()&&ac.state==="suspended")ac.resu
 // ---- Settings
 const bar=(k,t,sub)=>setRow(t,sub,`<input type="range" id="st-${k}" min="0" max="100" step="5" value="${ST[k]}" style="--p:${ST[k]}%" aria-label="${t}" oninput="stRange('${k}',this);SND.set()" onchange="${k==="fxv"?"SND.fx('good')":""}"><b id="sv-${k}" style="min-width:48px">${ST[k]}%</b>`);
 const settings=()=>`<h3 class="settings-group">Sound</h3>${setRow("Sound","Music, room sounds and action sounds together.",swc(on(),"SND.toggle()"))}${bar("musv","Music volume","The theme, the pieces behind each screen, and election night.")}${bar("fxv","Action sounds","Clicks, pages, votes, the gavel and signing.")}${bar("amv","Room sounds","Members on the floor, a campaign crowd, and the clock in your office.")}${setRow("Music choice","Automatic picks a piece for each screen. Pick one to hear it now and keep it. Election night always has its own music.",`<select id="st-trk" aria-label="Music choice" onchange="stSet('trk',this.value);SND.set()"><option value="auto">Automatic</option>${Object.entries(PIECES).map(([k,l])=>`<option value="${k}"${ST.trk===k?" selected":""}>${l}</option>`).join("")}</select>`)}`;
-if(has&&document.addEventListener){const first=()=>boot();for(const e of["pointerdown","keydown"])document.addEventListener(e,first,true);document.addEventListener("click",click,true);
+if(has&&document.addEventListener){if(!DIRECT&&typeof OfflineAudioContext==="function"&&typeof window!=="undefined")window.addEventListener("load",()=>{if(on())ready()}); // so the very first press is heard
+ const first=()=>boot();for(const e of["pointerdown","keydown"])document.addEventListener(e,first,true);document.addEventListener("click",click,true);
+ // browsers never report a click on a button that is switched off, so the press is used instead
+ document.addEventListener("pointerdown",e=>{const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest("button,input,select");if(b&&b.disabled)fx("no")},true);
  document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="s"||e.key==="S")&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(range|checkbox|radio|button)$/.test(t.type))))toggle()});
  document.addEventListener("visibilitychange",()=>{if(!ac)return;if(ac.direct){if(cur&&cur.el)document.hidden?cur.el.pause():on()&&cur.el.play().catch(()=>{});return}if(document.hidden)ac.suspend().catch(()=>{});else if(on())ac.resume().then(step).catch(()=>{})})}
-return{sync,fx,set,toggle,settings,railH,boot,FX,PAGE,PIECES,ROOMS,TURNS,MOMENT,tension,log:[],state:()=>({ac:ac&&(ac.state||"direct"),cur:cur&&cur.n,set:cur&&cur.set,scene:scene(),room:rm?rm.n:"",loads,tension:cur&&cur.tg?cur.tg.gain.value:0}),_:()=>({ac,out,duckBus})}})();
+return{sync,fx,set,toggle,settings,railH,boot,FX,PAGE,PIECES,ROOMS,TURNS,MOMENT,tension,log:[],state:()=>({ac:ac&&(ac.state||"direct"),cur:cur&&cur.n,set:cur&&cur.set,scene:scene(),room:rm?rm.n:"",ready:!!fxBuf,length:cur&&cur.dur||0,loads,tension:cur&&cur.tg?cur.tg.gain.value:0}),_:()=>({ac,out,duckBus})}})();
