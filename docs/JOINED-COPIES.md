@@ -48,6 +48,7 @@ Each keeps its purpose; none was removed.
 |---|---|---|
 | `civic.test.js` | It looked for ChatGPT's wall paintings. It now checks that the same pages show our drawn scenes. | The paintings are not kept. |
 | `federalis-review-0101.test.js` | The last quarter's field work and visits are each compared with doing nothing, not with each other. | Under ChatGPT's campaign reach rule a first field team is worth 1.2 to 1.3 points, where it was 0.4 to 0.6. Visits are worth 1.4. |
+| `choices-outlook.test.js` | The vote card's count is checked in our wording. It must still be today's count, and now must be there once. | ChatGPT's second count panel is not kept. |
 | `sector-renewal`, `aid-refund`, `michigan-retention` | The test's governor now really leaves the State House seat. | ChatGPT's save check refuses a governor who also sits in the House, which no played game makes. |
 | `federalis-brand.test.js` | The save mark `republic` is one more allowed use. | Older copies open nothing else. |
 

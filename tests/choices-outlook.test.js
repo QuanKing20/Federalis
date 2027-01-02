@@ -47,8 +47,9 @@ test("following your instincts says only how you would vote", () => {
       const [y,n,u,k]=count.fallback;
       assert.ok(panel.startsWith(`Yea ${y} Nay ${n} Undecided ${u} Needed to pass ${k} `),panel);
     }else{
-      assert.ok(panel.includes(`${count.yea} Yea · ${count.undecided} Undecided · ${count.nay} Nay ${count.needed} needed to pass`),panel);
-      assert.match(panel,/Live projection .* What your choice records/);
+      // One count on the card, and it is today's (docs/JOINED-COPIES.md), not the one taken when the card was written.
+      assert.ok(panel.startsWith(`Yea ${count.yea} Nay ${count.nay} Undecided ${count.undecided} Needed to pass ${count.needed} `),panel);
+      assert.equal(panel.match(/Needed to pass|needed to pass/g).length,1);
     }
     assert.match(panel,/At stake: whether the .* passes it\. If it does, it goes to the /); } }
   assert.ok(n >= 2);
