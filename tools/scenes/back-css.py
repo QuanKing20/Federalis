@@ -798,7 +798,7 @@ def R(body,N=N):
     return '\n'.join(res)+'\n'
 BL,RD,PL='#2c568f','#a23b34','#694878'
 NIGHT=R("""
-@self{background:#0d1a2a url(../assets/scenes/wide-hall.webp) 50% 0/cover no-repeat;padding:0;display:block;overflow:auto;color:#f3e8cf;animation:none}
+@self{background:#0d1a2a url(../assets/scenes/wide-hall.webp) 50% 0/cover no-repeat;padding:0;display:block;overflow:auto;color:#f3e8cf}
 .nva-desk{--nvx:max(28px,calc(50% - 600px));width:100%;max-width:none;min-height:100%;margin:0;padding:0 0 28px;background:none;border:0;border-radius:0;box-shadow:none;max-height:none}
 .nva-desk>*{margin-inline:var(--nvx)}
 .nva-mast{margin:0;padding:11px var(--nvx);background:#0d1a2a;border:0;flex-wrap:nowrap}
@@ -1126,7 +1126,7 @@ c+=A('Legislature')+""" .lgx>.lgx-own:is(section,#_#_#_){background:#16363e!impo
 # a long governor's name runs over the first window: the wall stays dark under it
 c+='@media(min-width:1400px) and (max-width:1699px){'+A('Executive')+'.bk-on[data-bk=cabinet][data-bk] .bk-wall.bk-wall::after{background:linear-gradient(90deg,#0c1614f2 0,#0c1614e6 46%,#0c1614d1 56%,#0c161400 72%)!important}}\n'
 # the first row on a citizen's desk lies on its own light sheet
-c+=A('Office')+' .office-desk :is(.it,.office-row):is(div,article,li,#_#_#_){background:#fffaf0!important}\n'
+c+=A('Office')+' .office-desk :is(.it,.office-row):is(div,article,li,#_#_#_){background:linear-gradient(#fffdf6,#fbf2de)!important}\n'
 # the party word keeps its own dark tag wherever a long name puts it, and a letter's title in a small window is never cut
 c+=A('Office')+' .dk-id h2>span:is(span,#_#_#_){background:#0c1219!important;color:#f3e8cf!important;padding:4px 10px 4px 6px!important;border-radius:3px!important;opacity:1!important}\n'+A('Office')+' .dk-triage>.dk-list .dk-q b:is(b,#_#_#_#_){display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}\n'
 c+='@media(max-width:1000px){'+A('Legislature')+'.bk-on .bk-wall.bk-wall::after{background:#0c1219cc!important}}\n'
