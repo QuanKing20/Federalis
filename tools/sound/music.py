@@ -490,19 +490,21 @@ def quiet2():
 # ---- short pieces for moments in a career. They sit inside effects.ogg.
 def sworn():
     """Taking office."""
-    s = Score(80, 4, seed=81)
+    s = Score(96, 4, seed=81)
     c = chords("D G,A D"); t = tune("A3 D4 E4 F#4 | G4:2 A4 C#5 | D5:3.5")
     s.line("FHornSus", t, 0, .6, pan=-.25, depth=.55, lead=.05, rel=.4); s.line("ViolinEnsSusVib", t, 0, .56, tr=12, pan=-.45, depth=.45, lead=.06, rel=.5); s.pad(c, 0, .5, swell=.08)
-    s.timp(0, 0, 38, .5); s.timp(1, 2, 45, .5, roll=2); s.timp(2, 0, 38, .6); s.perc("cymbal-crash1_mp", 2, 0, .45, 6, .25, gain=.4)
+    s.timp(0, 0, 38, .5); s.timp(1, 2, 45, .5, roll=2); s.timp(2, 0, 38, .6); s.perc("cymbal-crash1_mp", 2, 0, .45, 6, .25, gain=.22)
+    s.line("TrumpetSus", tune("r:4 | r:4 | D5:3.5"), 0, .5, pan=.25, depth=.55, lead=.04, rel=.4)
     for j, p in enumerate((62, 66, 69, 74, 78)): s.note("Harp", p, s.at(2, .13 * j), 2.5, .5, pan=-.3, depth=.45, rel=.9)
     return s.render()
 
 
 def honor():
     """A goal reached along the way."""
-    s = Score(92, 3, seed=82)
+    s = Score(112, 3, seed=82)
     c = chords("G,A D"); t = tune("D4:.5 G4:.5 B4 A4:.5 C#5:.5 E5 | D5:3")
     s.line("ViolinEnsSusVib", t, 0, .52, pan=-.4, depth=.45, lead=.06, rel=.5); s.line("FHornSus", t, 0, .48, pan=-.25, depth=.55, lead=.05, rel=.4); s.pad(c, 0, .44); s.harp(c[:1], 0, .48); s.timp(1, 0, 38, .44)
+    s.line("TrumpetSus", t, 0, .44, pan=.25, depth=.55, lead=.04, rel=.3); s.note("Glockenspiel", 86, s.at(1, 0), 2, .45, pan=.1, depth=.4)
     return s.render()
 
 

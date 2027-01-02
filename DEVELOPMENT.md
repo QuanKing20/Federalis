@@ -1,3 +1,7 @@
+## Fewer repeated lines (2027-01-01)
+- In new careers each state has its own name for its laws (`ALTN`, `alNamed`, almanac.js); what a law does is unchanged. The history gives a returning governor's approval. Letters from voters have three kinds of title, and two neighbors no longer begin alike. Test: `tests/repeated-lines.test.js`.
+- **Open.** The player's own legislature still reuses the same few bill titles (`BL`, politics.js), and "Passed the State House on third reading" is always the same sentence.
+
 ## Real spread of names (2027-01-01)
 
 New careers (`G.fnm` 2) draw surnames and first names from Census and Social Security counts: `src/names.js`, made by `tools/names/build.py`; sources and simplifications in [docs/research/names.md](docs/research/names.md). In a new Ohio career 4% of the state house shares a surname (72% before; real chambers 0% to 14%). The same start keeps the same faces, each name fits the person's painted skin tone and state, and nobody gets a real member of Congress's full name. Careers begun before keep the old lists: three of them, played 14 quarters on the old and new build, came out identical.
@@ -5,7 +9,7 @@ New careers (`G.fnm` 2) draw surnames and first names from Census and Social Sec
 Left: no names with an apostrophe or a space (O'Brien, De La Cruz); American Indian names have no list of their own.
 
 Three older weak spots showed up once real names shuffled the careers, and are fixed rather than excused (the tests are as strict as before):
-- Somebody with an open matter on the player's desk may be painted from half of the stock kept for future chairs (`castDesk`, `G.cast.dk`, new careers only). Figures: docs/research/portrait-casting.md.
+- Somebody with an open matter on the player's desk may be painted from the stock kept for future chairs when that costs no chair theirs (`castDesk`, `castSoon`, `G.cast.dk`, new careers only). Figures: docs/research/portrait-casting.md.
 - Small habits on the cards go round a chamber in seat order in new careers (`lvAt`, key 26), so all are used; by chance up to a sixth of them never were.
 - The plan "Win over the party" repeats only the surname, because a long full name pushed the plan buttons under the bottom bar at 1440x900.
 
@@ -36,6 +40,7 @@ Three older weak spots showed up once real names shuffled the careers, and are f
 ## Sound (2027-01-01)
 - Second round, same day: seven new pieces (pages heard most have two that take turns; courts, a private meeting and an emergency have their own), short music for taking office, a goal and a farewell, a rewritten win ending, stronger election drums. Scores: docs/research/music-ratings.md. Room sounds: Chamber, Elections, Office. Open: real listeners' ratings have not come in.
 - `desktop-preview/src/sound.js` plays original music, a chamber murmur and action sounds; it only reads `G`. `render()` calls `SND.sync()`, which compares the game with the last draw to decide on a cue. Sources, licenses, levels and how to rebuild: docs/SOUND.md. Tests: tests/launcher-sound.test.js.
+- Third round, 2027-01-02: every action sound and room scored 0 to 4, 2.8 before and 3.8 now (`tools/sound/judge.py`, docs/research/sound-effects.md). Gavel, clapping, pages, clock, pen, knock and crowds are now CC0 recordings. Three faults found by playing: a locked button was silent (browsers report no click on it), a bill that died or became law was silent (it moves to `G.done` before the page is drawn), and the urgent cue never played (it read a field inbox items do not have; they have `pri`). Open: no free page-turn recordings to judge the paper sounds against; real listeners.
 - **Known.** Checked by measurement and scoring tools, not by ear. Opening index.html directly has no chamber murmur and one election layer.
 
 ## The new portraits are in the regular game (2027-01-01)
