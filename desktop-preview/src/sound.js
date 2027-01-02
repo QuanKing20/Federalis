@@ -97,12 +97,14 @@ function news(){if(typeof G==="undefined"||!G||!G.me){last=null;return}const a=l
  if(b.en&&!b.en.none&&!b.seen)return; // election night has its own music, and nothing here may hint at the result
  if(a.en===b.en&&!a.seen&&b.seen&&!b.en.none&&b.en.mine&&b.en.w===G.me.nm)return Date.now()-(lastFx.applause||0)>6e4&&fx("applause");
  if(b.mm&&b.mm!==a.mm){const m=MOMENT.find(m=>m[0].test(b.mm));if(m)return fx(m[1])}
- if(b.x!==a.x&&b.x>a.x&&/[sovwpu]/.test(b.xk||""))return fx(b.xk==="s"||b.xk==="o"?"sign":"gavel");if(b.ord>a.ord)return fx("sign");
+ // an urgent matter knocks by itself, or right after the sound of something bigger
+ const urgent=b.ask.some(i=>!a.ask.includes(i)),then=n=>{const ok=fx(n);if(ok&&urgent)setTimeout(()=>fx("alert"),(FX[n][1]+.2)*1000);return ok};
+ if(b.x!==a.x&&b.x>a.x&&/[sovwpu]/.test(b.xk||""))return then(b.xk==="s"||b.xk==="o"?"sign":"gavel");if(b.ord>a.ord)return then("sign");
  let w="";for(const k in b.mine){const o=a.mine[k],n=b.mine[k];if(!o||o===n)continue;const st=n.split("/")[0],os=o.split("/")[0];if(st===os&&o.split("/")[1]===n.split("/")[1])continue;
   if(st==="law"&&os!=="law")w="good";else if(st==="dead"&&os!=="dead"&&w!=="good")w="bad";else if(!w&&(st==="exec"||o.split("/")[1]!==n.split("/")[1]))w="gavel"}
  if(!w&&b.mm!==a.mm&&/^law/.test(b.mm))w="good"; // your idea became law in a colleague's bill
- if(w)return fx(w);if(b.vote!==a.vote)return fx("vote");
- if(b.ask.some(i=>!a.ask.includes(i)))return fx("alert");if(b.q!==a.q)return fx("quarter")}
+ if(w)return then(w);if(b.vote!==a.vote)return then("vote");
+ if(urgent)return fx("alert");if(b.q!==a.q)return fx("quarter")}
 let leafN=0,tapN=0;
 function click(e){const el=e.target&&e.target.closest&&e.target.closest("button,a[href],summary,select,[role=button],[role=switch],[role=tab],[role=radio],input[type=checkbox],input[type=radio]");if(!el)return;
  if(el.id==="snd-b"||el.dataset&&el.dataset.snd)return;
