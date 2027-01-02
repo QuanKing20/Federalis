@@ -15,9 +15,9 @@ async function go(tab){const browser=await chromium.launch({args:["--allow-file-
 test("Nation comparison is one list of six measures beside the map, whole in the first view, with large light values",async()=>{
  const [b,p]=await go("State");
  const r=await p.evaluate(()=>{const li=[...document.querySelectorAll(".cp-nation li")];
-  return {n:li.length,x:new Set(li.map(e=>Math.round(e.getBoundingClientRect().left))).size,fs:parseFloat(getComputedStyle(li[0].querySelector("b")).fontSize),h:li[0].getBoundingClientRect().height,c:getComputedStyle(li[0].querySelector("b")).color};});
+  return {n:li.length,x:new Set(li.map(e=>Math.round(e.getBoundingClientRect().left))).size,fs:parseFloat(getComputedStyle(li[0].querySelector("b")).fontSize),h:li[5].getBoundingClientRect().height,end:li[5].getBoundingClientRect().bottom,bar:document.querySelector("#bar").getBoundingClientRect().top,c:getComputedStyle(li[0].querySelector("b")).color};});
  await b.close();
- assert.equal(r.n,6);assert.equal(r.x,1);assert.ok(r.fs>=21,"value size "+r.fs);assert.ok(r.h>=44&&r.h<=84,"row height "+r.h);assert.ok(Math.min(...r.c.match(/\d+/g).slice(0,3).map(Number))>=200,"light value on the dark page: "+r.c);});
+ assert.equal(r.n,6);assert.ok(r.x<=2,"two on dials side by side, four in one list under them (2027-01-01)");assert.ok(r.fs>=21,"value size "+r.fs);assert.ok(r.h>=44&&r.h<=84,"row height "+r.h);assert.ok(r.end<=r.bar,"all six above the bottom bar: "+r.end+" of "+r.bar);assert.ok(Math.max(...r.c.match(/\d+/g).slice(0,3).map(Number))<=80,"dark ink on the light sheet: "+r.c);});
 test("Courts bench: one row of cards, a column for every judge, each with a poster painting",async()=>{
  const [b,p]=await go("Courts");
  const r=await p.evaluate(()=>{const j=[...document.querySelectorAll(".judicial-bench .jus")];

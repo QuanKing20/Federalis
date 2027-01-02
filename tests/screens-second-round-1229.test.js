@@ -86,6 +86,7 @@ test("every picture ends above the first panel and reaches the window's edge; no
   await career(); await p.setViewportSize({ width: 1706, height: 919 });
   for (const [t, s] of [["Stories", ".sty-first"], ["People", ".pc-who"], ["Laws", ".law-baseline"], ["News", ".mp-A"], ["History", ".cp-first"], ["Economy", ".cp-econ"], ["Energy", ".ch76-lead"], ["Justice", ".cp-justice"], ["State", ".cp-nation"], ["Courts", ".ct-lead"], ["Elections", ".rk-next"], ["Office", ".dk-main"]]) {
     await go(t); const r = await p.evaluate(s => { const m = document.querySelector("#main-content"), c = getComputedStyle(m); return { shown: /scenes\//.test(c.backgroundImage), stage: !!m.querySelector(".bst .bst-pic img,.bst .bst-pic .pt,.bst .bst-pic svg"), art: m.getBoundingClientRect().top + parseFloat(c.getPropertyValue("--art-h")), top: document.querySelector(s).getBoundingClientRect().top, pos: c.backgroundPosition.split(",").pop().trim() }; }, s);
+    if (await p.evaluate(() => !!document.querySelector("#main-content>.bk"))) continue; // since 2027-01-01 the place fills the whole width behind the page (back.js); scene-pictures.test.js reads those
     if (!r.shown) { assert.ok(["Stories", "People"].includes(t) && r.stage, t + ": no picture at the top, so people stand on the stage"); continue; } // these two open on people instead of a place (stage.js)
     assert.ok(r.top >= r.art - 6, t + ": the panel starts at " + r.top + ", the picture ends at " + r.art); assert.match(r.pos, /^(100%|calc\(100% - 0px\)) /, t);
   }
@@ -97,7 +98,7 @@ test("the Nation page says where the state does best and worst", { skip, timeout
 test("every scene stands whole: the band holds the picture's subject", { skip, timeout: 60000 }, async () => {
   // Top and bottom of the subject in the drawing's own units (400 by 225), read from the drawings.
   const S = { "citizen-office": [28, 120], "campaign-hq": [25, 130], "president-office": [22, 120], "press-desk": [18, 120], "national-atlas": [20, 110], "judicial-chamber": [5, 105] };
-  await career(); await p.setViewportSize({ width: 1706, height: 919 });
+  await career(); await go("Legislature"); await p.setViewportSize({ width: 1706, height: 919 }); // a page that still shows a scene in the older strip
   for (const [k, [a, b]] of Object.entries(S)) { const r = await p.evaluate(k => { const m = document.querySelector("#main-content"), was = m.style.getPropertyValue("--office-bg"); m.style.setProperty("--office-bg", `url("assets/scenes/${k}.webp")`); const c = getComputedStyle(m), w = parseFloat(c.backgroundSize.split(",").pop()), y = parseFloat(c.getPropertyValue("--art-y")), h = parseFloat(c.getPropertyValue("--art-h")); m.style.setProperty("--office-bg", was); return [y, y + h / (w / 400)]; }, k);
     assert.ok(r[0] <= a + 4 && r[1] >= b - 6, k + " shows " + r.map(Math.round) + " of its subject " + [a, b]); }
 });
@@ -123,14 +124,14 @@ test("first pages open with something to do: a checked bill, three people, the w
   await go("Elections"); assert.equal(await p.evaluate(() => { const h = document.querySelector(".rkv > .el-hero"); return h ? getComputedStyle(h).backdropFilter : "none"; }), "none", "the drawing behind the head is not blurred");
 });
 test("a picture is shown whole or not at all: none behind the welcome or a race under way, and no figure stands on it", { skip, timeout: 90000 }, async () => {
-  const bg = () => p.evaluate(() => getComputedStyle(document.querySelector("#main-content")).backgroundImage);
+  const bg = () => p.evaluate(() => getComputedStyle(document.querySelector("#main-content>.bk i") || document.querySelector("#main-content")).backgroundImage);
   for (const [w, h] of [[1706, 919], [1138, 613]]) {
     await career(); await p.setViewportSize({ width: w, height: h });
     await go("Office"); assert.match(await bg(), /scenes\//);
     await p.evaluate(() => { G.intro = 1; render(); }); assert.ok(await p.locator(".arrival").count()); assert.equal(await bg(), "none");
     await p.evaluate(() => { G.intro = 0; for (let i = 0; i < 3; i++) { tick(); G.mm = []; if (G.en) enClose(); } QREP = null; tab = "Office"; render(); });
     const f = await p.evaluate(() => { const m = document.querySelector("#main-content"), e = document.querySelector(".office-head-figs"), c = getComputedStyle(m); return e && { right: e.getBoundingClientRect().right, art: m.getBoundingClientRect().right - parseFloat(c.backgroundSize.split(",").pop()) * .6 }; });
-    assert.ok(f, "this career has a figure in the head"); assert.ok(f.right <= f.art + 12, JSON.stringify(f));
+    assert.ok(f, "this career has a figure in the head"); if (!(await p.locator("#main-content>.bk").count())) assert.ok(f.right <= f.art + 12, JSON.stringify(f)); // on a whole-width place the words sit on its dark side: painted-contrast-1227 reads their contrast
     await p.evaluate(() => { CD.sel = "seat"; CD.ask = "seat"; cdFile("seat"); G.mm = []; tab = "Elections"; render(); }); assert.ok(await p.locator(".el-vs").count()); assert.equal(await bg(), "none");
   }
 });
