@@ -30,7 +30,7 @@ module.exports = ({ S, op, grad, rn, seed }) => {
   const cards = (x, y, a, s) => turn(x, y, a, s, shade("M-120-50h250v170h-270z", .45) + turn(6, 8, 7, 1, R(-122, -74, 244, 150, "#c6b78f")) + turn(0, 3, -4, 1, R(-122, -74, 244, 150, "#e2d6b6")) + R(-122, -74, 244, 150, "#f7efd8") + P("M122 76h-150l150-130z", "#e6dabb") + R(-122, -44, 244, 3, "#b4513f") + N(4, i => R(-122, -16 + i * 24, 244, 2, "#9fb3bb")) + pen2(-104, -50, "First speech", 19) + pen2(-104, -18, "Keep it short.", 18) + pen2(-104, 6, "Say their names.", 18));
   const face = `<style>@font-face{font-family:hand;src:url(data:font/woff2;base64,${require("fs").readFileSync(require("path").join(__dirname, "../../desktop-preview/assets/hand-font/HomemadeApple.woff2")).toString("base64")})}</style>`;
   const d = () => face + grad("wl", ["#4a2a19"], ["#2a180e"]) + `<radialGradient id="lp" gradientUnits="userSpaceOnUse" cx="1500" cy="40" r="1500"><stop offset="0" stop-color="#ffd48a" stop-opacity=".34"/><stop offset=".34" stop-color="#f0a455" stop-opacity=".17"/><stop offset=".62" stop-color="#1a0d06" stop-opacity=".16"/><stop offset="1" stop-color="#0c0603" stop-opacity=".62"/></radialGradient>`;
-  const top = () => pad(1220, -34, -9, .95) + pen(1470, 150, -28, .8) + cup(1690, 128, .98) + pins(1478, 44, .6);
+  const top = () => pad(1220, -34, -9, .95) + pen(1408, 178, -28, .8) + cup(1764, 128, .98) + pins(1502, 50, .6);
   S["start-desk"] = { w: 1920, h: 1034, d, s: () => wood() + top() + R(0, 0, 1920, 1034, "url(#lp)") };
   S["start-desk-new"] = { w: 1920, h: 1034, d, s: () => wood() + top() + map(1560, 1010, -7, .92) + specs(1010, 948, 9, .86) + cards(650, 985, -6, .9) + R(0, 0, 1920, 1034, "url(#lp)") };
 };
