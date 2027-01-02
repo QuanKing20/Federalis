@@ -39,7 +39,7 @@ module.exports = ({ S, op, grad, glow, U }) => {
       + R(cx - 168, 478, 336, 22, tone(.7)) + P(`M${cx - 176} 478L${cx} 410L${cx + 176} 478z`, tone(.86)) + P(`M${cx - 132} 470L${cx} 420L${cx + 132} 470z`, tone(.36)) + P(`M${cx} 420L${cx + 132} 470H${cx}z`, tone(.52)) + C(cx, 452, 11, "#e6b45a") + "</g>"
       + N(7, i => R(cx - 173 - i * 24, 660 + i * 15, 346 + i * 48, 16, i % 2 ? "#b88e78" : "#e2b891") + R(cx - 173 - i * 24, 660 + i * 15, 190 + i * 22, 16, i % 2 ? "#73677a" : "#a08a88"))
       + P(`M0 ${hy}H${cx - 173}L${cx - 330} 765H0z`, "#3d5060") + P(`M1920 ${hy}H${cx + 173}L${cx + 330} 765H1920z`, "#7d6f62")
-      + tree(640, 590, 1.05, "#22344a", "#3a5060") + tree(520, 600, 1.3, "#1b2b41", "#2f4658") + tree(1800, 590, 1.15, "#59504f", "#a77b56") + tree(1900, 600, 1.35, "#4a4549", "#93694b")
+      + tree(1800, 590, 1.15, "#59504f", "#a77b56") + tree(1900, 600, 1.35, "#4a4549", "#93694b")
       + R(0, 760, 1920, 274, U("lawn")) + P(`M${cx - 330} 760h660l420 274H${cx - 760}z`, "#5d5a68") + P(`M${cx} 760h330l420 274H${cx}z`, "#8a7468")
       + R(0, 0, 1920, 1034, U("lf")); } };
 
@@ -85,6 +85,35 @@ module.exports = ({ S, op, grad, glow, U }) => {
       + faces([[404, .66, 64, 32, .2, .56, 1060, 0, HA], [462, .82, 80, 26, .3, .46, 1075, 0, HA], [540, 1.02, 100, 21, .5, .3, 1060, 0, HA], [640, 1.28, 128, 17, .7, .24, 1080, 0, HA], [770, 1.6, 164, 13, 1, .16, 1060, 0, HA]], 29)
       + R(0, 0, 1920, 1034, U("lf")) };
   // The campaign's first room, a rented storefront after hours: the setup pages hang on its wall and stand on its desk. Kept dark and quiet, because it is always read over.
+  // Two row houses after work, close enough to knock: the windows are open, and the two neighbors in them are portraits laid in by startart.js (ST_WIN)
+  S["start-street"] = { w: 1920, h: 1034, d: () => grad("sk", ["#1f3a5c"], ["#c98a6a"]) + glow("lg", "#ffdf9a", .9) + `<linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#0a1222" stop-opacity="0"/><stop offset="1" stop-color="#0a1222" stop-opacity=".6"/></linearGradient>`,
+    s: () => { rn(77); const wallA = ["#8a4a3a", "#93513f", "#7e4134", "#9a5a46", "#86463a"], cream = "#eadcc0", shade = "#b9a688";
+      const bricks = (x0, x1, y0, y1) => { let o = R(x0, y0, x1 - x0, y1 - y0, "#6d3a2f"); for (let r = 0, y = y0; y < y1; y += 24, r++) for (let x = x0 - (r % 2) * 34; x < x1; x += 68) { const a = Math.max(x0, x + 2), b = Math.min(x1, x + 66), c = wallA[rn() * 5 | 0]; if (b > a) o += R(f(a), y + 2, f(b - a), 20, rn() > .86 ? mix(c, "#d08a66", .3) : c); } return o; };
+      const boards = (x0, x1, y0, y1) => N(Math.ceil((y1 - y0) / 34), i => R(x0, y0 + i * 34, x1 - x0, 34, i % 3 ? "#4d6f6c" : "#527572") + R(x0, y0 + i * 34 + 29, x1 - x0, 5, "#35524f"));
+      const win = (x, y, w, h, lit, stone) => R(x - 20, y - 20, w + 40, h + 36, stone ? "#d9c7a6" : cream) + R(x + w, y - 20, 20, h + 36, shade) + P(`M${x - 34} ${y - 20}h${w + 68}l-10-26H${x - 24}z`, cream) + R(x - 34, y + h + 12, w + 68, 18, cream) + R(x - 34, y + h + 26, w + 68, 7, "#8f7d62") + R(x, y, w, h, lit ? "#f0b765" : "#1c2f4a")
+        + (lit ? P(`M${x} ${y}h${w}v${h * .42}L${x} ${y + h * .7}z`, "#ffd592") : P(`M${x} ${y + h}V${y + h * .4}L${x + w * .7} ${y}h${w * .3}z`, "#2c4767"))
+        + (lit ? "" : R(x + w / 2 - 4, y, 8, h, cream) + R(x, y + h / 2 - 5, w, 10, cream));
+      const box = (x, y, w) => P(`M${x} ${y}h${w}l-10 40H${x + 10}z`, "#5c3a28") + P(`M${x + w * .6} ${y}h${w * .4}l-10 40H${x + w * .6}z`, "#41281b") + N(Math.round(w / 21), i => { const q = x + 10 + i * 21, u = rn(); return P(`M${f(q - 15)} ${y + 4}l6-22 10-10 11 12 5 20z`, u > .5 ? "#3f6b4e" : "#2f5540") + (u > .28 ? C(f(q), f(y - 15 - u * 11), 7.5, u > .62 ? "#e3a04f" : "#c9574a") + C(f(q + 2), f(y - 16 - u * 11), 3, "#ffe0a8") : ""); });
+      return R(0, 0, 1920, 1034, U("sk")) + cloud(40, 120, 1.2, "#3c5578", "#8f7f8e")
+        // a far street end, then the tree at the corner
+        + P("M0 560l60-40h70l40 40h60v-70l60-40h90l60 50v420H0z", "#26374f") + R(70, 590, 34, 50, "#f3c878") + R(260, 540, 30, 50, "#f3c878") + R(330, 640, 30, 50, "#31455f")
+        + R(196, 560, 26, 330, "#1a2436") + P("M210 250L110 300 60 400 90 520 180 590 290 580 360 500 370 380 310 290z", "#22405a") + P("M210 250l100 40 60 90-10 120-70 80-60-120 30-110z", "#335a66")
+        // the brick house
+        + bricks(440, 1086, 0, 820) + R(440, 0, 20, 820, "#5b2f27") + P("M860 0h226v820H700z", "#2a1218").replace("<path", '<path opacity=".2"')
+        + R(430, 820, 660, 60, "#a89a84") + N(6, i => R(430 + i * 110, 820, 106, 56, i % 2 ? "#b3a58e" : "#9d8f7a")) + R(430, 818, 660, 8, "#d6c8ab")
+        + win(768, 404, 256, 284, 1, 1) + win(770, 40, 210, 220, 0, 1) + win(520, 40, 130, 220, 0, 1)
+        // its door, two steps up
+        + R(486, 350, 200, 500, cream) + R(664, 350, 22, 500, shade) + P("M470 350h232l-14-34H484z", cream) + P("M470 350h232v10H470z", "#8f7d62") + R(510, 384, 150, 54, "#f4c676") + R(510, 452, 150, 398, "#7c2821") + R(585, 452, 75, 398, "#651f1b") + N(2, i => R(528 + i * 66, 480, 48, 130, "#8f332a") + R(528 + i * 66, 640, 48, 170, "#8f332a") + R(528 + i * 66, 480, 48, 6, "#4d1613") + R(528 + i * 66, 640, 48, 6, "#4d1613")) + C(646, 640, 8, "#e6b45a")
+        + EL(714, 440, 110, 130, U("lg")) + P("M704 410h20l8 34h-36z", "#2a2f3a") + R(700, 444, 28, 34, "#fff0c0") + R(698, 478, 32, 7, "#2a2f3a")
+        + R(470, 846, 232, 22, "#c9bb9f") + R(452, 866, 268, 26, "#b0a189") + R(470, 846, 232, 5, "#e8dcc0") + R(452, 866, 268, 5, "#d6c8ab")
+        // the painted house next to it
+        + boards(1086, 1920, 0, 850) + R(1080, 0, 26, 850, cream) + R(1098, 0, 8, 850, shade) + op(.16, P("M1500 0h420v850h-620z", "#ffd9a0"))
+        + win(1146, 52, 172, 232, 1) + win(1420, 52, 172, 232, 0) + win(1690, 52, 172, 232, 1) + win(1690, 420, 172, 250, 0) + R(1150, 400, 170, 450, cream) + R(1172, 424, 126, 426, "#24466b") + R(1235, 424, 63, 426, "#1b3654") + R(1192, 452, 86, 130, "#f4c676") + L("M1235 452v130M1192 517h86", cream, 5)
+        + box(756, 712, 282) + EL(900, 560, 330, 280, U("lg")).replace("<ellipse", '<ellipse opacity=".34"')
+        // pavement
+        + R(0, 886, 1920, 148, "#6f7480") + N(12, i => P(`M${i * 170 - 40} 886h4l-60 148h-6z`, "#565b68")) + R(0, 886, 1920, 6, "#9a9a98") + P("M730 892h320l90 142H640z", "#e9b46a").replace("<path", '<path opacity=".28"')
+        + R(0, 0, 1920, 1034, U("dk")); } };
+
   S["start-office"] = { w: 1920, h: 1034, d: () => `<linearGradient id="wl" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#14223c"/><stop offset=".55" stop-color="#1d3354"/><stop offset="1" stop-color="#28405f"/></linearGradient>` + grad("nt", ["#1b3a62"], ["#8a6a76"]) + grad("dk", ["#4c2e1f"], ["#1c110c"]) + glow("lg", "#ffcf86", .85) + `<linearGradient id="up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1426" stop-opacity=".94"/><stop offset=".05" stop-color="#0b1426" stop-opacity=".8"/><stop offset=".2" stop-color="#0b1426" stop-opacity=".1"/></linearGradient>`,
     s: () => { const wx = 1450, wy = -40, ww = 400, wh = 630; return R(0, 0, 1920, 1034, U("wl"))
       + P("M0 0H900L380 900H0z", "#101c33").replace("<path", '<path opacity=".5"') + op(.34, P("M1000 0h260L900 900H640z", "#2a466b")) + op(.24, P("M1420 0h120l-420 900h-120z", "#35557d"))

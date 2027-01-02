@@ -18,7 +18,7 @@ const prChosen=()=>PR_PEOPLE.find(x=>x.k===NG.prm&&x.nm===NG.nm);
 // The four stand in front of the capitol, cut out of their plain backdrops by stCut (startart.js); where that cannot be done they keep their framed picture.
 function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>o.e);if(!pfOn()||!L.length)return"";
  return `<div class="pr-people st-cast" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" data-pa="${x.pa}" onclick="prStart('${x.k}')"><span class="st-fig">${pfThumb(e,x.age,420,x.pa).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager" data-cut')}</span>
-  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em><q class="st-runs">First: ${esc(x.pri.map(k=>CATS[k]).join(" and "))}.</q></span></button>`).join("")}</div>`}
+  <span class="pr-ppt"><small class="pr-hard">${x.hard}<i class="pr-pip" aria-hidden="true">${[1,2,3,4].map(n=>`<u${n<=x.lv?" class=\"on\"":""}></u>`).join("")}</i></small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, ${x.age}, ${esc(sn(x.st))}</small><em><span>${esc(x.hook)}</span></em><q class="st-runs">${esc(pzCap(x.pri.map(k=>CATS[k]).join(" and ")))} first.</q></span></button>`).join("")}</div>`}
 // ---- the room behind the page
 const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${/^(start|wide)-/.test(k)?stScene(k):scenePaintH(k,"pr-paint")}</div>`;
 // ---- title
@@ -74,7 +74,7 @@ function prEffects(i){
 // The Politics step counts beliefs alone; the job is chosen on the next page and adds its own ties there.
 const prBeliefs=g=>GROUPS.map(([k,n])=>[n,Math.max(-100,Math.min(100,g[k]||0)),k]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
 // Who starts out friendly and who does not, with the goodwill out of 100.
-const prGw=(n,g)=>{const A=g?prBeliefs(g):prGoodwill(),L=[...A.filter(x=>x[1]>0).slice(0,n),...A.filter(x=>x[1]<0).slice(0,n)],say=(t,S)=>S.length?prChip(`<em>${t}</em> `+S.map(x=>`${x[0]} <b class="${x[1]<0?"neg":"pos"}">${x[1]<0?"−":"+"}${Math.abs(x[1])}</b>`).join(", ")):"";return[say("Pleased",L.filter(x=>x[1]>0)),say("Annoyed",L.filter(x=>x[1]<0))].filter(Boolean)};
+const prGw=(n,g)=>{const A=g?prBeliefs(g):prGoodwill(),L=[...A.filter(x=>x[1]>0).slice(0,n),...A.filter(x=>x[1]<0).slice(0,n)],say=(t,S)=>S.length?prChip(`<em>${t}</em> `+S.map(x=>`${x[0]} <b class="${x[1]<0?"neg":"pos"}">${x[1]<0?"−":"+"}${Math.abs(x[1])}</b>`).join(", ")):"";const W=(t,S)=>{const v=Math.max(0,...S.map(x=>Math.abs(x[1])));return v<10?"Slightly "+t:v<25?t.charAt(0).toUpperCase()+t.slice(1):"Very "+t},P=L.filter(x=>x[1]>0),Q=L.filter(x=>x[1]<0);return[say(W("pleased",P),P),say(W("annoyed",Q),Q)].filter(Boolean)};
 function prFxH(){const [t,L]=prEffects(MN.step);return `<b class="pr-fxt">${t}</b><ul>${L.join("")}</ul>`}
 // The plate never grows, so a long name is printed smaller.
 const prNmK=nm=>nm.length<=14?1:nm.length<=20?.8:.66;

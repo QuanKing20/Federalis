@@ -810,6 +810,19 @@
    ],
    "checked": "2027-01-02",
    "reason": "The setup pages are read over it, so it is kept dark and plain and shows no place the player can visit."
+  },
+  "start-street": {
+   "real": "No particular place: two row houses in an American town, a brick one and one with painted boards, after work",
+   "status": "generic",
+   "links": [],
+   "matches": [
+    "Brick laid in running bond, sash windows, a paneled door with a lit transom, two steps to the pavement"
+   ],
+   "gaps": [
+    "Invented houses and street; the same picture is shown whatever the state"
+   ],
+   "checked": "2027-01-02",
+   "reason": "It only says that the player begins at a door nobody has opened yet."
   }
  }
 }
