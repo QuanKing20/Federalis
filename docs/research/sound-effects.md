@@ -38,6 +38,7 @@ A separate reviewer (the AI-look check, `docs/AI-LOOK-REVIEW.md`) judged the fil
 - Round 1, average 2.4. It was right about things this tool had missed, and round 2 fixed them: rumble below 60 Hz and double hits in the clicks; one chime recipe under five different actions; good and bad news in the same notes; a signature with no audible pen; a locked button that sang; an office clock about 40 dB above its room.
 - Round 2, average 3.1. No fault found in the clicks, applause, chamber and campaign crowd; the bell and the signature also got 3.5. Lowest, 2.5: the office clock and two page turns. Round 3 varied the pitch of the ticks, moved the locked button up to where laptop speakers can play it, put a room around the gavel, and gave the switches a new recording.
 - Round 3, average 3.2. The office clock went to 3, and the locked button, gavel and switches to 3.5. Weakest left: the page turns (2.5 to 3), and the office ticks, still 25 dB above the room.
+- The office ticks were tried 4 to 9 dB closer to the room. The reviewer would like them softer, but every softer version fell to 11 to 17% on "sounds like a real clock" (now 28%). The two measures disagree, so this waits for a person who can hear it.
 
 ## Scores after round 3
 
