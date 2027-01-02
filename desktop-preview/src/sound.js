@@ -98,7 +98,7 @@ function news(){if(typeof G==="undefined"||!G||!G.me){last=null;return}const a=l
  if(a.en===b.en&&!a.seen&&b.seen&&!b.en.none&&b.en.mine&&b.en.w===G.me.nm)return Date.now()-(lastFx.applause||0)>6e4&&fx("applause");
  if(b.mm&&b.mm!==a.mm){const m=MOMENT.find(m=>m[0].test(b.mm));if(m)return fx(m[1])}
  // an urgent matter knocks by itself, or right after the sound of something bigger
- const urgent=b.ask.some(i=>!a.ask.includes(i)),then=n=>{const ok=fx(n);if(ok&&urgent)setTimeout(()=>fx("alert"),(FX[n][1]+.2)*1000);return ok};
+ const urgent=b.ask.some(i=>!a.ask.includes(i)),then=n=>{const ok=fx(n);if(ok&&urgent)setTimeout(()=>{if(G===b.g&&G.n.q===b.q&&!menuOn())fx("alert")},(FX[n][1]+.2)*1000)/* not once the player has moved on */;return ok};
  if(b.x!==a.x&&b.x>a.x&&/[sovwpu]/.test(b.xk||""))return then(b.xk==="s"||b.xk==="o"?"sign":"gavel");if(b.ord>a.ord)return then("sign");
  let w="";for(const k in b.mine){const o=a.mine[k],n=b.mine[k];if(!o||o===n)continue;const st=n.split("/")[0],os=o.split("/")[0];if(st===os&&o.split("/")[1]===n.split("/")[1])continue;
   if(st==="law"&&os!=="law")w="good";else if(st==="dead"&&os!=="dead"&&w!=="good")w="bad";else if(!w&&(st==="exec"||o.split("/")[1]!==n.split("/")[1]))w="gavel"}

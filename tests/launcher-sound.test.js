@@ -101,6 +101,10 @@ test("presses differ, a locked button answers, and news about your own bills and
   assert.deepEqual(await heard(() => { post("sx", { key: "t2", t: "A test", body: "x", dl: 2, opts: [{ id: "ok", l: "OK" }], pri: 1 }); render(); }), [], "small matters do not knock");
   await heard(() => { execRec({ t: "Road Act" }, "v"); post("sx", { key: "t3", t: "A test", body: "x", dl: 2, opts: [{ id: "ok", l: "OK" }], pri: 3 }); render(); });
   assert.deepEqual(await p.evaluate(() => SND.log), ["gavel"]); await p.waitForFunction(() => SND.log.length === 2, null, { timeout: 5000 }); assert.deepEqual(await p.evaluate(() => SND.log), ["gavel", "alert"], "the knock follows the gavel");
+  await heard(() => { execRec({ t: "Road Act" }, "v"); post("sx", { key: "t4", t: "A test", body: "x", dl: 2, opts: [{ id: "ok", l: "OK" }], pri: 3 }); render(); MN.on = 1; MN.v = "main"; });
+  await sleep(2600); assert.deepEqual(await p.evaluate(() => SND.log), ["gavel"], "no late knock on the main menu"); await p.evaluate(() => { MN.on = 0; render(); });
+  await heard(() => { execRec({ t: "Road Act" }, "v"); post("sx", { key: "t5", t: "A test", body: "x", dl: 2, opts: [{ id: "ok", l: "OK" }], pri: 3 }); render(); G.n.q++; });
+  await sleep(2600); assert.deepEqual(await p.evaluate(() => SND.log), ["gavel"], "no late knock in the next quarter"); await p.evaluate(() => { G.n.q--; render(); });
   for (const [k, n] of [["s", "sign"], ["v", "gavel"]]) assert.deepEqual(await heard(k => { execRec({ t: "Road Act" }, k); render(); }, k), [n]);
   assert.deepEqual(await heard(() => { moment("law" + 999, "Your idea became law", "Road Act", [["A", "b"]]); render(); }), ["good"]);
 }));
